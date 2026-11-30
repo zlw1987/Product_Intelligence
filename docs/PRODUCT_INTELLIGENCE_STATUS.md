@@ -6,10 +6,200 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-A1-FU1 — RAW description evidence:
+bounded corrective review (F1-F4) — IMPLEMENTED / PENDING CHATGPT
+INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over the
+A1 endpoint `336fab87c44e026e814c5e2a01dc4c3d78458279`; NOT merged, NOT
+deployed)**
+
+Bounded CORRECTIVE phase on the A1 endpoint above, resolving the FOUR
+findings of the A1 independent review of record (verdict: CHANGES
+REQUIRED). **NO redesign of A1; NO expansion into SV2-A2 / SV2-B / Option
+B / V2_PRIMARY / pricing authority.**
+
+**F1 — Bound RAW description evidence (corrected).** The A1
+`Product.description` extraction carried the accepted text with NO
+description-specific size limit into the observation, the schema-2
+payload, the V2 `raw_specification_text` channel, the prompt, and the
+ledger. Chosen and documented limit: **`MAX_DESCRIPTION_TEXT_LENGTH =
+10_000` characters of ACCEPTED text** (accepted = after the existing
+surrounding-whitespace normalization, strip-or-None), defined in
+`research/listings.py` and exported additively through
+`research/__init__.py`. Rationale (of record on the constant): the V2
+route is pinned on `amax/qwen3.8-27b` (primary) +
+`vllm-262k/Qwen3.6-27B-262K` (fallback, 262,144-token context) with a
+pinned 32,768-token output budget and the frozen prompt 2.0's fixed
+system section; one V2 call carries at most ONE candidate description
+channel; 10,000 chars <= 10,000 tokens worst-case = under 4 % of the
+supported context, so a page-published description can never push a
+supported V2 call past its input budget; the bound sits far above every
+recorded real publication (largest recorded fixture description: 720
+characters). Behavior: an accepted description over the bound is
+UNSUPPORTED content -> `description_text` stays explicitly `None` —
+NEVER truncated, never presented as the page's complete description;
+all other fields of the observation unaffected; the page's full material
+still survives in the opaque `raw_reference` (never model-facing, no
+bound of its own). SINGLE CHOKEPOINT: `ListingObservation.__post_init__`
+— extracted, directly constructed, and codec-decoded observations are all
+bounded, so the model-facing channel holds at most 10,000 characters or
+explicit absence ("(none carried by the extractor)") by construction.
+The schema-2 decoder FAILS CLOSED (`PriceResultCodecError`) on a
+persisted payload whose normalized description exceeds the bound
+(impossible by construction for runs created after this correction; the
+frozen V1 path is byte-identical — the V1 suite passes UNCHANGED).
+Prompt 2.0, model-output enums, authority rules, contract binding, and
+ledger codec UNCHANGED; no structured specification inference; no
+pricing-authority change. Production diff: 4 files (`research/
+listings.py`; `research/extraction.py` [documentation only];
+`research/price_result_codec.py` [V2-decode check + import];
+`research/__init__.py` [additive export]) — none is digest-pinned, so NO
+re-pin event was required or recorded. **13 NEW boundary nodes** (0
+pre-existing node touched): `test_listing_observation.py::
+TestBoundedDescriptionText` (6: bound pinned; exactly-at-bound kept
+verbatim; one-over absent; bound applies AFTER normalization; never
+truncated / partial; other fields untouched) + `test_listing_extraction.
+py::TestBoundedDescriptionTextExtraction` (3: page-level exactly-at-
+bound kept verbatim; page-level one-over stays absent with every other
+field extracted normally and no truncated prefix in any named channel;
+the oversized material survives in the opaque `raw_reference`) +
+`test_price_result_codec_v2.py::TestBoundedDescriptionText` (2: at-
+bound round trip verbatim; hand-crafted over-bound schema-2 payload
+fails closed) + `test_semantic_v2_input_evidence.py::
+TestBoundedRawDescriptionChannel` (2: over-bound never reaches the
+model; at-bound reaches the model verbatim).
+
+**F2 — Audit of the failing digest pin (established; NO test changed).**
+`test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_
+module_is_byte_identical_to_the_starting_sha[semantic_v2.py-ae9f63a8…]`:
+the committed LF blob digest (`git cat-file blob` @336fab8) is
+`ae9f63a8…fa288` = the pinned value; the current Windows worktree
+(`core.autocrlf=true` from the system Git-for-Windows config) holds the
+CRLF bytes `17f34464…dccbb`, and LF-normalizing those bytes reproduces
+the committed digest EXACTLY (no content drift). Exact results:
+**FAILED deterministically on this CRLF worktree** (identical in
+isolated execution) and **PASSES on a true LF checkout** (byte-exact
+tree reconstructed from the committed blobs: the full pin class runs
+12 passed / 7 failed there; the re-pinned row is among the 12 passes).
+The pre-A1 row value `d573d808…` was verified to be the CRLF-worktree
+hash of the BASE (66c6ab1) file — machine-dependent, not portable; A1's
+re-pin follows the file's own recorded re-pin precedent (the
+`runtime_v2.py` row). NO test was deleted / skipped / xfailed /
+deselected / renamed / weakened, and no correction was necessary, so
+none was made — the test file is byte-unchanged by FU1. REPORTED
+PRE-EXISTING OBSERVATION (not corrected by FU1; addressing it would be
+its own approved re-pin event): 7 of the file's other 18 pin rows carry
+CRLF-worktree digest values (non-portable — they fail on any LF
+checkout, verified): the `semantic_authority_v2.py`,
+`semantic_decision_v2.py`, `contract_v2.py` module rows and the
+corpus `corpus_v1.json` / `manifest_v1.json` / `corpus_2_1.json` /
+`manifest_2_1.json` artifact rows.
+
+**F3 — Full-suite failure reconciliation (exact).** The A1 full run of
+record (`tmp_sv2a1_full_junit.xml`): 8,986 junit test cases, 8,941
+passed + **45 failed** + 0 errors + 0 skipped, exit 1. Node-level exact
+accounting of ALL 45 (full table in
+`docs/SEMANTIC_V2_A1_FU1_REVIEW_EVIDENCE.md` section F3): 23
+pre-existing CRLF raw-byte digest-pin nodes (node-for-node in the
+pre-A1 baseline 32) + 9 pre-existing persistent preview-fixtures nodes
+(node-for-node in the baseline 32; deterministic on this workstation —
+the dev worktree path component `Product_Intelligence` matches the
+production-directory guard of `scripts/preview_fixtures.py`, so the
+script refuses the repository's own `tmp_preview` root) + 1 A1 re-pinned
+`semantic_v2.py` row (recorded re-pin event; CRLF class by that
+convention) + 10 load-sensitive WinError 6 import-isolation nodes
+(documented class; each PASSES in isolated execution — verified this
+session) + **1 node the A1 status text did not account for — the 45th:
+`tests/scripts/test_preview_fixtures_safety.py::TestSubprocessFailClosed::
+test_refusal_happens_before_any_database_access`** — in the A1 run it
+failed in `Popen` with `OSError [WinError 6]` before any project code
+executed; it PASSES in isolated execution (verified this session); it is
+a member of the documented load-sensitive WinError 50/6 subprocess-
+launch class, whose PER-RUN membership varies with workstation load
+(baseline run: 9 preview + 0 import-isolation members; the prior
+phase's recorded full run: 11 import-isolation + 0 preview members; the
+A1 run: 10 + 1). It is NOT relabeled as pre-existing, and the
+allowlist is NOT expanded (the class-level documentation stands; the
+node-level membership of this run is recorded exactly). + 1 pre-existing
+deterministic assertion failure
+`tests/execution/test_4d_b_vendor_commercial.py::Test4DBNotInWebReport::
+test_historical_report_no_vendor_data` (line 371, `"Ingram" not in
+content`; RE-VERIFIED THIS SESSION failing identically at the byte-exact
+pre-A1 base 66c6ab1; also present in BOTH prior phases' full runs of
+record; NOT a flake; stands unmasked). The A1 status text's "the
+IDENTICAL 32 pre-existing workstation-class nodes (node-for-node)"
+accounting is thereby corrected: 23 + 9 were node-for-node identical to
+the baseline, and the run's 10th preview node was a NEW occurrence of
+the documented load-sensitive class — the 44-vs-45 arithmetic gap.
+
+**F4 — Preservation review (exact).** Production changed files: the 4 of
+F1 (none digest-pinned; no re-pin). Test changed files: the 4 of F1
+(additive only). **Test-node delta (recollected)**: base 66c6ab1 =
+8,845 (of record) -> A1 336fab8 = 8,923 (+78 + the recorded re-pin
+parameter-ID swap) -> FU1 = **8,936** (vs the A1 endpoint: EXACTLY the
+13 new boundary nodes added, 0 removed — node-level diff of record
+`tmp_fu1_col_cur_nodes.txt` / `tmp_fu1_added_nodes.txt` /
+`tmp_fu1_removed_nodes.txt`). Every original test and its intended
+contract preserved; no expected result altered to match implementation
+behavior (FU1 changed no pre-existing assertion, pin, or fixture).
+Affected-suite re-runs over the corrected bytes: the six A1 research
+suites **301 passed / 0 failed** (frozen V1 byte-compatibility anchor +
+the recorded samsung / oempcworld verbatim pins included); the A1
+execution + web suites **16 passed / 0 failed**; `tests/web` full **853
+passed + 3 subtests / 0 failed**; `tests/research` (excl. the two
+pre-existing pin suites) **3,271 passed / 0 failed**.
+
+**Post-FU1 full-suite validation (ONE RUN over the 8,936 collection).**
+Full pytest suite, ONE RUN (junit of record `tmp_fu1_full_junit.xml`,
+console `tmp_fu1_full_run.txt`): **8,999 junit test cases (8,936 items +
+63 subtests), 8,902 passed + 34 failed + 0 errors + 0 skipped, exit 1,
+1,038.60 s.** The 34 = ALL 32 baseline workstation-class nodes (node-for-
+node present: 23 CRLF digest-pin + 9 persistent preview-fixtures) + the 1
+A1 re-pinned `semantic_v2.py` row (CRLF class by the pin's own convention)
++ the 1 pre-existing deterministic
+`test_historical_report_no_vendor_data` assertion. Exact diff vs the
+baseline 32: +2 (the re-pin row and the 4d_b node — both accounted for in
+F3), 0 recovered (empty diff of record). ZERO load-sensitive WinError 50/6
+members surfaced in this run — consistent with the documented per-run
+variation of that class (A1 run: 11; the prior phase's recorded run: 11;
+this run: 0; workstation handle state at run time). No FU1-delivered node
+fails; no A1-delivered node fails; no node named by a failure is a file
+changed by FU1. The full run is NOT described as green; the pre-existing
+workstation-class failures stand unmasked. `python manage.py check` —
+System check identified no issues (0 silenced), exit 0; `python manage.py
+makemigrations --check --dry-run` — No changes detected, exit 0; `git
+diff --check` — clean.
+
+**Evidence report of record.** `docs/SEMANTIC_V2_A1_FU1_REVIEW_EVIDENCE.md`
+(committed; concise; no sensitive data): the F1 correction record, the F2
+audit with exact digests and exact LF / CRLF results, the F3 all-45-node
+reconciliation table, and the F4 preservation record. Prior-phase
+evidence preserved: the 2026-11-19 design-phase `tmp_fu1_full_junit.xml`
+was copied to `tmp_contract_fu1_design_full_junit_preserved.xml` before
+the post-FU1 full run reused the filename.
+
+**Invariance (this phase).** No provider / model call, no new live
+ResearchRun, no DB write outside the isolated test database; no digest-
+pinned file changed (the A1 re-pins stand as recorded); no V2 review
+candidate admission, no `AiAssistedReviewCandidate` schema change, no
+V2_PRIMARY policy, no Option B workers, no qualification or pricing-
+authority change; historical schema-1 snapshots are never re-encoded;
+no structured capacity / interface / generation fact extraction
+(SV2-A2). No restore / reset / checkout / stash / clean / amend / rebase
+/ force-push used; the byte-exact comparison trees are untracked working
+artifacts built from committed blobs. Unrelated pre-existing worktree
+artifacts + untracked ledgers preserved.
+
+**Next.** ChatGPT independent review of the FU1 diff + the evidence
+report. This phase is NOT approved; do not merge or deploy until the
+review completes. SV2-A2 and all later SV2 phases remain FUTURE gated
+work.
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-A1 — RAW description evidence
-— IMPLEMENTED / PENDING CHATGPT IMPLEMENTATION REVIEW (feature branch
-`feature/vendor-refresh-web` over the FINAL-GATE design endpoint
-`66c6ab1a8238f3f164f5b93a97e8749828feb7db`; NOT merged, NOT
+— IMPLEMENTED / INDEPENDENT REVIEW VERDICT CHANGES REQUIRED (F1-F4);
+FU1 CORRECTIVE APPLIED — SEE THE SEMANTIC-V2-A1-FU1 SECTION ABOVE
+(feature branch `feature/vendor-refresh-web` over the FINAL-GATE design
+endpoint `66c6ab1a8238f3f164f5b93a97e8749828feb7db`; NOT merged, NOT
 deployed)**
 
 Bounded implementation phase per the ChatGPT approval of record (commit

@@ -28,6 +28,7 @@ import pytest
 from product_intelligence.domain import ResearchRequest
 from product_intelligence.research import (
     CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+    MAX_DESCRIPTION_TEXT_LENGTH,
     PRICE_RESULT_SCHEMA_VERSION,
     PRICE_RESULT_SCHEMA_VERSION_2,
     ExtractionMethod,
@@ -380,6 +381,53 @@ class TestSchema2DecodeStrictness:
             decode_price_aggregation_result(
                 payload, schema_version=PRICE_RESULT_SCHEMA_VERSION_2
             )
+
+
+# ---------------------------------------------------------------------------
+# 5b. SEMANTIC-V2-A1-FU1 — the bounded RAW description in the persisted
+#     schema-2 contract
+# ---------------------------------------------------------------------------
+
+
+class TestBoundedDescriptionText:
+    """The persisted schema-2 contract carries the BOUNDED observation
+    description (`listings.MAX_DESCRIPTION_TEXT_LENGTH`, checked on the
+    normalized form): a legal payload of exactly the bound round-trips
+    verbatim, and a payload whose normalized description is one character
+    over fails closed — it is never decoded into an observation that would
+    silently drop the persisted material.
+    """
+
+    def test_a_description_of_exactly_the_bound_round_trips_verbatim(self) -> None:
+        published = "k" * (MAX_DESCRIPTION_TEXT_LENGTH - 7) + " close."
+        assert len(published) == MAX_DESCRIPTION_TEXT_LENGTH
+        result = _result(published)
+        payload = encode_price_aggregation_result_v2(result)
+
+        decoded = decode_price_aggregation_result(
+            json.loads(_canonical_json(payload)),
+            schema_version=PRICE_RESULT_SCHEMA_VERSION_2,
+        )
+
+        assert decoded == result
+        assert (
+            decoded.assessments[0].normalized_listing.observation.description_text
+            == published
+        )
+
+    def test_an_oversized_description_in_a_v2_payload_fails_closed(self) -> None:
+        payload = self._v2_payload("m" * MAX_DESCRIPTION_TEXT_LENGTH)
+        observation = payload["assessments"][0]["normalized_listing"]["observation"]
+        observation["description_text"] = "n" * (MAX_DESCRIPTION_TEXT_LENGTH + 1)
+        with pytest.raises(PriceResultCodecError, match="bounded RAW description limit"):
+            decode_price_aggregation_result(
+                payload, schema_version=PRICE_RESULT_SCHEMA_VERSION_2
+            )
+
+    def _v2_payload(self, description: str | None = None) -> dict:
+        return json.loads(
+            _canonical_json(encode_price_aggregation_result_v2(_result(description)))
+        )
 
 
 # ---------------------------------------------------------------------------

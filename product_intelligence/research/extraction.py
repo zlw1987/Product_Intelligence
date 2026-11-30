@@ -33,6 +33,12 @@ and the META mechanism is unchanged: no recorded fixture publishes a meta
 description key, and an unsupported or missing description is explicit
 absence, never guessed from rendered prose, a search snippet, or the opaque
 `raw_reference` (AD-040 stands: no business rule parses it).
+`SEMANTIC-V2-A1-FU1` bounds the accepted text: an extracted description
+whose normalized form exceeds `listings.MAX_DESCRIPTION_TEXT_LENGTH`
+characters is unsupported and stays explicitly absent (never truncated —
+the page's material survives in the opaque `raw_reference`), which is what
+keeps the model-facing V2 description channel within the supported V2
+input budget.
 
 After one of those mechanisms has produced an observation, a deliberately
 narrow identity-only enrichment may fill a *missing* manufacturer part number
@@ -677,6 +683,13 @@ def _observation_from_product(
         # The META mechanism publishes no description key in any recorded
         # fixture, so a meta-only page carries no description text —
         # unsupported or missing stays explicitly absent, never guessed.
+        # SEMANTIC-V2-A1-FU1: the ListingObservation contract bounds the
+        # accepted text (MAX_DESCRIPTION_TEXT_LENGTH, checked after the
+        # strip-or-None normalization) — an oversized publication stays
+        # explicitly absent there, never truncated; this module stays the
+        # pure extractor and the bound lives on the observation contract,
+        # so directly constructed and codec-decoded observations are
+        # bounded the same way.
         description_text=_text(product.get("description")),
     )
 

@@ -15,6 +15,7 @@ proves real pages have it.
 from __future__ import annotations
 
 import json
+from dataclasses import fields
 
 import pytest
 
@@ -23,7 +24,10 @@ from product_intelligence.research.extraction import (
     MAX_JSON_LD_DEPTH,
     extract_listing_observations,
 )
-from product_intelligence.research.listings import ExtractionMethod
+from product_intelligence.research.listings import (
+    ExtractionMethod,
+    MAX_DESCRIPTION_TEXT_LENGTH,
+)
 
 URL = "https://example.com/product/1"
 
@@ -1093,3 +1097,95 @@ class TestDescriptionTextExtraction:
         assert observations[0].description_text == "good description"
         # The reference still preserves the node opaquely ...
         assert '"description": "good description"' in (observations[0].raw_reference or "")
+
+
+class TestBoundedDescriptionTextExtraction:
+    """SEMANTIC-V2-A1-FU1: the size bound of the bounded rule, at the page
+    level.
+
+    A page may publish a `Product.description` longer than
+    `listings.MAX_DESCRIPTION_TEXT_LENGTH` characters. The extraction
+    result is the contract's fail-safe: the description channel stays
+    explicitly absent (never truncated, never presented as complete),
+    every other field of the observation is extracted normally, and the
+    page's full material survives in the opaque `raw_reference`.
+    """
+
+    def test_a_page_published_description_of_exactly_the_bound_is_carried_verbatim(self) -> None:
+        published = "g" * (MAX_DESCRIPTION_TEXT_LENGTH - 5) + " end."
+        assert len(published) == MAX_DESCRIPTION_TEXT_LENGTH
+        document = _page(
+            _json_ld(
+                {
+                    "@type": "Product",
+                    "name": "A drive",
+                    "description": published,
+                }
+            )
+        )
+
+        observation = _extract(document)[0]
+
+        assert observation.description_text == published
+
+    def test_an_oversized_page_published_description_stays_explicitly_absent(self) -> None:
+        """Negative boundary at the page: one character over the bound —
+        the observation is still produced with every other field, the
+        description channel is absent, and NO truncated prefix is carried.
+        """
+        published = "h" * (MAX_DESCRIPTION_TEXT_LENGTH + 1)
+        document = _page(
+            _json_ld(
+                {
+                    "@type": "Product",
+                    "name": "A drive",
+                    "mpn": "MZ-OVER-1",
+                    "offers": [{"@type": "Offer", "price": "123.45", "priceCurrency": "USD"}],
+                    "description": published,
+                }
+            )
+        )
+
+        observations = _extract(document)
+
+        assert len(observations) == 1
+        observation = observations[0]
+        assert observation.description_text is None
+        # Every other field of the observation is extracted normally ...
+        assert observation.product_title == "A drive"
+        assert observation.manufacturer_part_number_text == "MZ-OVER-1"
+        assert observation.price_text == "123.45"
+        assert observation.currency_text == "USD"
+        # ... and no prefix of the oversized text is stored as its
+        # substitute in any named channel (never presented as complete;
+        # only the opaque reference preserves the material — pinned by
+        # the next node).
+        assert not any(
+            isinstance(getattr(observation, field.name), str)
+            and published[:1000] in getattr(observation, field.name)
+            and field.name != "raw_reference"
+            for field in fields(observation)
+        )
+
+    def test_an_oversized_description_material_still_survives_in_the_opaque_reference(self) -> None:
+        """Fail-safe evidence preservation: the rejected oversized
+        publication is not discarded — it survives in the opaque
+        `raw_reference` (which no business rule may parse and which is
+        never model-facing), so a reviewer can still see what the page
+        published.
+        """
+        published = "i" * (MAX_DESCRIPTION_TEXT_LENGTH + 42)
+        document = _page(
+            _json_ld(
+                {
+                    "@type": "Product",
+                    "name": "T",
+                    "description": published,
+                }
+            )
+        )
+
+        observation = _extract(document)[0]
+
+        assert observation.description_text is None
+        assert published in (observation.raw_reference or "")

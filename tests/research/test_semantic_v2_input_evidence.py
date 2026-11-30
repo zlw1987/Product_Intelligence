@@ -61,6 +61,7 @@ from product_intelligence.research import (
     ExtractionMethod,
     IdentityStateV2,
     ListingObservation,
+    MAX_DESCRIPTION_TEXT_LENGTH,
     PackagingEvidenceStateV2,
     ProductEvidenceDimension,
     ProductEvidenceFactV2,
@@ -560,6 +561,42 @@ class TestRawDescriptionChannel:
             replay.case.candidate_product.raw_specification_text
             == A1_DESCRIPTION
         )
+
+
+class TestBoundedRawDescriptionChannel:
+    """SEMANTIC-V2-A1-FU1: the model-facing RAW description channel is
+    bounded.
+
+    The observation contract bounds the accepted description text to
+    `MAX_DESCRIPTION_TEXT_LENGTH` characters (an accepted value over the
+    bound is unsupported -> explicit absence, never truncated); the V2
+    case mapping and the frozen prompt 2.0 rendering therefore carry at
+    most the bound — for extracted, directly constructed, or
+    codec-decoded observations alike. No partial text is ever presented
+    to the model as the page's description.
+    """
+
+    def test_an_oversized_description_never_reaches_the_model(self) -> None:
+        oversized = "z" * (MAX_DESCRIPTION_TEXT_LENGTH + 1)
+        case = _case(_observation(description=oversized))
+
+        assert case.candidate_product.raw_specification_text is None
+        prompt = build_semantic_prompt_v2(case)
+        assert (
+            "- Specification text: (none carried by the extractor)"
+            in prompt.user_prompt
+        )
+        # No truncated prefix is rendered anywhere in the prompt.
+        assert oversized[:1000] not in prompt.user_prompt
+
+    def test_a_description_of_exactly_the_bound_reaches_the_model_verbatim(self) -> None:
+        published = "y" * (MAX_DESCRIPTION_TEXT_LENGTH - 6) + " bound"
+        assert len(published) == MAX_DESCRIPTION_TEXT_LENGTH
+        case = _case(_observation(description=published))
+
+        assert case.candidate_product.raw_specification_text == published
+        prompt = build_semantic_prompt_v2(case)
+        assert f'- Specification text: "{published}"' in prompt.user_prompt
 
 
 # ===========================================================================

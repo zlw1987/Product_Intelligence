@@ -68,6 +68,41 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 from enum import Enum
+from typing import Final
+
+#: SEMANTIC-V2-A1-FU1 (bounded RAW description limit) — the maximum
+#: length, in characters (``str`` length), of the ACCEPTED
+#: ``description_text`` on ``ListingObservation``. The accepted value is
+#: the page-published text AFTER this contract's surrounding-whitespace
+#: normalization (strip-or-None); the bound is checked on that accepted
+#: form, so a value of exactly ``MAX_DESCRIPTION_TEXT_LENGTH`` characters
+#: is carried verbatim and one character longer is refused.
+#:
+#: Rationale (of record, consistent with the supported V2 input budget):
+#: the Semantic V2 route is pinned on ``amax/qwen3.8-27b`` (primary) and
+#: ``vllm-262k/Qwen3.6-27B-262K`` (fallback, 262,144-token context) with a
+#: pinned 32,768-token output budget and the frozen prompt 2.0's fixed
+#: system section. One V2 call carries at most ONE candidate description
+#: channel; 10,000 characters project to at most 10,000 tokens under the
+#: worst-case one-token-per-character bound — under 4 % of the supported
+#: 262,144-token context — so a page-published description can never push
+#: a supported V2 call past its input budget. The bound sits far above
+#: every recorded real publication (the largest recorded fixture
+#: description is 720 characters), so accepted evidence is never cut by
+#: it.
+#:
+#: Behavior: an accepted description longer than the bound is UNSUPPORTED
+#: content under the bounded rule — the field stays explicitly ``None``
+#: (absent), exactly like a non-scalar publication. It is NEVER
+#: truncated: no prefix of it is stored, and none is presented as the
+#: page's description. The page's full material still survives in the
+#: opaque ``raw_reference`` (which is never model-facing and carries no
+#: bound of its own), and every other field of the observation is
+#: unaffected. The model-facing channel
+#: (``CandidateProductEvidenceV2.raw_specification_text``) therefore holds
+#: at most this many characters, by construction, for extracted, directly
+#: constructed, and decoded observations alike.
+MAX_DESCRIPTION_TEXT_LENGTH: Final[int] = 10_000
 
 
 class ExtractionMethod(Enum):
@@ -128,6 +163,12 @@ class ListingObservation:
     siblings): it is data, not a structured attribute; no token of it is
     parsed into a fact by this contract or any business rule, and a
     missing or unsupported description is explicit `None`, never guessed.
+    SEMANTIC-V2-A1-FU1: the accepted text is also BOUNDED to
+    `MAX_DESCRIPTION_TEXT_LENGTH` characters (checked after the
+    surrounding-whitespace normalization): an accepted description longer
+    than the bound is unsupported and stays explicit `None` — never
+    truncated, never presented as the page's complete description, with
+    the page's material preserved in the opaque `raw_reference`.
     The published node still survives in `raw_reference` — carrying the
     description as a named field does not make the opaque reference
     redundant, and it does not authorize parsing it.
@@ -204,6 +245,24 @@ class ListingObservation:
                 f"{type(self.raw_reference).__name__}; preserved material is an "
                 "opaque reference, not a structure for business logic to read"
             )
+
+        # SEMANTIC-V2-A1-FU1: the bounded RAW description limit (see
+        # MAX_DESCRIPTION_TEXT_LENGTH). The loop above applied the
+        # surrounding-whitespace normalization; an accepted description
+        # longer than the bound is UNSUPPORTED content under the bounded
+        # rule and stays explicitly absent — never truncated, never
+        # presented as the page's complete description. The page's full
+        # material still survives in the opaque raw_reference, and every
+        # other field of the observation is unaffected. This is the single
+        # chokepoint for the bound: extracted, directly constructed, and
+        # codec-decoded observations all pass through it, so the
+        # model-facing V2 channel (raw_specification_text) is bounded by
+        # construction.
+        if (
+            self.description_text is not None
+            and len(self.description_text) > MAX_DESCRIPTION_TEXT_LENGTH
+        ):
+            object.__setattr__(self, "description_text", None)
 
     @property
     def has_price_text(self) -> bool:

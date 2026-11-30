@@ -212,6 +212,7 @@ from product_intelligence.research.identity import (
 from product_intelligence.research.listings import (
     ExtractionMethod,
     ListingObservation,
+    MAX_DESCRIPTION_TEXT_LENGTH,
 )
 from product_intelligence.research.matching import (
     EvidenceSource,
@@ -608,6 +609,7 @@ __all__ = [
     "LEAD_MARKET_EVIDENCE_SUMMARY_TEMPLATE",
     "LEGACY_MACHINE_VERIFIED_LINE_TEMPLATE",
     "MARKET_EVIDENCE_TIERS",
+    "MAX_DESCRIPTION_TEXT_LENGTH",
     "NEAR_MISS_SUBSTITUTION_WITHOUT_RELATION_AUTHORITY",
     "NearMissShape",
     "PRESERVED_SEPARATORS",

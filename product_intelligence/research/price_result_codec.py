@@ -63,6 +63,7 @@ from product_intelligence.research.aggregation import (
     PriceAggregationResult,
 )
 from product_intelligence.research.listings import (
+    MAX_DESCRIPTION_TEXT_LENGTH,
     ExtractionMethod,
     ListingObservation,
 )
@@ -1048,6 +1049,28 @@ def _dec_listing_observation_v2(
     )
     # V2 requires all 14 keys to be present; nullable means value is
     # null, not absent (no omission, no defaulting).
+    description_text = _dec_optional_str(
+        _dec_required_key(data, "description_text", path),
+        f"{path}.description_text",
+    )
+    # SEMANTIC-V2-A1-FU1: the persisted schema-2 contract carries the
+    # BOUNDED observation description (listings.MAX_DESCRIPTION_TEXT_
+    # LENGTH, checked on the same normalized form the observation
+    # contract keeps — strip-or-None). Publication only ever encodes a
+    # bounded or absent value, so a payload whose normalized
+    # description is longer is not a legal schema-2 observation — fail
+    # closed instead of decoding it into an observation that would
+    # silently drop the persisted material.
+    if description_text is not None:
+        normalized = description_text.strip() or None
+        if normalized is not None and len(normalized) > MAX_DESCRIPTION_TEXT_LENGTH:
+            raise PriceResultCodecError(
+                f"{path}.description_text: the normalized value exceeds "
+                f"the bounded RAW description limit "
+                f"({MAX_DESCRIPTION_TEXT_LENGTH} characters); the schema-2 "
+                "contract carries only bounded observation descriptions, "
+                "and no published payload of record does so"
+            )
     return ListingObservation(
         source_url=_dec_str(_dec_required_key(data, "source_url", path), f"{path}.source_url"),
         extraction_method=_dec_enum(
@@ -1099,10 +1122,7 @@ def _dec_listing_observation_v2(
             _dec_required_key(data, "raw_reference", path),
             f"{path}.raw_reference",
         ),
-        description_text=_dec_optional_str(
-            _dec_required_key(data, "description_text", path),
-            f"{path}.description_text",
-        ),
+        description_text=description_text,
     )
 
 

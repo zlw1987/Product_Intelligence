@@ -12,6 +12,7 @@ from dataclasses import fields
 
 import pytest
 
+from product_intelligence.research import MAX_DESCRIPTION_TEXT_LENGTH
 from product_intelligence.research.listings import ExtractionMethod, ListingObservation
 
 URL = "https://example.com/product/1"
@@ -236,3 +237,99 @@ class TestDescriptionTextSemantics:
         """Converting on the way in is what this contract exists to prevent."""
         with pytest.raises(TypeError):
             _observation(description_text=value)
+
+
+class TestBoundedDescriptionText:
+    """SEMANTIC-V2-A1-FU1: the bounded RAW description limit.
+
+    The accepted description text (after the surrounding-whitespace
+    normalization) is bounded to `MAX_DESCRIPTION_TEXT_LENGTH` characters.
+    An accepted description longer than the bound is UNSUPPORTED content:
+    the field stays explicitly `None` — never truncated, never presented
+    as the page's complete description, with the rest of the observation
+    unaffected. The bound applies to directly constructed observations
+    (this class) as much as to extracted ones.
+    """
+
+    def test_the_documented_bound_is_pinned(self) -> None:
+        """The limit of record is the frozen publication constant: 10,000
+        characters of accepted (normalized) text — bounded against the
+        supported V2 input budget (see the constant's docstring of
+        record)."""
+        assert MAX_DESCRIPTION_TEXT_LENGTH == 10_000
+
+    def test_a_description_of_exactly_the_bound_is_carried_verbatim(self) -> None:
+        """Positive boundary: the accepted text of exactly
+        MAX_DESCRIPTION_TEXT_LENGTH characters (interior whitespace
+        included) is preserved exactly — the bound cuts nothing real.
+        """
+        published = "a" * (MAX_DESCRIPTION_TEXT_LENGTH - 7) + "  tail."
+        assert len(published) == MAX_DESCRIPTION_TEXT_LENGTH
+
+        observation = _observation(description_text=published)
+
+        assert observation.description_text == published
+        assert len(observation.description_text) == MAX_DESCRIPTION_TEXT_LENGTH
+
+    def test_a_description_one_over_the_bound_stays_explicitly_absent(self) -> None:
+        """Negative boundary: one character over the bound is unsupported
+        content — explicit absence, the same representation as "the page
+        said nothing here".
+        """
+        published = "b" * (MAX_DESCRIPTION_TEXT_LENGTH + 1)
+
+        observation = _observation(description_text=published)
+
+        assert observation.description_text is None
+
+    def test_the_bound_applies_after_the_surrounding_whitespace_normalization(self) -> None:
+        """The bound is checked on the ACCEPTED (stripped) form: padding
+        that strip-or-None removes does not count against the limit, and
+        the accepted text is preserved exactly.
+        """
+        exactly = "c" * MAX_DESCRIPTION_TEXT_LENGTH
+        padded_ok = f"  {exactly}  "  # raw 10,004; accepted 10,000
+        padded_over = "  " + "d" * (MAX_DESCRIPTION_TEXT_LENGTH + 1) + "  "  # accepted 10,001
+
+        assert _observation(description_text=padded_ok).description_text == exactly
+        assert _observation(description_text=padded_over).description_text is None
+
+    def test_an_oversized_description_is_never_truncated_or_partial(self) -> None:
+        """Fail-safe: no prefix of the oversized text is stored anywhere on
+        the observation — it is absent, not "complete up to N characters".
+        """
+        oversized = "e" * (MAX_DESCRIPTION_TEXT_LENGTH + 100)
+
+        observation = _observation(
+            description_text=oversized,
+            raw_reference='{"@type": "Product", "description": "e"}',
+        )
+
+        assert observation.description_text is None
+        for field in fields(observation):
+            value = getattr(observation, field.name)
+            if isinstance(value, str):
+                assert oversized[:MAX_DESCRIPTION_TEXT_LENGTH] not in value
+
+    def test_an_oversized_description_leaves_every_other_field_untouched(self) -> None:
+        """Fail-safe: the unsupported description drops only the
+        description channel; the rest of the observation (the evidence
+        3B / 3C / 4A depend on) is preserved exactly.
+        """
+        observation = _observation(
+            product_title="A Thing",
+            manufacturer_part_number_text="ABC-123",
+            price_text="199.00",
+            currency_text="USD",
+            seller_text="Reseller Ltd",
+            raw_reference='{"@type": "Product"}',
+            description_text="f" * (MAX_DESCRIPTION_TEXT_LENGTH + 1),
+        )
+
+        assert observation.product_title == "A Thing"
+        assert observation.manufacturer_part_number_text == "ABC-123"
+        assert observation.price_text == "199.00"
+        assert observation.currency_text == "USD"
+        assert observation.seller_text == "Reseller Ltd"
+        assert observation.raw_reference == '{"@type": "Product"}'
+        assert observation.description_text is None
