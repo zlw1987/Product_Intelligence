@@ -279,6 +279,23 @@ class Test4DBNotInWebReport(TestCase):
         Uses a REAL valid PriceAggregationResult encoded through the real
         price codec (not a fabricated payload). The report enters its normal
         successful rendering path.
+
+        Authorization fixture (PRODUCT-INTEL.4D-B-REPORT-SECURITY-REGRESSION-
+        FU1, Case A): the frozen 4D-C-SEC gate (vendor_price_access_allowed)
+        classifies this request from the Django setting
+        PI_VENDOR_PRICE_ALLOWED_CIDRS and REMOTE_ADDR only. The original
+        fixture relied on the fail-closed default but neither isolated that
+        setting nor pinned REMOTE_ADDR: the Django test client defaults
+        REMOTE_ADDR to 127.0.0.1, and a permissive user-level ambient
+        PI_VENDOR_PRICE_ALLOWED_CIDRS on this development workstation
+        authorized that address, so the view correctly took the ALLOWED
+        branch (authorized replay rendering the persisted
+        ResearchSupplementSnapshot as vendor rows). The fixture now
+        explicitly establishes DENIED through isolated gate settings (the
+        real gate, unmocked) and a deterministic REMOTE_ADDR outside the
+        authorized network (192.0.2.1, TEST-NET-1, RFC 5737 — never
+        assigned), making the test independent of any ambient permissive
+        CIDR configuration.
         """
         from django.test import Client
 
@@ -353,14 +370,33 @@ class Test4DBNotInWebReport(TestCase):
         )
 
         client = Client()
+        # Isolated DENIED authorization state for the real 4D-C-SEC gate:
+        # the gate reads PI_VENDOR_PRICE_ALLOWED_CIDRS from this settings
+        # object (patched, so no ambient value can influence the decision)
+        # and REMOTE_ADDR is pinned below to an address OUTSIDE the
+        # authorized 10.0.0.0/8 network. The gate function itself is the
+        # real, unmocked vendor_price_access_allowed.
+        denied_gate_settings = type(
+            "Settings", (), {"PI_VENDOR_PRICE_ALLOWED_CIDRS": "10.0.0.0/8"}
+        )()
         with patch(
+            "product_intelligence.web.commercial_access._django_settings",
+            denied_gate_settings,
+        ), patch(
             "product_intelligence.providers.internal_vendor."
             "_get_vendor_opener"
         ) as mock_opener_getter:
-            response = client.get(f"/research/{run.id}")
+            response = client.get(
+                f"/research/{run.id}", REMOTE_ADDR="192.0.2.1"
+            )
 
             mock_opener_getter.assert_not_called()
             assert response.status_code == 200
+            # The DENIED classification is established by the real gate
+            # over the isolated settings + deterministic REMOTE_ADDR.
+            assert (
+                response.context["vendor_commercial_access_allowed"] is False
+            )
 
             content = response.content.decode("utf-8")
             # Positive assertion: normal report rendered with expected MPN
