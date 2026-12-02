@@ -6,6 +6,267 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-B1 — Pure V2 advisory classification and
+review-admission engine (bounded implementation B1-1..B1-3) — IMPLEMENTED /
+PENDING CHATGPT INDEPENDENT IMPLEMENTATION REVIEW (feature branch
+`feature/vendor-refresh-web` over the A2 preflight endpoint
+`9cee914a0f412b33d9f9aac8ab3763a9671843ed`; NOT merged, NOT deployed)**
+
+Bounded implementation phase per the SEMANTIC-V2-B1 task of record
+(SV2-A1 / FU1 and 4D-B-REPORT-SECURITY-REGRESSION-FU1 APPROVED / SCOPED
+FROZEN; SV2-A2 preflight STOP APPROVED; SV2-A2 implementation DEFERRED —
+EVIDENCE GAP; SV2-B1 APPROVED FOR BOUNDED IMPLEMENTATION ONLY). Baseline
+collection **8,936** re-verified at the endpoint (record
+`tmp_sv2b1_col_base_nodes.txt`).
+
+**Explicit dependency amendment (of record; also carried into the PLAN
+decision log AD-099 and the product-contract dependency clauses §4.1 +
+§7 hard dependencies).** SV2-A2 is **no longer a blocking dependency for
+SV2-B1**. The accepted A1 RAW description evidence (`raw_specification_text`,
+persisted under snapshot schema 2) satisfies the (g1) source-availability
+input of the existing §4.1 g1/g2 admission design: a strong description-only
+U4 case is admissible **without** any SV2-A2 structured product-dimension
+fact. NO structured facts were invented to compensate for unavailable
+SV2-A2 data; this record does **NOT** claim SV2-A2 is implemented or that
+its acceptance criteria are satisfied. Full G-HR qualification remains
+separately gated on the complete SV2-A record (including the A2 D1/D2/D3
+dependencies); the amendment authorizes B1 implementation and offline
+testing only. The (g1) structured-fact option remains available to whatever
+phase delivers it; the engine consumes the recorded case's persisted
+channels, never live evidence.
+
+**B1-1 / B1-2 — pure advisory classification + admission engine (contract
+`v2-review-admission/1`).** NEW pure research module
+`product_intelligence/research/semantic_v2_review_admission.py` (+ the 7
+additive package exports in `research/__init__.py` — the only production
+touches): `derive_v2_advisory_classification(assessment,
+ledger_record, variant_attestation, *, run_id, assessment_index)` +
+`is_v2_review_admissible(...)`; frozen vocabularies
+`V2AdvisoryClass` (SAME_PRODUCT / VARIANT_SUSPECTED / VERIFIED — VERIFIED
+is vocabulary-only in this phase: before SV2-C the attestation input is
+explicitly `None`, any non-None attestation fails closed, no attestation
+may be fabricated) and `V2AdmissionReason` (the 8 bounded reasons of §4.1 —
+`LEDGER_PENDING` is vocabulary-only in this phase: Option B is not
+approved); the immutable `V2AdvisoryClassification` result (constructor
+fails closed on contract-impossible shapes); `V2ReviewAdmissionError`
+(bounded caller / tamper defect — distinct from in-vocabulary refusal
+OUTCOMES). The derivation consumes the decoded V2-PERF record + the
+bound assessment and: validates the five-axis PERF contract binding;
+re-derives the S2-A state via the frozen `derive_identity_state_v2` and
+requires full agreement with the recorded case context (state / substate /
+primary signal / all signals / normalized keys); validates the applicable
+target (recorded target MPN = the assessment's requested part number),
+source (universal binding + recorded case URL = the observation URL),
+assessment (recorded MPN field / SKU / evidence source / raw title = the
+observation's published fields), and the optional explicit run binding
+(run_id / assessment_index, supplied by the site's owning load path);
+trusts no caller- or model-supplied advisory class (the class is derived
+from the recorded decision + recorded conflict classes + re-derived
+substate + the grounded bar). Decision table: no row or a NOT_EVALUATED
+row (the persisted record of "no semantic call happened") ⇒
+`NO_LEDGER_RECORD` (never V2-executed — distinct from "executed, not
+admitted"); RUNTIME_FAILURE ⇒ `RECORDED_RUNTIME_FAILURE` (recorded
+decision stays explicit None — never reinterpreted as NO_MATCH);
+NO_MATCH ⇒ `RECORDED_NO_MATCH`; UNCERTAIN ⇒ `RECORDED_UNCERTAIN` (carrying
+an ALWAYS_HARD class is unconstructible — re-refused `HARD_CONFLICT_POLICY`
+over the persisted record as tamper defense, §4.4); MATCH + ≥1 REVIEWABLE
+class (no ALWAYS_HARD) ⇒ `V2_ADVISORY_VARIANT_SUSPECTED` (discovered from
+the persisted evaluation itself — no pre-existing attested-variant record
+required; never SAME_PRODUCT on MPN similarity; the grounded bar does not
+apply to variants); MATCH + no ALWAYS_HARD / no REVIEWABLE class
+(CONDITION is PRICE_DIMENSION_ONLY — never identity) ⇒
+`V2_ADVISORY_SAME_PRODUCT`, except U4_NO_MPN provenance which additionally
+requires (g1) grounded published evidence in the recorded case — non-empty
+`raw_specification_text` (the A1 channel; SOURCE AVAILABILITY, not
+verified semantic entailment, R6) OR a `PUBLISHED_STRUCTURED_FIELD`
+product-dimension fact beyond brand (brand alone never satisfies g1) OR a
+`REVIEWED_PRODUCT_CONTEXT` candidate-side fact — else
+`GROUNDED_EVIDENCE_BAR_NOT_MET` (title-only stays below the bar), then
+(g2) explainable recorded agreement — `matched_attributes` non-empty and
+EVERY recorded matched attribute grounded in a persisted channel under the
+bounded dimension-to-channel map (the nine product dimensions by their
+non-null case fact / non-empty `raw_specification_text` / a present
+REVIEWED_PRODUCT_CONTEXT; BRAND / REVISION_OR_SUFFIX additionally by
+non-empty `raw_title_text`; CONDITION by the recorded condition fact;
+PACKAGING_QUANTITY / BUNDLE by the persisted sales-unit channel state) —
+else `AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE`. Model
+`matched_attributes` are explanations for human inspection — never
+manufacturer facts, never automatic authority: the derivation checks
+traceability, never semantics. U1 / U2 / U3 / U5 carry no grounded bar
+(the identifier evidence is in the frozen derivation). U5 eligibility is
+the frozen S2-A NM-1 / NM-2 mapping ONLY: out-of-shape C1 conflicts
+re-derive to DETERMINISTIC_CONFLICT, can never agree with a U5 record,
+and are refused at binding validation (no expansion; SV2-G remains a
+separate contract change).
+
+**B1-3 — persisted-evidence integration proof (tests only; NO production
+wiring).** NEW `tests/execution/test_semantic_v2_b1_persisted_evidence.py`
+proves the complete offline path over ACTUAL persisted ledger rows in the
+isolated test database: persisted PriceIntelligenceSnapshot → bound
+assessment (decoded through the version dispatcher at the recorded
+schema version — schema 1 AND schema 2) → persisted V2-PERF row (the
+trusted append-only `persist_semantic_decision` service path, via the live
+`evaluate/build/persist` V2 chain with FAKE model responses only — zero
+live model / provider / network calls) → verified load
+(`load_semantic_decision` — digest verification + strict codec dispatch)
+→ advisory classification → admission or bounded refusal. Recorded honesty
+pins: (a) a digest establishes PAYLOAD CONSISTENCY, not authorization
+authenticity — an out-of-band payload rewrite is caught by the whole-
+artifact digest anchor on the next load (`SemanticDecisionPayloadTampered`
+Error), and even a RE-ANCHORED rewrite of a NO_MATCH + CAPACITY record
+into a MATCH is refused by the strict codec (the frozen response coherence
+re-runs at construction — the impossible record is never manufactured and
+no frozen constructor was weakened); (b) the classification itself is a
+pure derivation over typed inputs and is NOT proof that a supplied object
+genuinely came from the database (the same typed record classifies
+identically in memory — the trust gate is the load boundary); (c) the row
+is addressed per (run, assessment_index) — a same-request / same-candidate
+second run carries no row, and the explicit run binding fails closed on
+mismatch; (d) B1 creates NO review candidate row, promotes NO price
+authority (the 4A bucket is the deterministic exact price only; the
+admitted U4's price and description never enter a bucket), and leaves the
+snapshot bytes untouched; (e) no execution / runs / web / semantic module
+imports the new module (source-level firewall — the classifier is wired
+into no active production path). NEW `tests/research/
+test_semantic_v2_review_admission.py` pins the full pure decision table +
+the firewall (module purity, no pricing surface, no fuzzy surface, no
+production wiring, V1 surface untouched) + the ALL-TEN ALWAYS_HARD
+constructor sweep + the codec tamper refusal + the binding-failure shapes
++ the result-construction invariants.
+
+**Test mapping (the 20 mandatory acceptance items, exact nodes):** 1 U1
+— `TestSameProductAdmission::test_recorded_match_admits_same_product[u1-
+title-mpn]` + persisted `test_u1_title_mpn_match_admitted`; 2 U2 —
+`[u2-sku]` + persisted `test_u2_sku_match_admitted` (+ the
+SKU_EQUALS_TARGET signal shape); 3 U3 — `[u3-partial]` + persisted
+`test_u3_partial_boundary_match_admitted`; 4 U4 description-only —
+`TestU4GroundedBar::test_description_only_match_admitted_on_the_a1_raw_
+channel` + persisted `test_u4_description_only_match_admitted_via_a1_
+evidence`; 5 U4 insufficient — `test_title_only_stays_below_the_bar` +
+`test_brand_alone_never_satisfies_g1` + persisted
+test_u4_insufficient_evidence_refused; 6 U4 ungrounded agreement —
+`test_empty_matched_attributes_fail_g2` +
+`test_ungrounded_product_agreement_fails_g2[6 dimensions]` +
+`test_g2_condition_requires_the_recorded_condition_channel` + persisted
+test_u4_recorded_agreement_without_applicable_evidence_channel; 7 U5 —
+`[u5-nm1]` / `[u5-nm2]` + `test_u5_eligibility_is_the_frozen_derivation_
+only` (C1 refusal) + persisted `test_u5_near_miss_match_admitted_under_
+frozen_eligibility` (out-of-shape C1 gets NO row — distinct
+NO_LEDGER_RECORD); 8 REVIEWABLE ⇒ SUSPECTED never SAME_PRODUCT —
+`TestSuspectedVariant` (3 classes × 6 provenances sweep) + persisted
+test_reviewable_conflict_suspected_never_same_product; 9 ALWAYS_HARD —
+`TestHardConflictSafety` (constructor sweep over all ten members +
+record-constructor refusal + codec refusal of the re-anchored tamper) +
+persisted `test_recorded_hard_conflict_no_match_admits_nothing` +
+`test_a_reanchored_hard_conflict_tamper_is_codec_refused`; 10 NO_MATCH —
+`test_recorded_no_match_refused` (pure + persisted); 11 UNCERTAIN —
+`test_recorded_uncertain_refused` (pure + persisted); 12 RUNTIME_FAILURE —
+`test_recorded_runtime_failure_refused_never_no_match` (pure + persisted;
+recorded decision stays explicit None); 13 absent ledger —
+`test_absent_ledger_refused` (pure) + persisted `test_absent_ledger_
+refused` / `test_a_v2_eligible_candidate_without_a_row_is_never_executed`
+/ NOT_EVALUATED-row twin; 14 wrong binding — `TestBindingFailures` (wrong
+target / source / assessment / state disagreement / verified-assessment /
+wrong run / malformed run / wrong index; predicate raises, never returns
+False) + persisted `TestBindingOverPersistedRows` (per-run load keying +
+explicit run / index binding); 15 wrong contract / malformed payload —
+`test_wrong_record_contract_v2_output_schema_1_refused` +
+`test_wrong_record_contract_non_perf_types_refused` +
+`TestMalformedPayload` (5 mutation shapes all codec-refused); 16 tampered
+digest — persisted `test_tampered_persisted_ledger_digest_fails_closed`
+(+ the re-anchored codec refusal); 17 same source/target wrong evidence —
+persisted `test_same_source_and_target_wrong_persisted_assessment_
+evidence`; 18 schema-1 / schema-2 read compatibility — persisted
+`TestSchemaCompatibility` (both decode at the recorded version through
+the dispatcher; historical schema-1 zero-live replay intact); 19 V1
+eligibility unmodified — `TestV1EligibilityUnchanged` (the frozen FU3B
+triple over all seven shapes) + `test_the_frozen_v1_surface_is_untouched_
+by_b1` + the unchanged frozen V1 suites passing byte-identical; 20 no
+candidate-to-price authority promotion — persisted
+`TestNoAuthorityPromotion` (4A bucket = the deterministic price only; no
+candidate row; snapshot bytes untouched; no pricing field on the result)
++ the module firewall (no pricing surface import; no production wiring).
+
+**Test-node delta (exact):** collection **8,936 → 9,090 (+154; 0
+removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected)** — 146 new B1
+nodes (`tests/research/test_semantic_v2_review_admission.py` 122 +
+`tests/execution/test_semantic_v2_b1_persisted_evidence.py` 24) + 8
+auto-expanded members of the EXISTING parameterized boundary scans (domain
+caller-token, providers wiring, research identity ×4, runs persistence-
+free, web inner-layers — each now scans the new research file; all pass;
+no scan was widened or allowlisted). Node-level records:
+`tmp_sv2b1_col_base_nodes.txt` / `tmp_sv2b1_col_final_nodes.txt` /
+`tmp_sv2b1_added_nodes.txt` / `tmp_sv2b1_removed_nodes.txt` (empty).
+
+**Validation (exact).** Focused B1: pure suite **122 passed**, persisted
+suite **24 passed** (zero live model / provider / network calls — fake
+transports only; the isolated test database only). Targeted batches:
+semantic ledger + codec + replay + persistence (10 suites) **447 passed +
+1 failed** — the 1 = `test_semantic_decision_v2_fu4.py::TestA1Registration
+State::test_the_amended_codec_is_content_pinned_at_the_r1_endpoint`, a
+PRE-EXISTING member of the 24-node CRLF raw-byte digest-pin class at this
+endpoint (the pinned file is byte-identical to HEAD: worktree-CRLF digest
+`99cf5965…` vs committed-LF `106fea7b…` = the pinned value — node-for-node
+in the A2 endpoint's 33-node failure record of
+`tmp_sv2a2_full_junit.xml`); V1 review + A1 evidence + authority +
+contract + boundaries (8 suites) **361 passed**; domain + web boundaries
++ runs (3 areas) **802 passed + 41 subtests**; V2 runtime + price codec +
+matching (5 suites) **643 passed**. FULL pytest suite ONE RUN over the
+final bytes (junit of record `tmp_sv2b1_full_junit.xml`, console
+`tmp_sv2b1_full_run.txt`): **9,153 junit test cases (9,090 items + 63
+subtests), 9,055 passed + 35 failed + 0 errors + 0 skipped, exit 1,
+1,084.75 s.** The 35 = the **33-node exact failure baseline of endpoint
+`9cee914`** (24 CRLF raw-byte digest-pin nodes + 9 persistent preview-
+fixtures nodes — node-for-node present) **+ 2 new occurrences of the
+documented load-sensitive WinError 50/6 subprocess-launch class**
+(`tests/domain/test_domain_boundaries.py::test_domain_imports_without_
+django_network_or_llm_dependencies` + `tests/evaluation/
+test_evaluation_boundaries.py::test_loading_the_corpus_imports_no_framework
+_or_provider` — each failed at Popen with `OSError [WinError 6]` before
+any project code executed; EACH PASSES IN ISOLATED EXECUTION (re-verified
+this session, 2 passed); per-run membership of this class varies with
+workstation load — the A1 record of the class documents exactly this
+variation; the allowlist is NOT expanded). Node-level diff vs the 33-node
+baseline: **0 recovered, 2 new (both the documented class); ZERO failures
+among the 154 added B1 nodes; ZERO failures in any file changed by B1**.
+`python manage.py check` — 0 issues (0 silenced); `python manage.py
+makemigrations --check --dry-run` — No changes detected (no model touched);
+post-doc collection re-verified **9,090**.
+
+**Invariants (exact).** No provider / model call (fake transports only);
+no live ResearchRun outside the isolated test database; no external
+network call; no production database write; NO migration (no model
+change); NO new ledger row shape / codec adapter / prompt 2.0 / model-
+output enum / authority rule / digest-pinned file change — **no re-pin
+event** (the frozen pin suites pass exactly as at the endpoint, modulo the
+CRLF class); the frozen 3C predicates, the V1 review / confirm / replay
+surfaces, the four-adapter registry, the price codecs, and the 4A /
+Reviewed / Working-Quote authority paths are UNCHANGED — no live authority
+path changed (the classifier is wired into nothing; V2 stays persist-only
+/ advisory; `V2_PERF_AUTHORITY_QUALIFIED` / `V2_AUTHORITY_QUALIFIED` stay
+False; `CURRENT_REVIEW_POLICY_VERSION` stays V1_FIRST); no V2 review
+candidate creation; no human-confirmation change; no reviewed-price/2 /
+compact-quote/2; no VariantSimilarityTable; no V2_PRIMARY; no Option B; no
+SV2-G; no qualification-flag change; the unresolved R3 price-
+authorization boundary remains a B2 blocker (not addressed by this phase);
+SV2-A2 remains DEFERRED — EVIDENCE GAP (D1/D2/D3); the full SV2-B (B2 and
+later: candidate creation / confirm re-verification / partition / price
+boundaries) and all later SV2 phases remain FUTURE gated work; P1–P8,
+N1–N7, and PAG-V2 are preserved as the eventual end-to-end acceptance
+requirements — B1 does not claim to satisfy those full product gates. No
+destructive Git command used; F-2 deployment security HOLD remains OPEN;
+NOT merged, NOT deployed.
+
+**Next.** ChatGPT independent implementation review of B1-1..B1-3 over the
+commit of record (production diff: ONE new pure research module + the
+additive package exports; test diff: TWO new test files; doc diff: this
+section + PLAN AD-099 + the product-contract §4.1 / §7 dependency clauses).
+On approval: B1 becomes APPROVED / SCOPED FROZEN; SV2-B2 (candidate
+creation + confirm re-verification under `v2-review-admission/1`) remains
+the next bounded slice — still gated, and still blocked on the R3 price-
+authorization boundary for its price-boundary half.
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-A2 — Structured product observation
 evidence: mandatory source preflight — STOP / EVIDENCE GAP (feature
 branch `feature/vendor-refresh-web` over the 4D-B-FU1 endpoint

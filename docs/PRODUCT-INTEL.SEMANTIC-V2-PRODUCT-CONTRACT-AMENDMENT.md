@@ -613,7 +613,29 @@ axes, persisted together on the review candidate (§4.3):
     dimension fact today, so (g1) is **not met until SV2-A is approved
     and live**; `U4_NO_MPN` same-product admission does not fire before
     then (explicit, explainable — the ledger record is preserved either
-    way). `U5_NEAR_MISS_MPN` same-product admission is permitted (a frozen
+    way).
+
+    **SV2-A1 / SV2-B1 dependency amendment (recorded, of record):**
+    SV2-A1 (APPROVED / SCOPED FROZEN) has delivered the page-published
+    description / specification text into the EXISTING
+    `raw_specification_text` channel (RAW observation text, persisted
+    under snapshot schema 2). That single channel satisfies (g1) **on
+    its own** — a strong description-only case is admissible WITHOUT any
+    SV2-A2 structured product-dimension fact. Accordingly **SV2-A2
+    (structured extraction) is no longer a blocking dependency for
+    SV2-B1**: the bounded B1 implementation (the pure advisory
+    classification + admission engine over persisted, verified
+    V2-PERF evidence) derives (g1)/(g2) from the recorded case's
+    persisted channels — `raw_specification_text`, any
+    `PUBLISHED_STRUCTURED_FIELD` fact beyond brand (whenever a future
+    phase supplies one), and a `REVIEWED_PRODUCT_CONTEXT` fact — and
+    does NOT invent structured facts to compensate for unavailable
+    SV2-A2 data. This amendment does NOT claim SV2-A2 is implemented or
+    that its acceptance criteria are satisfied; it only records that the
+    B1 grounded bar's source-availability input is met by the accepted
+    A1 RAW channel. Full G-HR qualification remains separately gated (the
+    amendment authorizes B1 implementation and offline testing only).
+    `U5_NEAR_MISS_MPN` same-product admission is permitted (a frozen
     S2-A design intent: near-miss MATCHes are human-reviewable; the NM-2
     automatic-authority ceiling is preserved — it caps automatic tiers,
     which V2 has none). `U1` / `U2` / `U3` provenance keep the
@@ -3020,7 +3042,23 @@ SV2-D (governance; G-HR / G-CUT / G-AP separation — FU3 F7)
   `U4_NO_MPN` same-product admission guards on the SV2-A-delivered
   published + persisted facts and on the SV2-A versioned snapshot decode
   for the runs-owned assessment load; before SV2-A the bar simply is not
-  met — execution and ledger evidence still happen, C1 / F1). SV2-B
+  met — execution and ledger evidence still happen, C1 / F1).
+  **Narrow dependency decision (recorded, of record — SV2-B1):** the
+  grounded bar's source-availability input (g1) is satisfied by the
+  accepted SV2-A1 RAW description channel (`raw_specification_text`) ON
+  ITS OWN; a strong description-only case is admissible without any
+  SV2-A2 structured product-dimension fact. SV2-A2 (structured
+  extraction) is therefore **NOT a blocking dependency for the bounded
+  SV2-B1 slice** (the pure advisory classification + admission engine
+  over persisted, verified V2-PERF evidence, plus offline testing). The
+  bounded B1 implementation does NOT invent structured facts to
+  compensate for unavailable SV2-A2 data, and does NOT claim SV2-A2 is
+  implemented or its acceptance criteria satisfied. The FULL SV2-B
+  (candidate creation / confirmation / price boundaries — B2 and later)
+  and the full G-HR qualification remain separately gated on the
+  complete SV2-A record (including SV2-A2 for the structured-facts g1
+  option); this decision amends only the B1 blocking-dependency
+  question. SV2-B
   DELIVERS the suspected-variant functionality; **SV2-C LATER adds the
   independently verified tier** (the table + read-side guard, R5):
   before SV2-C ships, the attestation load wrappers supply explicit

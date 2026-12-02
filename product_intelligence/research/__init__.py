@@ -576,6 +576,22 @@ from product_intelligence.research.semantic_authority_fu4 import (
     extract_published_bundle_clause,
     is_known_authority_contract_token_fu4,
 )
+# PRODUCT-INTEL.SEMANTIC-V2-B1 (contract v2-review-admission/1) added the
+# pure V2 advisory classification and review-admission engine:
+# derive_v2_advisory_classification / is_v2_review_admissible over the
+# persisted, verified V2-PERF ledger record + the correctly bound
+# assessment (advisory proposal only — no candidate creation, no
+# confirmation authority, no pricing authority; nothing in production
+# imports it in this phase).
+from product_intelligence.research.semantic_v2_review_admission import (
+    V2_REVIEW_ADMISSION_CONTRACT,
+    V2AdmissionReason,
+    V2AdvisoryClassification,
+    V2AdvisoryClass,
+    V2ReviewAdmissionError,
+    derive_v2_advisory_classification,
+    is_v2_review_admissible,
+)
 
 __all__ = [
     "ALWAYS_HARD_CONFLICT_CLASSES",
@@ -953,4 +969,12 @@ __all__ = [
     "derive_sales_unit_authority_fu4_case",
     "extract_published_bundle_clause",
     "is_known_authority_contract_token_fu4",
+    # PRODUCT-INTEL.SEMANTIC-V2-B1 — contract v2-review-admission/1.
+    "V2_REVIEW_ADMISSION_CONTRACT",
+    "V2AdmissionReason",
+    "V2AdvisoryClassification",
+    "V2AdvisoryClass",
+    "V2ReviewAdmissionError",
+    "derive_v2_advisory_classification",
+    "is_v2_review_admissible",
 ]
