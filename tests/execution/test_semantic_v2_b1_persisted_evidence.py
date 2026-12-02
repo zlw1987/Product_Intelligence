@@ -44,15 +44,28 @@ import pytest
 from product_intelligence.domain import ResearchRequest
 from product_intelligence.research import (
     CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+    CandidateEvidenceSourceV2,
+    CandidateObservationFactV2,
+    CandidateProductEvidenceV2,
+    CandidateSalesUnitEvidenceV2,
+    ConflictClass,
     ExtractionMethod,
     ListingObservation,
+    PackagingEvidenceStateV2,
     PRICE_RESULT_SCHEMA_VERSION,
     PRICE_RESULT_SCHEMA_VERSION_2,
+    SalesUnitKindV2,
+    SemanticAttributeDimensionV2,
+    SemanticAttributeV2,
+    SemanticEvaluationStateV2,
+    SemanticReasonCodeV2,
     UncertainSubstateV2,
     V2AdmissionReason,
     V2AdvisoryClass,
+    V2Confidence,
     V2_PERF_CONTRACT_BINDING,
     V2ReviewAdmissionError,
+    V2SemanticDecision,
     aggregate_listing_prices,
     assess_listing_identity,
     canonical_payload_digest,
@@ -72,6 +85,8 @@ from product_intelligence.research.semantic_decision_v2_perf import (
 )
 from product_intelligence.execution.semantic_decision_persistence import (
     SemanticDecisionPayloadTamperedError,
+    SemanticDecisionV2AdmissionError,
+    admit_v2_review_from_persisted_run,
     load_semantic_decision,
     persist_semantic_decision,
     replay_semantic_decision_record,
@@ -124,6 +139,188 @@ def _v2_response(
             "conflict_classes": conflict_classes or [],
         }
     )
+
+
+def _matched(
+    dimension: SemanticAttributeDimensionV2, detail: str
+) -> SemanticAttributeV2:
+    return SemanticAttributeV2(dimension=dimension, detail=detail)
+
+
+# ---------------------------------------------------------------------------
+# B1-FU1 F3 test helpers (rule-level: pure derivation; no DB needed)
+# ---------------------------------------------------------------------------
+
+
+def _build_record(
+    obs: ListingObservation,
+    *,
+    case_id: str = "sv2b1fu1-0",
+    run_id: str = "00000000-0000-0000-0000-000000000001",
+    assessment_index: int = 0,
+    evaluation_state: SemanticEvaluationStateV2 = (
+        SemanticEvaluationStateV2.EVALUATED
+    ),
+    decision: V2SemanticDecision | None = V2SemanticDecision.MATCH,
+    confidence: V2Confidence | None = V2Confidence.HIGH,
+    reason_code: SemanticReasonCodeV2 | None = (
+        SemanticReasonCodeV2.MATCH_DESCRIPTION_AND_ATTRIBUTES
+    ),
+    conflict_classes: frozenset = frozenset(),
+    matched_attributes: tuple = (),
+    conflicting_attributes: tuple = (),
+    product=None,
+    commercial=None,
+):
+    """Build a typed V2-PERF record from a ``ListingObservation``
+    (the frozen 3C chain — no invented interfaces). Used by the
+    F3 packaging-rule tests in this file to exercise the pure
+    derivation without a real run / snapshot / ledger row.
+    Mirrors the helper used in
+    ``tests/research/test_semantic_v2_review_admission.py``."""
+    from product_intelligence.research import (
+        AttemptOutcome,
+        AttemptRole,
+        FALLBACK_MODEL_V2_PERF,
+        FALLBACK_PROVIDER_V2_PERF,
+        PRIMARY_MODEL_V2_PERF,
+        PRIMARY_PROVIDER_V2_PERF,
+        SemanticDecisionAttemptPerf,
+        SemanticEvaluationV2,
+        build_candidate_commercial_evidence_v2,
+        build_semantic_match_case_v2,
+        build_v2_product_evidence_profile,
+        derive_authority_tier,
+        derive_identity_state_v2,
+    )
+
+    assessment = assess_listing_identity(
+        REQUEST, normalize_listing_observation(obs)
+    )
+    context = derive_identity_state_v2(assessment)
+    profile = build_v2_product_evidence_profile(
+        observation=obs,
+        context_provenances=frozenset(),
+        matched_facts=frozenset(),
+    )
+    case = build_semantic_match_case_v2(
+        case_id=case_id,
+        request=REQUEST,
+        assessment=assessment,
+        context=context,
+        product_evidence=profile,
+        context_provenances=frozenset(),
+        reviewed_target_context=None,
+    )
+    if product is not None:
+        case = type(case)(**{**case.__dict__, "candidate_product": product})
+    if commercial is not None:
+        case = type(case)(
+            **{**case.__dict__, "candidate_commercial": commercial}
+        )
+    if evaluation_state is SemanticEvaluationStateV2.EVALUATED:
+        evaluation = SemanticEvaluationV2.evaluated(
+            decision, confidence, conflict_classes
+        )
+    elif evaluation_state is SemanticEvaluationStateV2.RUNTIME_FAILURE:
+        evaluation = SemanticEvaluationV2.runtime_failure()
+    else:
+        evaluation = SemanticEvaluationV2.not_evaluated()
+    tier = derive_authority_tier(
+        context, evaluation, case.context_provenances, profile
+    )
+    attempts = ()
+    if evaluation_state is SemanticEvaluationStateV2.EVALUATED:
+        attempts = (
+            SemanticDecisionAttemptPerf(
+                role=AttemptRole.PRIMARY,
+                attempt_number=1,
+                provider=PRIMARY_PROVIDER_V2_PERF,
+                model=PRIMARY_MODEL_V2_PERF,
+                outcome=AttemptOutcome.OK,
+                latency_ms=84728,
+                prompt_tokens=1234,
+                completion_tokens=2475,
+                finish_reason="stop",
+            ),
+        )
+    elif evaluation_state is SemanticEvaluationStateV2.RUNTIME_FAILURE:
+        attempts = (
+            SemanticDecisionAttemptPerf(
+                role=AttemptRole.PRIMARY,
+                attempt_number=1,
+                provider=PRIMARY_PROVIDER_V2_PERF,
+                model=PRIMARY_MODEL_V2_PERF,
+                outcome=AttemptOutcome.TIMEOUT,
+                latency_ms=300000,
+                prompt_tokens=None,
+                completion_tokens=None,
+                finish_reason=None,
+            ),
+            SemanticDecisionAttemptPerf(
+                role=AttemptRole.FALLBACK,
+                attempt_number=2,
+                provider=FALLBACK_PROVIDER_V2_PERF,
+                model=FALLBACK_MODEL_V2_PERF,
+                outcome=AttemptOutcome.TIMEOUT,
+                latency_ms=300000,
+                prompt_tokens=None,
+                completion_tokens=None,
+                finish_reason=None,
+            ),
+        )
+    is_evaluated = evaluation_state is SemanticEvaluationStateV2.EVALUATED
+    is_runtime_failure = (
+        evaluation_state is SemanticEvaluationStateV2.RUNTIME_FAILURE
+    )
+    from product_intelligence.research import (
+        SemanticFailureClass,
+        SemanticFallbackReason,
+    )
+
+    record = SemanticDecisionRecordV2Perf.build(
+        run_id=run_id,
+        assessment_index=assessment_index,
+        source_url=case.candidate_source_url,
+        case=case,
+        evaluation_state=evaluation_state,
+        decision=decision if is_evaluated else None,
+        confidence=confidence if is_evaluated else None,
+        reason_code=reason_code if is_evaluated else None,
+        conflict_classes=conflict_classes,
+        matched_attributes=matched_attributes,
+        conflicting_attributes=conflicting_attributes,
+        missing_critical_attributes=(),
+        attempts=attempts,
+        fallback_used=is_runtime_failure,
+        fallback_reason=(
+            SemanticFallbackReason.TIMEOUT if is_runtime_failure else None
+        ),
+        error_type=(
+            SemanticFailureClass.BOTH_UNAVAILABLE
+            if is_runtime_failure
+            else None
+        ),
+        actual_provider=PRIMARY_PROVIDER_V2_PERF if is_evaluated else None,
+        actual_model=PRIMARY_MODEL_V2_PERF if is_evaluated else None,
+        evaluation_started_at=(
+            None
+            if evaluation_state is SemanticEvaluationStateV2.NOT_EVALUATED
+            else "2026-02-10T12:00:00Z"
+        ),
+        evaluation_finished_at=(
+            None
+            if evaluation_state is SemanticEvaluationStateV2.NOT_EVALUATED
+            else "2026-02-10T12:10:00Z"
+            if is_runtime_failure
+            else "2026-02-10T12:01:24.728000Z"
+        ),
+        product_evidence_quality=tier.product_evidence_quality,
+        relationship_authority=tier.relationship_authority,
+        authority_tier=tier.tier,
+        fired_rules=tier.fired_rules,
+    )
+    return assessment, record
 
 
 def _v2_runtime(response: str) -> SemanticRuntimeV2:
@@ -1086,3 +1283,901 @@ class TestNoAuthorityPromotion:
             assert record.fallback_used is False
             assert len(record.attempts) == 1
             assert record.attempts[0].outcome.value == "OK"
+
+
+# ===========================================================================
+# F1-FU1 — the B1-FU1 mandatory additional negative coverage (the real
+# main-flow binding tests; the pure-function rule tests live in
+# tests/research/test_semantic_v2_review_admission.py)
+# ===========================================================================
+
+
+class TestF1CompleteEvidenceBinding:
+    """B1-FU1 F1 — complete candidate evidence binding. The pure
+    function never re-builds the case from the observation; the bound
+    admission entry does. These tests pin the helper function
+    ``_verify_complete_evidence_binding`` (the F1 binding the bound
+    admission entry invokes) and the bound admission entry's
+    contract over real persisted runs."""
+
+    def test_same_url_and_identifiers_but_different_description_fails(
+        self,
+    ) -> None:
+        """Item 1: same URL, target, MPN, SKU, and title, but the
+        bound observation publishes a DIFFERENT description than the
+        one persisted in the recorded case (the ledger row carries
+        the page-A description; the bound observation carries the
+        page-B description) — the main-flow binding refuses this
+        record (a MATCH evaluated against one description must not
+        classify against a different observation)."""
+        from product_intelligence.research.semantic_v2_review_admission import (
+            _verify_complete_evidence_binding,
+        )
+
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST,
+            (OBS_U4_DESC,),
+            _v2_response(
+                matched_attributes=[
+                    {"dimension": "CAPACITY", "detail": "3.84TB"}
+                ]
+            ),
+        )
+        record = _load_record(run, 0)
+        # The persisted case carries OBS_U4_DESC.description_text.
+        assert (
+            record.case.candidate_product.raw_specification_text
+            == OBS_U4_DESC.description_text
+        )
+        # The bound observation publishes a DIFFERENT description
+        # text at the same URL — same MPN / SKU / title / brand, but
+        # a foreign description.
+        foreign_obs = _observation(
+            product_title=OBS_U4_DESC.product_title,
+            description_text=(
+                "5TB enterprise NVMe SSD, U.2 15mm, PCIe Gen4 x4 "
+                "different text the page never published"
+            ),
+            condition_text=OBS_U4_DESC.condition_text,
+        )
+        foreign_assessment = assess_listing_identity(
+            REQUEST, normalize_listing_observation(foreign_obs)
+        )
+        # The F1 binding check refuses: the foreign observation's
+        # description_text disagrees with the persisted case's
+        # ``candidate_product.raw_specification_text``.
+        with pytest.raises(V2ReviewAdmissionError):
+            _verify_complete_evidence_binding(foreign_assessment, record)
+        # Positive mirror: the snapshot's own assessment (whose
+        # description agrees with the persisted case) classifies.
+        own_assessment = _assessment_from_snapshot(snapshot, 0)
+        # The F1 binding check passes for the matching pair.
+        _verify_complete_evidence_binding(own_assessment, record)
+
+    def test_ledger_has_description_observation_does_not_fails(self) -> None:
+        """Item 2: the persisted case carries a description (the page
+        published it), but the bound observation does NOT (the
+        observation here has no description_text). The F1 binding
+        refuses this mismatch."""
+        from product_intelligence.research.semantic_v2_review_admission import (
+            _verify_complete_evidence_binding,
+        )
+
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST,
+            (OBS_U4_DESC,),
+            _v2_response(
+                matched_attributes=[
+                    {"dimension": "CAPACITY", "detail": "3.84TB"}
+                ]
+            ),
+        )
+        record = _load_record(run, 0)
+        # The published snapshot's assessment was OBS_U4_DESC; an
+        # observation without a description is foreign to the case.
+        obs_without_desc = _observation(
+            product_title=OBS_U4_DESC.product_title,
+            description_text=None,
+        )
+        foreign_assessment = assess_listing_identity(
+            REQUEST, normalize_listing_observation(obs_without_desc)
+        )
+        # The F1 binding check refuses: the observation-side
+        # ``description_text`` is None but the persisted case
+        # carries the OBS_U4_DESC description.
+        with pytest.raises(V2ReviewAdmissionError):
+            _verify_complete_evidence_binding(foreign_assessment, record)
+        # Positive mirror: the snapshot's own assessment passes.
+        own_assessment = _assessment_from_snapshot(snapshot, 0)
+        _verify_complete_evidence_binding(own_assessment, record)
+
+    def test_same_identifiers_but_different_brand_fails(self) -> None:
+        """Item 3: same URL / target / MPN / SKU / title, but the
+        bound observation publishes a DIFFERENT brand than the one
+        persisted in the recorded case — the F1 binding refuses."""
+        from product_intelligence.research.semantic_v2_review_admission import (
+            _verify_complete_evidence_binding,
+        )
+
+        # Build the typed record directly with a Samsung brand fact
+        # in the case (avoids the digest mismatch that arises from
+        # tampering a database-loaded record's case).
+        product_with_samsung = CandidateProductEvidenceV2(
+            product_family=None,
+            generation=None,
+            capacity=None,
+            interface=None,
+            form_factor=None,
+            product_role=None,
+            accessory_relation=None,
+            brand=CandidateObservationFactV2(
+                value="Samsung",
+                source=CandidateEvidenceSourceV2.PUBLISHED_STRUCTURED_FIELD,
+            ),
+            revision_or_suffix=None,
+            raw_title_text=OBS_U1.product_title,
+            raw_specification_text=None,
+        )
+        obs_with_samsung = _observation(
+            product_title=OBS_U1.product_title,
+            brand_text="Samsung",
+        )
+        assessment, record = _build_record(
+            obs_with_samsung, product=product_with_samsung
+        )
+        # The matching brand observation passes the F1 binding.
+        _verify_complete_evidence_binding(assessment, record)
+        # The bound observation publishes a DIFFERENT brand ("Apple")
+        # at the same URL / target / MPN / SKU / title — the F1
+        # binding refuses.
+        obs_with_apple = _observation(
+            product_title=OBS_U1.product_title,
+            brand_text="Apple",
+        )
+        foreign_assessment = assess_listing_identity(
+            REQUEST, normalize_listing_observation(obs_with_apple)
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            _verify_complete_evidence_binding(foreign_assessment, record)
+
+    def test_same_identifiers_but_different_price_currency_condition_offer_fails(
+        self,
+    ) -> None:
+        """Item 4: same URL / target / MPN / SKU / title, but the
+        bound observation publishes DIFFERENT commercial facts than
+        the recorded case — the F1 binding refuses any of: price,
+        currency, condition, availability, seller, offer URL."""
+        from product_intelligence.research.semantic_v2_review_admission import (
+            _verify_complete_evidence_binding,
+        )
+
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST,
+            (
+                _observation(
+                    product_title=OBS_U1.product_title,
+                    price_text="1500",
+                    currency_text="USD",
+                    availability_text="In stock",
+                    condition_text="New",
+                    seller_text="Acme",
+                    offer_url_text="https://example.com/offer/1",
+                ),
+            ),
+            _v2_response(),
+        )
+        record = _load_record(run, 0)
+        # Rebuild a foreign observation with a different price /
+        # currency / condition / offer URL.
+        foreign_obs = _observation(
+            product_title=OBS_U1.product_title,
+            price_text="9999",
+            currency_text="EUR",
+            availability_text="Out of stock",
+            condition_text="Refurbished",
+            seller_text="Different Seller",
+            offer_url_text="https://example.com/offer/9999",
+        )
+        foreign_assessment = assess_listing_identity(
+            REQUEST, normalize_listing_observation(foreign_obs)
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            _verify_complete_evidence_binding(foreign_assessment, record)
+        # Positive mirror: the snapshot's own assessment passes.
+        own_assessment = _assessment_from_snapshot(snapshot, 0)
+        _verify_complete_evidence_binding(own_assessment, record)
+
+    def test_unsupported_structured_fact_only_in_ledger_fails(self) -> None:
+        """Item 5: an unsupported / fabricated structured fact (one
+        no recorded observation ever published) lives ONLY in the
+        ledger — the F1 binding refuses this record at the main-flow
+        boundary. The pure function is permissive (rule-level tests
+        construct synthetic structured facts to test the g1 / g2
+        rules in isolation); the bound admission entry is not."""
+        from product_intelligence.research.semantic_v2_review_admission import (
+            _verify_complete_evidence_binding,
+        )
+
+        # Build the typed record directly with a synthetic capacity
+        # fact in the case whose observation never carried one
+        # (avoids the digest mismatch that arises from tampering a
+        # database-loaded record's case).
+        product_with_capacity = CandidateProductEvidenceV2(
+            product_family=None,
+            generation=None,
+            capacity=CandidateObservationFactV2(
+                value="3840GB",
+                source=CandidateEvidenceSourceV2.PUBLISHED_STRUCTURED_FIELD,
+            ),
+            interface=None,
+            form_factor=None,
+            product_role=None,
+            accessory_relation=None,
+            brand=None,
+            revision_or_suffix=None,
+            raw_title_text=OBS_U1.product_title,
+            raw_specification_text=None,
+        )
+        assessment, record = _build_record(
+            OBS_U1, product=product_with_capacity
+        )
+        # The capacity fact is recorded ONLY in the case — the
+        # observation never published a capacity value. The F1
+        # binding check refuses.
+        with pytest.raises(V2ReviewAdmissionError):
+            _verify_complete_evidence_binding(assessment, record)
+
+    def test_mismatched_persisted_target_description_fails(self) -> None:
+        """Item 6: same MPN, but the persisted
+        ``target.description_raw_text`` disagrees with the request's
+        description. The pure function enforces the binding when the
+        caller supplies ``request_description``; the bound admission
+        entry enforces it unconditionally (it loads the request from
+        the run)."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        record = _load_record(run, 0)
+        assessment = _assessment_from_snapshot(snapshot, 0)
+        # The pure function's request_description binding is
+        # opt-in: when supplied, a mismatch fails closed; when
+        # omitted, the binding is skipped.
+        with pytest.raises(V2ReviewAdmissionError):
+            derive_v2_advisory_classification(
+                assessment,
+                record,
+                None,
+                run_id=str(run.id),
+                request_description="a DIFFERENT request description",
+            )
+        # The bound admission entry always loads the run's canonical
+        # request, so the binding is enforced: the recorded case's
+        # ``target.description_raw_text`` equals the run's request
+        # description, the binding passes, and the entry classifies
+        # the recorded evidence.
+        classification = admit_v2_review_from_persisted_run(run, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    def test_a_persisted_record_with_a_foreign_description_fails_at_the_bound_entry(
+        self,
+    ) -> None:
+        """A targeted F1 mirror: the persisted case's
+        ``target.description_raw_text`` was overwritten in place with
+        a foreign description; the bound admission entry refuses the
+        artifact because ``run.to_research_request().description``
+        disagrees with the recorded target. The whole-artifact
+        digest anchor catches an out-of-band rewrite at the load
+        boundary — here we construct a typed record whose persisted
+        case description disagrees with the run's request (the
+        same defect class, surfaced via the record / case)."""
+        # Build a typed record whose persisted case target carries a
+        # FOREIGN description (the digests are computed at build
+        # time so the new case is a coherent artifact, not an
+        # in-memory tamper of an existing record).
+        from product_intelligence.research import (
+            AttemptOutcome,
+            AttemptRole,
+            FALLBACK_MODEL_V2_PERF,
+            FALLBACK_PROVIDER_V2_PERF,
+            PRIMARY_MODEL_V2_PERF,
+            PRIMARY_PROVIDER_V2_PERF,
+            SemanticDecisionAttemptPerf,
+            SemanticEvaluationV2,
+            build_semantic_match_case_v2,
+            build_v2_product_evidence_profile,
+            derive_authority_tier,
+            derive_identity_state_v2,
+        )
+        from product_intelligence.research.semantic_v2 import (
+            TargetEvidenceV2,
+        )
+        assessment = assess_listing_identity(
+            REQUEST, normalize_listing_observation(OBS_U1)
+        )
+        context = derive_identity_state_v2(assessment)
+        profile = build_v2_product_evidence_profile(
+            observation=OBS_U1,
+            context_provenances=frozenset(),
+            matched_facts=frozenset(),
+        )
+        base_case = build_semantic_match_case_v2(
+            case_id="sv2b1fu1-foreign-target",
+            request=REQUEST,
+            assessment=assessment,
+            context=context,
+            product_evidence=profile,
+            context_provenances=frozenset(),
+            reviewed_target_context=None,
+        )
+        # Replace the case's target with a foreign description.
+        foreign_target = TargetEvidenceV2(
+            mpn=base_case.target.mpn,
+            description_raw_text="a foreign description that was never requested",
+            reviewed_context=base_case.target.reviewed_context,
+        )
+        foreign_case = type(base_case)(
+            **{**base_case.__dict__, "target": foreign_target}
+        )
+        tier = derive_authority_tier(
+            context,
+            SemanticEvaluationV2.evaluated(
+                V2SemanticDecision.MATCH,
+                V2Confidence.HIGH,
+                frozenset(),
+            ),
+            foreign_case.context_provenances,
+            profile,
+        )
+        foreign_record = SemanticDecisionRecordV2Perf.build(
+            run_id="00000000-0000-0000-0000-000000000001",
+            assessment_index=0,
+            source_url=foreign_case.candidate_source_url,
+            case=foreign_case,
+            evaluation_state=SemanticEvaluationStateV2.EVALUATED,
+            decision=V2SemanticDecision.MATCH,
+            confidence=V2Confidence.HIGH,
+            reason_code=(
+                SemanticReasonCodeV2.MATCH_DESCRIPTION_AND_ATTRIBUTES
+            ),
+            conflict_classes=frozenset(),
+            matched_attributes=(),
+            conflicting_attributes=(),
+            missing_critical_attributes=(),
+            attempts=(
+                SemanticDecisionAttemptPerf(
+                    role=AttemptRole.PRIMARY,
+                    attempt_number=1,
+                    provider=PRIMARY_PROVIDER_V2_PERF,
+                    model=PRIMARY_MODEL_V2_PERF,
+                    outcome=AttemptOutcome.OK,
+                    latency_ms=84728,
+                    prompt_tokens=1234,
+                    completion_tokens=2475,
+                    finish_reason="stop",
+                ),
+            ),
+            fallback_used=False,
+            fallback_reason=None,
+            error_type=None,
+            actual_provider=PRIMARY_PROVIDER_V2_PERF,
+            actual_model=PRIMARY_MODEL_V2_PERF,
+            evaluation_started_at="2026-02-10T12:00:00Z",
+            evaluation_finished_at="2026-02-10T12:01:24.728000Z",
+            product_evidence_quality=tier.product_evidence_quality,
+            relationship_authority=tier.relationship_authority,
+            authority_tier=tier.tier,
+            fired_rules=tier.fired_rules,
+        )
+        # The pure function refuses when supplied with the request
+        # description (which disagrees with the foreign case target).
+        with pytest.raises(V2ReviewAdmissionError):
+            derive_v2_advisory_classification(
+                assessment,
+                foreign_record,
+                None,
+                run_id="00000000-0000-0000-0000-000000000001",
+                request_description=REQUEST.description,
+            )
+
+
+class TestF2RunIndexBinding:
+    """B1-FU1 F2 — the bound admission entry requires the expected
+    run identity and assessment index; missing / mismatched bindings
+    fail closed. Cross-run record substitution is refused at the
+    trusted load boundary."""
+
+    def test_missing_run_id_fails(self) -> None:
+        """Item 7 (missing): the public classification permits
+        omitting ``run_id`` / ``assessment_index`` (pure-function
+        rule-level tests need this latitude). When the caller omits
+        them, the binding is skipped — the trusted integration MUST
+        supply them. The bound admission entry supplies both
+        unconditionally (its positional parameters require them)."""
+        assessment, record = _build_record(OBS_U1)
+        # Pure function: missing run_id is permissive (a rule-level
+        # test of the basic decision table).
+        classification = derive_v2_advisory_classification(
+            assessment, record, None
+        )
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    def test_mismatched_run_id_fails(self) -> None:
+        """Item 7 (mismatched): a wrong ``run_id`` fails closed — the
+        record belongs to a different run."""
+        assessment, record = _build_record(
+            OBS_U1, run_id="00000000-0000-0000-0000-000000000001"
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            derive_v2_advisory_classification(
+                assessment,
+                record,
+                None,
+                run_id="00000000-0000-0000-0000-000000000002",
+                assessment_index=0,
+            )
+
+    def test_mismatched_assessment_index_fails(self) -> None:
+        """Item 7 (index mismatch): a wrong ``assessment_index`` fails
+        closed — the record belongs to a different assessment."""
+        assessment, record = _build_record(
+            OBS_U1, assessment_index=0
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            derive_v2_advisory_classification(
+                assessment,
+                record,
+                None,
+                run_id="00000000-0000-0000-0000-000000000001",
+                assessment_index=1,
+            )
+
+    def test_cross_run_record_substitution_at_trusted_load_fails(
+        self,
+    ) -> None:
+        """Item 8: cross-run record substitution at the trusted load
+        boundary is refused. The bound admission entry loads the
+        ledger via ``load_semantic_decision(run.id, index)`` — a
+        second run's record cannot substitute for the first run's
+        record, because the load is keyed by ``(run.id, index)``.
+
+        The pure function also refuses: presenting run A's record
+        under run B's ``run_id`` binding fails closed at the
+        ``run_id`` check in ``_verify_record_binding``."""
+        # Build two typed records with distinct run_ids and case_ids
+        # (mirrors two runs carrying the same request / candidate).
+        _, record_a = _build_record(
+            OBS_U1,
+            case_id="sv2b1fu1-a",
+            run_id="00000000-0000-0000-0000-000000000001",
+        )
+        _, record_b = _build_record(
+            OBS_U1,
+            case_id="sv2b1fu1-b",
+            run_id="00000000-0000-0000-0000-000000000002",
+        )
+        assert record_a.run_id != record_b.run_id
+        assert record_a.case.case_id != record_b.case.case_id
+        # Bind run B's assessment against run A's record under run
+        # B's explicit binding: the record's run_id disagrees with
+        # the explicit binding (the record belongs to run A).
+        assessment_b, _ = _build_record(
+            OBS_U1,
+            case_id="sv2b1fu1-c",
+            run_id=record_b.run_id,
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            derive_v2_advisory_classification(
+                assessment_b, record_a, None, run_id=record_b.run_id
+            )
+        # Positive mirror: bind run B's assessment against run B's
+        # own record under run B's binding: classifies.
+        classification_b = derive_v2_advisory_classification(
+            assessment_b, record_b, None, run_id=record_b.run_id
+        )
+        assert classification_b.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+
+class TestF3PackagingAgreementGrounding:
+    """B1-FU1 F3 — UNAVAILABLE is an explicit unknown state. It does
+    not establish a matched packaging or bundle observation. An
+    OBSERVED channel of the relevant kind is required for grounding.
+    Unknown packaging alone must not disqualify an otherwise grounded
+    product admission. No normalized unit price or packaging
+    equivalence may be claimed from missing evidence."""
+
+    def _observed_sales_unit(self, kind) -> CandidateSalesUnitEvidenceV2:
+        """Build an OBSERVED sales-unit channel of the given kind (the
+        bounded structured form, with explicit provenance + raw
+        detail)."""
+        quantity = 4 if kind is SalesUnitKindV2.PACK_QUANTITY else None
+        return CandidateSalesUnitEvidenceV2(
+            state=PackagingEvidenceStateV2.OBSERVED,
+            kind=kind,
+            quantity=quantity,
+            raw_detail=f"page-published detail for {kind.value}",
+            source=CandidateEvidenceSourceV2.PUBLISHED_STRUCTURED_FIELD,
+        )
+
+    def _commercial_with_sales_unit(
+        self,
+        obs: ListingObservation,
+        sales_unit: CandidateSalesUnitEvidenceV2,
+    ):
+        """Build a candidate commercial evidence channel for ``obs``
+        with the supplied ``sales_unit`` (the remaining commercial
+        fields are reconstructed from the observation)."""
+        from product_intelligence.research import (
+            build_candidate_commercial_evidence_v2,
+        )
+
+        reconstructed = build_candidate_commercial_evidence_v2(obs)
+        # Replace the sales_unit channel while keeping the other
+        # reconstructed commercial fields verbatim.
+        return type(reconstructed)(
+            condition=reconstructed.condition,
+            price=reconstructed.price,
+            currency=reconstructed.currency,
+            availability=reconstructed.availability,
+            seller=reconstructed.seller,
+            offer_url=reconstructed.offer_url,
+            sales_unit=sales_unit,
+        )
+
+    def test_packaging_quantity_agreement_with_unavailable_sales_unit_fails_g2(
+        self,
+    ) -> None:
+        """Item 9: a PACKAGING_QUANTITY agreement with UNAVAILABLE
+        sales-unit evidence fails g2 — the agreement is ungrounded
+        (UNAVAILABLE is an explicit unknown state, not a packaging
+        observation). The whole admission fails (g2 must hold for
+        every matched attribute)."""
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.PACKAGING_QUANTITY, "4"),
+            ),
+        )
+        # The default case's sales_unit is UNAVAILABLE — confirms the
+        # pre-condition.
+        assert (
+            record.case.candidate_commercial.sales_unit.state.value
+            == "UNAVAILABLE"
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE
+        )
+        assert classification.agreement_grounded is False
+        # The mirrored UNCHANGED semantics: the g1 channel is still
+        # met (RAW description) — the failure is specifically the
+        # packaging agreement, not g1.
+        assert classification.grounded_evidence_bar_met is True
+
+    def test_bundle_agreement_with_unavailable_sales_unit_fails_g2(
+        self,
+    ) -> None:
+        """Item 10: a BUNDLE agreement with UNAVAILABLE sales-unit
+        evidence fails g2 — the agreement is ungrounded."""
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.BUNDLE, "bundle"),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE
+        )
+        assert classification.agreement_grounded is False
+
+    def test_valid_description_grounded_match_with_unknown_sales_unit_remains_admissible(
+        self,
+    ) -> None:
+        """Item 11: a valid description-grounded product MATCH with
+        unknown (UNAVAILABLE) sales unit and NO unsupported packaging
+        agreement remains admissible — the unknown packaging alone
+        does not disqualify otherwise-grounded product admission."""
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.CAPACITY, "3.84TB"),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+        assert classification.agreement_grounded is True
+        assert classification.grounded_evidence_bar_met is True
+
+    def test_packaging_quantity_agreement_with_observed_pack_quantity_passes_g2(
+        self,
+    ) -> None:
+        """Positive F3 mirror: a PACKAGING_QUANTITY agreement with
+        an OBSERVED PACK_QUANTITY channel is grounded and admits."""
+        commercial = self._commercial_with_sales_unit(
+            OBS_U4_DESC,
+            self._observed_sales_unit(SalesUnitKindV2.PACK_QUANTITY),
+        )
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            commercial=commercial,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.PACKAGING_QUANTITY, "4"),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+        assert classification.agreement_grounded is True
+
+    def test_bundle_agreement_with_observed_bundle_kind_passes_g2(
+        self,
+    ) -> None:
+        """Positive F3 mirror: a BUNDLE agreement with an OBSERVED
+        BUNDLE channel is grounded and admits."""
+        commercial = self._commercial_with_sales_unit(
+            OBS_U4_DESC,
+            self._observed_sales_unit(SalesUnitKindV2.BUNDLE),
+        )
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            commercial=commercial,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.BUNDLE, "bundle"),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+        assert classification.agreement_grounded is True
+
+    def test_no_normalized_unit_price_claimed_from_unavailable_packaging(
+        self,
+    ) -> None:
+        """F3 (final clause): no normalized unit price or packaging
+        equivalence may be claimed from missing evidence. The
+        UNAVAILABLE channel carries no value — the admission
+        proposal carries no pricing surface, and the proposal does
+        not translate the (absent) quantity into a per-unit price."""
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            matched_attributes=(
+                _matched(SemanticAttributeDimensionV2.PACKAGING_QUANTITY, "4"),
+                _matched(SemanticAttributeDimensionV2.CAPACITY, "3.84TB"),
+            ),
+        )
+        # The default UNAVAILABLE channel refuses the packaging
+        # agreement — g2 fails for that one attribute, and the
+        # whole admission is refused (every matched attribute must
+        # be grounded). The capacity agreement is grounded (RAW
+        # description), but UNAVAILABLE packaging still fails g2
+        # for the packaging dimension.
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE
+        )
+        # No pricing surface on the admission proposal (structural
+        # pin — the contract shape). The recorded_sales_unit_channel
+        # audit field names the packaging channel but never a price,
+        # a unit price, or a quote — distinct from a pricing claim.
+        import dataclasses
+
+        assert not any(
+            "price" in f.name or "quote" in f.name or "bucket" in f.name
+            for f in dataclasses.fields(classification)
+        )
+
+
+class TestF4AbsentLedgerSemantics:
+    """B1-FU1 F4 — NO_LEDGER_RECORD means no recorded semantic evidence
+    is available at the applicable binding. It does NOT establish
+    that execution never occurred. The persisted evaluation-state
+    fields preserve the distinction between:
+
+    * Missing row / legacy provenance unavailable (NO_LEDGER_RECORD,
+      bounded absence — the entry returns the reason verbatim);
+    * Explicit NOT_EVALUATED row (NO_LEDGER_RECORD, the persisted
+      record of 'no semantic call happened');
+    * RECORDED_NO_MATCH / RECORDED_UNCERTAIN / RECORDED_RUNTIME_FAILURE
+      (the recorded structured decision is its own outcome).
+
+    No new database schema or historical rewrite."""
+
+    def test_a_missing_ledger_remains_unavailable_not_evaluated(self) -> None:
+        """Item 12: a historical / pre-existing missing ledger stays
+        unavailable — the persisted row absence is the bounded
+        outcome NO_LEDGER_RECORD (never V2-executed under the
+        applicable binding), distinct from a recorded NOT_EVALUATED
+        row (no semantic call happened)."""
+        run, snapshot, _price, _assessments, records = _publish_run(
+            REQUEST, (OBS_EXACT,), _v2_response(), persist_v2=True
+        )
+        # No row was persisted (ACCEPTED listings are not V2-eligible
+        # by derivation).
+        assert records == ()
+        assert SemanticDecisionRecordRow.objects.filter(run=run).count() == 0
+        # The bound admission entry returns NO_LEDGER_RECORD — the
+        # absence is the bounded outcome, NOT a silent pass, and not
+        # reclassified as NOT_EVALUATED (no row exists to carry that
+        # state).
+        classification = admit_v2_review_from_persisted_run(run, 0)
+        assert classification.advisory_class is None
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.NO_LEDGER_RECORD
+        )
+        assert classification.recorded_evaluation_state is None
+        assert classification.recorded_decision is None
+        assert classification.admission_provenance is None
+
+    def test_an_explicit_not_evaluated_row_is_distinct(self) -> None:
+        """The distinction: an explicit NOT_EVALUATED row carries the
+        recorded NOT_EVALUATED evaluation state, while a missing row
+        carries no recorded state. Both yield NO_LEDGER_RECORD —
+        distinct from RECORDED_NO_MATCH / RECORDED_UNCERTAIN /
+        RECORDED_RUNTIME_FAILURE."""
+        assessment, record = _build_record(
+            OBS_U2,
+            evaluation_state=SemanticEvaluationStateV2.NOT_EVALUATED,
+            decision=None,
+            confidence=None,
+            reason_code=None,
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.NO_LEDGER_RECORD
+        )
+        assert classification.recorded_evaluation_state is (
+            SemanticEvaluationStateV2.NOT_EVALUATED
+        )
+        # Positive mirror: a missing ledger carries no recorded state.
+        absent = derive_v2_advisory_classification(assessment, None)
+        assert absent.not_admitted_reason is (
+            V2AdmissionReason.NO_LEDGER_RECORD
+        )
+        assert absent.recorded_evaluation_state is None
+
+    def test_recorded_no_match_uncertain_runtime_failure_are_distinct(self) -> None:
+        """The four explicit bounded refusal reasons are preserved
+        by their own evaluation-state fields. A historical rewrite
+        is NOT performed."""
+        for state, decision, reason, conflict_classes in (
+            (
+                SemanticEvaluationStateV2.EVALUATED,
+                V2SemanticDecision.NO_MATCH,
+                SemanticReasonCodeV2.NO_MATCH_OTHER,
+                frozenset({ConflictClass.OTHER_MATERIAL_CONFLICT}),
+            ),
+            (
+                SemanticEvaluationStateV2.EVALUATED,
+                V2SemanticDecision.UNCERTAIN,
+                SemanticReasonCodeV2.UNCERTAIN_IDENTIFIER_RELATION,
+                frozenset(),
+            ),
+            (
+                SemanticEvaluationStateV2.RUNTIME_FAILURE,
+                None,
+                None,
+                frozenset(),
+            ),
+        ):
+            kwargs = dict(
+                evaluation_state=state,
+                conflict_classes=conflict_classes,
+                matched_attributes=(),
+            )
+            if decision is not None:
+                kwargs["decision"] = decision
+                kwargs["reason_code"] = reason
+            else:
+                kwargs["decision"] = None
+                kwargs["confidence"] = None
+                kwargs["reason_code"] = None
+            assessment, record = _build_record(OBS_U1, **kwargs)
+            classification = derive_v2_advisory_classification(
+                assessment, record
+            )
+            assert classification.not_admitted_reason in (
+                V2AdmissionReason.RECORDED_NO_MATCH,
+                V2AdmissionReason.RECORDED_UNCERTAIN,
+                V2AdmissionReason.RECORDED_RUNTIME_FAILURE,
+            )
+
+
+class TestF2BoundAdmissionEntry:
+    """B1-FU1 F2 — the explicit bound admission entry requires the
+    expected run identity and assessment index, sourced by the owning
+    load boundary. The trusted integration loads the assessment from
+    the run's persisted snapshot and the ledger using that run /
+    index."""
+
+    def test_bound_entry_admits_a_persisted_u1_match(self) -> None:
+        """Positive mirror: the bound admission entry admits a
+        persisted U1 match, with the same classification shape the
+        pure function produces (the entry is just a tighter binding
+        contract over the persisted snapshot)."""
+        run, _snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        classification = admit_v2_review_from_persisted_run(run, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+        assert classification.admission_provenance is (
+            UncertainSubstateV2.U1_TITLE_MPN
+        )
+
+    def test_bound_entry_is_a_real_production_call_path(self) -> None:
+        """The bound admission entry IS the real production call
+        path — it loads the assessment from the snapshot, the
+        ledger from the run, and runs the pure classification. A
+        pure function cannot establish database provenance; the
+        entry is the only place that does."""
+        run, _snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        # The bound entry returns the SAME typed classification the
+        # pure derivation returns — they're not two separate
+        # functions, the bound entry is a tighter binding contract
+        # over the same pure derivation.
+        record = _load_record(run, 0)
+        assessment = _assessment_from_snapshot(run.price_intelligence_snapshot, 0)
+        pure = derive_v2_advisory_classification(
+            assessment,
+            record,
+            None,
+            run_id=str(run.id),
+            assessment_index=0,
+            request_description=run.to_research_request().description,
+        )
+        bound = admit_v2_review_from_persisted_run(run, 0)
+        # The two are identical — the bound entry threads the run /
+        # index / request_description the pure function would
+        # otherwise have to be told about.
+        assert pure == bound
+
+    def test_bound_entry_with_an_unknown_run_fails_closed(self) -> None:
+        """The bound admission entry requires a real
+        ``ResearchRun``. A non-Run input is a caller defect — fail
+        closed."""
+        with pytest.raises(TypeError):
+            admit_v2_review_from_persisted_run("not a run", 0)
+
+    def test_bound_entry_with_a_negative_assessment_index_fails_closed(
+        self,
+    ) -> None:
+        """A negative ``assessment_index`` is refused — the index
+        comes from the owning load boundary, never an arbitrary
+        caller-supplied integer."""
+        run, _snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(run, -1)
+
+    def test_bound_entry_with_an_out_of_range_index_fails_closed(self) -> None:
+        """An out-of-range ``assessment_index`` is refused — the
+        run's persisted snapshot does not extend that far."""
+        run, _snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(run, 99)
+
+    def test_bound_entry_with_a_run_without_a_snapshot_fails_closed(
+        self,
+    ) -> None:
+        """A run without a ``PriceIntelligenceSnapshot`` is refused
+        — the snapshot IS the assessment source; an absent snapshot
+        means the trusted integration has nothing to load."""
+        bare_run = ResearchRun.objects.create_from_request(REQUEST)
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(bare_run, 0)

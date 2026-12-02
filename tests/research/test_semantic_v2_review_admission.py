@@ -429,6 +429,22 @@ def _imported_modules(path: Path) -> set[str]:
     return modules
 
 
+def _extract_admission_entry_block(source: str) -> str | None:
+    """Return the source of the B1-FU1 F2 ``admit_v2_review_from_
+    persisted_run`` function, or ``None`` if absent. Used by the
+    firewall test to confirm the bound admission entry is the ONLY
+    production-code caller of the pure classification: the function is
+    exactly one named caller of ``derive_v2_advisory_classification``."""
+    tree = ast.parse(source)
+    for node in tree.body:
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == "admit_v2_review_from_persisted_run"
+        ):
+            return ast.get_source_segment(source, node) or ""
+    return None
+
+
 class TestModulePurity:
     def test_imports_only_stdlib_and_product_intelligence(self) -> None:
         modules = _imported_modules(MODULE_PATH)
@@ -531,7 +547,18 @@ class TestModulePurity:
         """B1 wires the classifier into NO active production path: no
         execution / runs / web / semantic module references it (source-
         level firewall — the research package export surface is the
-        public API, not a wiring)."""
+        public API, not a wiring).
+
+        B1-FU1 F2 excepts ONE explicit integration: the bounded
+        admission entry ``admit_v2_review_from_persisted_run`` in
+        ``product_intelligence/execution/semantic_decision_persistence.py``
+        — the trusted offline integration path that loads the
+        assessment from the run's OWN persisted snapshot and the
+        ledger via ``load_semantic_decision``. No other production
+        file may reference the classifier; no candidate row, no price
+        authority, no V2 wiring is authorized. The exception is named,
+        the function name is checked for, and the absence of every
+        other classifier symbol in the file is still asserted."""
         source_files = (
             list((PACKAGE_ROOT / "execution").glob("*.py"))
             + list((PACKAGE_ROOT / "runs").glob("*.py"))
@@ -547,6 +574,34 @@ class TestModulePurity:
                 # layer, not by the package face itself).
                 continue
             source = path.read_text(encoding="utf-8")
+            if (
+                path.name == "semantic_decision_persistence.py"
+                and "admit_v2_review_from_persisted_run" in source
+            ):
+                # The B1-FU1 F2 EXPLICIT exception: the bound admission
+                # entry IS the trusted integration the task authorizes
+                # (no production wiring — only the offline integration
+                # test in ``tests/execution/test_semantic_v2_b1_
+                # persisted_evidence.py`` exercises it).
+                assert (
+                    "derive_v2_advisory_classification" in source
+                    or "is_v2_review_admissible" in source
+                ), path
+                # The bound admission entry is the only authorized
+                # caller of the pure classification in production code.
+                # Every other classifier symbol remains forbidden in
+                # this file (no inline classification, no other entry
+                # points, no is_v2_review_admissible use outside the
+                # one named function).
+                admission_block = _extract_admission_entry_block(source)
+                assert admission_block is not None, path
+                assert (
+                    admission_block.count(
+                        "derive_v2_advisory_classification"
+                    )
+                    == 1
+                ), path
+                continue
             assert "semantic_v2_review_admission" not in source, path
             assert "derive_v2_advisory_classification" not in source, path
             assert "is_v2_review_admissible" not in source, path

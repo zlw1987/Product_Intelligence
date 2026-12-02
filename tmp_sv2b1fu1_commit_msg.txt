@@ -1,0 +1,54 @@
+PRODUCT-INTEL.SEMANTIC-V2-B1-FU1: bounded corrective review of the B1 implementation (F1-F5) — COMPLETE EVIDENCE BINDING + BOUND ADMISSION ENTRY + PACKAGING RULE CORRECTION + 26 NEW NEGATIVE COVERAGE NODES (rule-level tests preserved)
+
+Base: 41bc1786c05fae628b7a9b05d480b4bccd76336b (the reviewed B1)
+Branch: feature/vendor-refresh-web
+
+Expected collection baseline: 9,090.
+Collection delta (exact): 9,090 -> 9,116 (+26 new B1-FU1 nodes; 0 removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected).
+
+Production changed files (exact):
+* product_intelligence/research/semantic_v2_review_admission.py — F1 complete evidence binding (RAW description + brand + structured product facts + commercial facts + sales-unit channel state + provenance, via the existing build_candidate_product_evidence_v2 / build_candidate_commercial_evidence_v2) + F3 packaging rule correction (UNAVAILABLE no longer grounds PACKAGING_QUANTITY / BUNDLE; OBSERVED channel of the relevant kind required) + optional request_description parameter for the pure function (the trusted integration always supplies it).
+* product_intelligence/execution/semantic_decision_persistence.py — F2 NEW explicit bound admission entry admit_v2_review_from_persisted_run(run, assessment_index, *, variant_attestation=None): loads the assessment from the run's OWN persisted snapshot at the recorded schema version, loads the ledger via load_semantic_decision, calls the pure classification with the explicit run_id / assessment_index / request_description the load boundary supplied. NEW SemanticDecisionV2AdmissionError for bounded caller / tamper defects.
+
+Test changed files (exact):
+* tests/research/test_semantic_v2_review_admission.py — firewall test (test_no_production_authority_surface_imports_the_module) strengthened to allow the new bound admission entry as the SINGLE named production caller; helper _extract_admission_entry_block added.
+* tests/execution/test_semantic_v2_b1_persisted_evidence.py — 26 NEW persisted-evidence nodes covering F1 / F2 / F3 / F4 / F2-bound admission entry (TestF1CompleteEvidenceBinding 7, TestF2RunIndexBinding 4, TestF3PackagingAgreementGrounding 6, TestF4AbsentLedgerSemantics 3, TestF2BoundAdmissionEntry 6); the rule-level tests in the pure research file are preserved byte-for-byte.
+
+Evidence binding contract (exact):
+* RAW title (bound)
+* RAW description (raw_specification_text — the A1 channel; bound to observation.description_text)
+* Published brand (the one candidate-side structured dimension the live builder publishes)
+* Every supported structured product fact (the nine bounded dimensions)
+* Published price / currency / condition / availability / seller / offer URL
+* Sales-unit channel state and provenance (state + kind + quantity + raw_detail + source — the bounded structured form)
+* Persisted target request description (case.target.description_raw_text, when request_description is provided to the pure function or run.to_research_request().description at the bound admission entry)
+
+No SV2-A2 structured fact invented. No raw_reference parsing. No price / quote / bucket authority surface added.
+
+Test changes (exact):
+* Collection 9,090 -> 9,116 (+26).
+* Rule-level tests preserved: tests/research/test_semantic_v2_review_admission.py 122 nodes byte-equivalent in behavior (the firewall test is the ONLY strengthened test).
+* Main-flow binding tests strengthened: 26 new F1-F5 nodes in tests/execution/test_semantic_v2_b1_persisted_evidence.py.
+
+Validation (exact):
+* Focused B1: pure 122 passed; persisted 50 passed (zero live model / provider / network calls — fake transports only; the isolated test database only).
+* Targeted batches: semantic ledger + codec + replay + persistence 447 passed; V1 review + A1 evidence + authority + contract + boundaries 361 passed; domain + web boundaries + runs 802 passed + 41 subtests; V2 runtime + price codec + matching 643 passed.
+* FULL pytest suite ONE RUN: 9,179 junit cases (9,116 items + 63 subtests), 9,072 passed + 35 failed + 0 errors + 0 skipped, exit 1. The 35 = the exact 33-node failure baseline of endpoint 9cee914 (24 CRLF raw-byte digest-pin nodes + 9 persistent preview-fixtures nodes — node-for-node present) + 2 new occurrences of the documented load-sensitive WinError 50/6 subprocess-launch class (each PASSES in isolated execution — verified; per-run membership varies with workstation load; the allowlist is NOT expanded).
+* Zero failures among the 26 added B1-FU1 nodes.
+* Zero failures in any file changed by B1-FU1.
+* python manage.py check — 0 issues.
+* python manage.py makemigrations --check --dry-run — No changes detected.
+
+Invariance (this phase):
+* No live model / provider call; no live ResearchRun; no external network call; no DB write outside the isolated test database.
+* No migration; no model change; no new ledger row shape / codec adapter / prompt 2.0 / model-output enum / authority rule.
+* No digest-pinned file changed; NO re-pin event.
+* The frozen 3C predicates, the V1 review / confirm / replay surfaces, the four-adapter registry, the price codecs, and the 4A / Reviewed / Working-Quote authority paths are UNCHANGED.
+* No review candidate creation; no human-confirmation change; no reviewed-price/2 or compact-quote/2; no VariantSimilarityTable; no V2_PRIMARY; no Option B; no SV2-G; no qualification-flag change.
+* The unresolved R3 price-authorization boundary remains a B2 blocker (not addressed by this phase).
+* The unresolved SV2-A2 structured-dimension preflight (D1/D2/D3) remains DEFERRED — EVIDENCE GAP.
+* No destructive Git command used (no restore / reset / checkout / stash / clean / amend / rebase / force-push).
+* F-2 deployment security HOLD remains OPEN.
+* NOT merged, NOT deployed.
+
+Next: ChatGPT independent review of the B1-FU1 correction over the commit of record.

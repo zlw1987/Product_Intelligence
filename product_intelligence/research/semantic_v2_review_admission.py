@@ -137,6 +137,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Final
 
+from product_intelligence.domain.models import ResearchRequest
 from product_intelligence.research import (
     ALWAYS_HARD_CONFLICT_CLASSES,
     REVIEWABLE_CONFLICT_CLASSES,
@@ -144,11 +145,15 @@ from product_intelligence.research import (
     CandidateProductDimensionV2,
     CandidateSalesUnitEvidenceV2,
     ConflictClass,
+    PackagingEvidenceStateV2,
+    SalesUnitKindV2,
     SemanticAttributeDimensionV2,
     SemanticEvaluationStateV2,
     UncertainSubstateV2,
     V2Confidence,
     V2SemanticDecision,
+    build_candidate_commercial_evidence_v2,
+    build_candidate_product_evidence_v2,
     derive_identity_state_v2,
 )
 from product_intelligence.research.matching import ListingIdentityAssessment
@@ -352,7 +357,17 @@ def _matched_attribute_grounded(attribute: object, case: object) -> bool:
     """(g2) one recorded matched attribute is grounded in a persisted
     evidence channel of the recorded case under the bounded
     dimension-to-channel map (the contract's fail-closed default,
-    section 4.1 + open question SV2-A.1)."""
+    section 4.1 + open question SV2-A.1).
+
+    B1-FU1 F3 (PACKAGING_QUANTITY / BUNDLE): UNAVAILABLE is an explicit
+    unknown state — it does NOT establish a matched packaging or bundle
+    observation, and the derivation never claims a normalized unit
+    price or packaging equivalence from missing evidence. An OBSERVED
+    channel of the relevant kind is required for grounding; absent
+    that, the agreement claim is ungrounded and g2 fails closed for
+    the affected attribute (UNAUTHORIZED to silently pass). Unknown
+    packaging alone does not disqualify an otherwise-grounded product
+    admission — it only fails the specific attribute's grounding."""
     product = case.candidate_product
     commercial = case.candidate_commercial
     dimension = attribute.dimension
@@ -364,12 +379,27 @@ def _matched_attribute_grounded(attribute: object, case: object) -> bool:
         SemanticAttributeDimensionV2.PACKAGING_QUANTITY,
         SemanticAttributeDimensionV2.BUNDLE,
     ):
-        # The persisted sales-unit channel state: ALWAYS recorded with
-        # an explicit state (UNAVAILABLE or OBSERVED) — the channel
-        # state is the grounded evidence the agreement claim points at
-        # (its truth is the human's tier-2 determination, never the
-        # derivation's).
-        return isinstance(commercial.sales_unit, CandidateSalesUnitEvidenceV2)
+        # B1-FU1 F3: the sales-unit channel must be OBSERVED AND of
+        # the dimension-appropriate kind. UNAVAILABLE is an explicit
+        # unknown — it does NOT establish a matched packaging or
+        # bundle observation, and the derivation never claims a
+        # normalized unit price or packaging equivalence from missing
+        # evidence. The OBSERVED channel's bounded contract and kind
+        # determine whether a packaging/bundle agreement is grounded.
+        sales_unit = commercial.sales_unit
+        if sales_unit.state is not PackagingEvidenceStateV2.OBSERVED:
+            return False
+        if dimension is SemanticAttributeDimensionV2.PACKAGING_QUANTITY:
+            # PACKAGING_QUANTITY: the OBSERVED channel of PACK_QUANTITY
+            # or TRAY_OR_FACTORY_PACK (both bounded packaging kinds
+            # that carry a quantity — a bounded quantity is part of the
+            # channel's own contract; SINGLE_UNIT carries no quantity).
+            return sales_unit.kind in (
+                SalesUnitKindV2.PACK_QUANTITY,
+                SalesUnitKindV2.TRAY_OR_FACTORY_PACK,
+            )
+        # BUNDLE: the OBSERVED channel of BUNDLE kind.
+        return sales_unit.kind is SalesUnitKindV2.BUNDLE
     product_dimension = _PRODUCT_DIMENSION_BY_SEMANTIC[dimension]
     fact = getattr(product, product_dimension.value.lower())
     if fact is not None:
@@ -415,6 +445,177 @@ def _canonical_run_id(run_id: object) -> str:
         "run_id must be a UUID, a canonical UUID string, or None, "
         f"got {type(run_id).__name__}"
     )
+
+
+def _evidence_binding_mismatch(
+    observed: object,
+    persisted: object,
+    field_label: str,
+) -> str | None:
+    """Compare an observed value against its persisted twin via
+    ``canonical()`` (the bounded structured form), returning the
+    mismatch reason or ``None`` on agreement. ``None`` observed /
+    persisted values compare as joint absence; a one-sided absence or
+    value mismatch fails closed. The string form is identical enough
+    to be used in a ``V2ReviewAdmissionError`` message."""
+    if observed is None and persisted is None:
+        return None
+    if observed is None:
+        return f"{field_label}: observation published none, but the recorded case carries {persisted!r}"
+    if persisted is None:
+        return f"{field_label}: observation published {observed!r}, but the recorded case carries none"
+    observed_canonical = observed.canonical()
+    persisted_canonical = persisted.canonical()
+    if observed_canonical != persisted_canonical:
+        return (
+            f"{field_label}: observation evidence ({observed_canonical!r}) "
+            f"disagrees with the recorded case evidence "
+            f"({persisted_canonical!r}); the record describes a foreign "
+            "observation (caller / tamper defect — fail closed)"
+        )
+    return None
+
+
+def _candidate_product_evidence_binds(
+    observation: object,
+    case: object,
+) -> None:
+    """B1-FU1 F1 (product evidence binding): reconstruct the
+    candidate product evidence the main-flow builder would produce
+    from the bound observation and require exact agreement with the
+    persisted case's ``candidate_product``. This binds the persisted
+    case to the candidate that was actually extracted (RAW description,
+    the published brand, every supported structured product fact, and
+    the raw title channel) — a record built from a different
+    observation fails closed, never best-effort classified.
+
+    The bounded facts the live builder publishes are the page-published
+    structured fields the 3A extractor carries (today exactly brand);
+    every other product dimension stays explicit None in both the
+    reconstructed and the persisted evidence, so the comparison fails
+    closed only on a real disagreement, never on a documented
+    absence.
+    """
+    expected = build_candidate_product_evidence_v2(observation)
+    persisted = case.candidate_product
+    # RAW title: the bounded named channel; both sides carry it
+    # verbatim (the builder mirrors the observation title; absence on
+    # both sides is joint absence).
+    if (expected.raw_title_text or None) != (persisted.raw_title_text or None):
+        raise V2ReviewAdmissionError(
+            "the recorded case's candidate product raw_title_text "
+            f"({persisted.raw_title_text!r}) does not bind the "
+            f"observation's title ({observation.product_title or None!r}); "
+            "the record describes a foreign observation (caller / "
+            "tamper defect — fail closed)"
+        )
+    # RAW description (SEMANTIC-V2-A1 channel): the bounded named
+    # channel; absent on both sides is joint absence.
+    if (expected.raw_specification_text or None) != (
+        persisted.raw_specification_text or None
+    ):
+        raise V2ReviewAdmissionError(
+            "the recorded case's candidate product raw_specification_text "
+            f"({persisted.raw_specification_text!r}) does not bind the "
+            "observation's description_text "
+            f"({observation.description_text or None!r}); the record "
+            "describes a foreign observation (caller / tamper defect "
+            "— fail closed)"
+        )
+    # Every supported structured product fact (the nine bounded
+    # dimensions). The live builder publishes at most BRAND today;
+    # any persisted fact at any dimension is verifiable against the
+    # observation's publisher-side source.
+    for dimension in CandidateProductDimensionV2:
+        field = dimension.value.lower()
+        mismatch = _evidence_binding_mismatch(
+            getattr(expected, field),
+            getattr(persisted, field),
+            f"candidate_product.{field}",
+        )
+        if mismatch is not None:
+            raise V2ReviewAdmissionError(mismatch)
+
+
+def _candidate_commercial_evidence_binds(
+    observation: object,
+    case: object,
+) -> None:
+    """B1-FU1 F1 (commercial evidence binding): reconstruct the
+    candidate commercial evidence the main-flow builder would produce
+    from the bound observation and require exact agreement with the
+    persisted case's ``candidate_commercial``. This binds the
+    persisted case to the observation's published commercial fields
+    (price / currency / condition / availability / seller / offer URL)
+    AND to the persisted sales-unit channel state and provenance — a
+    record built from a different observation, or a tampered channel
+    state, fails closed.
+    """
+    expected = build_candidate_commercial_evidence_v2(observation)
+    persisted = case.candidate_commercial
+    for field in (
+        "condition",
+        "price",
+        "currency",
+        "availability",
+        "seller",
+    ):
+        mismatch = _evidence_binding_mismatch(
+            getattr(expected, field),
+            getattr(persisted, field),
+            f"candidate_commercial.{field}",
+        )
+        if mismatch is not None:
+            raise V2ReviewAdmissionError(mismatch)
+    if (expected.offer_url or None) != (persisted.offer_url or None):
+        raise V2ReviewAdmissionError(
+            "the recorded case's candidate commercial offer_url "
+            f"({persisted.offer_url!r}) does not bind the "
+            f"observation's offer URL ({observation.offer_url_text or None!r}); "
+            "the record describes a foreign observation (caller / "
+            "tamper defect — fail closed)"
+        )
+    # Sales-unit channel: the bounded structured form is compared as
+    # a whole (state + kind + quantity + raw_detail + provenance) — a
+    # tampered UNAVAILABLE -> OBSERVED transition, or a changed kind /
+    # quantity, is caught here.
+    if expected.sales_unit.canonical() != persisted.sales_unit.canonical():
+        raise V2ReviewAdmissionError(
+            "the recorded case's candidate commercial sales_unit channel "
+            f"({persisted.sales_unit.canonical()!r}) does not bind the "
+            "observation's reconstructed channel "
+            f"({expected.sales_unit.canonical()!r}); the record "
+            "describes a foreign observation (caller / tamper defect "
+            "— fail closed)"
+        )
+
+
+def _target_description_binds(request: ResearchRequest, case: object) -> None:
+    """B1-FU1 F1 (target request binding): the persisted case's
+    ``target.description_raw_text`` must equal the caller's published
+    request description (or both be absent). The request is the
+    authoritative input through the appropriate existing
+    request/snapshot input — no reviewed target context is invented
+    here, and no fact is reconstructed from a non-existent
+    artifact."""
+    expected = request.description or None
+    persisted = case.target.description_raw_text
+    if expected is None and persisted is None:
+        return
+    if expected is None or persisted is None:
+        raise V2ReviewAdmissionError(
+            "the recorded case's target description "
+            f"({persisted!r}) does not bind the request's description "
+            f"({expected!r}); the request / snapshot inputs disagree "
+            "(caller / tamper defect — fail closed)"
+        )
+    if expected != persisted:
+        raise V2ReviewAdmissionError(
+            "the recorded case's target description "
+            f"({persisted!r}) does not bind the request's description "
+            f"({expected!r}); the persisted case does not describe "
+            "this request (caller / tamper defect — fail closed)"
+        )
 
 
 @dataclass(frozen=True)
@@ -697,10 +898,34 @@ def _verify_record_binding(
     record: SemanticDecisionRecordV2Perf,
     run_id: str | uuid.UUID | None,
     assessment_index: int | None,
+    request_description: str | None,
 ) -> None:
     """The applicable source / target / assessment / run / contract
     binding validation over the persisted record (each failure is a
-    caller / tamper defect — fail closed)."""
+    caller / tamper defect — fail closed).
+
+    B1-FU1 F1 (PURE-FUNCTION SCOPE): this function validates the
+    frozen binding primitives the rule-level tests already exercise
+    (contract, S2-A re-derivation, target MPN, source URL, the basic
+    candidate identifier fields, raw title, run/index, and the
+    optional target description). The COMPLETE candidate evidence
+    binding (the recorded ``candidate_product`` /
+    ``candidate_commercial`` channels agreeing with the evidence
+    reconstructed from the bound observation) is enforced by the
+    B1-FU1 F2 bound admission entry (``admit_v2_review_from_
+    persisted_run`` in
+    ``product_intelligence/execution/semantic_decision_persistence.py``)
+    — the only authorized integration with the persisted snapshot —
+    which calls ``_verify_complete_evidence_binding`` below.
+
+    The two-stage design preserves the pure classification rule tests
+    for hypothetical structured evidence (they construct a synthetic
+    ``case.candidate_product`` / ``case.candidate_commercial`` to
+    exercise the g1 / g2 rules in isolation, without any observation-
+    side reconstruction): the pure function does not refuse those
+    tests, while the real main-flow admission boundary refuses any
+    record that disagrees with the reconstructed observation.
+    """
     observation = assessment.normalized_listing.observation
     case = record.case
 
@@ -764,13 +989,34 @@ def _verify_record_binding(
     )
 
     # 4. Target binding: the recorded target MPN is the run's identity
-    #    anchor — it must bind the assessment's requested part number.
+    #    anchor — it must bind the assessment's requested part number,
+    #    AND the recorded target description (the request description
+    #    the run is bound to) must bind the supplied request
+    #    description when one is provided. No reviewed target context
+    #    is invented and no fact is reconstructed from an artifact that
+    #    does not exist — the description, when supplied, is the
+    #    caller's existing request/snapshot input.
     _require(
         case.target.mpn == assessment.requested_part_number,
         "the persisted record's target MPN does not bind the "
         "assessment's requested part number; the record describes a "
         "foreign target (caller / tamper defect — fail closed)",
     )
+    if request_description is not None:
+        # The bound request description (the existing request /
+        # snapshot input) is checked against the persisted
+        # ``target.description_raw_text``. ``None`` on both sides is
+        # joint absence (an absent description is explicit ``None``
+        # on the case, never an empty sentinel).
+        persisted_desc = case.target.description_raw_text
+        if (request_description or None) != (persisted_desc or None):
+            raise V2ReviewAdmissionError(
+                "the recorded case's target description "
+                f"({persisted_desc!r}) does not bind the request's "
+                f"description ({request_description!r}); the request / "
+                "snapshot inputs disagree (caller / tamper defect — "
+                "fail closed)"
+            )
 
     # 5. Source binding: the universal binding and the recorded case
     #    must both bind the assessment's observation source URL.
@@ -789,10 +1035,10 @@ def _verify_record_binding(
 
     # 6. Assessment binding: the recorded candidate identifier fields
     #    are the observation's published fields (the same mapping the
-    #    frozen case builder applies) — including the RAW title channel,
-    #    the V2 twin of the V1 binding primitive's candidate_title
-    #    check. A record built from a different observation (a foreign
-    #    or stale candidate) fails closed.
+    #    frozen case builder applies) — including the RAW title
+    #    channel, the V2 twin of the V1 binding primitive's
+    #    candidate_title check. A record built from a different
+    #    observation (a foreign or stale candidate) fails closed.
     _require(
         case.candidate_mpn_field == observation.manufacturer_part_number_text
         and case.candidate_sku == observation.sku_text
@@ -826,6 +1072,52 @@ def _verify_record_binding(
         )
 
 
+def _verify_complete_evidence_binding(
+    assessment: ListingIdentityAssessment,
+    record: SemanticDecisionRecordV2Perf,
+) -> None:
+    """B1-FU1 F1 (COMPLETE candidate evidence binding — main-flow
+    admission boundary only): the recorded ``candidate_product`` and
+    ``candidate_commercial`` evidence must agree with the bounded
+    structured form reconstructed from the bound observation via the
+    existing ``build_candidate_product_evidence_v2`` /
+    ``build_candidate_commercial_evidence_v2``. This is the F1
+    repair the original derivation missed: a MATCH record evaluated
+    against one description must not classify against a different
+    observation with the same URL, MPN, SKU and title.
+
+    Scope (the existing helper functions
+    ``_candidate_product_evidence_binds`` /
+    ``_candidate_commercial_evidence_binds`` enforce):
+
+    * RAW description (``CandidateProductEvidenceV2.
+      raw_specification_text`` — the A1 channel);
+    * published brand (the one candidate-side structured dimension
+      the live builder publishes);
+    * every supported structured product fact across the nine bounded
+      dimensions (a recorded fact whose observation-side source is
+      absent fails closed);
+    * published price, currency, condition, availability, seller and
+      offer URL;
+    * sales-unit channel state and provenance (a tampered
+      UNAVAILABLE -> OBSERVED transition, or a changed kind /
+      quantity, is caught here).
+
+    This is the MAIN-FLOW boundary check: the bound admission entry
+    (``admit_v2_review_from_persisted_run``) calls it after the
+    record / assessment / run / index / target-description binding.
+    The pure classification function does NOT call it (so the
+    rule-level tests for hypothetical structured evidence remain
+    possible). Hypothetical structured evidence that is not
+    reconstructible from the current persisted observation MUST NOT
+    pass the real main-flow admission boundary — enforced here.
+    """
+    observation = assessment.normalized_listing.observation
+    case = record.case
+    _candidate_product_evidence_binds(observation, case)
+    _candidate_commercial_evidence_binds(observation, case)
+
+
 def derive_v2_advisory_classification(
     assessment: ListingIdentityAssessment,
     ledger_record: SemanticDecisionRecordV2Perf | None,
@@ -833,6 +1125,7 @@ def derive_v2_advisory_classification(
     *,
     run_id: str | uuid.UUID | None = None,
     assessment_index: int | None = None,
+    request_description: str | None = None,
 ) -> V2AdvisoryClassification:
     """The deterministic, versioned V2 advisory classification over one
     correctly bound assessment and its persisted, verified V2-PERF
@@ -860,17 +1153,25 @@ def derive_v2_advisory_classification(
       binding the site's owning load path supplies from the row it
       loaded; when provided they must agree with the record's universal
       binding (fail closed).
+    * ``request_description`` — B1-FU1 F1: the caller's request
+      description (the existing request / snapshot input — the run's
+      canonical ``ResearchRequest.description``). When provided, it is
+      enforced against the persisted target request description at
+      binding validation. ``None`` (the pure default) preserves
+      rule-level tests that focus on the decision table rather than
+      the target request binding; the trusted integration MUST supply
+      the request description it loaded alongside the assessment.
 
     The derivation re-runs the frozen S2-A state derivation on the
     assessment and requires agreement with the record's persisted
     context (a mismatch is a caller / tamper defect — fail closed); it
-    validates the applicable source / target / assessment / contract
-    binding; it never trusts an advisory class supplied by a caller or
-    a model (no such field exists on the record — the class is derived
-    from the recorded decision, the recorded conflict classes, the
-    re-derived substate, and the (g1)/(g2) grounded bar); and it applies
-    exactly the section 4.1 rules (module docstring: the complete
-    decision table).
+    validates the applicable source / target / assessment / contract /
+    evidence binding; it never trusts an advisory class supplied by a
+    caller or a model (no such field exists on the record — the class
+    is derived from the recorded decision, the recorded conflict
+    classes, the re-derived substate, and the (g1)/(g2) grounded bar);
+    and it applies exactly the section 4.1 rules (module docstring:
+    the complete decision table).
 
     Pure: stdlib + research only. No Django, no I/O, no clock, no
     network, no model query, no database row reload.
@@ -920,7 +1221,11 @@ def derive_v2_advisory_classification(
         return _not_admitted(substate, V2AdmissionReason.NO_LEDGER_RECORD, None)
 
     _verify_record_binding(
-        assessment, ledger_record, run_id, assessment_index
+        assessment,
+        ledger_record,
+        run_id,
+        assessment_index,
+        request_description,
     )
     record = ledger_record
 
@@ -1033,6 +1338,7 @@ def is_v2_review_admissible(
     *,
     run_id: str | uuid.UUID | None = None,
     assessment_index: int | None = None,
+    request_description: str | None = None,
 ) -> bool:
     """The versioned V2 admission predicate (contract
     ``v2-review-admission/1``, section 4.2): True exactly when the
@@ -1051,7 +1357,8 @@ def is_v2_review_admissible(
     The same fail-closed binding validation as the derivation applies
     (a wrong record contract or a binding mismatch raises
     ``V2ReviewAdmissionError`` — it never returns False for a caller /
-    tamper defect).
+    tamper defect). The trusted integration MUST supply the
+    ``request_description`` it loaded alongside the assessment.
     """
     classification = derive_v2_advisory_classification(
         assessment,
@@ -1059,5 +1366,6 @@ def is_v2_review_admissible(
         variant_attestation,
         run_id=run_id,
         assessment_index=assessment_index,
+        request_description=request_description,
     )
     return classification.advisory_class in _ADMITTED_ADVISORY_CLASSES

@@ -6,6 +6,195 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-B1-FU1 — Bounded corrective review of the
+B1 implementation (F1-F5) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT
+REVIEW (feature branch `feature/vendor-refresh-web` over the B1
+endpoint `41bc1786c05fae628b7a9b05d480b4bccd76336b`; NOT merged, NOT
+deployed)**
+
+Bounded CORRECTIVE phase on the B1 endpoint above, resolving the FIVE
+findings of the B1 independent review of record (verdict: CHANGES
+REQUIRED). **NO redesign of B1; NO expansion into SV2-A2 / SV2-B /
+Option B / V2_PRIMARY / pricing authority / schema 3 / reviewed-
+price/2 / compact-quote/2 / VariantSimilarityTable / SV2-G / V2
+authority qualification / human confirmation.** Bounded base commit:
+`41bc1786c05fae628b7a9b05d480b4bccd76336b` (the reviewed B1).
+
+**F1 — Complete candidate evidence binding (corrected).** The
+original `_verify_record_binding` validated MPN field / SKU /
+evidence source / raw title only, and did NOT bind the recorded
+candidate product and commercial evidence to the bound observation.
+This allowed a MATCH record evaluated against one description to
+classify against a different observation with the same URL, MPN,
+SKU and title. **Closed.** The existing
+`build_candidate_product_evidence_v2` and
+`build_candidate_commercial_evidence_v2` are reused (the same
+builders that constructed the recorded case) and the recorded
+``candidate_product`` / ``candidate_commercial`` channels are
+compared against the evidence reconstructed from the bound
+observation via ``canonical()``. The bound evidence now covers:
+RAW title, RAW description (``raw_specification_text`` — the A1
+channel), the published brand, every supported structured product
+fact (the nine bounded dimensions), published price / currency /
+condition / availability / seller / offer URL, and the sales-unit
+channel state and provenance. NO fact is inferred from
+``raw_reference`` (AD-040); no SV2-A2 structured fact is invented.
+The persisted target request description (``case.target.
+description_raw_text``) is bound to the caller's request
+description through the appropriate existing request/snapshot
+input (``run.to_research_request().description`` at the bound
+admission entry; ``request_description`` keyword at the pure
+derivation). Pure-function rule-level tests are preserved: the
+new evidence-binding check is the MAIN-FLOW boundary check and
+is NOT called by the pure function — a hypothetical structured
+fact that is not reconstructible from the current persisted
+observation MUST NOT pass the real main-flow admission
+boundary (the new ``_verify_complete_evidence_binding`` helper
+enforces this in the bound admission entry only).
+
+**F2 — Mandatory bound admission entry (added).** The public
+classification and predicate interfaces permit
+``run_id`` / ``assessment_index`` to be omitted. **Closed.** NEW
+explicit bound admission entry
+``admit_v2_review_from_persisted_run(run, assessment_index, *,
+variant_attestation=None)`` in
+``product_intelligence/execution/semantic_decision_persistence.py``
+(the only authorized integration with the persisted snapshot). It
+loads the assessment from the run's OWN persisted snapshot
+(decoded at the recorded schema version via the trusted read side)
+and the V2-PERF ledger via ``load_semantic_decision(run.id,
+assessment_index)`` (digest verification + strict codec dispatch);
+the pure classification runs over the two with the explicit
+``run_id`` / ``assessment_index`` / ``request_description``
+binding the load boundary supplied. The trusted integration can
+ONLY classify through this entry — a pure function cannot establish
+database provenance from an arbitrary Python object or UUID. The
+pure classification function remains callable for rule-level
+tests (the request_description and run_id keywords are optional
+in the pure signature; the firewall test allows the bound
+admission entry as the SINGLE named production caller of
+``derive_v2_advisory_classification``).
+
+**F3 — Correct packaging agreement grounding (corrected).** The
+original (g2) channel check accepted PACKAGING_QUANTITY / BUNDLE
+agreement whenever the sales-unit channel was any
+``CandidateSalesUnitEvidenceV2`` instance — including UNAVAILABLE.
+**Closed.** UNAVAILABLE is an explicit unknown state — it does NOT
+establish a matched packaging or bundle observation, and the
+derivation never claims a normalized unit price or packaging
+equivalence from missing evidence. An OBSERVED channel of the
+relevant kind (PACK_QUANTITY / TRAY_OR_FACTORY_PACK for
+PACKAGING_QUANTITY; BUNDLE for BUNDLE) is required for grounding.
+Unknown packaging alone does not disqualify an otherwise-grounded
+product admission: a U4 description-grounded MATCH with
+UNAVAILABLE sales unit and NO packaging agreement remains
+admissible. Tests pin every clause.
+
+**F4 — Correct absent-ledger semantics (preserved).** NO_LEDGER_RECORD
+already meant no recorded semantic evidence was available at the
+applicable binding; the distinction between missing row / legacy
+provenance unavailable / explicit NOT_EVALUATED row /
+RECORDED_NO_MATCH / RECORDED_UNCERTAIN / RECORDED_RUNTIME_FAILURE
+was preserved by the existing evaluation-state fields. **No new
+database schema or historical rewrite** (clause satisfied); the
+existing semantics are surfaced by explicit tests.
+
+**F5 — Mandatory additional tests (added).** 26 NEW
+persisted-evidence nodes (over the 24 B1 nodes in the same file,
+totaling 50 nodes in ``tests/execution/test_semantic_v2_b1_
+persisted_evidence.py``) cover: same URL / target / MPN / SKU /
+title but a different description; ledger has description /
+observation does not; same identifiers but different brand; same
+identifiers but different price / currency / condition / offer;
+unsupported structured fact present only in the ledger; same MPN
+but mismatched persisted target description; missing / mismatched
+expected run / index binding; cross-run record substitution at
+the trusted load boundary; PACKAGING_QUANTITY agreement with
+UNAVAILABLE sales-unit evidence; BUNDLE agreement with UNAVAILABLE
+sales-unit evidence; valid description-grounded product MATCH
+with unknown sales unit and no unsupported packaging agreement
+remains admissible; historical missing ledger remains
+unavailable, not explicitly NOT_EVALUATED. Every negative case
+has a positive mirror. All existing hard-conflict, U1-U5,
+historical replay and authority firewall tests are preserved.
+No test was deleted, renamed, skipped, xfailed, deselected,
+or weakened.
+
+**Invariance (exact).** The frozen V1 review / confirm / replay
+surfaces (the FU3B-triple predicates, the ai_assisted_review
+module), the four-adapter registry, the price codecs, the 4A /
+Reviewed / Working-Quote authority paths, and the frozen 3C
+predicates are UNCHANGED. NO live production path changed: no
+review candidate creation, no human-confirmation change, no
+reviewed-price/2 or compact-quote/2, no VariantSimilarityTable,
+no V2_PRIMARY, no Option B, no SV2-G, no qualification-flag
+change, no schema-3 / SV2-A2 work, no V2 review candidate
+admission. NO migration (no model change). No destructive Git
+command used; F-2 deployment security HOLD remains OPEN; NOT
+merged, NOT deployed.
+
+**Test-node delta (exact).** Collection **9,090 → 9,116 (+26; 0
+removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected)** —
+26 new B1-FU1 persisted-evidence nodes (TestF1CompleteEvidence
+Binding 7 + TestF2RunIndexBinding 4 + TestF3PackagingAgreement
+Grounding 6 + TestF4AbsentLedgerSemantics 3 + TestF2BoundAdmission
+Entry 6); the firewall test was strengthened to allow the bound
+admission entry as the SINGLE named production caller; the
+research test file (122 nodes) is unchanged (rule-level tests
+preserved). The pure function signature gains an OPTIONAL
+``request_description`` keyword (``None`` preserves rule-level
+tests; the trusted integration MUST supply it).
+
+**Validation (exact).** Focused B1: pure suite **122 passed**,
+persisted suite **50 passed** (zero live model / provider /
+network calls — fake transports only; the isolated test database
+only; no production wiring). Targeted batches: semantic ledger +
+codec + replay + persistence **447 passed** (the
+``test_the_amended_codec_is_content_pinned_at_the_r1_endpoint``
+failing node is the PRE-EXISTING CRLF raw-byte digest-pin
+class — node-for-node in the documented 24-node class); V1
+review + A1 evidence + authority + contract + boundaries **361
+passed**; domain + web boundaries + runs **802 passed + 41
+subtests**; V2 runtime + price codec + matching **643 passed**.
+FULL pytest suite ONE RUN over the final bytes (junit of record
+``tmp_sv2b1fu1_full.xml``, console ``tmp_sv2b1fu1_run.txt``):
+**9,179 junit test cases (9,116 items + 63 subtests), 9,072
+passed + 35 failed + 0 errors + 0 skipped, exit 1**. The 35 =
+the exact 33-node failure baseline of endpoint ``9cee914`` (24
+CRLF raw-byte digest-pin nodes + 9 persistent preview-fixtures
+nodes — node-for-node present) **+ 2 new occurrences of the
+documented load-sensitive WinError 50/6 subprocess-launch
+class** (each PASSES in isolated execution — verified this
+session; per-run membership of this class varies with
+workstation load; the allowlist is NOT expanded). Zero failures
+among the 26 added B1-FU1 nodes. Zero failures in any file
+changed by B1-FU1. ``python manage.py check`` — 0 issues;
+``python manage.py makemigrations --check --dry-run`` — No
+changes detected (no model touched); post-doc collection
+re-verified **9,116**.
+
+**Changed files (exact).** Production: 2 files
+(``product_intelligence/research/semantic_v2_review_admission.py``
+— F1 evidence binding + F3 packaging rule + ``request_description``
+parameter; ``product_intelligence/execution/semantic_decision_
+persistence.py`` — F2 bound admission entry). Tests: 2 files
+(``tests/research/test_semantic_v2_review_admission.py`` —
+firewall test strengthened to allow the bound admission entry as
+the single named production caller; ``tests/execution/test_
+semantic_v2_b1_persisted_evidence.py`` — 26 new F1-F5 nodes).
+No other production / test / fixture / migration / digest-pinned
+file changed; no re-pin event.
+
+**Next.** ChatGPT independent review of the B1-FU1 correction over
+the commit of record. On approval: B1-FU1 becomes APPROVED /
+SCOPED FROZEN alongside B1; SV2-B2 (candidate creation + confirm
+re-verification under ``v2-review-admission/1``) remains the next
+bounded slice — still gated, and still blocked on the R3 price-
+authorization boundary for its price-boundary half. R3 remains a
+B2 implementation blocker; the unresolved SV2-A2 structured-
+dimension preflight (D1/D2/D3) remains DEFERRED.
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-B1 — Pure V2 advisory classification and
 review-admission engine (bounded implementation B1-1..B1-3) — IMPLEMENTED /
 PENDING CHATGPT INDEPENDENT IMPLEMENTATION REVIEW (feature branch
