@@ -6,11 +6,119 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-A2 — Structured product observation
+evidence: mandatory source preflight — STOP / EVIDENCE GAP (feature
+branch `feature/vendor-refresh-web` over the 4D-B-FU1 endpoint
+`1d09dfc8454bf2b25cab18d8728b8324804e1168`; NOT merged, NOT deployed)**
+
+Preflight phase per the SEMANTIC-V2-A2 task of record (SV2-A1 / FU1 and
+4D-B-REPORT-SECURITY-REGRESSION-FU1 APPROVED / SCOPED FROZEN by the task
+brief). Baseline collection **8,936**, re-verified at the endpoint
+(record `tmp_sv2a2_col_base_nodes.txt`). **The approved bounded
+implementation (A2-1 … A2-5) was NOT started: no production, test,
+fixture, migration, or digest-pinned file changed; NO re-pin event; the
+STOP is the preflight's own mandated outcome, not a scope deferral.**
+
+**Preflight finding (of record; full table in
+`docs/PRODUCT_INTEL_SEMANTIC_V2_A2_PREFLIGHT.md`).** For each of the five
+prioritized dimensions (capacity, interface, form factor, product family,
+generation) **no recorded candidate listing page publishes the dimension
+in a structured position**, and no existing extractor can be safely
+reused to obtain it candidate-side: the six main-flow listing recordings
+(samsung_us / oempcworld / exxactcorp / newegg / fusionww /
+directmacro) publish only name / brand / sku / mpn / description /
+offers plus non-dimension extras (samsung `color "Black"`; oempcworld
+`category "STORAGE"` + `gtin` — the latter two pinned as opaque
+`raw_reference`-only, AD-040; none maps to the frozen nine-dimension
+`CandidateProductDimensionV2` vocabulary without a forbidden inference or
+a frozen S2-C / ledger / prompt-2.0 contract change). The corpus's only
+REAL recorded structured dimension evidence is all out of A2's
+candidate-side boundary: (1) the Micron 4D-D target-side recordings
+(`getproductinfo_base.json` capacity `"3840GB"`, interface `"4 GB/s"`,
+`"Module Version"` `"U.3"` — a published-label mismatch, product name
+`"7500 PRO"`; `part_catalog.json`) owned by the frozen 4D-D reviewed-
+origin acquisition, whose contract of record carries no other catalog
+attributes, and whose server-rendered part-DETAIL HTML pages publish no
+spec values in the static document (zero occurrences verified in the
+committed bytes); (2) the Seagate comparable-research recording
+(`real_seagate_nytro_5050_xp15360se70005.html` `supportSpecsData`, 81
+records: `Interface "PCIe® Gen4 x4 NVMe"` — composite, forbidden to split
+by the frozen 6B; `Form Factor "2.5in"` — the single real label frozen
+6C maps) owned by the frozen 6C/7A flow that requires an ESTABLISHED
+identity + manufacturer support pages and is not available to main-flow
+listing candidates; (3) the Samsung `__NEXT_DATA__` `family` URL slug /
+variant list — client-side state, not a structured published field
+(recorded spec-fixture verdict: NO_OBSERVATIONS; slug parsing is the
+forbidden token inference). The synthetic spec fixtures (JSON-LD
+`additionalProperty` / table / definition list) are recorded
+SUPERSEDED and 6C removed those mechanisms for lack of real evidence —
+the task independently forbids synthetic-only justification. BRAND is the
+only candidate-side structured dimension with recorded evidence and is
+ALREADY DELIVERED (3A `brand_text` → `PUBLISHED_STRUCTURED_FIELD` fact,
+persisted schema-2, pre-A1 and unchanged by A1/FU1). GENERATION has no
+recorded structured value anywhere in the corpus.
+
+**Consequence.** A2-1 has no reviewed source mapping to implement; A2-2
+… A2-5 are conditioned on A2-1's output, and building schema-3 /
+named-contract / V2-mapping infrastructure that no recorded real page
+can populate — with the A2-5 proof demonstrable only on synthetic
+fixtures — is exactly the fabrication the preflight gate excludes. The
+task's own clause applies and was executed: "If no useful structured
+dimension has a defensible extraction rule, STOP and report the
+evidence gap."
+
+**Exact dependencies for a future A2 execution (each separately
+approved; none satisfied here).** D1: recorded fixtures of real vendor
+LISTING pages publishing dimensions in a 3A-readable structured position
+(network calls are prohibited by this task, so D1 cannot be satisfied
+here; each new position then needs its own reviewed field mapping). D2:
+a separately gated frozen-contract change carrying target-side dimension
+facts (4D-D catalog attributes or the 6C/7A support-page flow) — not
+candidate-side, not A2. D3: separately reviewed re-admission of a
+6C-removed mechanism on new real evidence.
+
+**Validation (exact; unchanged bytes).** Full regression ONE RUN over
+the final bytes (junit of record `tmp_sv2a2_full_junit.xml`, console
+`tmp_sv2a2_full_run.txt`): **8,999 junit test cases (8,936 items + 63
+subtests), 8,966 passed + 33 failed + 0 errors + 0 skipped, exit 1,
+787.64 s.** The 33 = **24 CRLF raw-byte digest-pin nodes** (incl. the A1
+re-pinned `semantic_v2.py` row and the documented non-portable pin rows)
+**+ 9 persistent preview-fixtures nodes** (deterministic on this
+workstation per the record of prior phases); ZERO load-sensitive
+WinError 50/6 members surfaced in this run (documented per-run
+variation); zero A2-related nodes — A2 delivered none. Exact failing-node
+record `tmp_sv2a2_full_failed_sorted.txt`. Node-level diff vs the FU1
+34-node record of `tmp_fu1_full_junit.xml`: **0 new, 1 recovered** — the
+recovered node is
+`tests/execution/test_4d_b_vendor_commercial.py::Test4DBNotInWebReport::
+test_historical_report_no_vendor_data`, corrected at THIS endpoint by the
+APPROVED / SCOPED FROZEN 4D-B-REPORT-SECURITY-REGRESSION-FU1 fix (Case A:
+test fixture now isolates the frozen 4D-C-SEC gate state — the original
+negative security assertions preserved byte-for-byte, DENIED
+classification pinned as a strengthening addition; no production code
+changed). The 33-node set is the exact failure baseline of endpoint
+`1d09dfc` for unchanged bytes; the full run is NOT described as green —
+the pre-existing workstation-class failures stand unmasked. `python
+manage.py check` — 0 issues (0 silenced); `python manage.py
+makemigrations --check --dry-run` — No changes detected; post-doc
+collection re-verified **8,936** (documentation-only commit; no test
+reads the updated docs at runtime — grep of record). No provider / model
+call, no live ResearchRun, no external network call, no DB write outside
+the isolated test database; SV2-B remains on HOLD; F-2 deployment HOLD
+preserved; no destructive Git command used.
+
+**Next.** ChatGPT reviews the STOP decision + the preflight record of
+`docs/PRODUCT_INTEL_SEMANTIC_V2_A2_PREFLIGHT.md`. A2 execution remains
+GATED on D1 (or a separately approved D2 / D3). SV2-B and all later SV2
+phases remain FUTURE gated work.
+
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-A1-FU1 — RAW description evidence:
-bounded corrective review (F1-F4) — IMPLEMENTED / PENDING CHATGPT
-INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over the
-A1 endpoint `336fab87c44e026e814c5e2a01dc4c3d78458279`; NOT merged, NOT
-deployed)**
+bounded corrective review (F1-F4) — APPROVED / SCOPED FROZEN per the
+SEMANTIC-V2-A2 task brief (feature branch `feature/vendor-refresh-web`
+over the A1 endpoint `336fab87c44e026e814c5e2a01dc4c3d78458279`; NOT
+merged, NOT deployed)**
 
 Bounded CORRECTIVE phase on the A1 endpoint above, resolving the FOUR
 findings of the A1 independent review of record (verdict: CHANGES
@@ -189,10 +297,11 @@ no structured capacity / interface / generation fact extraction
 artifacts built from committed blobs. Unrelated pre-existing worktree
 artifacts + untracked ledgers preserved.
 
-**Next.** ChatGPT independent review of the FU1 diff + the evidence
-report. This phase is NOT approved; do not merge or deploy until the
-review completes. SV2-A2 and all later SV2 phases remain FUTURE gated
-work.
+**Next (superseded by the SEMANTIC-V2-A2 section above).** The A1-
+FU1 independent review of the diff + the evidence report of record is
+APPROVED / SCOPED FROZEN per the SEMANTIC-V2-A2 task brief. SV2-A2's
+preflight STOP (evidence gap) is recorded in the SEMANTIC-V2-A2 section
+above; SV2-B and all later SV2 phases remain FUTURE gated work.
 
 
 **PRODUCT-INTEL.SEMANTIC-V2-A1 — RAW description evidence
