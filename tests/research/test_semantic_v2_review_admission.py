@@ -445,6 +445,69 @@ def _extract_admission_entry_block(source: str) -> str | None:
     return None
 
 
+#: The classifier symbols whose production CALL SITES the firewall
+#: verifies (B1-FU2 F2).
+_CLASSIFIER_CALL_SITES: frozenset[str] = frozenset(
+    {"derive_v2_advisory_classification", "is_v2_review_admissible"}
+)
+
+
+def _bound_admission_entry_function(path: Path):
+    """The top-level ``admit_v2_review_from_persisted_run`` function
+    node of the bound-entry file (AST), or ``None`` if absent."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == "admit_v2_review_from_persisted_run"
+        ):
+            return node
+    return None
+
+
+def _classifier_call_sites(path: Path) -> list[tuple[int, str]]:
+    """B1-FU2 F2: AST-verified CALL SITES of the classifier symbols in
+    one production file.
+
+    Returns ``(line, symbol)`` for every ``ast.Call`` whose callee is
+    (a) a bare name bound by a from-import to one of the symbols, or
+    (b) an attribute access on a module alias that names one. This
+    verifies ACTUAL invocations — a function name in a comment,
+    string, docstring, annotation, or bare expression is not a call
+    site and does not count. Outside the explicitly authorized bound
+    admission entry, zero call sites are permitted in production
+    code."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    name_to_symbol: dict[str, str] = {}
+    module_aliases: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name in _CLASSIFIER_CALL_SITES:
+                    name_to_symbol[alias.asname or alias.name] = alias.name
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if (
+                    alias.name
+                    == "product_intelligence.research.semantic_v2_"
+                    "review_admission"
+                ):
+                    module_aliases.add(
+                        alias.asname or alias.name.rsplit(".", 1)[-1]
+                    )
+    sites: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name) and func.id in name_to_symbol:
+            sites.append((node.lineno, name_to_symbol[func.id]))
+        elif isinstance(func, ast.Attribute) and func.attr in _CLASSIFIER_CALL_SITES:
+            if isinstance(func.value, ast.Name) and func.value.id in module_aliases:
+                sites.append((node.lineno, func.attr))
+    return sites
+
+
 class TestModulePurity:
     def test_imports_only_stdlib_and_product_intelligence(self) -> None:
         modules = _imported_modules(MODULE_PATH)
@@ -552,13 +615,19 @@ class TestModulePurity:
         B1-FU1 F2 excepts ONE explicit integration: the bounded
         admission entry ``admit_v2_review_from_persisted_run`` in
         ``product_intelligence/execution/semantic_decision_persistence.py``
-        — the trusted offline integration path that loads the
-        assessment from the run's OWN persisted snapshot and the
-        ledger via ``load_semantic_decision``. No other production
+        — the trusted offline integration path that freshly loads the
+        persisted ResearchRun (the caller instance contributes its
+        identifier only), the run's OWN persisted snapshot through an
+        explicit run-bound query, and the ledger via
+        ``load_semantic_decision`` (B1-FU2 F1). No other production
         file may reference the classifier; no candidate row, no price
-        authority, no V2 wiring is authorized. The exception is named,
-        the function name is checked for, and the absence of every
-        other classifier symbol in the file is still asserted."""
+        authority, no V2 wiring is authorized. The exception is
+        named, the function name is checked for, the absence of every
+        other classifier symbol in the file is still asserted, and
+        (B1-FU2 F2) the ACTUAL call sites are verified at the AST
+        level: exactly one production call of the pure derivation —
+        inside the bound admission entry — and zero production calls
+        of the admission predicate anywhere."""
         source_files = (
             list((PACKAGE_ROOT / "execution").glob("*.py"))
             + list((PACKAGE_ROOT / "runs").glob("*.py"))
@@ -578,21 +647,23 @@ class TestModulePurity:
                 path.name == "semantic_decision_persistence.py"
                 and "admit_v2_review_from_persisted_run" in source
             ):
-                # The B1-FU1 F2 EXPLICIT exception: the bound admission
-                # entry IS the trusted integration the task authorizes
-                # (no production wiring — only the offline integration
-                # test in ``tests/execution/test_semantic_v2_b1_
-                # persisted_evidence.py`` exercises it).
+                # The B1-FU1 F2 / B1-FU2 EXPLICIT exception: the bound
+                # admission entry IS the trusted integration the task
+                # authorizes (no production wiring — only the offline
+                # integration tests in ``tests/execution/test_``
+                # ``semantic_v2_b1_persisted_evidence.py`` exercise
+                # it).
                 assert (
                     "derive_v2_advisory_classification" in source
                     or "is_v2_review_admissible" in source
                 ), path
                 # The bound admission entry is the only authorized
-                # caller of the pure classification in production code.
-                # Every other classifier symbol remains forbidden in
-                # this file (no inline classification, no other entry
-                # points, no is_v2_review_admissible use outside the
-                # one named function).
+                # caller of the pure classification in production
+                # code. Every other classifier symbol remains
+                # forbidden in this file (no inline
+                # classification, no other entry points, no
+                # is_v2_review_admissible use outside the one named
+                # function).
                 admission_block = _extract_admission_entry_block(source)
                 assert admission_block is not None, path
                 assert (
@@ -601,10 +672,32 @@ class TestModulePurity:
                     )
                     == 1
                 ), path
+                # The admission predicate has NO production use: the
+                # entry invokes the derivation directly (the predicate
+                # is the pure-layer convenience over it).
+                assert "is_v2_review_admissible" not in source, path
+                # B1-FU2 F2: verify the ACTUAL call sites (AST), not
+                # merely the presence of the function name in one
+                # source block: exactly ONE production call site of
+                # the pure derivation — inside the bound admission
+                # entry — and ZERO call sites of the admission
+                # predicate anywhere in the file.
+                sites = _classifier_call_sites(path)
+                assert len(sites) == 1, path
+                line, symbol = sites[0]
+                assert symbol == "derive_v2_advisory_classification", path
+                entry = _bound_admission_entry_function(path)
+                assert entry is not None, path
+                assert entry.lineno <= line <= entry.end_lineno, path
                 continue
             assert "semantic_v2_review_admission" not in source, path
             assert "derive_v2_advisory_classification" not in source, path
             assert "is_v2_review_admissible" not in source, path
+            # B1-FU2 F2: AST-verified call sites — the name-presence
+            # asserts above remain, and this additionally proves no
+            # production CALL of the classifier exists outside the
+            # explicitly authorized bound admission entry.
+            assert not _classifier_call_sites(path), path
 
     def test_the_frozen_v1_surface_is_untouched_by_b1(self) -> None:
         """Item 19: the V1 review-eligibility surface names no B1

@@ -6,6 +6,203 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-B1-FU2 — Trusted load and evidence
+correction (F1-F5) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
+(feature branch `feature/vendor-refresh-web` over the B1-FU1 endpoint
+`99e6f9c55d74d7a9ab7879b81061b1012ad15f19`; NOT merged, NOT deployed)**
+
+Bounded CORRECTIVE phase on the B1-FU1 endpoint above, resolving the
+FIVE findings of the B1-FU1 independent review of record (verdict:
+CHANGES REQUIRED; expected collection baseline 9,116 — re-verified).
+**NO classifier redesign; NO expansion into SV2-A2 / schema 3 /
+SV2-B2 / candidate persistence / migrations / confirmation-service
+changes / reviewed-price/2 / compact-quote/2 / V2_PRIMARY / SV2-G /
+Option B / qualification or pricing-authority changes.**
+
+**F1 — Actual persisted-state ownership (corrected).** The bound
+admission entry `admit_v2_review_from_persisted_run` previously read
+`run.price_intelligence_snapshot` and `run.to_research_request()`
+from the caller-provided Django instance — whose fields /
+related-object cache may hold stale or unsaved modified data. **The
+caller instance now contributes its IDENTIFIER ONLY.** The entry
+freshly loads, in order: (1) the persisted ResearchRun row by
+identifier (a missing / unsaved / ghost run identity fails closed);
+(2) the run's OWN PriceIntelligenceSnapshot through an EXPLICIT
+run-bound database query (never the caller instance's cached related
+object); (3) the ledger row for the SAME (run, assessment_index) via
+`load_semantic_decision` (digest verification + strict codec
+dispatch). BEFORE any V2-specific record field is accessed, the
+loaded row is verified to be the decoded V2-PERF record under the
+SUPPORTED five-axis V2-PERF contract binding (shared gate
+`_require_v2_perf_record`, also invoked by the pure derivation): a
+wrong ledger adapter / contract (e.g. a coherent V1 row written
+through the trusted service path) fails closed with a bounded
+`V2ReviewAdmissionError`, never a misinterpretation. The existing
+complete candidate evidence binding and the pure classification are
+reused unchanged; no candidate creation, confirmation, or price
+authority.
+
+**F2 — Actual integration test coverage (corrected).** The three
+FU1 nodes named in the review — `test_missing_run_id_fails`,
+`test_cross_run_record_substitution_at_trusted_load_fails`,
+`test_a_persisted_record_with_a_foreign_description_fails_at_the_
+bound_entry` — are preserved with their valid rule-level
+assertions (they never exercised the persisted boundary, which the
+new nodes do). NEW `TestF2TrustedPersistedBoundary` (13 nodes) + 2
+packaging nodes call the ACTUAL admission entry over real persisted
+state in the isolated test database (the complete authority boundary
+is never mocked; out-of-band surgery is confined to the ledger row —
+the documented tamper path). Mandatory negatives, each with a
+positive mirror: caller-provided unsaved ResearchRun field
+modification; caller-provided modified cached snapshot payload;
+foreign cached snapshot association; a foreign cached snapshot that
+cannot fabricate a missing persisted snapshot; missing expected run
+identity (unsaved / no-identifier / ghost) or assessment index;
+wrong persisted run binding; wrong persisted index binding (every
+case channel agrees; the index is the sole disagreement); a
+coherent foreign TARGET-description record at the actual entry; a
+coherent foreign CANDIDATE-description record (the A1
+`raw_specification_text` channel) at the actual entry; a V1 ledger
+record (wrong adapter / contract) at the actual entry. The
+classifier firewall is strengthened to verify ACTUAL CALL SITES
+(AST): exactly one production call of
+`derive_v2_advisory_classification` — inside the bound admission
+entry — and zero production calls of `is_v2_review_admissible`
+anywhere; every original name-presence contract is preserved
+outside the explicitly authorized bound-entry exception.
+
+**F3 — Packaging quantity + absent-ledger semantics (corrected).** A
+recorded packaging KIND alone does not establish a packaging
+QUANTITY: an OBSERVED TRAY_OR_FACTORY_PACK channel with UNKNOWN
+quantity no longer grounds a PACKAGING_QUANTITY agreement (PACK_
+QUANTITY always carries the bounded count; TRAY_OR_FACTORY_PACK
+only when published). Preserved and pinned: unknown packaging alone
+does not disqualify otherwise-grounded product admission;
+UNAVAILABLE grounds neither packaging nor bundle agreement; no
+unit-price normalization is fabricated. All B1/FU1 comments,
+docstrings, and design clauses that equated an absent ledger row
+with proof of never-executed are corrected: **NO_LEDGER_RECORD
+means recorded evidence UNAVAILABLE at the applicable binding**; an
+explicit NOT_EVALUATED row remains a DISTINCT recorded state
+mapping to the same bounded reason. Representation and enums are
+unchanged; the affected product-contract clauses (§4.1 g2 +
+NO_LEDGER_RECORD; the §4.3 / P3 / guard-17 interpretation clauses),
+the PLAN AD-099 wording, and the STATUS B1 section are updated
+narrowly (new decision-log entry AD-100 of record).
+
+**F4 — Reconciliation of the contradictory FU1 test evidence (of
+record).** The committed FU1 evidence files are from **TWO separate
+full-suite invocations, not one**: `tmp_sv2b1fu1_full.xml` (junit;
+started 2026-12-02T15:11:17, 866.459 s; 9,116 testcase elements;
+**33 failures** — node-for-node the endpoint `9cee914` 33-node
+baseline, 0 missing) vs `tmp_sv2b1fu1_run.txt` (console; 904.87 s;
+**9,081 passed + 35 failed + 63 subtests**; file mtime 15:40,
+consistent with a second run starting ≈15:25:45, right after the
+junit run ended). The FU1 handoff's "9,072 passed + 35 failed (one
+run)" is contradicted by BOTH files (item-level passes were 9,083
+in the junit run and 9,081 in the console run). The 2 extra console
+failures are NOT members of the WinError 50/6 subprocess-launch
+class — they are deterministic Django TestCase HTTP nodes:
+`tests/web/test_vendor_refresh_web_fu2.py::TestWrongParentChild
+Binding::test_tampered_requested_mpn_latest_display_fails_closed`
+and `tests/web/test_workbench_a1.py::ReportHeaderTests::test_
+created_header_omits_absent_timestamps_and_fabricated_values`.
+Neither FU1 evidence file was overwritten or reconstructed. In this
+session both nodes pass isolated (2 passed, 0.99 s), file-level
+(49 passed across the two files), and in the FU2 full-suite run
+(both present as PASSED in `tmp_sv2b1fu2_full.xml`). The FU1
+console capture carries no tracebacks, so no root cause is
+asserted; no genuine production or frozen-contract defect was
+found, no test was weakened, and no speculative change was made.
+
+**F5 — Validation (exact).** Focused: B1 pure suite **122 passed**;
+persisted suite **65 passed** (24 B1 + 26 FU1 + 15 FU2 — zero live
+model / provider / network calls, fake transports only, isolated
+test database only). Targeted batches: semantic ledger + codec +
+replay + persistence (10 suites) **447 passed + 1 failed** (the 1 =
+the known CRLF raw-byte digest-pin node
+`test_the_amended_codec_is_content_pinned_at_the_r1_endpoint`);
+V1 review + A1 evidence + authority + contract + boundaries (8
+suites) **601 passed + 11 failed** (all the documented CRLF pin
+class); domain + web boundaries + runs **849 passed + 41 subtests +
+2 failed** (the documented WinError 50/6 subprocess-launch class);
+V2 runtime + price codec + matching **212 passed**; web security
+(vendor refresh + workbench) + review-candidate persistence
+**119 passed**. FULL pytest suite **ONE RUN** over the final bytes,
+console + JUnit from the **SAME invocation** (start
+2026-12-02T17:54:51, 846.802 s; junit of record
+`tmp_sv2b1fu2_full.xml`, console `tmp_sv2b1fu2_run.txt` — identical
+45-node failure sets, verified): **9,194 junit cases (9,131 items +
+63 subtests), 9,086 passed + 45 failed + 0 errors + 0 skipped,
+exit 1**. The 45 = the **33-node baseline (node-for-node present; 0
+missing)** + **12 members of the documented WinError 50/6
+subprocess-launch class** (11 clean-interpreter import-boundary
+nodes + `TestSubprocessFailClosed::test_refusal_happens_before_any_
+database_access` — each `OSError: [WinError 6] The handle is
+invalid` at Popen before any project code executed; per-run
+membership of this class varies with workstation state; the
+allowlist is NOT expanded; the 33 baseline failures are a
+comparison baseline, not permission to ignore tests). Zero
+failures among the 15 added B1-FU2 nodes. Zero failures in any file
+changed by B1-FU2. The 2 FU1 web nodes PASS in this full run.
+`python manage.py check` — 0 issues (0 silenced); `python manage.py
+makemigrations --check --dry-run` — No changes detected (no model
+touched); post-doc collection re-verified **9,131**.
+
+**Test-node delta (exact).** Collection **9,116 → 9,131 (+15; 0
+removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected)** — 13
+new `TestF2TrustedPersistedBoundary` nodes + 2 new
+`TestF3PackagingAgreementGrounding` nodes (tray-unknown /
+tray-known) in `tests/execution/test_semantic_v2_b1_persisted_
+evidence.py`; records `tmp_sv2b1fu2_col_base_nodes.txt` /
+`tmp_sv2b1fu2_col_cur_nodes.txt` / `tmp_sv2b1fu2_added_nodes.txt` /
+`tmp_sv2b1fu2_removed_nodes.txt` (empty).
+
+**Changed files (exact).** Production: 2 files
+(`product_intelligence/research/semantic_v2_review_admission.py` —
+`_require_v2_perf_record` gate + tray-quantity (g2) correction +
+absent-ledger wording; `product_intelligence/execution/semantic_
+decision_persistence.py` — trusted persisted-state ownership in the
+bound entry + record contract gate). Tests: 2 files
+(`tests/execution/test_semantic_v2_b1_persisted_evidence.py` — 15
+new persisted-boundary nodes + helpers + wording corrections;
+`tests/research/test_semantic_v2_review_admission.py` — firewall
+strengthened to AST call-site verification). Docs: 3 files
+(`docs/PRODUCT_INTELLIGENCE_PLAN.md` — AD-099 wording narrowed +
+new AD-100 of record; `docs/PRODUCT-INTEL.SEMANTIC-V2-PRODUCT-
+CONTRACT-AMENDMENT.md` — §4.1 g2 + NO_LEDGER_RECORD clause + the
+§4.3 / P3 / guard-17 interpretation clauses; this document).
+Evidence artifacts: `tmp_sv2b1fu2_full.xml`,
+`tmp_sv2b1fu2_run.txt`, `tmp_sv2b1fu2_focused.xml` (focused B1
+pure + persisted), `tmp_sv2b1fu2_col_base_nodes.txt`,
+`tmp_sv2b1fu2_col_cur_nodes.txt`, `tmp_sv2b1fu2_added_nodes.txt`,
+`tmp_sv2b1fu2_removed_nodes.txt` (empty),
+`tmp_sv2b1fu2_full_failed_sorted.txt`, `tmp_sv2b1fu2_evidence.md`
+(concise review evidence document), `tmp_sv2b1fu2_collect_api.py`.
+No digest-pinned file touched; no other production / test / fixture
+/ migration file changed.
+
+**Invariance (exact).** The frozen V1 review / confirm / replay
+surfaces, the four-adapter registry, the price codecs, the 4A /
+Reviewed / Working-Quote authority paths, the frozen 3C predicates,
+the v2-review-admission/1 contract version, and the pure function
+signature are UNCHANGED. NO live production path changed: no
+review candidate creation, no confirmation-service change, no
+human-confirmation change, no reviewed-price/2 or compact-quote/2,
+no V2_PRIMARY, no Option B, no SV2-G, no B2, no SV2-A2 / schema 3,
+no qualification-flag change. NO migration (no model change). No
+provider / model call (fake transports only); no production
+database write. No destructive Git command used; F-2 deployment
+security HOLD remains OPEN; NOT merged, NOT deployed.
+
+**Next.** ChatGPT independent review of the B1-FU2 correction over
+the commit of record. On approval: B1 + B1-FU1 + B1-FU2 become
+APPROVED / SCOPED FROZEN; SV2-B2 (candidate creation + confirm
+re-verification under `v2-review-admission/1`) remains the next
+bounded slice — still gated, and still blocked on the R3 price-
+authorization boundary for its price-boundary half. The unresolved
+SV2-A2 structured-dimension preflight (D1/D2/D3) remains DEFERRED.
+
 **PRODUCT-INTEL.SEMANTIC-V2-B1-FU1 — Bounded corrective review of the
 B1 implementation (F1-F5) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT
 REVIEW (feature branch `feature/vendor-refresh-web` over the B1
@@ -173,6 +370,27 @@ changed by B1-FU1. ``python manage.py check`` — 0 issues;
 changes detected (no model touched); post-doc collection
 re-verified **9,116**.
 
+**Evidence correction (of record — B1-FU2 F4).** The two committed
+FU1 evidence files are from TWO SEPARATE full-suite invocations, not
+one: ``tmp_sv2b1fu1_full.xml`` (junit; started 2026-12-02T15:11:17,
+866.459 s; 9,116 testcase elements; 33 failures — node-for-node the
+endpoint ``9cee914`` 33-node baseline) and ``tmp_sv2b1fu1_run.txt``
+(console; 904.87 s; 9,081 passed + 35 failed + 63 subtests; mtime
+15:40, consistent with a second run starting ≈15:25:45). The
+"9,072 passed + 35 failed (one run)" statement above is
+contradicted by both files (item-level passes: 9,083 in the junit
+run, 9,081 in the console run), and the 2 extra console failures are
+NOT members of the WinError 50/6 subprocess-launch class — they are
+the deterministic Django TestCase nodes
+tests/web/test_vendor_refresh_web_fu2.py::TestWrongParentChild
+Binding::test_tampered_requested_mpn_latest_display_fails_closed and
+tests/web/test_workbench_a1.py::ReportHeaderTests::test_created_
+header_omits_absent_timestamps_and_fabricated_values (both PASS
+isolated, file-level, and in the B1-FU2 full-suite run; the FU1
+console capture carries no tracebacks, so no root cause is
+asserted). Neither file was overwritten or reconstructed; see the
+B1-FU2 section (F4) for the full reconciliation.
+
 **Changed files (exact).** Production: 2 files
 (``product_intelligence/research/semantic_v2_review_admission.py``
 — F1 evidence binding + F3 packaging rule + ``request_description``
@@ -251,9 +469,11 @@ observation's published fields), and the optional explicit run binding
 (run_id / assessment_index, supplied by the site's owning load path);
 trusts no caller- or model-supplied advisory class (the class is derived
 from the recorded decision + recorded conflict classes + re-derived
-substate + the grounded bar). Decision table: no row or a NOT_EVALUATED
-row (the persisted record of "no semantic call happened") ⇒
-`NO_LEDGER_RECORD` (never V2-executed — distinct from "executed, not
+substate + the grounded bar). Decision table: no row ⇒
+`NO_LEDGER_RECORD` (recorded evidence UNAVAILABLE — row absence is
+not proof of never-execution; corrected in B1-FU2), or a NOT_EVALUATED
+row (the persisted record of "no semantic call happened" — a distinct
+recorded state) ⇒ `NO_LEDGER_RECORD` (distinct from "executed, not
 admitted"); RUNTIME_FAILURE ⇒ `RECORDED_RUNTIME_FAILURE` (recorded
 decision stays explicit None — never reinterpreted as NO_MATCH);
 NO_MATCH ⇒ `RECORDED_NO_MATCH`; UNCERTAIN ⇒ `RECORDED_UNCERTAIN` (carrying
@@ -277,7 +497,11 @@ bounded dimension-to-channel map (the nine product dimensions by their
 non-null case fact / non-empty `raw_specification_text` / a present
 REVIEWED_PRODUCT_CONTEXT; BRAND / REVISION_OR_SUFFIX additionally by
 non-empty `raw_title_text`; CONDITION by the recorded condition fact;
-PACKAGING_QUANTITY / BUNDLE by the persisted sales-unit channel state) —
+PACKAGING_QUANTITY / BUNDLE by the persisted sales-unit channel state —
+OBSERVED only, and PACKAGING_QUANTITY further requires the bounded
+quantity to be RECORDED on the channel; a TRAY_OR_FACTORY_PACK with an
+unknown quantity does not ground a matched quantity (corrected in
+B1-FU2)) —
 else `AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE`. Model
 `matched_attributes` are explanations for human inspection — never
 manufacturer facts, never automatic authority: the derivation checks

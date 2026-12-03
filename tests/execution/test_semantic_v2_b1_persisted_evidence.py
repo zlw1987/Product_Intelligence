@@ -77,7 +77,9 @@ from product_intelligence.research import (
     normalize_listing_observation,
 )
 from product_intelligence.research.semantic_decision_codec import (
+    SEMANTIC_DECISION_SCHEMA_VERSION,
     SemanticDecisionCodecError,
+    encode_semantic_decision_record,
 )
 from product_intelligence.research.semantic_decision_v2_perf import (
     SemanticDecisionAttemptPerf,
@@ -433,6 +435,181 @@ def _load_record(run: ResearchRun, index: int):
     """The verified load boundary: row -> digest verification -> strict
     codec dispatch (the execution-layer ``load_semantic_decision``)."""
     return load_semantic_decision(run.id, index)
+
+
+# ---------------------------------------------------------------------------
+# B1-FU2 F1 helpers — persisted-boundary fixtures (isolated test
+# database; the complete authority boundary is NEVER mocked)
+# ---------------------------------------------------------------------------
+
+
+def _place_row_out_of_band(
+    run: ResearchRun,
+    assessment_index: int,
+    payload: dict,
+) -> "SemanticDecisionRecordRow":
+    """Assemble a persisted ledger state the service write path would
+    never produce (the documented out-of-band write — row-level
+    surgery on the isolated test database only). The row's digest
+    anchor is re-anchored to the supplied payload, so these fixtures
+    exercise the BOUNDING / CONTRACT gates (not the tamper anchor)
+    over a payload-consistent artifact."""
+    return SemanticDecisionRecordRow.objects.create(
+        run=run,
+        assessment_index=assessment_index,
+        schema_version=SEMANTIC_DECISION_SCHEMA_VERSION,
+        payload=payload,
+        payload_digest=canonical_payload_digest(payload),
+    )
+
+
+def _reanchor_record(
+    record: SemanticDecisionRecordV2Perf,
+    *,
+    run_id: str | None = None,
+    assessment_index: int | None = None,
+) -> SemanticDecisionRecordV2Perf:
+    """Rebuild the typed V2-PERF record with a CHANGED universal
+    binding (run_id / assessment_index): every other recorded field
+    is carried through verbatim and the section digests are
+    recomputed — a coherent artifact with a different binding (a
+    re-anchored rewrite, never an in-memory tamper of a decoded
+    record)."""
+    return SemanticDecisionRecordV2Perf.build(
+        run_id=run_id if run_id is not None else record.run_id,
+        assessment_index=(
+            assessment_index
+            if assessment_index is not None
+            else record.assessment_index
+        ),
+        source_url=record.source_url,
+        case=record.case,
+        evaluation_state=record.evaluation_state,
+        decision=record.decision,
+        confidence=record.confidence,
+        reason_code=record.reason_code,
+        conflict_classes=record.conflict_classes,
+        matched_attributes=record.matched_attributes,
+        conflicting_attributes=record.conflicting_attributes,
+        missing_critical_attributes=record.missing_critical_attributes,
+        attempts=record.attempts,
+        fallback_used=record.fallback_used,
+        fallback_reason=record.fallback_reason,
+        error_type=record.error_type,
+        actual_provider=record.actual_provider,
+        actual_model=record.actual_model,
+        evaluation_started_at=record.evaluation_started_at,
+        evaluation_finished_at=record.evaluation_finished_at,
+        product_evidence_quality=record.product_evidence_quality,
+        relationship_authority=record.relationship_authority,
+        authority_tier=record.authority_tier,
+        fired_rules=record.fired_rules,
+    )
+
+
+def _v1_artifact(run: ResearchRun, assessment: object) -> object:
+    """A coherent V1 ledger artifact bound to (run, 0) — the WRONG
+    contract adapter for the V2-PERF admission boundary (built the
+    same way as the S2-B service tests: the registered V1 adapter's
+    typed record)."""
+    from product_intelligence.research import (
+        AttemptOutcome,
+        AttemptRole,
+        CandidateProductEvidenceSource,
+        ProductEvidenceDimension,
+        ProductEvidenceFactV2,
+        ProductEvidenceProfileV2,
+        SemanticDecisionAttempt,
+        SemanticDecisionRecordV1,
+        SemanticEvaluationV2,
+        derive_authority_tier,
+        derive_identity_state_v2,
+        derive_product_evidence_quality,
+        derive_relationship_authority,
+        substate_relationship_requirement,
+    )
+
+    context = derive_identity_state_v2(assessment)
+    profile = ProductEvidenceProfileV2(
+        has_usable_product_title=True,
+        matched_facts=frozenset(
+            {
+                ProductEvidenceFactV2(
+                    ProductEvidenceDimension.CAPACITY,
+                    frozenset(
+                        {
+                            CandidateProductEvidenceSource.LISTING_PRODUCT_TITLE
+                        }
+                    ),
+                ),
+            }
+        ),
+    )
+    evaluation = SemanticEvaluationV2.evaluated(
+        V2SemanticDecision.MATCH, V2Confidence.HIGH, frozenset()
+    )
+    tier_decision = derive_authority_tier(
+        context, evaluation, frozenset(), profile
+    )
+    return SemanticDecisionRecordV1.build(
+        run_id=str(run.id),
+        assessment_index=0,
+        source_url=URL,
+        identity_state=context.state,
+        substate=context.substate,
+        relationship_signals=context.relationship_signals,
+        normalized_requested_part_number=(
+            context.normalized_requested_part_number
+        ),
+        normalized_candidate_part_number=(
+            context.normalized_candidate_part_number
+        ),
+        relationship_requirement=substate_relationship_requirement(
+            context.substate, context.primary_relationship_signal
+        ),
+        product_evidence=profile,
+        product_evidence_quality=derive_product_evidence_quality(
+            profile, frozenset()
+        ),
+        context_provenances=frozenset(),
+        case_id="sv2b1fu2-v1",
+        target_mpn=REQUEST.manufacturer_part_number,
+        target_description=REQUEST.description,
+        candidate_title=OBS_U1.product_title,
+        candidate_mpn_field=None,
+        candidate_sku=None,
+        candidate_specs=None,
+        evidence_source="TITLE_TEXT",
+        evaluation_state=SemanticEvaluationStateV2.EVALUATED,
+        decision=V2SemanticDecision.MATCH,
+        confidence=V2Confidence.HIGH,
+        conflict_classes=frozenset(),
+        reason_code="exact_mpn_match",
+        matched_attributes=("mpn", "capacity"),
+        conflicting_attributes=(),
+        missing_critical_attributes=(),
+        attempts=(
+            SemanticDecisionAttempt(
+                AttemptRole.PRIMARY,
+                1,
+                "amax",
+                "qwen3.8-27b",
+                AttemptOutcome.OK,
+            ),
+        ),
+        fallback_used=False,
+        fallback_reason=None,
+        error_type=None,
+        actual_provider="amax",
+        actual_model="qwen3.8-27b",
+        evaluation_started_at="2026-02-10T12:00:00Z",
+        evaluation_finished_at="2026-02-10T12:00:03.250000Z",
+        relationship_authority=derive_relationship_authority(
+            context, frozenset()
+        ),
+        authority_tier=tier_decision.tier,
+        fired_rules=tier_decision.fired_rules,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -959,11 +1136,13 @@ class TestRecordedOutcomesPersisted:
 
 class TestLedgerPresenceAndTamper:
     def test_absent_ledger_refused(self) -> None:
-        """Item 13: a candidate that was never V2-executed (an
-        ACCEPTED listing — derived state DETERMINISTIC_VERIFIED is not
-        a semantic entry point) has NO row: the bounded outcome is
-        NO_LEDGER_RECORD (never V2-executed), distinct from 'executed,
-        not admitted', and never a silent pass or an error."""
+        """Item 13: a candidate whose deterministic state is not a
+        semantic entry point (an ACCEPTED listing — derived state
+        DETERMINISTIC_VERIFIED) has NO row: the bounded outcome is
+        NO_LEDGER_RECORD — recorded evidence UNAVAILABLE (this
+        candidate's derived state is not a semantic entry point, so
+        no row is expected) — distinct from 'executed, not
+        admitted', and never a silent pass or an error."""
         run, snapshot, _price, _assessments, records = _publish_run(
             REQUEST, (OBS_EXACT,), _v2_response(), persist_v2=True
         )
@@ -1940,6 +2119,76 @@ class TestF3PackagingAgreementGrounding:
         )
         assert classification.agreement_grounded is True
 
+    def test_tray_or_factory_pack_with_unknown_quantity_does_not_ground_packaging_quantity(
+        self,
+    ) -> None:
+        """B1-FU2 F3: a recorded packaging KIND alone does not
+        establish a packaging QUANTITY — an OBSERVED
+        TRAY_OR_FACTORY_PACK channel with an UNKNOWN quantity is NOT
+        grounded evidence of a matched quantity; g2 fails closed for
+        the packaging attribute. No unit price is normalized from the
+        absence, and the unknown packaging alone does not touch the
+        otherwise-grounded (g1) channel."""
+        commercial = self._commercial_with_sales_unit(
+            OBS_U4_DESC,
+            CandidateSalesUnitEvidenceV2(
+                state=PackagingEvidenceStateV2.OBSERVED,
+                kind=SalesUnitKindV2.TRAY_OR_FACTORY_PACK,
+                quantity=None,
+                raw_detail="sold as factory tray",
+                source=CandidateEvidenceSourceV2.PUBLISHED_STRUCTURED_FIELD,
+            ),
+        )
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            commercial=commercial,
+            matched_attributes=(
+                _matched(
+                    SemanticAttributeDimensionV2.PACKAGING_QUANTITY, "tray"
+                ),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.not_admitted_reason is (
+            V2AdmissionReason.AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE
+        )
+        assert classification.agreement_grounded is False
+        # The (g1) channel is still met (RAW description) — the
+        # failure is specifically the packaging QUANTITY grounding.
+        assert classification.grounded_evidence_bar_met is True
+
+    def test_tray_or_factory_pack_with_published_quantity_grounds_packaging_quantity(
+        self,
+    ) -> None:
+        """Positive B1-FU2 F3 mirror: an OBSERVED
+        TRAY_OR_FACTORY_PACK channel with the bounded quantity
+        PUBLISHED grounds the packaging-quantity agreement and
+        admits."""
+        commercial = self._commercial_with_sales_unit(
+            OBS_U4_DESC,
+            CandidateSalesUnitEvidenceV2(
+                state=PackagingEvidenceStateV2.OBSERVED,
+                kind=SalesUnitKindV2.TRAY_OR_FACTORY_PACK,
+                quantity=20,
+                raw_detail="20-unit factory tray",
+                source=CandidateEvidenceSourceV2.PUBLISHED_STRUCTURED_FIELD,
+            ),
+        )
+        assessment, record = _build_record(
+            OBS_U4_DESC,
+            commercial=commercial,
+            matched_attributes=(
+                _matched(
+                    SemanticAttributeDimensionV2.PACKAGING_QUANTITY, "20"
+                ),
+            ),
+        )
+        classification = derive_v2_advisory_classification(assessment, record)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+        assert classification.agreement_grounded is True
+
     def test_no_normalized_unit_price_claimed_from_unavailable_packaging(
         self,
     ) -> None:
@@ -1995,9 +2244,11 @@ class TestF4AbsentLedgerSemantics:
     def test_a_missing_ledger_remains_unavailable_not_evaluated(self) -> None:
         """Item 12: a historical / pre-existing missing ledger stays
         unavailable — the persisted row absence is the bounded
-        outcome NO_LEDGER_RECORD (never V2-executed under the
-        applicable binding), distinct from a recorded NOT_EVALUATED
-        row (no semantic call happened)."""
+        outcome NO_LEDGER_RECORD (recorded evidence UNAVAILABLE under
+        the applicable binding — row absence is not proof that the
+        candidate was never V2-executed), distinct from a recorded
+        NOT_EVALUATED row (the persisted record of 'no semantic call
+        happened')."""
         run, snapshot, _price, _assessments, records = _publish_run(
             REQUEST, (OBS_EXACT,), _v2_response(), persist_v2=True
         )
@@ -2181,3 +2432,373 @@ class TestF2BoundAdmissionEntry:
         bare_run = ResearchRun.objects.create_from_request(REQUEST)
         with pytest.raises(SemanticDecisionV2AdmissionError):
             admit_v2_review_from_persisted_run(bare_run, 0)
+
+
+# ===========================================================================
+# B1-FU2 F1 — TRUSTED PERSISTED-STATE OWNERSHIP at the actual entry
+# ===========================================================================
+
+
+class TestF2TrustedPersistedBoundary:
+    """B1-FU2 F1 — trusted persisted-state ownership at the ACTUAL
+    bound admission entry. Every node here calls
+    ``admit_v2_review_from_persisted_run`` against real persisted
+    state in the isolated test database: the caller-provided instance
+    contributes its IDENTIFIER ONLY. The complete authority boundary
+    is never mocked; out-of-band surgery is confined to the ledger
+    row (the documented tamper path) and to Django's own related-
+    object cache on the caller instance."""
+
+    # -- caller-instance state must not be trusted ----------------------
+
+    def test_unsaved_caller_run_field_modification_is_ignored_by_the_bound_entry(
+        self,
+    ) -> None:
+        """A caller-provided UNSAVED ResearchRun field modification
+        must not change what the entry classifies: the persisted run
+        row (freshly loaded by identifier) owns the request identity,
+        and the record's target description binds the PERSISTED
+        description, not the caller's in-memory field."""
+        run, _snap, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        clean = admit_v2_review_from_persisted_run(run, 0)
+        assert clean.advisory_class is V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        # Unsaved modification of the caller instance's field (a
+        # stale / forged description — never persisted).
+        run.description = "an unsaved caller modification of the run"
+        # The entry reads the persisted row, not the caller's fields:
+        # the classification is unchanged.
+        assert admit_v2_review_from_persisted_run(run, 0) == clean
+        # Positive mirror: a freshly loaded instance classifies
+        # identically.
+        fresh = ResearchRun.objects.get(pk=run.pk)
+        assert admit_v2_review_from_persisted_run(fresh, 0) == clean
+
+    def test_modified_cached_snapshot_payload_is_ignored_by_the_bound_entry(
+        self,
+    ) -> None:
+        """A caller-provided MODIFIED CACHED snapshot payload must not
+        change what the entry classifies: the entry loads the snapshot
+        through an explicit run-bound database query, never through
+        the caller instance's cached related object."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        clean = admit_v2_review_from_persisted_run(run, 0)
+        assert clean.advisory_class is V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        # Populate the caller instance's related-object cache, then
+        # modify the CACHED payload in memory only (never saved):
+        # the candidate's source URL is pointed at a foreign page.
+        cached = run.price_intelligence_snapshot
+        assert cached.pk == snapshot.pk
+        mutated = copy.deepcopy(cached.payload)
+        mutated["assessments"][0]["normalized_listing"]["observation"][
+            "source_url"
+        ] = "https://example.com/a-foreign-page"
+        cached.payload = mutated
+        # The entry reads the run's OWN persisted snapshot row:
+        # the classification is unchanged.
+        assert admit_v2_review_from_persisted_run(run, 0) == clean
+        # Positive mirror: the unmodified cached state classifies
+        # identically.
+        run2, _s2, _p2, _a2, _r2 = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        assert admit_v2_review_from_persisted_run(run2, 0) == clean
+
+    def test_foreign_cached_snapshot_association_is_ignored_by_the_bound_entry(
+        self,
+    ) -> None:
+        """A FOREIGN cached snapshot associated with the caller's run
+        instance must not be classified: the entry loads the run's
+        OWN snapshot by explicit run-bound query (a Django reverse
+        one-to-one assignment is a cache write, not a database
+        write)."""
+        run_a, _snap_a, _price_a, _assess_a, _records_a = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        clean = admit_v2_review_from_persisted_run(run_a, 0)
+        assert clean.advisory_class is V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        # Run B: same request, a DIFFERENT candidate (U4 with a
+        # published description) — its snapshot is foreign to run A.
+        run_b, snap_b, _price_b, _assess_b, _records_b = _publish_run(
+            REQUEST,
+            (OBS_U4_DESC,),
+            _v2_response(
+                matched_attributes=[{"dimension": "CAPACITY", "detail": "3.84TB"}]
+            ),
+        )
+        # Associate the foreign cached snapshot on run A's instance
+        # (no database write — the association is caller state).
+        run_a.price_intelligence_snapshot = snap_b
+        # The entry reads run A's OWN persisted snapshot: the
+        # classification is unchanged.
+        assert admit_v2_review_from_persisted_run(run_a, 0) == clean
+        # Positive mirror: run B's own snapshot classifies at run B.
+        assert admit_v2_review_from_persisted_run(run_b, 0).advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    def test_foreign_cached_snapshot_cannot_fabricate_a_missing_snapshot(
+        self,
+    ) -> None:
+        """A cached foreign snapshot association cannot FABRICATE a
+        persisted snapshot for a run that has none: the entry fails
+        closed (no persisted snapshot row for the run)."""
+        bare_run = ResearchRun.objects.create_from_request(REQUEST)
+        assert (
+            PriceIntelligenceSnapshot.objects.filter(run=bare_run).count() == 0
+        )
+        # A complete persisted run elsewhere (its snapshot is foreign
+        # to the bare run).
+        run_b, snap_b, _p_b, _a_b, _r_b = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        # The cached association is not a persisted state.
+        bare_run.price_intelligence_snapshot = snap_b
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(bare_run, 0)
+
+    # -- missing expected run identity / assessment index ---------------
+
+    def test_an_unsaved_run_identity_fails_closed(self) -> None:
+        """A caller-provided run that was NEVER saved (no persisted
+        row for its identifier) fails closed — the entry refuses to
+        classify over unsaved state."""
+        unsaved = ResearchRun(
+            manufacturer_part_number=REQUEST.manufacturer_part_number,
+            description=REQUEST.description,
+        )
+        assert not ResearchRun.objects.filter(pk=unsaved.pk).exists()
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(unsaved, 0)
+
+    def test_a_missing_run_identifier_fails_closed(self) -> None:
+        """A caller-provided run with NO identifier at all fails
+        closed before any lookup (a missing expected run identity)."""
+        run = ResearchRun(id=None, manufacturer_part_number="MZ-QL23T800")
+        assert run.id is None
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(run, 0)
+
+    def test_a_ghost_run_identity_fails_closed(self) -> None:
+        """A caller-provided run whose identifier no longer resolves
+        to a persisted row (the row was removed after the instance
+        was loaded) fails closed."""
+        ghost = ResearchRun.objects.create_from_request(REQUEST)
+        ghost.delete()
+        assert not ResearchRun.objects.filter(pk=ghost.pk).exists()
+        with pytest.raises(SemanticDecisionV2AdmissionError):
+            admit_v2_review_from_persisted_run(ghost, 0)
+
+    def test_a_missing_assessment_index_argument_fails_closed(self) -> None:
+        """A missing / malformed ``assessment_index`` is a caller
+        defect: the entry requires the owning load boundary's index
+        (the expected assessment identity), never an arbitrary
+        value."""
+        run, _s, _p, _a, _r = _publish_run(REQUEST, (OBS_U1,), _v2_response())
+        for bad_index in (None, "0", True, 0.0):
+            with pytest.raises(TypeError):
+                admit_v2_review_from_persisted_run(run, bad_index)
+
+    # -- wrong persisted run / index binding -----------------------------
+
+    def test_wrong_persisted_run_binding_fails_closed(self) -> None:
+        """A persisted ledger row whose record's universal RUN
+        binding points at a different run fails closed at the actual
+        entry — even when the presented run's own snapshot is
+        observation-identical to the record's case (every other
+        binding agrees; only the run identity differs)."""
+        # Run A: the complete persisted chain (its record is coherent
+        # for run A).
+        run_a, _s_a, _p_a, _a_a, _r_a = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        # Run B: same request, same candidate — snapshot published,
+        # no ledger row of its own.
+        run_b, _s_b, _p_b, _a_b, records_b = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assert records_b == ()
+        record_a = _load_record(run_a, 0)
+        assert record_a.run_id == str(run_a.id)
+        # Out-of-band placement of run A's coherent artifact under
+        # run B's (run, index) address (digest re-anchored).
+        _place_row_out_of_band(
+            run_b, 0, encode_semantic_decision_record(record_a)
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            admit_v2_review_from_persisted_run(run_b, 0)
+        # Positive mirror: run A's own row classifies at run A.
+        classification = admit_v2_review_from_persisted_run(run_a, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    def test_wrong_persisted_assessment_index_binding_fails_closed(self) -> None:
+        """A persisted ledger row whose record's universal INDEX
+        binding points at a different assessment fails closed at the
+        actual entry. The two assessments agree in every recorded
+        case channel (they differ only in the extraction method,
+        which the record does not carry), so the index is the sole
+        disagreement."""
+        obs_meta = _observation(
+            product_title=OBS_U1.product_title,
+            extraction_method=ExtractionMethod.META,
+        )
+        run, _snap, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1, obs_meta), _v2_response()
+        )
+        assert len(_records) == 2
+        row_0 = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=0
+        )
+        row_1 = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=1
+        )
+        record_1 = _load_record(run, 1)
+        assert record_1.assessment_index == 1
+        # Out-of-band surgery: the row at index 0 now carries the
+        # record whose universal binding says index 1 (digest
+        # re-anchored — the binding, not the tamper anchor, is under
+        # test).
+        row_0.delete()
+        _place_row_out_of_band(run, 0, copy.deepcopy(row_1.payload))
+        with pytest.raises(V2ReviewAdmissionError):
+            admit_v2_review_from_persisted_run(run, 0)
+        # Positive mirror: the record at its OWN address classifies.
+        classification = admit_v2_review_from_persisted_run(run, 1)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    # -- coherent foreign records at the actual persisted entry ----------
+
+    def test_a_coherent_foreign_target_description_record_fails_at_the_persisted_entry(
+        self,
+    ) -> None:
+        """A COHERENT V2-PERF record whose persisted target
+        description belongs to a different request (never requested
+        by the presented run) fails closed at the actual entry: the
+        freshly loaded run's description binds the record's target.
+        The artifact is coherent (section digests / internal binding
+        intact) — only the target description is foreign."""
+        foreign_request = ResearchRequest(
+            REQUEST.manufacturer_part_number,
+            "a foreign description that was never requested for this run",
+        )
+        # Run A: the presented run (its own ledger row absent).
+        run_a, _s_a, _p_a, _a_a, records_a = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assert records_a == ()
+        # Run B: the fully coherent chain under the FOREIGN request —
+        # its record is a valid artifact for run B.
+        run_b, _s_b, _p_b, _a_b, records_b = _publish_run(
+            foreign_request, (OBS_U1,), _v2_response()
+        )
+        record_b = records_b[0]
+        assert (
+            record_b.case.target.description_raw_text
+            == foreign_request.description
+        )
+        assert record_b.run_id == str(run_b.id)
+        # Re-anchor the coherent artifact to run A's identity (the
+        # target description stays foreign — the isolated defect).
+        reanchored = _reanchor_record(record_b, run_id=str(run_a.id))
+        _place_row_out_of_band(
+            run_a, 0, encode_semantic_decision_record(reanchored)
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            admit_v2_review_from_persisted_run(run_a, 0)
+        # Positive mirror: run B's own coherent record classifies at
+        # run B's entry.
+        classification = admit_v2_review_from_persisted_run(run_b, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    def test_a_coherent_foreign_candidate_description_record_fails_at_the_persisted_entry(
+        self,
+    ) -> None:
+        """A COHERENT V2-PERF record whose persisted candidate
+        description (``raw_specification_text`` — the A1 channel) was
+        published by a DIFFERENT candidate page fails closed at the
+        actual entry: the complete candidate evidence binding
+        verifies the record's case against the freshly loaded
+        observation."""
+        # Run A: the presented candidate page — same URL / title /
+        # price, but NO published description.
+        run_a, _s_a, _p_a, _a_a, records_a = _publish_run(
+            REQUEST, (OBS_U4,), _v2_response(), persist_v2=False
+        )
+        assert records_a == ()
+        # Run B: the coherent FOREIGN page — same URL / title / price,
+        # WITH the published description (its record is a valid
+        # artifact for run B).
+        run_b, _s_b, _p_b, _a_b, records_b = _publish_run(
+            REQUEST,
+            (OBS_U4_DESC,),
+            _v2_response(
+                matched_attributes=[{"dimension": "CAPACITY", "detail": "3.84TB"}]
+            ),
+        )
+        record_b = records_b[0]
+        assert (
+            record_b.case.candidate_product.raw_specification_text
+            == OBS_U4_DESC.description_text
+        )
+        assert record_b.run_id == str(run_b.id)
+        # Re-anchor the coherent artifact to run A's identity (the
+        # candidate description stays foreign — the isolated defect).
+        reanchored = _reanchor_record(record_b, run_id=str(run_a.id))
+        _place_row_out_of_band(
+            run_a, 0, encode_semantic_decision_record(reanchored)
+        )
+        with pytest.raises(V2ReviewAdmissionError):
+            admit_v2_review_from_persisted_run(run_a, 0)
+        # Positive mirror: run B's own coherent record classifies at
+        # run B's entry (the description is grounded on its own
+        # page).
+        classification = admit_v2_review_from_persisted_run(run_b, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )
+
+    # -- wrong ledger adapter / contract ----------------------------------
+
+    def test_a_v1_ledger_record_fails_closed_at_the_persisted_entry(self) -> None:
+        """A persisted ledger row of the WRONG contract adapter (a
+        coherent V1 record, written through the trusted service path)
+        is refused at the actual entry with a bounded error — the
+        record type + the supported V2-PERF contract are verified
+        BEFORE any V2-specific record field is accessed."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assessment = _assessment_from_snapshot(snapshot, 0)
+        artifact = _v1_artifact(run, assessment)
+        # The trusted write path (the V1 adapter is registered).
+        persist_semantic_decision(run, artifact)
+        # The row is a coherent V1 artifact: the digest verifies and
+        # the strict codec dispatch decodes it — but it is NOT a
+        # V2-PERF record.
+        loaded = _load_record(run, 0)
+        assert loaded is not None
+        assert not isinstance(loaded, SemanticDecisionRecordV2Perf)
+        # The bound entry refuses the wrong contract adapter with a
+        # bounded error (never an uncontrolled attribute failure,
+        # never a misinterpretation of the V1 record's fields).
+        with pytest.raises(V2ReviewAdmissionError):
+            admit_v2_review_from_persisted_run(run, 0)
+        # Positive mirror: the supported V2-PERF adapter under the
+        # same contract gate classifies (a separate run's full
+        # chain).
+        run_v2, _s2, _p2, _a2, _r2 = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        classification = admit_v2_review_from_persisted_run(run_v2, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )

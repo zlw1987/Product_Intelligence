@@ -590,7 +590,14 @@ axes, persisted together on the review candidate (§4.3):
       additionally grounded by non-empty `raw_title_text`; the
       commercial dimensions `CONDITION` / `PACKAGING_QUANTITY` /
       `BUNDLE` are grounded by the persisted commercial channels — the
-      recorded condition fact, the sales-unit channel state). A recorded
+      recorded condition fact, the sales-unit channel state: the
+      channel must be OBSERVED (`UNAVAILABLE` is an explicit unknown
+      state and grounds neither); `PACKAGING_QUANTITY` further
+      requires the bounded quantity to be RECORDED on the channel —
+      the `PACK_QUANTITY` kind always carries it, the
+      `TRAY_OR_FACTORY_PACK` kind only when published; a recorded
+      packaging KIND alone never establishes a packaging QUANTITY, and
+      no unit price is ever normalized from the absence). A recorded
       `MATCH` whose agreement claim is traceable to no persisted channel
       fails closed — bounded reason
       `AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE` (no candidate; the
@@ -657,8 +664,12 @@ axes, persisted together on the review candidate (§4.3):
     candidate conservatively stays SUSPECTED (the classification field
     is immutable; no row rewriting).
 * **`V2_NOT_ADMITTED`** (no review candidate created) — with a bounded
-  recorded reason: `NO_LEDGER_RECORD` (never V2-executed — verified /
-  conflict / unevaluable state), `LEDGER_PENDING` (V2 execution not yet
+  recorded reason: `NO_LEDGER_RECORD` (recorded evidence UNAVAILABLE at
+  the applicable binding — an absent row is not proof that the
+  candidate was never V2-executed, and a row that explicitly records
+  `NOT_EVALUATED`, the persisted record of "no semantic call happened",
+  is a distinct recorded state mapping to the same bounded reason),
+  `LEDGER_PENDING` (V2 execution not yet
   complete — Option B lifecycle, §4.9), `RECORDED_NO_MATCH`,
   `RECORDED_UNCERTAIN`, `RECORDED_RUNTIME_FAILURE`,
   `GROUNDED_EVIDENCE_BAR_NOT_MET` (`U4_NO_MPN` same-product without
@@ -1190,10 +1201,12 @@ field. Concretely:
     any advisory artifact.
   * **An absent positive review candidate must never be interpreted as
     absent semantic execution evidence.** The interpretation rule is
-    fixed: no ledger row ⇒ the candidate was never V2-executed (its
-    derived state is verified / conflict / unevaluable) or its
-    execution is still pending under the §4.9 policy (an explicit
-    "pending" state, not an absence); ledger row present, candidate
+    fixed: no ledger row ⇒ recorded evidence UNAVAILABLE — the
+    candidate's derived state is not a semantic entry point (verified /
+    conflict / unevaluable) or its execution is still pending under the
+    §4.9 policy (an explicit "pending" state, not an absence); row
+    absence is not proof that the call was or was not made beyond those
+    recorded states; ledger row present, candidate
     absent ⇒ V2-executed and not admitted (the bounded reason is
     re-derivable from the persisted row at any time). Both states are
     distinct, both are displayable, neither is "no evidence".
@@ -2019,7 +2032,8 @@ review → confirmed comparison.**
   universal binding / provenance / class — fails closed; the pure layer
   performs no model query or ledger reload — FU3 F6 / R3);
   (c) `NONE` without a usable title ⇒ `E2_NO_CANDIDATE_EVIDENCE` ⇒ no V2
-  execution at all ⇒ no ledger row ⇒ state "never V2-executed" (distinct
+  execution at all ⇒ no ledger row ⇒ recorded evidence unavailable for
+  that candidate (distinct
   from (a)).
 
 **P3 — Cosmetic suffix variant → suspected / verified distinction →
@@ -3232,8 +3246,11 @@ from this amendment. Each is traceable to a frozen rule.
 17. **Do not interpret an absent positive review candidate as absent
     semantic execution evidence** (C3). Every V2-executed candidate has
     a persisted ledger row (all outcomes); the fixed interpretation
-    rule is: no ledger row ⇒ never V2-executed (or pending under the
-    §4.9 policy); ledger row present + candidate absent ⇒ V2-executed,
+    rule is: no ledger row ⇒ recorded evidence unavailable (in the
+    synchronous flow of record: the derived state is not a semantic
+    entry point — verified / conflict / unevaluable — or pending under
+    the §4.9 policy; row absence is not proof of non-execution);
+    ledger row present + candidate absent ⇒ V2-executed,
     not admitted (bounded re-derivable reason). Displays, metrics, and
     tests must keep the two states distinct.
 18. **Do not fabricate unit-normalized prices** (C7). Unknown sales

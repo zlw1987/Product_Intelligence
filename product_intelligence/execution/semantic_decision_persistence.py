@@ -67,9 +67,11 @@ from product_intelligence.research.semantic_v2_review_admission import (
     V2AdvisoryClassification,
     V2ReviewAdmissionError,
     derive_v2_advisory_classification,
+    _require_v2_perf_record,
     _verify_complete_evidence_binding,
 )
 from product_intelligence.runs.models import (
+    PriceIntelligenceSnapshot,
     ResearchRun,
     SemanticDecisionRecord as SemanticDecisionRecordRow,
 )
@@ -406,16 +408,19 @@ def replay_semantic_decision_record(
 
 
 # ---------------------------------------------------------------------------
-# B1-FU1 F2 — the explicit bound admission entry
+# B1-FU2 F1 — the explicit bound admission entry (trusted
+# persisted-state ownership)
 # ---------------------------------------------------------------------------
 
 
 class SemanticDecisionV2AdmissionError(SemanticDecisionPersistenceError):
-    """B1-FU1 F2: the bound admission entry encountered a bounded
-    defect — the run has no snapshot, the index is out of range, or
-    the persisted request identity disagrees with the snapshot's
-    request. Each is a caller / tamper defect that fails closed
-    (NEVER an admission outcome).
+    """B1-FU1 F2 / B1-FU2 F1: the bound admission entry encountered a
+    bounded defect — the caller's run identity is missing or does not
+    resolve to a persisted ResearchRun, the run has no persisted
+    PriceIntelligenceSnapshot, the index is out of range, or the
+    persisted request identity disagrees with the snapshot's request.
+    Each is a caller / tamper defect that fails closed (NEVER an
+    admission outcome).
     """
 
 
@@ -425,53 +430,78 @@ def admit_v2_review_from_persisted_run(
     *,
     variant_attestation: object | None = None,
 ) -> V2AdvisoryClassification:
-    """B1-FU1 F2: the EXPLICIT bound admission entry for the
-    ``v2-review-admission/1`` contract.
+    """The EXPLICIT bound admission entry for the
+    ``v2-review-admission/1`` contract (B1-FU1 F2; trusted
+    persisted-state ownership per B1-FU2 F1).
 
-    Requires the expected ``run`` identity and ``assessment_index``
-    (both sourced by the owning load boundary — no fallback, no
-    caller-supplied arbitrary objects). The trusted integration:
+    TRUSTED PERSISTED-STATE OWNERSHIP: the caller-provided ``run``
+    argument contributes its IDENTIFIER ONLY. A caller's model
+    instance — or its related-object cache — may hold stale or
+    unsaved modified data (an unsaved run field modification, a
+    modified cached snapshot payload, a foreign cached snapshot
+    association); this entry never reads any of it. Using the
+    expected run identity it freshly loads, in order:
 
-    1. loads the assessment from the run's OWN persisted snapshot,
-       decoded at the recorded schema version (the trusted read side);
-    2. loads the V2-PERF ledger record via ``load_semantic_decision``
-       (digest verification + strict codec dispatch);
-    3. invokes the pure classification with the explicit
-       ``run_id`` / ``assessment_index`` / ``request_description``
-       binding the load boundary supplied — the same record / request
-       the snapshot was decoded from.
+    1. the persisted ``ResearchRun`` row (by identifier);
+    2. its OWN ``PriceIntelligenceSnapshot`` through an explicit
+       run-bound database query (never the caller instance's cached
+       related object), decoded at the recorded schema version (the
+       trusted read side);
+    3. the ledger row for the SAME run and assessment index via
+       ``load_semantic_decision`` (digest verification + strict codec
+       dispatch).
+
+    Everything the classification consumes — the assessment, the
+    canonical request (whose persisted description binds the
+    recorded ``target.description_raw_text``), and the ledger
+    record — comes from those fresh loads.
+
+    RECORD CONTRACT GATE: before any V2-specific record field is
+    accessed, the loaded row is verified to be the decoded V2-PERF
+    record under the SUPPORTED V2-PERF contract binding (a wrong
+    ledger adapter / contract — e.g. a V1 row — is refused with a
+    bounded error, never misinterpreted); the existing complete
+    candidate evidence binding then verifies the record's recorded
+    ``candidate_product`` / ``candidate_commercial`` channels against
+    the evidence reconstructed from the freshly loaded observation
+    (B1-FU1 F1 — the main-flow admission boundary).
 
     A pure function cannot establish database provenance from an
-    arbitrary Python object or UUID; this is the ONLY integration that
-    can. Pure classification tests remain possible by constructing a
-    typed record directly (and explicitly skip the database provenance
-    claim — see the rule-level tests of
+    arbitrary Python object or UUID; this is the ONLY integration
+    that can. Pure classification tests remain possible by
+    constructing a typed record directly (and explicitly skip the
+    database provenance claim — see the rule-level tests of
     ``test_semantic_v2_review_admission.py``).
 
     The function is wired into NO active production path (no review
     candidate row is created here, no price authority moves, no
-    candidate creation / confirm re-verification is performed — those
-    are later SV2-B slices). B1-FU1 only authorizes the offline
-    integration test in ``tests/execution/test_semantic_v2_b1_
-    persisted_evidence.py``.
+    candidate creation / confirm re-verification is performed —
+    those are later SV2-B slices). B1-FU1 / B1-FU2 only authorize
+    the offline integration tests in
+    ``tests/execution/test_semantic_v2_b1_persisted_evidence.py``.
 
     Failures:
 
     * ``TypeError`` — ``run`` is not a ``ResearchRun`` or
       ``assessment_index`` is not an ``int``.
-    * ``SemanticDecisionV2AdmissionError`` — the run has no
-      ``PriceIntelligenceSnapshot``, the index is out of range, or the
-      persisted request identity disagrees with the snapshot's
+    * ``SemanticDecisionV2AdmissionError`` — the caller's run
+      identity is missing or does not resolve to a persisted
+      ``ResearchRun``; the run has no persisted
+      ``PriceIntelligenceSnapshot``; the index is out of range; or
+      the persisted request identity disagrees with the snapshot's
       request (each is a bounded caller / tamper defect).
     * ``SemanticDecisionPayloadTamperedError`` — the ledger row's
       digest anchor fails (out-of-band rewrite detected at load).
     * ``SemanticDecisionCodecError`` — the ledger payload is
       malformed, of an unsupported envelope / contract version, or
-      fails the strict decode (the persisted half of the F1 binding).
-    * ``V2ReviewAdmissionError`` — the record's binding fails
-      validation against the loaded assessment / request (a target /
-      source / assessment / evidence / request-description mismatch is
-      a caller / tamper defect — fail closed).
+      fails the strict decode (the persisted half of the F1
+      binding).
+    * ``V2ReviewAdmissionError`` — the loaded record is not the
+      V2-PERF record under the supported binding (wrong ledger
+      adapter / contract), or its binding fails validation against
+      the freshly loaded assessment / request (a target / source /
+      assessment / evidence / run / index / request-description
+      mismatch is a caller / tamper defect — fail closed).
     """
     if not isinstance(run, ResearchRun):
         raise TypeError(
@@ -492,22 +522,42 @@ def admit_v2_review_from_persisted_run(
             f"assessment_index must be >= 0, got {assessment_index}"
         )
 
-    # 1. Load the ledger row (digest verification + strict decode
-    #    happens inside ``load_semantic_decision``). Absence is an
-    #    ordinary outcome — ``None`` means the candidate was never
-    #    V2-executed (or the row was not persisted) — distinct from a
-    #    decoder failure.
-    record = load_semantic_decision(run.id, assessment_index)
-
-    # 2. Load the assessment from the run's OWN persisted snapshot,
-    #    decoded at the recorded schema version (the same payload the
-    #    ledger row was bound against when persisted).
-    try:
-        snapshot = run.price_intelligence_snapshot
-    except ObjectDoesNotExist:
+    # Trusted load 1 — the persisted ResearchRun, freshly read by
+    # identifier. The caller instance's fields (which may be stale
+    # or unsaved modified values) are NEVER read: only its
+    # identifier establishes the expected lookup identity.
+    run_id = run.id
+    if run_id is None:
         raise SemanticDecisionV2AdmissionError(
-            f"run {run.id} has no PriceIntelligenceSnapshot; the "
-            "bound admission entry cannot load the assessment"
+            "the caller-provided run carries no identifier; the bound "
+            "admission entry requires the expected run identity and "
+            "refuses to classify over an unsaved run (fail closed)"
+        )
+    try:
+        persisted_run = ResearchRun.objects.get(pk=run_id)
+    except ResearchRun.DoesNotExist:
+        raise SemanticDecisionV2AdmissionError(
+            f"run {run_id} has no persisted ResearchRun row; the bound "
+            "admission entry refuses to classify over caller-supplied "
+            "unsaved state (fail closed)"
+        ) from None
+
+    # Trusted load 2 — the run's OWN PriceIntelligenceSnapshot
+    # through an explicit run-bound database query (never the
+    # caller instance's cached related object, which may carry a
+    # modified payload or a foreign snapshot association). Decoded
+    # at the recorded schema version (the same payload the ledger
+    # row was bound against when persisted).
+    try:
+        snapshot = PriceIntelligenceSnapshot.objects.get(
+            run_id=persisted_run.id
+        )
+    except PriceIntelligenceSnapshot.DoesNotExist:
+        raise SemanticDecisionV2AdmissionError(
+            f"run {persisted_run.id} has no persisted "
+            "PriceIntelligenceSnapshot; the bound admission entry "
+            "cannot load the assessment (a caller-cached foreign "
+            "snapshot is not a persisted state)"
         ) from None
     price_result = decode_price_aggregation_result(
         snapshot.payload, schema_version=snapshot.schema_version
@@ -520,11 +570,19 @@ def admit_v2_review_from_persisted_run(
         )
     assessment = price_result.assessments[assessment_index]
 
-    # 3. The run's canonical request — the same request the case was
-    #    built from. The persisted ``target.description_raw_text``
-    #    binds this description; a disagreement is a caller / tamper
-    #    defect (the case was persisted for a different request).
-    request = run.to_research_request()
+    # Trusted load 3 — the ledger row for the SAME run and
+    # assessment index (digest verification + strict codec
+    # dispatch). Absence is an ordinary outcome — the recorded
+    # evidence is UNAVAILABLE (not proof of non-execution) —
+    # distinct from a decoder failure.
+    record = load_semantic_decision(persisted_run.id, assessment_index)
+
+    # The run's canonical request — freshly read from the persisted
+    # row (never a caller-instance field). The persisted
+    # ``target.description_raw_text`` binds this description; a
+    # disagreement is a caller / tamper defect (the case was
+    # persisted for a different request).
+    request = persisted_run.to_research_request()
     if price_result.request != request:
         raise SemanticDecisionV2AdmissionError(
             "the persisted snapshot's request identity disagrees with "
@@ -532,27 +590,32 @@ def admit_v2_review_from_persisted_run(
             "cannot bridge them"
         )
 
-    # 4. B1-FU1 F1: the COMPLETE candidate evidence binding is the
-    #    main-flow admission boundary. The pure classification does
-    #    NOT enforce it (rule-level tests construct hypothetical
-    #    structured evidence); this integration is the only place
-    #    that refuses a record whose recorded ``candidate_product``
-    #    / ``candidate_commercial`` channels do not agree with the
-    #    evidence reconstructed from the bound observation.
+    # The loaded record is verified to be the decoded V2-PERF
+    # record under the supported V2-PERF contract binding BEFORE
+    # any V2-specific record field is accessed (wrong ledger
+    # adapter / contract — fail closed); the COMPLETE candidate
+    # evidence binding (B1-FU1 F1) is the main-flow admission
+    # boundary — the only place that refuses a record whose
+    # recorded ``candidate_product`` / ``candidate_commercial``
+    # channels do not agree with the evidence reconstructed from
+    # the bound observation (the pure classification does NOT
+    # enforce it).
     if record is not None:
+        _require_v2_perf_record(record)
         _verify_complete_evidence_binding(assessment, record)
 
-    # 5. Invoke the pure classification with the explicit run/index
-    #    binding the load boundary supplied. The pure derivation
-    #    enforces all five-axis contract binding, the source / target
-    #    / assessment / run / index / request-description binding (F1
-    #    request-description side); any mismatch raises
-    #    ``V2ReviewAdmissionError`` (fail closed).
+    # Invoke the pure classification with the explicit run / index
+    # / request-description binding the load boundary supplied
+    # (freshly loaded values, never caller-instance fields). The
+    # pure derivation enforces the five-axis contract binding and
+    # the source / target / assessment / run / index /
+    # request-description binding; any mismatch raises
+    # ``V2ReviewAdmissionError`` (fail closed).
     return derive_v2_advisory_classification(
         assessment,
         record,
         variant_attestation,
-        run_id=run.id,
+        run_id=persisted_run.id,
         assessment_index=assessment_index,
         request_description=request.description,
     )

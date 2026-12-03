@@ -42,10 +42,13 @@ What this module is NOT (frozen for this phase):
 * The ``LEDGER_PENDING`` reason is part of the frozen vocabulary but is
   NEVER emitted here: Option B is NOT YET APPROVED, and the synchronous
   flow of record persists every V2-executed candidate's ledger row before
-  admission can run. An absent row is ``NO_LEDGER_RECORD`` (never
-  V2-executed — or, when the row explicitly records
-  ``NOT_EVALUATED``, the persisted record of "no semantic call happened"),
-  never a silent pass.
+  admission can run. An absent row is ``NO_LEDGER_RECORD`` — the
+  recorded evidence is UNAVAILABLE at the applicable binding; row
+  absence is NOT proof that the candidate was never V2-executed. When
+  the row exists and explicitly records ``NOT_EVALUATED`` (the
+  persisted record of "no semantic call happened"), that is a distinct
+  recorded state mapping to the same bounded reason. Never a silent
+  pass, never a reinterpretation of an executed outcome.
 
 Classification rules (contract section 4.1, applied to the decoded,
 digest-verified V2-PERF record only):
@@ -76,11 +79,12 @@ reserved for the in-vocabulary recorded states):
 Decision table (recorded evaluation state / decision / conflict classes):
 
 * no row (``ledger_record is None``)                       -> not
-  admitted, ``NO_LEDGER_RECORD`` (never V2-executed);
+  admitted, ``NO_LEDGER_RECORD`` (recorded evidence unavailable — an
+  absent row is not proof of non-execution in either direction);
 * row records ``NOT_EVALUATED`` (no semantic call happened) -> not
-  admitted, ``NO_LEDGER_RECORD`` (the row is the persisted record of
-  non-execution; the contract interpretation rule keeps this distinct
-  from "executed, not admitted");
+  admitted, ``NO_LEDGER_RECORD`` (a DISTINCT recorded state: the row is
+  the persisted record of "no semantic call happened"; the contract
+  interpretation rule keeps it distinct from "executed, not admitted");
 * row records ``RUNTIME_FAILURE``                            -> not
   admitted, ``RECORDED_RUNTIME_FAILURE`` (NEVER reinterpreted as
   NO_MATCH — the frozen response discipline);
@@ -231,10 +235,14 @@ class V2AdmissionReason(str, Enum):
     """
 
     NO_LEDGER_RECORD = "NO_LEDGER_RECORD"
-    """No V2-PERF row exists for this (run, assessment_index) — the
-    candidate was never V2-executed (its derived state is verified /
-    conflict / unevaluable), or the persisted row explicitly records
-    NOT_EVALUATED (no semantic call happened). Never a silent pass."""
+    """Recorded semantic evidence is UNAVAILABLE at the applicable
+    binding: either no V2-PERF row exists for this (run, assessment_
+    index) — row absence is NOT proof that the candidate was never
+    V2-executed; it only means no recorded evidence is available to
+    classify — or the persisted row explicitly records NOT_EVALUATED
+    (a distinct recorded state: the persisted record of "no semantic
+    call happened"). Never a silent pass, never a reinterpretation of
+    an executed outcome."""
 
     LEDGER_PENDING = "LEDGER_PENDING"
     """V2 execution not yet complete (Option B lifecycle — not emitted
@@ -359,15 +367,22 @@ def _matched_attribute_grounded(attribute: object, case: object) -> bool:
     dimension-to-channel map (the contract's fail-closed default,
     section 4.1 + open question SV2-A.1).
 
-    B1-FU1 F3 (PACKAGING_QUANTITY / BUNDLE): UNAVAILABLE is an explicit
-    unknown state — it does NOT establish a matched packaging or bundle
-    observation, and the derivation never claims a normalized unit
-    price or packaging equivalence from missing evidence. An OBSERVED
-    channel of the relevant kind is required for grounding; absent
-    that, the agreement claim is ungrounded and g2 fails closed for
-    the affected attribute (UNAUTHORIZED to silently pass). Unknown
-    packaging alone does not disqualify an otherwise-grounded product
-    admission — it only fails the specific attribute's grounding."""
+    B1-FU1 F3 (PACKAGING_QUANTITY / BUNDLE): UNAVAILABLE is an
+    explicit unknown state — it does NOT establish a matched packaging
+    or bundle observation, and the derivation never claims a
+    normalized unit price or packaging equivalence from missing
+    evidence. An OBSERVED channel of the relevant kind is required for
+    grounding. B1-FU2 F3 (packaging quantity): a recorded packaging
+    KIND alone does not establish a packaging QUANTITY — the
+    PACK_QUANTITY channel always carries the bounded count (the
+    constructor requires it), but the TRAY_OR_FACTORY_PACK channel
+    carries it only when published; a TRAY_OR_FACTORY_PACK with an
+    unknown quantity is NOT grounded evidence of a matched quantity.
+    Absent that, the agreement claim is ungrounded and g2 fails
+    closed for the affected attribute (UNAUTHORIZED to silently pass).
+    Unknown packaging alone does not disqualify an otherwise-grounded
+    product admission — it only fails the specific attribute's
+    grounding."""
     product = case.candidate_product
     commercial = case.candidate_commercial
     dimension = attribute.dimension
@@ -390,14 +405,22 @@ def _matched_attribute_grounded(attribute: object, case: object) -> bool:
         if sales_unit.state is not PackagingEvidenceStateV2.OBSERVED:
             return False
         if dimension is SemanticAttributeDimensionV2.PACKAGING_QUANTITY:
-            # PACKAGING_QUANTITY: the OBSERVED channel of PACK_QUANTITY
-            # or TRAY_OR_FACTORY_PACK (both bounded packaging kinds
-            # that carry a quantity — a bounded quantity is part of the
-            # channel's own contract; SINGLE_UNIT carries no quantity).
-            return sales_unit.kind in (
+            # PACKAGING_QUANTITY: a bounded, RECORDED quantity grounds
+            # the agreement — an OBSERVED channel of PACK_QUANTITY
+            # (the constructor always carries the count) or
+            # TRAY_OR_FACTORY_PACK with the count published. A recorded
+            # packaging KIND alone never establishes a packaging
+            # QUANTITY: a TRAY_OR_FACTORY_PACK with an unknown quantity
+            # is NOT grounded evidence of a matched quantity (B1-FU2
+            # F3), and no unit price is normalized from the absence.
+            # SINGLE_UNIT carries no quantity and BUNDLE is not a
+            # packaging-quantity channel.
+            if sales_unit.kind not in (
                 SalesUnitKindV2.PACK_QUANTITY,
                 SalesUnitKindV2.TRAY_OR_FACTORY_PACK,
-            )
+            ):
+                return False
+            return sales_unit.quantity is not None
         # BUNDLE: the OBSERVED channel of BUNDLE kind.
         return sales_unit.kind is SalesUnitKindV2.BUNDLE
     product_dimension = _PRODUCT_DIMENSION_BY_SEMANTIC[dimension]
@@ -893,6 +916,44 @@ def _require(
         raise V2ReviewAdmissionError(message)
 
 
+def _require_v2_perf_record(record: object) -> None:
+    """Gate: the supplied ledger record is the decoded V2-PERF record
+    of record under the SUPPORTED V2-PERF contract binding — verified
+    BEFORE any V2-specific record field is accessed.
+
+    The bound admission entry (``admit_v2_review_from_persisted_run``
+    in ``product_intelligence/execution/semantic_decision_persistence
+    .py``) calls this over the row its verified load path returned,
+    before the complete candidate evidence binding (which reads
+    ``record.case``); the pure derivation calls this over the supplied
+    record. A wrong record contract (a V1 row, an unknown / future
+    semantic contract) or a wrong five-axis binding is a caller /
+    tamper defect — the admission boundary interprets the V2-PERF row
+    only and fails closed.
+    """
+    if not isinstance(record, SemanticDecisionRecordV2Perf):
+        raise V2ReviewAdmissionError(
+            "the applicable ledger record must be the decoded V2-PERF "
+            f"record of the site's own verified load path, got "
+            f"{type(record).__name__}; the admission boundary "
+            "interprets the V2-PERF row only and fails closed on every "
+            "other record contract"
+        )
+    _require(
+        (
+            record.semantic_contract_version,
+            record.prompt_version,
+            record.input_schema_version,
+            record.output_schema_version,
+            record.authority_contract_version,
+        )
+        == V2_PERF_CONTRACT_BINDING,
+        "the persisted record's five-axis contract binding is not "
+        "the V2-PERF binding of record; the admission boundary "
+        "interprets the V2-PERF row only and fails closed",
+    )
+
+
 def _verify_record_binding(
     assessment: ListingIdentityAssessment,
     record: SemanticDecisionRecordV2Perf,
@@ -1140,9 +1201,10 @@ def derive_v2_advisory_classification(
       codec-strict under the site's own loading path
       (``load_semantic_decision`` / the runs-owned confirm-path load) —
       or explicit ``None`` when no row exists (``NO_LEDGER_RECORD`` —
-      never V2-executed; absence is an outcome, not an error, and
-      candidate absence is never evidence that semantic execution did
-      or did not occur beyond the row's own recorded state).
+      the recorded evidence is UNAVAILABLE; absence is an outcome, not
+      an error, and an absent row is NOT proof that the candidate was
+      never V2-executed — the explicit ``NOT_EVALUATED`` row is the
+      distinct recorded state of "no semantic call happened").
     * ``variant_attestation`` — the bound SV2-C attestation row.
       BEFORE SV2-C SHIPS THIS MUST BE EXPLICIT ``None`` (no table
       exists): any non-None input fails closed (a VERIFIED
@@ -1181,16 +1243,12 @@ def derive_v2_advisory_classification(
             "assessment must be ListingIdentityAssessment, "
             f"got {type(assessment).__name__}"
         )
-    if ledger_record is not None and not isinstance(
-        ledger_record, SemanticDecisionRecordV2Perf
-    ):
-        raise V2ReviewAdmissionError(
-            "the applicable ledger record must be the decoded V2-PERF "
-            f"record of the site's own verified load path, got "
-            f"{type(ledger_record).__name__}; the admission boundary "
-            "interprets the V2-PERF row only and fails closed on every "
-            "other record contract"
-        )
+    if ledger_record is not None:
+        # The record type + the supported V2-PERF contract are gated
+        # BEFORE any V2-specific record field is accessed (the bound
+        # admission entry applies the same gate to the row its
+        # verified load path returned).
+        _require_v2_perf_record(ledger_record)
     if variant_attestation is not None:
         raise V2ReviewAdmissionError(
             "the variant attestation input must be explicit None before "
@@ -1211,13 +1269,13 @@ def derive_v2_advisory_classification(
     )
 
     if ledger_record is None:
-        # Never V2-executed: verified / conflict / unevaluable states
-        # have no row by construction, and a V2-eligible state without
-        # a row was not (yet in the synchronous flow of record)
-        # executed. The row is the semantic-execution evidence; its
-        # absence is a bounded outcome, never a silent pass, and never
-        # read as "no evidence that execution occurred" in either
-        # direction.
+        # Recorded evidence UNAVAILABLE: an absent row is not proof
+        # that the candidate was never V2-executed (execution in a
+        # context that did not persist a row leaves no recorded
+        # evidence in either direction). The row is the
+        # semantic-execution evidence; its absence is a bounded
+        # outcome, never a silent pass, and an explicit NOT_EVALUATED
+        # row remains a distinct recorded state (handled below).
         return _not_admitted(substate, V2AdmissionReason.NO_LEDGER_RECORD, None)
 
     _verify_record_binding(
@@ -1234,9 +1292,11 @@ def derive_v2_advisory_classification(
     conflicts = record.conflict_classes
 
     if state is SemanticEvaluationStateV2.NOT_EVALUATED:
-        # The row explicitly records that no semantic call happened:
-        # the persisted twin of "never V2-executed" (the deterministic
-        # state governs). Bounded, re-derivable, never a silent pass.
+        # A DISTINCT recorded state: the row explicitly records that
+        # no semantic call happened (the deterministic state
+        # governs). Unlike an absent row — which proves nothing about
+        # execution — this row is the persisted record of
+        # non-execution. Bounded, re-derivable, never a silent pass.
         return _not_admitted(
             substate, V2AdmissionReason.NO_LEDGER_RECORD, record
         )
