@@ -73,11 +73,16 @@ from product_intelligence.research.micron_alias_codec import encode_micron_alias
 from product_intelligence.research.micron_packaging_alias import (
     MicronAliasEligibilityResult,
 )
-from product_intelligence.runs import complete_execution, execution_claims
+from product_intelligence.runs import (
+    complete_execution,
+    create_v2_review_candidates,
+    execution_claims,
+)
 from product_intelligence.runs.execution_claims import ClaimExecutionFailed
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
     PriceIntelligenceSnapshot,
+    REVIEW_ENGINE_POLICY_V2_PRIMARY,
     ResearchFxSnapshot,
     ResearchMicronAliasSnapshot,
     ResearchRun,
@@ -712,19 +717,50 @@ def execute_research_run(
                 payload=encoded_payload,
             )
 
-            # Create review candidates for AI-assisted matches (HUMAN-REVIEW)
-            _create_review_candidates(
-                run=claimed_run,
-                assessments=aggregation_result.assessments,
-                ai_assisted_matches=exec_result.ai_assisted_matches,
-            )
+            # SV2-B2-A3 (contract section 4.9): the candidate producer
+            # dispatch over the run's PERSISTED immutable review engine
+            # policy (set at creation from CURRENT_REVIEW_POLICY_VERSION
+            # — V1_FIRST for every historical row and every newly
+            # created ordinary run; no general configuration, request
+            # parameter, web control, or runtime flag may activate
+            # V2_PRIMARY in this phase — production V2_PRIMARY execution
+            # remains disabled; the dispatch is demonstrable over
+            # test-constructed runs only).
+            if (
+                claimed_run.review_engine_policy
+                == REVIEW_ENGINE_POLICY_V2_PRIMARY
+            ):
+                # V2_PRIMARY: the versioned V2 admission boundary is the
+                # SOLE candidate producer. V1 candidate creation is
+                # suppressed (no dual engine minting authority); the V2
+                # ledger rows persist first and the V2 candidates are
+                # created AFTER, over the just-persisted, in-transaction
+                # rows (the ordering contract: snapshot -> V2 ledger
+                # rows -> V2 candidates -> supplement / FX ->
+                # complete_execution — all-or-nothing inside this same
+                # atomic block).
+                persist_semantic_decision_records_v2(
+                    claimed_run, exec_result.v2_semantic_records,
+                )
+                create_v2_review_candidates(run=claimed_run)
+            else:
+                # V1_FIRST (the default — byte-identical to today): the
+                # V1 pipeline creates the review candidates; the V2
+                # ledger rows persist as evidence only (zero V2
+                # candidates).
+                # Create review candidates for AI-assisted matches (HUMAN-REVIEW)
+                _create_review_candidates(
+                    run=claimed_run,
+                    assessments=aggregation_result.assessments,
+                    ai_assisted_matches=exec_result.ai_assisted_matches,
+                )
 
-            # S2-C: persist ALL V2 semantic outcomes to the semantic-
-            # decision ledger (append-only; evidence/provenance only —
-            # the records alter no price, no tier, and no review state).
-            persist_semantic_decision_records_v2(
-                claimed_run, exec_result.v2_semantic_records,
-            )
+                # S2-C: persist ALL V2 semantic outcomes to the semantic-
+                # decision ledger (append-only; evidence/provenance only —
+                # the records alter no price, no tier, and no review state).
+                persist_semantic_decision_records_v2(
+                    claimed_run, exec_result.v2_semantic_records,
+                )
 
             # 4D-B: Persist supplemental snapshot if vendor lookup was attempted
             if supplement_payload is not None:

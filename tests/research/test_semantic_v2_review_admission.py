@@ -446,10 +446,67 @@ def _extract_admission_entry_block(source: str) -> str | None:
 
 
 #: The classifier symbols whose production CALL SITES the firewall
-#: verifies (B1-FU2 F2).
+#: verifies (B1-FU2 F2; extended by SV2-B2-A with the persisted
+#: admission record codec, the shared verified-admission-evidence
+#: entry, and the pure confirmation verifier — the B2-A approved call
+#: sites are the runs-owned review service only, documented below).
 _CLASSIFIER_CALL_SITES: frozenset[str] = frozenset(
-    {"derive_v2_advisory_classification", "is_v2_review_admissible"}
+    {
+        "derive_v2_advisory_classification",
+        "is_v2_review_admissible",
+        # SV2-B2-A (contract v2-review-admission/1, sections 4.2 / 4.3):
+        "verify_v2_admission_evidence",
+        "verify_v2_review_confirmation",
+        "decode_v2_review_admission_record",
+        "encode_v2_review_admission_record",
+    }
 )
+
+
+def _top_level_function(path: Path, name: str):
+    """The top-level function node named ``name`` in one production
+    file (AST), or ``None`` if absent."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == name
+        ):
+            return node
+    return None
+
+
+#: SV2-B2-A: the EXACT narrow runs/ -> pure-research/ import set of the
+#: authority-owning review service (contract section 6.4 — "re-pinned
+#: by the boundary tests (the recorded runs->research allowlist)").
+#: NO runs/ -> execution/ import is introduced: the runs layer owns its
+#: loads (model query + digest verification + strict codec dispatch);
+#: the pure research layer owns the verification rules (one rule, site-
+#: specific loading wrappers). Re-pinned here AND in
+#: tests/runs/test_research_run_boundaries.py::test_runs_research_
+#: import_allowlist (two pins, one recorded truth).
+_B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST: dict[str, frozenset[str]] = {
+    "product_intelligence.research.price_result_codec": frozenset(
+        {"PriceResultCodecError", "decode_price_aggregation_result"}
+    ),
+    "product_intelligence.research.semantic_decision_codec": frozenset(
+        {"SemanticDecisionCodecError", "canonical_payload_digest", "decode_semantic_decision_record"}
+    ),
+    "product_intelligence.research.semantic_v2_review_admission": frozenset(
+        {
+            "V2_REVIEW_ADMISSION_CONTRACT",
+            "V2AdvisoryClass",
+            "V2ReviewAdmissionDecodeError",
+            "V2ReviewAdmissionRecord",
+            "V2ReviewCandidateIdentity",
+            "decode_v2_review_admission_record",
+            "encode_v2_review_admission_record",
+            "is_v2_review_admissible",
+            "verify_v2_admission_evidence",
+            "verify_v2_review_confirmation",
+        }
+    ),
+}
 
 
 def _bound_admission_entry_function(path: Path):
@@ -619,15 +676,39 @@ class TestModulePurity:
         persisted ResearchRun (the caller instance contributes its
         identifier only), the run's OWN persisted snapshot through an
         explicit run-bound query, and the ledger via
-        ``load_semantic_decision`` (B1-FU2 F1). No other production
-        file may reference the classifier; no candidate row, no price
-        authority, no V2 wiring is authorized. The exception is
+        ``load_semantic_decision`` (B1-FU2 F1). The exception is
         named, the function name is checked for, the absence of every
         other classifier symbol in the file is still asserted, and
         (B1-FU2 F2) the ACTUAL call sites are verified at the AST
         level: exactly one production call of the pure derivation —
         inside the bound admission entry — and zero production calls
-        of the admission predicate anywhere."""
+        of the admission predicate anywhere.
+
+        SV2-B2-A evolves the firewall through EXACTLY two documented,
+        AST-verified exceptions (the firewall is not removed and not
+        replaced with a permissive scan — every other production file
+        still names no classifier symbol and carries no call site):
+
+        * the B1 bound admission entry (above — unchanged); and
+        * ``product_intelligence/runs/ai_assisted_review.py`` — the
+          runs-owned review service, the authority-owning site of the
+          policy-first confirmation boundary (contract section 4.2,
+          final gate R1) and the runs-owned V2 review-candidate
+          producer (sections 4.2 / 4.9): the approved B2-A call sites
+          — ``verify_v2_admission_evidence`` / ``is_v2_review_
+          admissible`` / ``encode_v2_review_admission_record`` inside
+          ``create_v2_review_candidates``, and ``decode_v2_review_
+          admission_record`` / ``verify_v2_review_confirmation``
+          inside the confirm guard — each exactly once, each inside
+          its approved function; no raw-derivation call; the exact
+          narrow runs/ -> pure-research/ import set (re-pinned in
+          tests/runs/test_research_run_boundaries.py); no execution
+          import.
+
+        No V2_PRIMARY activation path exists outside the persisted
+        policy column (default V1_FIRST): the producer and the
+        confirmation guard run only where the contract authorizes
+        them (mandatory negative checks N1 / N2 / N3)."""
         source_files = (
             list((PACKAGE_ROOT / "execution").glob("*.py"))
             + list((PACKAGE_ROOT / "runs").glob("*.py"))
@@ -690,6 +771,96 @@ class TestModulePurity:
                 assert entry is not None, path
                 assert entry.lineno <= line <= entry.end_lineno, path
                 continue
+            if path.name == "ai_assisted_review.py" and (
+                "semantic_v2_review_admission" in source
+            ):
+                # SV2-B2-A EXPLICIT exception (documented + tested):
+                # the runs-owned review service IS the authority-owning
+                # site of the policy-first confirmation boundary
+                # (contract section 4.2, final gate R1) and the runs-
+                # owned V2 review-candidate producer (sections 4.2 /
+                # 4.9). The narrow runs/ -> pure-research/ import set
+                # is re-pinned by
+                # test_runs_research_import_allowlist (tests/runs/
+                # test_research_run_boundaries.py). The ACTUAL call
+                # sites (AST) are exactly the approved B2-A set, each
+                # exactly once, each inside its approved function:
+                #   * verify_v2_admission_evidence — the producer
+                #     (create_v2_review_candidates): the shared pure
+                #     verification (record gate + complete evidence
+                #     binding + derivation) over the site-verified row
+                #     identity facts;
+                #   * is_v2_review_admissible — the producer (the
+                #     contract admission predicate over the persisted,
+                #     verified inputs);
+                #   * encode_v2_review_admission_record — the producer
+                #     (the immutable metadata written exactly once at
+                #     creation);
+                #   * decode_v2_review_admission_record — the confirm
+                #     guard (_verify_v2_confirmation_admission): the
+                #     strict decode (a malformed field fails closed at
+                #     the service, never at the web);
+                #   * verify_v2_review_confirmation — the confirm
+                #     guard (the pure verifier: ledger binding +
+                #     provenance binding + admission-class
+                #     re-derivation + equality with the persisted
+                #     classification).
+                expected_sites = {
+                    "verify_v2_admission_evidence": "create_v2_review_candidates",
+                    "is_v2_review_admissible": "create_v2_review_candidates",
+                    "encode_v2_review_admission_record": "create_v2_review_candidates",
+                    "decode_v2_review_admission_record": "_verify_v2_confirmation_admission",
+                    "verify_v2_review_confirmation": "_verify_v2_confirmation_admission",
+                }
+                sites = _classifier_call_sites(path)
+                assert {
+                    symbol for _line, symbol in sites
+                } <= set(expected_sites), sites
+                for line, symbol in sites:
+                    fn = _top_level_function(path, expected_sites[symbol])
+                    assert (
+                        fn is not None and fn.lineno <= line <= fn.end_lineno
+                    ), (path, symbol, line)
+                for symbol in expected_sites:
+                    assert sum(
+                        1 for _line, s in sites if s == symbol
+                    ) == 1, (symbol, sites)
+                # The raw derivation is NOT called in the runs service:
+                # the service composes the shared verified-evidence
+                # entry / confirmation verifier (one rule, site-
+                # specific loading wrappers).
+                assert "derive_v2_advisory_classification" not in source, path
+                # The runs service imports the admission module through
+                # the exact recorded narrow set (no other research
+                # module, no execution import — the runs layer owns its
+                # loads).
+                tree = ast.parse(source)
+                research_imports: dict[str, set[str]] = {}
+                execution_imports: list[str] = []
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module:
+                        if node.module.startswith(
+                            "product_intelligence.research"
+                        ):
+                            research_imports.setdefault(node.module, set()).update(
+                                a.asname or a.name for a in node.names
+                            )
+                        elif node.module.startswith(
+                            "product_intelligence.execution"
+                        ):
+                            execution_imports.append(node.module)
+                    elif isinstance(node, ast.Import):
+                        for alias in node.names:
+                            if alias.name.startswith(
+                                "product_intelligence.execution"
+                            ):
+                                execution_imports.append(alias.name)
+                assert not execution_imports, (path, execution_imports)
+                assert research_imports == {
+                    module: set(symbols)
+                    for module, symbols in _B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST.items()
+                }, (path, research_imports)
+                continue
             assert "semantic_v2_review_admission" not in source, path
             assert "derive_v2_advisory_classification" not in source, path
             assert "is_v2_review_admissible" not in source, path
@@ -702,16 +873,54 @@ class TestModulePurity:
     def test_the_frozen_v1_surface_is_untouched_by_b1(self) -> None:
         """Item 19: the V1 review-eligibility surface names no B1
         symbol (the V1 predicates are byte-identical in behavior; the
-        source-level pin proves no V2 authority leaked into them)."""
+        source-level pin proves no V2 authority leaked into them).
+
+        SV2-B2-A DOCUMENTED EXCEPTION (narrow, AST-verified): the
+        runs-owned review service ``runs/ai_assisted_review.py`` IS the
+        authority-owning site of the policy-first confirmation boundary
+        and the V2 candidate producer (contract section 4.2 / 4.9) —
+        it references the v2-review-admission/1 symbols through the
+        EXACT narrow runs/ -> pure-research/ import set (re-pinned
+        below and in tests/runs/test_research_run_boundaries.py). The
+        V1 PREDICATE surface (``research/matching.py`` +
+        ``research/identity.py``) remains untouched: it names no V2
+        symbol and no B1 symbol — the V1 predicates stay the sole
+        authority for V1 (FU3B) candidates."""
         for path in (
             PACKAGE_ROOT / "research" / "matching.py",
             PACKAGE_ROOT / "research" / "identity.py",
-            PACKAGE_ROOT / "runs" / "ai_assisted_review.py",
         ):
             source = path.read_text(encoding="utf-8")
             assert "semantic_v2_review_admission" not in source, path.name
             assert "V2AdvisoryClass" not in source, path.name
             assert "v2-review-admission" not in source, path.name
+        # The runs service: the approved B2-A references ONLY — the
+        # exact recorded narrow import set (no other research module,
+        # no execution import, no V1-predicate extension).
+        service_path = PACKAGE_ROOT / "runs" / "ai_assisted_review.py"
+        service_source = service_path.read_text(encoding="utf-8")
+        service_tree = ast.parse(service_source)
+        service_research_imports: dict[str, set[str]] = {}
+        for node in ast.walk(service_tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.startswith("product_intelligence.research"):
+                    service_research_imports.setdefault(
+                        node.module, set()
+                    ).update(a.asname or a.name for a in node.names)
+        assert service_research_imports == {
+            module: set(symbols)
+            for module, symbols in _B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST.items()
+        }, (service_path, service_research_imports)
+        for symbol in (
+            "is_human_review_eligible_assessment",
+            "is_review_candidate_binding_valid",
+        ):
+            assert symbol not in service_source, (
+                service_path.name,
+                symbol,
+                "the V1 predicates are not extended; the service owns "
+                "the review-write path only",
+            )
 
 
 # ===========================================================================

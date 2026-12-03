@@ -51,6 +51,7 @@ EXPECTED_FIELDS = {
     "created_at",
     "started_at",
     "finished_at",
+    "review_engine_policy",  # SV2-B2-A: versioned run-level review policy (additive, default V1_FIRST)
     "price_intelligence_snapshot",  # 4B: reverse OneToOne from snapshot
     "execution_evidence",  # 4C-A: reverse FK to execution evidence records
     "ai_assisted_review_candidates",  # HUMAN-REVIEW: reverse FK to review candidates
@@ -96,6 +97,7 @@ EXPECTED_REVIEW_CANDIDATE_FIELDS = {
     "actual_provider",
     "actual_model",
     "prompt_version",
+    "v2_review_admission",  # SV2-B2-A: immutable persisted V2 admission metadata (additive; null for V1 / historical rows)
     "review_state",
     "created_at",
     "reviewed_at",
@@ -383,3 +385,97 @@ def test_the_domain_still_imports_without_django_present() -> None:
     )
 
     assert json.loads(result.stdout.strip().splitlines()[-1]) == []
+# ===========================================================================
+# SV2-B2-A — the narrow runs/ -> pure-research/ import allowlist (contract
+# section 6.4 — "re-pinned by the boundary tests (the recorded
+# runs->research allowlist)").
+# ===========================================================================
+
+
+def test_runs_research_import_allowlist() -> None:
+    """SV2-B2-A: the runs layer imports research ONLY through the
+    recorded narrow set, and in ONLY ONE file.
+
+    Before B2-A the runs layer imported no research module at all
+    (this guard proves that for every runs file other than the
+    authority-owning review service). The review service
+    (``ai_assisted_review.py``) imports exactly:
+
+    * the version-dispatching snapshot decode
+      (``product_intelligence.research.price_result_codec``);
+    * the ledger digest + strict codec helpers
+      (``product_intelligence.research.semantic_decision_codec``);
+    * the v2-review-admission/1 pure rules
+      (``product_intelligence.research.semantic_v2_review_admission`` —
+      the record codec, the shared verified-admission-evidence entry,
+      the confirmation verifier, and the admission predicate).
+
+    NO runs/ -> execution/ import is introduced in ANY runs service file:
+    the runs layer owns its loads (model query + digest verification +
+    strict codec dispatch); the pure research layer owns the
+    verification rules (one rule, site-specific loading wrappers —
+    the execution-layer replay sites compose the same pure rules over
+    their own loading path). The documented O4 carve-out (the
+    management command ``vendor_refresh.py`` performs the post-commit
+    execution) remains the command ONLY and is preserved, not
+    widened.
+    """
+    expected_service_imports: dict[str, set[str]] = {
+        "product_intelligence.research.price_result_codec": {
+            "PriceResultCodecError",
+            "decode_price_aggregation_result",
+        },
+        "product_intelligence.research.semantic_decision_codec": {
+            "SemanticDecisionCodecError",
+            "canonical_payload_digest",
+            "decode_semantic_decision_record",
+        },
+        "product_intelligence.research.semantic_v2_review_admission": {
+            "V2_REVIEW_ADMISSION_CONTRACT",
+            "V2AdvisoryClass",
+            "V2ReviewAdmissionDecodeError",
+            "V2ReviewAdmissionRecord",
+            "V2ReviewCandidateIdentity",
+            "decode_v2_review_admission_record",
+            "encode_v2_review_admission_record",
+            "is_v2_review_admissible",
+            "verify_v2_admission_evidence",
+            "verify_v2_review_confirmation",
+        },
+    }
+    for path in _python_files(RUNS_ROOT):
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        research_imports: dict[str, set[str]] = {}
+        execution_imports: list[str] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.startswith("product_intelligence.research"):
+                    research_imports.setdefault(node.module, set()).update(
+                        alias.asname or alias.name for alias in node.names
+                    )
+                elif node.module.startswith("product_intelligence.execution"):
+                    execution_imports.append(node.module)
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("product_intelligence.execution"):
+                        execution_imports.append(alias.name)
+        # The runs layer never imports the execution layer — except the
+        # documented O4 carve-out, which remains the management COMMAND
+        # ONLY (management/commands/vendor_refresh.py performs the
+        # post-commit execution; every other runs file is command-free).
+        if "management" not in path.parts:
+            assert not execution_imports, (path.name, execution_imports)
+        else:
+            assert path.name == "vendor_refresh.py" or not execution_imports, (
+                path.name, execution_imports
+            )
+        if path.name == "ai_assisted_review.py":
+            assert research_imports == expected_service_imports, (
+                path.name,
+                research_imports,
+            )
+        else:
+            # Every other runs file imports no research module (the
+            # pre-B2-A invariant, preserved).
+            assert not research_imports, (path.name, research_imports)

@@ -581,16 +581,28 @@ from product_intelligence.research.semantic_authority_fu4 import (
 # derive_v2_advisory_classification / is_v2_review_admissible over the
 # persisted, verified V2-PERF ledger record + the correctly bound
 # assessment (advisory proposal only — no candidate creation, no
-# confirmation authority, no pricing authority; nothing in production
-# imports it in this phase).
+# confirmation authority, no pricing authority); SV2-B2-A adds the
+# persisted admission representation + the shared verified-admission-
+# evidence entry + the pure confirmation verifier (verification and
+# representation only — the site-specific loads remain owned by the
+# execution / runs layers).
 from product_intelligence.research.semantic_v2_review_admission import (
     V2_REVIEW_ADMISSION_CONTRACT,
     V2AdmissionReason,
     V2AdvisoryClassification,
     V2AdvisoryClass,
+    V2ConfirmationResult,
+    V2ReviewAdmissionDecodeError,
     V2ReviewAdmissionError,
+    V2ReviewAdmissionRecord,
+    V2ReviewCandidateIdentity,
+    V2VerifiedAdmissionEvidence,
+    decode_v2_review_admission_record,
     derive_v2_advisory_classification,
+    encode_v2_review_admission_record,
     is_v2_review_admissible,
+    verify_v2_admission_evidence,
+    verify_v2_review_confirmation,
 )
 
 __all__ = [
@@ -977,4 +989,16 @@ __all__ = [
     "V2ReviewAdmissionError",
     "derive_v2_advisory_classification",
     "is_v2_review_admissible",
+    # PRODUCT-INTEL.SEMANTIC-V2-B2-A — persisted admission
+    # representation + shared verified evidence + pure confirmation
+    # verifier (contract v2-review-admission/1, sections 4.2 / 4.3).
+    "V2ConfirmationResult",
+    "V2ReviewAdmissionDecodeError",
+    "V2ReviewAdmissionRecord",
+    "V2ReviewCandidateIdentity",
+    "V2VerifiedAdmissionEvidence",
+    "decode_v2_review_admission_record",
+    "encode_v2_review_admission_record",
+    "verify_v2_admission_evidence",
+    "verify_v2_review_confirmation",
 ]

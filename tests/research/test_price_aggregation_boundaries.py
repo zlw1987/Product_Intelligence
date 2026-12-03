@@ -126,17 +126,39 @@ class TestAggregationDoesNotWireOthers:
     """Other layers must not import aggregation (yet)."""
 
     def test_runs_does_not_import_research(self) -> None:
-        """runs/ must not import the research core (still true after 4A)."""
+        """runs/ must not import the research core (still true after 4A).
+
+        SV2-B2-A DOCUMENTED EXCEPTION (narrow, module-level): the
+        authority-owning review service ``ai_assisted_review.py``
+        imports the research core ONLY through the recorded narrow
+        set — the version-dispatching snapshot decode, the ledger
+        digest + strict codec helpers, and the v2-review-admission/1
+        pure rules (reviewed product-contract section 6.4: "This
+        requires exactly ONE narrow additive runs/ → pure-research/
+        import set — re-pinned by the boundary tests (the recorded
+        runs→research allowlist)"). The symbol-level exactness is
+        pinned by tests/runs/test_research_run_boundaries.py::
+        test_runs_research_import_allowlist; every OTHER runs file
+        remains research-independent (runs stores, it does not
+        interpret). NO runs/ → execution/ import is introduced.
+        """
         runs_dir = (
             pathlib.Path(__file__).resolve().parent.parent.parent
             / "product_intelligence" / "runs"
         )
+        allowed_modules = {
+            "product_intelligence.research.price_result_codec",
+            "product_intelligence.research.semantic_decision_codec",
+            "product_intelligence.research.semantic_v2_review_admission",
+        }
         for py_file in runs_dir.glob("*.py"):
             source = py_file.read_text(encoding="utf-8")
             tree = ast.parse(source)
             for node in ast.walk(tree):
                 if isinstance(node, ast.ImportFrom):
                     if node.module and "research" in node.module:
+                        if py_file.name == "ai_assisted_review.py" and node.module in allowed_modules:
+                            continue  # the B2-A authorized narrow set
                         pytest.fail(
                             f"runs/{py_file.name} imports research core: "
                             f"from {node.module}"

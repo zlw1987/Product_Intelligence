@@ -46,6 +46,7 @@ from product_intelligence.runs import (
     ClaimExecutionFailed,
     ComparableResearchClaimError,
     ComparableResearchTriggerError,
+    REVIEW_ENGINE_POLICY_V2_PRIMARY,
     VendorRefreshExecution,
     VendorRefreshState,
     VendorRefreshTriggerDecision,
@@ -782,9 +783,21 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
     ]
 
 
-    # Validate candidate -> snapshot binding before aggregation
+    # Validate candidate -> snapshot binding before aggregation.
+    # SV2-B2-A5 (the narrowly scoped policy-isolation guard): a
+    # V2_PRIMARY run has NO legacy Reviewed Price authority before
+    # B2-B — the frozen v1 confirmed-index derivation is NOT invoked
+    # over it and the Reviewed Price block is explicitly unavailable
+    # (zero HUMAN_CONFIRMED overlay: no V2 confirmed row can leak into
+    # the legacy reviewed-price buckets). The report otherwise renders
+    # its persisted, non-V2 content. V1_FIRST runs (every historical
+    # row and every newly created ordinary run) are byte-identical.
     confirmed_indices = frozenset()
-    if confirmed_candidates and decoded_result is not None:
+    if (
+        confirmed_candidates
+        and decoded_result is not None
+        and run.review_engine_policy != REVIEW_ENGINE_POLICY_V2_PRIMARY
+    ):
         confirmed_indices = _validate_confirmed_candidates(
             confirmed_candidates,
             decoded_result.assessments,

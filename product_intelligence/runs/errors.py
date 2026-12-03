@@ -232,3 +232,47 @@ class VendorRefreshFailureError(VendorRefreshError):
         if detail:
             msg += f" ({detail})"
         super().__init__(msg)
+
+
+class UnsupportedResearchRunReviewEnginePolicyChange(ResearchRunLifecycleError):
+    """Raised when a persisted run's review engine policy was changed after
+    establishment (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract section 4.9).
+
+    The ``review_engine_policy`` column is the versioned run-level review
+    policy that decides which candidate producer may create review
+    candidates for the run. It is established exactly once at run
+    creation (from the frozen code constant ``CURRENT_REVIEW_POLICY
+    _VERSION`` — V1_FIRST for every historical row and every newly created
+    ordinary run) and is immutable afterwards: a run's review authority
+    cannot switch engines mid-lifecycle, and no general configuration,
+    request parameter, web control, or runtime flag may activate
+    V2_PRIMARY in this phase. A change attempted by assigning to the
+    field and saving is refused — the policy is not a freely assignable
+    field.
+    """
+
+    def __init__(self, persisted: str, attempted: str) -> None:
+        self.persisted = persisted
+        self.attempted = attempted
+        super().__init__(
+            f"the review engine policy of a saved research run changed from "
+            f"{persisted} to {attempted} after establishment; the versioned "
+            "run-level review policy is immutable once the run is persisted"
+        )
+
+
+class ReviewAdmissionMetadataChangeError(ResearchRunLifecycleError):
+    """Raised when a persisted review candidate's immutable V2
+    review-admission metadata is changed after creation
+    (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract sections 4.2 / 4.3).
+
+    The ``v2_review_admission`` field is written exactly once at creation
+    by the runs-owned admission producer and is never modified afterwards:
+    the review-state transitions (confirm / reject / undo) update
+    ``review_state`` / ``reviewed_at`` through a conditional
+    ``QuerySet.update()`` that bypasses the model save, and report
+    rendering is read-only. A change attempted by assigning to the field on
+    a persisted instance and saving is refused — the immutable admission
+    provenance may not be changed by confirm, reject, undo, or any other
+    path.
+    """

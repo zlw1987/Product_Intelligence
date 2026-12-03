@@ -555,8 +555,16 @@ _FROZEN_DIGESTS = {
     # CURRENT_PRICE_RESULT_SCHEMA_VERSION (advanced to 2 under the gated
     # A1 approval; the sole-writer / atomic-publication ownership model is
     # unchanged). Committed LF Git-blob SHA-256 of the final file.
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A, approved bounded
+    # implementation): the policy dispatch in the atomic final
+    # publication block — the run's PERSISTED immutable
+    # review_engine_policy selects the candidate producer (V1_FIRST:
+    # the frozen V1 order, byte-identical; V2_PRIMARY: V1 candidate
+    # creation suppressed, V2 ledger rows then V2 candidates over the
+    # just-persisted rows — the ordering contract of review product
+    # section 4.2/4.9). Committed LF Git-blob SHA-256 of the final file.
     "product_intelligence/execution/orchestration.py": (
-        "132fd8002f07b557f14da76c66c998b4b3e5d51c56f3add86822d3b0593bf6ee"
+        "aa5eb2e1b9ea39ff7756537520e2fb9225f9f7e5dcdc767b5e8df188637ca918"
     ),
     "product_intelligence/runs/vendor_refresh_claims.py": (
         "33c5a6434a2f724dbb54ba07a380e79f4d211fed2128edfc45a1344e2c46e8c9"
@@ -577,11 +585,29 @@ _FROZEN_DIGESTS = {
     # NO migration (makemigrations --check: No changes detected); the
     # ownership model is byte-identical. Committed LF Git-blob SHA-256
     # of the final file.
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A, approved bounded
+    # implementation): the two ADDITIVE representation fields of review
+    # product contract sections 4.3 / 4.9 — ResearchRun.
+    # review_engine_policy (bounded choices, default V1_FIRST, immutable
+    # after establishment — the save guard) and
+    # AiAssistedReviewCandidate.v2_review_admission (nullable, versioned,
+    # immutable after creation — the save guard) — plus the policy
+    # vocabulary + CURRENT_REVIEW_POLICY_VERSION constant; migration
+    # 0015 ships the additive columns (default-safe: historical rows
+    # carry V1_FIRST / NULL). Committed LF Git-blob SHA-256 of the final
+    # file.
     "product_intelligence/runs/models.py": (
-        "bfb5afcdbaceabc3f0694b131f344b67894d0902f66d69c982f892a26df1012d"
+        "842c5c200af4a3b7334592c7266a72ce0e9f41f73c6226c21ba4d0653cc36f34"
     ),
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A, approved bounded
+    # implementation): the two additive bounded error types of the B2-A
+    # representation — UnsupportedResearchRunReviewEnginePolicyChange
+    # (the immutable persisted review policy) and
+    # ReviewAdmissionMetadataChangeError (the immutable persisted
+    # admission metadata). Committed LF Git-blob SHA-256 of the final
+    # file.
     "product_intelligence/runs/errors.py": (
-        "37231afca4d83eafd0bc966103830c4f178d182edc28ef732efe6cde6629b66e"
+        "20024ba117f6045c260d45a8ab77f8f8192172a3897fd45ccd7cdbdd395ab3dd"
     ),
     "product_intelligence/providers/internal_vendor.py": (
         "a6f84a9f151ddcbe97bb58ab01a54d941d6e12d84d9f93c5be15edf0d8316fb8"
@@ -616,6 +642,14 @@ class TestFrozenSurfacesByteIdentical(TestCase):
     trigger provenance of record; migration 0014 re-records the
     storage CHECK constraint). The other eight protected files are
     unchanged.
+
+    Recorded re-pin (PRODUCT-INTEL.SEMANTIC-V2-B2-A): three protected
+    files re-pinned for the approved B2-A additive changes —
+    runs/models.py (the two additive representation fields of contract
+    sections 4.3 / 4.9 + the policy vocabulary), runs/errors.py (the two
+    additive bounded error types), and execution/orchestration.py (the
+    policy dispatch in the atomic final publication block). The other
+    six protected files are unchanged.
     """
 
     def test_frozen_production_surfaces_match_the_approved_r1_1_base(self) -> None:

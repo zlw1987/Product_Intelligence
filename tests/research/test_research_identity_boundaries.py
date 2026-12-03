@@ -371,6 +371,18 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
     scan suite locks the exact symbol allowlist + the label-determining
     import prohibition; STATUS Q3-C-C1 entry + PLAN 26.42 record the
     decision).
+
+    SV2-B2-A RECORDED DECISION (same least-privilege mechanism): the
+    authority-owning review service ``product_intelligence/runs/
+    ai_assisted_review.py`` imports the research core ONLY through the
+    recorded narrow module set — the version-dispatching snapshot
+    decode, the ledger digest + strict codec helpers, and the
+    v2-review-admission/1 pure rules (reviewed product-contract
+    section 6.4: "re-pinned by the boundary tests (the recorded
+    runs→research allowlist)"). Every other runs file stays
+    research-independent; the symbol-level exactness is pinned by
+    tests/runs/test_research_run_boundaries.py::
+    test_runs_research_import_allowlist.
     """
     for path in _python_files(root):
         if _is_authorized_research_importer(path):
@@ -380,6 +392,15 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
             for module in _imported_modules(path)
             if module.startswith("product_intelligence.research")
         }
+        if root.name == "runs" and path.name == "ai_assisted_review.py":
+            # The B2-A authorized narrow module set (see above) —
+            # nothing else.
+            assert offending <= {
+                "product_intelligence.research.price_result_codec",
+                "product_intelligence.research.semantic_decision_codec",
+                "product_intelligence.research.semantic_v2_review_admission",
+            }, f"{path} imports {sorted(offending)}"
+            continue
         assert not offending, f"{path} imports {sorted(offending)}"
 
 

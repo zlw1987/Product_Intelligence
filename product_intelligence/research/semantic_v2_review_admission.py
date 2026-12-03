@@ -27,18 +27,23 @@ later gated slice):
 
 What this module is NOT (frozen for this phase):
 
-* It creates no review candidate and persists nothing. Candidate
-  creation, the additive ``v2_review_admission`` field, the runs-owned
-  admission producer, the confirm-service re-verification, the
-  partition rule, and the versioned price boundaries are later SV2-B
-  slices under the same contract version.
-* It is wired into no active production path: no execution / runs / web
-  module imports it (guarded by tests).
+* It grants no authority: no identity, no confirmation, no price. The
+  B2-A deliverables below (the persisted admission record codec, the
+  shared verified-admission-evidence entry, the pure confirmation
+  verifier) are the VERIFICATION and REPRESENTATION half of the
+  v2-review-admission/1 contract — the site-specific LOADING (fresh
+  run / snapshot / ledger-row reads, the digest-against-column check)
+  is owned by the site layers (the execution-layer bound admission
+  entry; the runs-owned producer and confirmation service), which
+  compose these pure rules over the same typed inputs (one rule, site-
+  specific loading wrappers). No model query, no row reload, no price
+  arithmetic, no candidate write happens in this module.
 * The ``V2_ADVISORY_VARIANT_VERIFIED`` class is part of the frozen
-  vocabulary but is NEVER derived here: before SV2-C ships the
-  attestation input is explicitly ``None`` (the ``VariantSimilarityTableV2``
-  does not exist), and any non-None attestation fails closed. No
-  attestation may be fabricated.
+  vocabulary but is NEVER derived here and can never be persisted in
+  this phase: before SV2-C ships the attestation input is explicitly
+  ``None`` (the ``VariantSimilarityTableV2`` does not exist), any
+  non-None attestation fails closed, and the strict admission-record
+  decode refuses a VERIFIED class (no attestation may be fabricated).
 * The ``LEDGER_PENDING`` reason is part of the frozen vocabulary but is
   NEVER emitted here: Option B is NOT YET APPROVED, and the synchronous
   flow of record persists every V2-executed candidate's ledger row before
@@ -171,9 +176,18 @@ __all__ = [
     "V2AdmissionReason",
     "V2AdvisoryClassification",
     "V2AdvisoryClass",
+    "V2ConfirmationResult",
+    "V2ReviewAdmissionDecodeError",
     "V2ReviewAdmissionError",
+    "V2ReviewAdmissionRecord",
+    "V2ReviewCandidateIdentity",
+    "V2VerifiedAdmissionEvidence",
+    "decode_v2_review_admission_record",
     "derive_v2_advisory_classification",
+    "encode_v2_review_admission_record",
     "is_v2_review_admissible",
+    "verify_v2_admission_evidence",
+    "verify_v2_review_confirmation",
 ]
 
 
@@ -1429,3 +1443,1115 @@ def is_v2_review_admissible(
         request_description=request_description,
     )
     return classification.advisory_class in _ADMITTED_ADVISORY_CLASSES
+# ===========================================================================
+# SV2-B2-A — the persisted admission representation (contract
+# v2-review-admission/1, section 4.3) + the shared verified-admission
+# evidence + the pure confirmation verifier (section 4.2)
+#
+# B2-A1 / B2-A2 / B2-A4 deliverables of the v2-review-admission/1
+# contract that the B1 phase left as "later SV2-B slices under the same
+# contract version":
+#
+# * ``V2ReviewAdmissionRecord`` + ``encode_v2_review_admission_record`` /
+#   ``decode_v2_review_admission_record`` — the typed, strict codec of the
+#   additive immutable ``v2_review_admission`` field on the review
+#   candidate (the persisted classification + the verified ledger-row
+#   identity it binds). Strict decode fails closed on any malformed,
+#   foreign, or out-of-phase shape (exact key set, bounded vocabularies,
+#   canonical identities, the V2-PERF five-axis binding).
+# * ``V2VerifiedAdmissionEvidence`` + ``verify_v2_admission_evidence`` —
+#   the SHARED PURE verification entry over a present, decoded ledger
+#   record and the site-verified row identity facts: the record-contract
+#   gate, the COMPLETE candidate evidence binding, and the derivation —
+#   single-sourced with the pure rules — returning the classification
+#   TOGETHER WITH the verified persisted record identity and provenance
+#   (the row UUID + the verified payload digest + the recorded five-axis
+#   binding), which the classification label alone does not carry. The
+#   site-specific loading wrappers (the execution-layer bound admission
+#   entry; the runs-owned producer and confirmation service) own the
+#   loads and the digest-against-column check; this entry owns the
+#   verification over the typed inputs.
+# * ``V2ReviewCandidateIdentity`` + ``V2ConfirmationResult`` +
+#   ``verify_v2_review_confirmation`` — the pure confirmation verifier
+#   (the complete input contract of section 4.2): the (policy, class)
+#   contract, the ledger binding, the provenance binding, the
+#   re-derivation, and the equality of the re-derived classification with
+#   the candidate's IMMUTABLE persisted classification. A failure is a
+#   bounded result (ok=False + reason), never a silent pass; a caller-
+#   supplied classification can never bypass the verification (the
+#   persisted field is a cache of a verifiable derivation, never an
+#   independent authority).
+#
+# All of it is PURE (stdlib + research imports only; no Django, no I/O,
+# no clock, no network, no model query, no database row reload). All of
+# it grants NO authority: no identity, no confirmation, no price.
+# ===========================================================================
+
+
+class V2ReviewAdmissionDecodeError(V2ReviewAdmissionError):
+    """The persisted ``v2_review_admission`` field (or any supplied
+    admission-metadata payload) is malformed, foreign, or out of phase for
+    this contract version: the strict decode fails closed. Distinct from
+    the bounded non-admission OUTCOMES (which are in-vocabulary states) —
+    this is a representation defect the service maps to its bounded
+    error (never a silent pass, never a best-effort read)."""
+
+
+#: The exact persisted key set of the admission-metadata payload (any
+#: missing or extra key is a decode failure — the shape is versioned, not
+#: extensible in place).
+_ADMISSION_RECORD_KEYS: Final[frozenset[str]] = frozenset(
+    {
+        "contract_version",
+        "advisory_class",
+        "admission_provenance",
+        "ledger_row_id",
+        "ledger_payload_digest",
+        "ledger_contract_binding",
+        "recorded_evaluation_state",
+        "recorded_decision",
+        "recorded_confidence",
+        "recorded_conflict_classes",
+        "grounded_evidence_bar_met",
+        "agreement_grounded",
+        "recorded_sales_unit_channel",
+        "attestation_row_id",
+        "attestation_provenance_class",
+    }
+)
+
+#: The bounded sales-unit channel key set (the same shape the persisted
+#: V2 case records under ``candidate_commercial.sales_unit``).
+_SALES_UNIT_CHANNEL_KEYS: Final[frozenset[str]] = frozenset(
+    {"state", "kind", "quantity", "raw_detail", "source"}
+)
+
+
+def _canonical_uuid_string(value: object, path: str) -> str:
+    if not isinstance(value, str):
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} must be a canonical UUID string, "
+            f"got {type(value).__name__}"
+        )
+    try:
+        parsed = uuid.UUID(value)
+    except ValueError:
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} is not a canonical UUID string: {value!r}"
+        ) from None
+    if str(parsed) != value:
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} is not in canonical UUID string form: {value!r}"
+        )
+    return value
+
+
+def _payload_digest_string(value: object, path: str) -> str:
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(c not in "0123456789abcdef" for c in value)
+    ):
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} must be a 64-character lowercase hex SHA-256 digest, "
+            f"got {value!r}"
+        )
+    return value
+
+
+def _strict_enum(value: object, enum: type, path: str):
+    if not isinstance(value, str):
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} must be a string vocabulary member, "
+            f"got {type(value).__name__}"
+        )
+    try:
+        return enum(value)
+    except ValueError:
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} is not a member of the bounded {enum.__name__} "
+            f"vocabulary: {value!r}"
+        ) from None
+
+
+def _strict_bool_or_none(value: object, path: str) -> bool | None:
+    if value is None:
+        return None
+    if type(value) is not bool:
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} must be bool or null, got {type(value).__name__}"
+        )
+    return value
+
+
+def _decode_sales_unit_channel(data: object, path: str) -> CandidateSalesUnitEvidenceV2:
+    """Strict decode of the recorded sales-unit channel state (the same
+    bounded shape the persisted V2 case records; the channel
+    constructor's invariants fail closed on the rest)."""
+    if not isinstance(data, dict):
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} must be the recorded sales-unit channel mapping, "
+            f"got {type(data).__name__}"
+        )
+    if set(data) != _SALES_UNIT_CHANNEL_KEYS:
+        raise V2ReviewAdmissionDecodeError(
+            f"{path} keys {sorted(data)} do not equal the bounded "
+            f"sales-unit channel key set {sorted(_SALES_UNIT_CHANNEL_KEYS)}"
+        )
+    state = _strict_enum(data["state"], PackagingEvidenceStateV2, f"{path}.state")
+    kind = None
+    if data["kind"] is not None:
+        kind = _strict_enum(data["kind"], SalesUnitKindV2, f"{path}.kind")
+    quantity = data["quantity"]
+    if quantity is not None:
+        if type(quantity) is not int or quantity < 1:
+            raise V2ReviewAdmissionDecodeError(
+                f"{path}.quantity must be a positive int or null, "
+                f"got {quantity!r}"
+            )
+    raw_detail = data["raw_detail"]
+    if raw_detail is not None and (
+        not isinstance(raw_detail, str) or not raw_detail
+    ):
+        raise V2ReviewAdmissionDecodeError(
+            f"{path}.raw_detail must be a non-empty string or null, "
+            f"got {raw_detail!r}"
+        )
+    source = None
+    if data["source"] is not None:
+        source = _strict_enum(
+            data["source"], CandidateEvidenceSourceV2, f"{path}.source"
+        )
+    return CandidateSalesUnitEvidenceV2(
+        state=state,
+        kind=kind,
+        quantity=quantity,
+        raw_detail=raw_detail,
+        source=source,
+    )
+
+
+def _decode_sales_unit_channel_safe(
+    data: object, path: str
+) -> CandidateSalesUnitEvidenceV2:
+    """The bounded channel decode with the constructor invariants wrapped
+    into the versioned decode error (a cross-field-impossible channel is
+    a malformed payload, not a programming defect)."""
+    try:
+        return _decode_sales_unit_channel(data, path)
+    except (ValueError, TypeError) as exc:
+        raise V2ReviewAdmissionDecodeError(str(exc)) from None
+
+
+@dataclass(frozen=True)
+class V2ReviewAdmissionRecord:
+    """The typed, immutable persisted V2 review-admission metadata
+    (contract ``v2-review-admission/1``, section 4.3 — the exact shape of
+    the additive ``v2_review_admission`` field on the review candidate).
+
+    It is the PERSISTED record of one admitted classification: the
+    contract version, the admission provenance (the S2-A substate), the
+    advisory class, the ledger reference (row UUID + the recorded
+    five-axis binding + the verified payload digest), the recorded
+    decision / confidence / conflict classes, the grounded-bar result
+    (U4 same-product only), the recorded sales-unit channel state, and
+    the EXPLICIT attestation absence of this phase. It is an
+    identity-claim-free proposal record: it references the persisted,
+    verified ledger evidence; it asserts no deterministic identity and no
+    price fact. Construction and decode fail closed on every shape the
+    contract does not define for this phase (in particular the VERIFIED
+    class — unconstructible before SV2-C — and any non-null attestation
+    reference — no attestation may be fabricated).
+    """
+
+    contract_version: str
+    advisory_class: V2AdvisoryClass
+    admission_provenance: UncertainSubstateV2
+    ledger_row_id: str
+    ledger_payload_digest: str
+    ledger_contract_binding: tuple[str, str, int, int, str]
+    recorded_evaluation_state: SemanticEvaluationStateV2
+    recorded_decision: V2SemanticDecision
+    recorded_confidence: V2Confidence
+    recorded_conflict_classes: frozenset[ConflictClass]
+    grounded_evidence_bar_met: bool | None
+    agreement_grounded: bool | None
+    recorded_sales_unit_channel: CandidateSalesUnitEvidenceV2
+    attestation_row_id: None
+    attestation_provenance_class: None
+
+    def __post_init__(self) -> None:
+        if self.contract_version != V2_REVIEW_ADMISSION_CONTRACT:
+            raise ValueError(
+                "contract_version must be the versioned admission "
+                f"contract {V2_REVIEW_ADMISSION_CONTRACT!r} (any future "
+                f"change is a new version), got {self.contract_version!r}"
+            )
+        if (
+            self.advisory_class is not V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+            and self.advisory_class
+            is not V2AdvisoryClass.V2_ADVISORY_VARIANT_SUSPECTED
+        ):
+            raise ValueError(
+                "a persisted admission record of this phase carries "
+                "V2_ADVISORY_SAME_PRODUCT or V2_ADVISORY_VARIANT_SUSPECTED "
+                f"only (the VERIFIED tier is unconstructible before "
+                f"SV2-C; no attestation may be fabricated), got "
+                f"{self.advisory_class!r}"
+            )
+        if not isinstance(self.admission_provenance, UncertainSubstateV2):
+            raise TypeError(
+                "admission_provenance must be an UncertainSubstateV2 member "
+                f"(the admitted classification was V2-executed under a "
+                f"recorded substate), got {self.admission_provenance!r}"
+            )
+        _canonical_uuid_string(self.ledger_row_id, "ledger_row_id")
+        _payload_digest_string(self.ledger_payload_digest, "ledger_payload_digest")
+        binding = self.ledger_contract_binding
+        if (
+            not isinstance(binding, tuple)
+            or len(binding) != 5
+            or binding != V2_PERF_CONTRACT_BINDING
+        ):
+            raise ValueError(
+                "ledger_contract_binding must be the recorded V2-PERF "
+                f"five-axis contract binding {V2_PERF_CONTRACT_BINDING!r}; "
+                f"the admission record of this phase binds the V2-PERF "
+                f"row only, got {binding!r}"
+            )
+        if (
+            self.recorded_evaluation_state
+            is not SemanticEvaluationStateV2.EVALUATED
+            or self.recorded_decision is not V2SemanticDecision.MATCH
+        ):
+            raise ValueError(
+                "a persisted admission record requires the recorded "
+                "EVALUATED / MATCH evaluation (an admitted classification "
+                "is a recorded MATCH under the frozen decision table)"
+            )
+        if not isinstance(self.recorded_confidence, V2Confidence):
+            raise TypeError(
+                "recorded_confidence must be a V2Confidence member "
+                f"(the recorded MATCH carries a strict confidence), got "
+                f"{self.recorded_confidence!r}"
+            )
+        if not isinstance(self.recorded_conflict_classes, frozenset):
+            raise TypeError(
+                "recorded_conflict_classes must be a frozenset, "
+                f"got {type(self.recorded_conflict_classes).__name__}"
+            )
+        for conflict in self.recorded_conflict_classes:
+            if not isinstance(conflict, ConflictClass):
+                raise TypeError(
+                    "recorded_conflict_classes must contain only "
+                    f"ConflictClass members, got {conflict!r}"
+                )
+        if self.recorded_conflict_classes & ALWAYS_HARD_CONFLICT_CLASSES:
+            raise ValueError(
+                "a persisted admission record cannot carry an "
+                "ALWAYS_HARD conflict class: a hard conflict is a "
+                "structured NO_MATCH and is unadmissible (tamper "
+                "defense — such a record is refused)"
+            )
+        if self.advisory_class is V2AdvisoryClass.V2_ADVISORY_VARIANT_SUSPECTED:
+            if not (
+                self.recorded_conflict_classes & REVIEWABLE_CONFLICT_CLASSES
+            ):
+                raise ValueError(
+                    "a persisted V2_ADVISORY_VARIANT_SUSPECTED record "
+                    "requires at least one recorded REVIEWABLE conflict "
+                    "class (the suspected-variant discovery is from the "
+                    "recorded evaluation itself)"
+                )
+        if not isinstance(
+            self.recorded_sales_unit_channel, CandidateSalesUnitEvidenceV2
+        ):
+            raise TypeError(
+                "recorded_sales_unit_channel must be the recorded "
+                "CandidateSalesUnitEvidenceV2 channel state (the state is "
+                "always explicit on the persisted V2 case), got "
+                f"{self.recorded_sales_unit_channel!r}"
+            )
+        if (
+            self.advisory_class is V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+            and self.admission_provenance is UncertainSubstateV2.U4_NO_MPN
+        ):
+            if (
+                self.grounded_evidence_bar_met is not True
+                or self.agreement_grounded is not True
+            ):
+                raise ValueError(
+                    "a U4 same-product admission record requires the "
+                    "(g1) + (g2) grounded-bar audit to be present and met"
+                )
+        else:
+            if (
+                self.grounded_evidence_bar_met is not None
+                or self.agreement_grounded is not None
+            ):
+                raise ValueError(
+                    "the grounded-bar audit applies to U4 same-product "
+                    "admission only; every other record carries it "
+                    "explicitly absent"
+                )
+        if self.attestation_row_id is not None:
+            raise ValueError(
+                "attestation_row_id must be explicit None in this phase "
+                "(the SV2-C attestation table does not exist; no "
+                "attestation may be fabricated)"
+            )
+        if self.attestation_provenance_class is not None:
+            raise ValueError(
+                "attestation_provenance_class must be explicit None in "
+                "this phase (the SV2-C attestation table does not exist; "
+                "no attestation may be fabricated)"
+            )
+
+
+def encode_v2_review_admission_record(
+    record: V2ReviewAdmissionRecord,
+) -> dict[str, object]:
+    """Encode the typed admission record into the persisted JSON shape
+    (the exact key set ``decode_v2_review_admission_record`` refuses to
+    deviate from). The producer encodes over the VERIFIED persisted
+    evidence at creation time — the value written exactly once into the
+    immutable ``v2_review_admission`` field."""
+    if not isinstance(record, V2ReviewAdmissionRecord):
+        raise TypeError(
+            "record must be V2ReviewAdmissionRecord, "
+            f"got {type(record).__name__}"
+        )
+    return {
+        "contract_version": record.contract_version,
+        "advisory_class": record.advisory_class.value,
+        "admission_provenance": record.admission_provenance.value,
+        "ledger_row_id": record.ledger_row_id,
+        "ledger_payload_digest": record.ledger_payload_digest,
+        "ledger_contract_binding": list(record.ledger_contract_binding),
+        "recorded_evaluation_state": record.recorded_evaluation_state.value,
+        "recorded_decision": record.recorded_decision.value,
+        "recorded_confidence": record.recorded_confidence.value,
+        "recorded_conflict_classes": sorted(
+            conflict.value for conflict in record.recorded_conflict_classes
+        ),
+        "grounded_evidence_bar_met": record.grounded_evidence_bar_met,
+        "agreement_grounded": record.agreement_grounded,
+        "recorded_sales_unit_channel": (
+            record.recorded_sales_unit_channel.canonical()
+        ),
+        "attestation_row_id": None,
+        "attestation_provenance_class": None,
+    }
+
+
+def decode_v2_review_admission_record(payload: object) -> V2ReviewAdmissionRecord:
+    """Strictly decode the persisted ``v2_review_admission`` JSON payload
+    into the typed record (fail closed — the service maps a decode
+    failure to its bounded error; it is NEVER a silent pass and NEVER a
+    best-effort read).
+
+    The strictness is the representation boundary: the exact key set;
+    the bounded vocabularies; the canonical row-UUID / digest /
+    five-axis-binding identities; the admitted-class / grounded-bar /
+    hard-conflict invariants of the persisted classification; and the
+    explicit attestation absence of this phase.
+    """
+    if not isinstance(payload, dict):
+        raise V2ReviewAdmissionDecodeError(
+            "the persisted admission payload must be a JSON object, "
+            f"got {type(payload).__name__}"
+        )
+    if set(payload) != _ADMISSION_RECORD_KEYS:
+        missing = sorted(_ADMISSION_RECORD_KEYS - set(payload))
+        extra = sorted(set(payload) - _ADMISSION_RECORD_KEYS)
+        raise V2ReviewAdmissionDecodeError(
+            "the persisted admission payload keys deviate from the "
+            f"versioned shape (contract {V2_REVIEW_ADMISSION_CONTRACT!r}): "
+            f"missing={missing} extra={extra}"
+        )
+    if payload["contract_version"] != V2_REVIEW_ADMISSION_CONTRACT:
+        raise V2ReviewAdmissionDecodeError(
+            "the persisted admission payload carries an unsupported "
+            f"contract version {payload['contract_version']!r}; the "
+            f"boundary interprets {V2_REVIEW_ADMISSION_CONTRACT!r} only "
+            "(any future change is a new version)"
+        )
+    advisory_class = _strict_enum(
+        payload["advisory_class"], V2AdvisoryClass, "advisory_class"
+    )
+    if (
+        advisory_class is not V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        and advisory_class is not V2AdvisoryClass.V2_ADVISORY_VARIANT_SUSPECTED
+    ):
+        raise V2ReviewAdmissionDecodeError(
+            "the persisted admission payload carries the advisory class "
+            f"{advisory_class!r}, which is unconstructible in this phase "
+            "(the VERIFIED tier is deferred to SV2-C; no attestation may "
+            "be fabricated)"
+        )
+    admission_provenance = _strict_enum(
+        payload["admission_provenance"], UncertainSubstateV2, "admission_provenance"
+    )
+    ledger_row_id = _canonical_uuid_string(
+        payload["ledger_row_id"], "ledger_row_id"
+    )
+    ledger_payload_digest = _payload_digest_string(
+        payload["ledger_payload_digest"], "ledger_payload_digest"
+    )
+    binding_raw = payload["ledger_contract_binding"]
+    if (
+        not isinstance(binding_raw, list)
+        or len(binding_raw) != 5
+        or type(binding_raw[0]) is not str
+        or type(binding_raw[1]) is not str
+        or type(binding_raw[2]) is not int
+        or type(binding_raw[3]) is not int
+        or type(binding_raw[4]) is not str
+    ):
+        raise V2ReviewAdmissionDecodeError(
+            "ledger_contract_binding must be the five recorded axes "
+            "(str, str, int, int, str), got "
+            f"{binding_raw!r}"
+        )
+    ledger_contract_binding = tuple(binding_raw)  # type: ignore[arg-type]
+    recorded_evaluation_state = _strict_enum(
+        payload["recorded_evaluation_state"],
+        SemanticEvaluationStateV2,
+        "recorded_evaluation_state",
+    )
+    recorded_decision = _strict_enum(
+        payload["recorded_decision"], V2SemanticDecision, "recorded_decision"
+    )
+    recorded_confidence = _strict_enum(
+        payload["recorded_confidence"], V2Confidence, "recorded_confidence"
+    )
+    conflicts_raw = payload["recorded_conflict_classes"]
+    if not isinstance(conflicts_raw, list):
+        raise V2ReviewAdmissionDecodeError(
+            "recorded_conflict_classes must be a JSON array, "
+            f"got {type(conflicts_raw).__name__}"
+        )
+    conflict_classes = frozenset(
+        _strict_enum(item, ConflictClass, "recorded_conflict_classes")
+        for item in conflicts_raw
+    )
+    grounded_evidence_bar_met = _strict_bool_or_none(
+        payload["grounded_evidence_bar_met"], "grounded_evidence_bar_met"
+    )
+    agreement_grounded = _strict_bool_or_none(
+        payload["agreement_grounded"], "agreement_grounded"
+    )
+    recorded_sales_unit_channel = _decode_sales_unit_channel_safe(
+        payload["recorded_sales_unit_channel"], "recorded_sales_unit_channel"
+    )
+    if payload["attestation_row_id"] is not None:
+        raise V2ReviewAdmissionDecodeError(
+            "attestation_row_id must be explicit null in this phase "
+            "(the SV2-C attestation table does not exist; no attestation "
+            "may be fabricated)"
+        )
+    if payload["attestation_provenance_class"] is not None:
+        raise V2ReviewAdmissionDecodeError(
+            "attestation_provenance_class must be explicit null in this "
+            "phase (the SV2-C attestation table does not exist; no "
+            "attestation may be fabricated)"
+        )
+    # The constructor invariants (admitted class / EVALUATED-MATCH /
+    # hard-conflict refusal / grounded-bar rule / five-axis binding) run
+    # last and fail closed on any cross-field impossibility.
+    try:
+        return V2ReviewAdmissionRecord(
+            contract_version=V2_REVIEW_ADMISSION_CONTRACT,
+            advisory_class=advisory_class,
+            admission_provenance=admission_provenance,
+            ledger_row_id=ledger_row_id,
+            ledger_payload_digest=ledger_payload_digest,
+            ledger_contract_binding=ledger_contract_binding,
+            recorded_evaluation_state=recorded_evaluation_state,
+            recorded_decision=recorded_decision,
+            recorded_confidence=recorded_confidence,
+            recorded_conflict_classes=conflict_classes,
+            grounded_evidence_bar_met=grounded_evidence_bar_met,
+            agreement_grounded=agreement_grounded,
+            recorded_sales_unit_channel=recorded_sales_unit_channel,
+            attestation_row_id=None,
+            attestation_provenance_class=None,
+        )
+    except (ValueError, TypeError) as exc:
+        raise V2ReviewAdmissionDecodeError(
+            f"the persisted admission payload is cross-field impossible "
+            f"under the versioned contract: {exc}"
+        ) from None
+
+
+@dataclass(frozen=True)
+class V2VerifiedAdmissionEvidence:
+    """The verified persisted record identity and provenance together
+    with the classification derived over it (the B2-A2 deliverable: the
+    B2 services require the VERIFIED PERSISTED RECORD IDENTITY and
+    provenance, not only a classification label).
+
+    * ``classification`` — the derived v2-review-admission/1
+      classification over the verified inputs (the pure rules,
+      single-sourced with the derivation).
+    * ``ledger_row_id`` / ``ledger_payload_digest`` — the row-level
+      identity facts the SITE's owning load path verified (the row it
+      loaded by (run, assessment_index) and its digest anchor, checked
+      against the payload — the whole-artifact tamper verification is the
+      load boundary's job; this record binds the verified facts into the
+      evidence so a downstream service can refuse a candidate whose
+      persisted metadata names a different row or digest).
+    * ``ledger_contract_binding`` — the record's recorded five-axis
+      contract binding (the V2-PERF binding of record, gated).
+    * ``run_id`` / ``assessment_index`` / ``source_url`` — the universal
+      binding the derivation verified against the record.
+    """
+
+    classification: V2AdvisoryClassification
+    ledger_row_id: str
+    ledger_payload_digest: str
+    ledger_contract_binding: tuple[str, str, int, int, str]
+    run_id: str
+    assessment_index: int
+    source_url: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.classification, V2AdvisoryClassification):
+            raise TypeError(
+                "classification must be V2AdvisoryClassification, "
+                f"got {type(self.classification).__name__}"
+            )
+        _canonical_uuid_string(self.ledger_row_id, "ledger_row_id")
+        _payload_digest_string(self.ledger_payload_digest, "ledger_payload_digest")
+        if (
+            not isinstance(self.ledger_contract_binding, tuple)
+            or len(self.ledger_contract_binding) != 5
+            or self.ledger_contract_binding != V2_PERF_CONTRACT_BINDING
+        ):
+            raise ValueError(
+                "ledger_contract_binding must be the recorded V2-PERF "
+                f"five-axis contract binding {V2_PERF_CONTRACT_BINDING!r}, "
+                f"got {self.ledger_contract_binding!r}"
+            )
+        _canonical_uuid_string(self.run_id, "run_id")
+        if (
+            isinstance(self.assessment_index, bool)
+            or not isinstance(self.assessment_index, int)
+            or self.assessment_index < 0
+        ):
+            raise ValueError(
+                "assessment_index must be a non-negative int, got "
+                f"{self.assessment_index!r}"
+            )
+        if not isinstance(self.source_url, str) or not self.source_url:
+            raise ValueError(
+                "source_url must be the non-empty bound source URL, "
+                f"got {self.source_url!r}"
+            )
+
+
+def verify_v2_admission_evidence(
+    assessment: ListingIdentityAssessment,
+    ledger_record: SemanticDecisionRecordV2Perf,
+    *,
+    ledger_row_id: str,
+    ledger_payload_digest: str,
+    run_id: str | uuid.UUID,
+    assessment_index: int,
+    request_description: str | None,
+) -> V2VerifiedAdmissionEvidence:
+    """The SHARED PURE verified-admission-evidence entry (contract
+    ``v2-review-admission/1``, B2-A2): over a PRESENT, decoded ledger
+    record and the site-verified row identity facts, verify the record's
+    identity and provenance and return the classification together with
+    the verified persisted record identity.
+
+    The site-specific loading wrappers own the LOADS — the execution-
+    layer bound admission entry (B1) and the runs-owned producer and
+    confirmation service (B2-A) — including the digest-against-column
+    check (``canonical_payload_digest(row.payload) == row.payload_digest``
+    over the row they loaded). This entry owns the VERIFICATION over the
+    typed inputs, in the same order the pure rules require:
+
+    1. the row identity facts are well-formed (canonical row UUID /
+       64-hex digest / canonical run UUID / non-negative int index) and
+       the record's universal binding agrees with the run / index
+       supplied by the owning load path (fail closed — a coherent
+       artifact under a foreign (run, index) address is refused);
+    2. the record is the decoded V2-PERF record under the SUPPORTED
+       five-axis V2-PERF contract binding (``_require_v2_perf_record`` —
+       a wrong ledger adapter / contract is refused, never
+       misinterpreted);
+    3. the COMPLETE candidate evidence binding (``_verify_complete_
+       evidence_binding`` — the main-flow boundary: the recorded
+       ``candidate_product`` / ``candidate_commercial`` channels agree
+       with the evidence reconstructed from the bound observation);
+    4. the derivation (``derive_v2_advisory_classification`` — the
+       frozen decision table: S2-A re-derivation agreement, target /
+       source / assessment / run / index / request-description binding,
+       recorded decision / confidence / conflict classes, the (g1)/(g2)
+       grounded bar) runs over the verified inputs with the explicit run
+       binding.
+
+    Every failure is a ``V2ReviewAdmissionError`` (a caller / tamper
+    defect — fail closed); a bounded non-admission OUTCOME (NO_MATCH /
+    UNCERTAIN / RUNTIME_FAILURE / grounded-bar / hard-conflict policy /
+    absent-row) is carried in the returned classification's
+    ``not_admitted_reason`` — the distinction between a missing ledger
+    and a recorded outcome is preserved by the CALLER (an absent row
+    never reaches this entry; it is the ``NO_LEDGER_RECORD`` bounded
+    outcome, not verified evidence).
+
+    Pure: stdlib + research only. No Django, no I/O, no clock, no
+    network, no model query, no database row reload. Grants no authority:
+    the evidence is the verified input to the producer's admission
+    decision and the confirmation re-verification, never an
+    authorization token.
+    """
+    if not isinstance(assessment, ListingIdentityAssessment):
+        raise TypeError(
+            "assessment must be ListingIdentityAssessment, "
+            f"got {type(assessment).__name__}"
+        )
+    if ledger_record is None:
+        raise V2ReviewAdmissionError(
+            "the verified-admission-evidence entry requires a PRESENT "
+            "decoded ledger record: an absent row is the bounded "
+            "NO_LEDGER_RECORD outcome (recorded evidence unavailable), "
+            "never verified evidence"
+        )
+    if (
+        isinstance(assessment_index, bool)
+        or not isinstance(assessment_index, int)
+        or assessment_index < 0
+    ):
+        raise V2ReviewAdmissionError(
+            "assessment_index must be a non-negative int (the owning "
+            f"load path's row address), got {assessment_index!r}"
+        )
+    canonical_row_id = _canonical_uuid_string(ledger_row_id, "ledger_row_id")
+    canonical_digest = _payload_digest_string(
+        ledger_payload_digest, "ledger_payload_digest"
+    )
+    canonical_run_id = _canonical_run_id(run_id)
+
+    # 1. The record's universal binding agrees with the owning load
+    #    path's row address (the row the site loaded by (run,
+    #    assessment_index) — a foreign artifact at a foreign address is
+    #    refused here; the row-UUID / digest identity facts are bound
+    #    into the returned evidence for the downstream services).
+    _require(
+        ledger_record.run_id == canonical_run_id
+        and ledger_record.assessment_index == assessment_index,
+        "the ledger record's universal binding does not agree with the "
+        "row address the owning load path supplied; the record belongs "
+        "to a different run or assessment (fail closed)",
+    )
+    _require_v2_perf_record(ledger_record)
+    _verify_complete_evidence_binding(assessment, ledger_record)
+    classification = derive_v2_advisory_classification(
+        assessment,
+        ledger_record,
+        None,
+        run_id=canonical_run_id,
+        assessment_index=assessment_index,
+        request_description=request_description,
+    )
+    return V2VerifiedAdmissionEvidence(
+        classification=classification,
+        ledger_row_id=canonical_row_id,
+        ledger_payload_digest=canonical_digest,
+        ledger_contract_binding=(
+            ledger_record.semantic_contract_version,
+            ledger_record.prompt_version,
+            ledger_record.input_schema_version,
+            ledger_record.output_schema_version,
+            ledger_record.authority_contract_version,
+        ),
+        run_id=canonical_run_id,
+        assessment_index=assessment_index,
+        source_url=ledger_record.source_url,
+    )
+
+
+@dataclass(frozen=True)
+class V2ReviewCandidateIdentity:
+    """The persisted candidate row's structural fields for the pure
+    confirmation verifier (contract ``v2-review-admission/1``, section
+    4.2 — the ``candidate`` input, complete): the six provenance fields
+    (``source_url``, ``target_mpn``, ``candidate_title``,
+    ``candidate_mpn_field``, ``candidate_sku``, ``evidence_source``) plus
+    the target description, the assessment index, the run identity, the
+    review state, and the DECODED ``v2_review_admission`` classification
+    as a typed record (the runs layer strictly decodes the JSON field
+    before the call — a malformed field fails closed at the service,
+    never at the web).
+
+    The verifier re-checks every binding over PERSISTED, verified
+    inputs; nothing supplied here is trusted as authority — in
+    particular the decoded admission record is a CACHE of a verifiable
+    derivation, never an independent authority (a re-derivation
+    mismatch fails closed).
+    """
+
+    run_id: str
+    assessment_index: int
+    source_url: str
+    target_mpn: str
+    target_description: str
+    candidate_title: str
+    candidate_mpn_field: str
+    candidate_sku: str
+    evidence_source: str
+    review_state: str
+    v2_review_admission: V2ReviewAdmissionRecord
+
+    def __post_init__(self) -> None:
+        _canonical_uuid_string(self.run_id, "run_id")
+        if (
+            isinstance(self.assessment_index, bool)
+            or not isinstance(self.assessment_index, int)
+            or self.assessment_index < 0
+        ):
+            raise ValueError(
+                "assessment_index must be a non-negative int, got "
+                f"{self.assessment_index!r}"
+            )
+        for name in (
+            "source_url",
+            "target_mpn",
+            "target_description",
+            "candidate_title",
+            "candidate_mpn_field",
+            "candidate_sku",
+            "evidence_source",
+            "review_state",
+        ):
+            if not isinstance(getattr(self, name), str):
+                raise TypeError(
+                    f"{name} must be the persisted string field, "
+                    f"got {type(getattr(self, name)).__name__}"
+                )
+        if self.review_state not in (
+            "UNREVIEWED",
+            "CONFIRMED",
+            "REJECTED",
+        ):
+            raise ValueError(
+                "review_state must be the persisted review-state "
+                f"vocabulary member, got {self.review_state!r}"
+            )
+        if not isinstance(self.v2_review_admission, V2ReviewAdmissionRecord):
+            raise TypeError(
+                "v2_review_admission must be the DECODED typed admission "
+                "record (the runs layer strictly decodes the JSON field "
+                f"before the call), got {type(self.v2_review_admission).__name__}"
+            )
+
+
+@dataclass(frozen=True)
+class V2ConfirmationResult:
+    """The bounded result of one pure V2 confirmation re-verification
+    (contract ``v2-review-admission/1``, section 4.2): ``ok`` or a
+    bounded failure reason — never a silent pass.
+
+    ``rederived_advisory_class`` carries the re-derived advisory class
+    when the derivation ran (audit: a refusal over a coherent re-
+    derivation names the recorded non-admission; a binding defect names
+    no class). The result grants no authority: the service applies the
+    state transition only when ``ok`` is True, and the confirmation
+    itself is the human's tier-2 decision (a suspected-variant
+    confirmation is a human review decision only — it never implies
+    same-product identity).
+    """
+
+    ok: bool
+    reason: str | None
+    rederived_advisory_class: V2AdvisoryClass | None
+
+    def __post_init__(self) -> None:
+        if type(self.ok) is not bool:
+            raise TypeError(f"ok must be bool, got {type(self.ok).__name__}")
+        if self.reason is not None and not isinstance(self.reason, str):
+            raise TypeError(
+                "reason must be str or None, "
+                f"got {type(self.reason).__name__}"
+            )
+        if self.ok and self.reason is not None:
+            raise ValueError("an ok result carries no failure reason")
+        if not self.ok and self.reason is None:
+            raise ValueError("a failed result carries the bounded reason")
+        if (
+            self.rederived_advisory_class is not None
+            and not isinstance(self.rederived_advisory_class, V2AdvisoryClass)
+        ):
+            raise TypeError(
+                "rederived_advisory_class must be V2AdvisoryClass or None, "
+                f"got {type(self.rederived_advisory_class).__name__}"
+            )
+
+
+def _confirmation_failure(
+    reason: str,
+    rederived_advisory_class: V2AdvisoryClass | None = None,
+) -> V2ConfirmationResult:
+    return V2ConfirmationResult(
+        ok=False, reason=reason, rederived_advisory_class=rederived_advisory_class
+    )
+
+
+#: The frozen review-policy vocabulary the verifier interprets (the
+#: persisted ``review_engine_policy`` column, contract section 4.9 — the
+#: same two-member vocabulary the runs model defines; the research layer
+#: is persistence-free, so the literals live here under the versioned
+#: contract, and any future change is a new contract version).
+_V2_CONFIRMATION_POLICY_V1_FIRST: Final[str] = "V1_FIRST"
+_V2_CONFIRMATION_POLICY_V2_PRIMARY: Final[str] = "V2_PRIMARY"
+
+
+def verify_v2_review_confirmation(
+    candidate: V2ReviewCandidateIdentity,
+    assessment: ListingIdentityAssessment,
+    ledger_record: SemanticDecisionRecordV2Perf | None,
+    attestation: object | None,
+    run_policy: str,
+) -> V2ConfirmationResult:
+    """The pure V2 confirmation re-verification (contract
+    ``v2-review-admission/1``, section 4.2 — the complete input
+    contract, complete).
+
+    * ``candidate`` — the persisted candidate row's structural fields
+      incl. the DECODED ``v2_review_admission`` typed record (see
+      ``V2ReviewCandidateIdentity``).
+    * ``assessment`` — the ``ListingIdentityAssessment`` at
+      ``candidate.assessment_index`` from the runs-owned snapshot load
+      (the run's OWN persisted snapshot, decoded at the recorded schema
+      version).
+    * ``ledger_record`` — the decoded ``SemanticDecisionRecordV2Perf``
+      from the runs-owned ledger load (the row at the candidate's
+      persisted (run, assessment_index), digest-verified and
+      codec-strict by the caller), or explicit ``None`` (no row ⇒ fail
+      closed — a V2 candidate with no persisted, verified ledger row is
+      never confirmable).
+    * ``attestation`` — EXPLICIT ``None`` in this phase (the SV2-C
+      attestation table does not exist; any non-None input fails
+      closed — no attestation may be fabricated).
+    * ``run_policy`` — the run's PERSISTED ``review_engine_policy``
+      (loaded by the service from the persisted run — never a
+      caller-supplied value).
+
+    Checks (all deterministic, all fail closed — a failure is a bounded
+    ``V2ConfirmationResult``, never a silent pass, never an exception
+    for an in-vocabulary persisted shape):
+
+    1. the (policy, class) contract — the V1_FIRST confirm is the FROZEN
+       V1 path (byte-identical: no ledger load, no verifier); this
+       verifier is the V2_PRIMARY + non-null class path only, and it
+       re-affirms the rule (a V1_FIRST invocation is out of contract and
+       refused — N2);
+    2. the attestation input is explicit None (this phase);
+    3. the ledger record is present (a V2 candidate with no persisted,
+       verified ledger row is never confirmable);
+    4. the record's universal binding (run / index / source URL) agrees
+       with the candidate's persisted identity (foreign or stale
+       admission metadata is refused);
+    5. the record's five-axis binding equals the candidate's persisted
+       ledger contract binding (the row the metadata names is the row
+       verified);
+    6. the record is the V2-PERF record under the supported binding
+       (wrong ledger adapter / contract is refused, never
+       misinterpreted);
+    7. the candidate's six provenance fields bind the assessment's
+       observation (the same structural binding the V1 primitive uses —
+       without the FU3B eligibility re-check, which the V2-admitted
+       assessments are precisely the ones it excludes);
+    8. the re-derived S2-A state equals the recorded context and the
+       record's complete candidate evidence binding holds over the
+       persisted observation (the frozen binding rules, single-sourced
+       with the derivation);
+    9. the classification is RE-DERIVED from the persisted, verified
+       inputs and must EQUAL the candidate's immutable persisted
+       classification (advisory class, provenance, recorded decision /
+       confidence / conflict classes, sales-unit channel, grounded-bar
+       audit — drift or tamper ⇒ fail closed); a recorded
+       MATCH / UNCERTAIN carrying any ALWAYS_HARD class re-derives to
+       the HARD_CONFLICT_POLICY refusal and is refused (the
+       hard-conflict policy is enforced through the frozen decision
+       table — no caller-supplied classification can bypass the
+       verification).
+
+    Pure: stdlib + research only. No Django, no I/O, no clock, no
+    network, no model query, no database row reload.
+    """
+    if not isinstance(candidate, V2ReviewCandidateIdentity):
+        raise TypeError(
+            "candidate must be V2ReviewCandidateIdentity (the persisted "
+            "candidate row's structural fields incl. the decoded "
+            f"admission record), got {type(candidate).__name__}"
+        )
+    if not isinstance(assessment, ListingIdentityAssessment):
+        raise TypeError(
+            "assessment must be ListingIdentityAssessment, "
+            f"got {type(assessment).__name__}"
+        )
+    if not isinstance(run_policy, str):
+        raise TypeError(
+            "run_policy must be the persisted review-engine-policy "
+            f"string, got {type(run_policy).__name__}"
+        )
+
+    # 1. The (policy, class) contract (N2 re-affirmed in the pure
+    #    layer): the V1_FIRST confirm is the frozen V1 path — this
+    #    verifier is the V2_PRIMARY + non-null class path only.
+    if run_policy == _V2_CONFIRMATION_POLICY_V1_FIRST:
+        return _confirmation_failure(
+            "out of contract: the V1_FIRST confirm is the frozen V1 path "
+            "(no ledger load, no verifier) — a non-null V2 admission on "
+            "a V1_FIRST run is refused policy-first"
+        )
+    if run_policy != _V2_CONFIRMATION_POLICY_V2_PRIMARY:
+        return _confirmation_failure(
+            f"unknown persisted review engine policy {run_policy!r}; the "
+            "verifier interprets the frozen two-member vocabulary only "
+            "(fail closed)"
+        )
+    # 2. The attestation input is explicit None in this phase.
+    if attestation is not None:
+        return _confirmation_failure(
+            "the attestation input must be explicit None in this phase "
+            "(the SV2-C attestation table does not exist; no attestation "
+            "may be fabricated)"
+        )
+    # 3. The ledger record is present.
+    if ledger_record is None:
+        return _confirmation_failure(
+            "no persisted, verified ledger row at the candidate's (run, "
+            "assessment_index): a V2 candidate with no ledger record is "
+            "never confirmable (fail closed — the recorded evidence is "
+            "unavailable, not proof of anything)"
+        )
+    # 4. The record's universal binding agrees with the candidate's
+    #    persisted identity.
+    if (
+        ledger_record.run_id != candidate.run_id
+        or ledger_record.assessment_index != candidate.assessment_index
+        or ledger_record.source_url != candidate.source_url
+    ):
+        return _confirmation_failure(
+            "the bound ledger row does not agree with the candidate's "
+            "persisted universal binding (run / assessment index / "
+            "source URL); the admission metadata is foreign or stale "
+            "(fail closed)"
+        )
+    # 5. The record's five-axis binding equals the persisted metadata's
+    #    ledger contract binding.
+    if (
+        ledger_record.semantic_contract_version,
+        ledger_record.prompt_version,
+        ledger_record.input_schema_version,
+        ledger_record.output_schema_version,
+        ledger_record.authority_contract_version,
+    ) != candidate.v2_review_admission.ledger_contract_binding:
+        return _confirmation_failure(
+            "the bound ledger row's five-axis contract binding does not "
+            "equal the candidate's persisted ledger contract binding; "
+            "the admission metadata names a different row (fail closed)"
+        )
+    # 6. The record is the V2-PERF record under the supported binding.
+    try:
+        _require_v2_perf_record(ledger_record)
+    except V2ReviewAdmissionError as exc:
+        return _confirmation_failure(str(exc))
+    # 7. The candidate's six provenance fields bind the assessment's
+    #    observation (the structural binding the V1 primitive uses,
+    #    without the FU3B eligibility re-check).
+    observation = assessment.normalized_listing.observation
+    if (
+        candidate.source_url != observation.source_url
+        or candidate.target_mpn != assessment.requested_part_number
+        or candidate.candidate_title != (observation.product_title or "")
+        or candidate.candidate_mpn_field
+        != (observation.manufacturer_part_number_text or "")
+        or candidate.candidate_sku != (observation.sku_text or "")
+        or candidate.evidence_source
+        != assessment.candidate_evidence_source.value
+    ):
+        return _confirmation_failure(
+            "the candidate's persisted provenance fields do not bind the "
+            "assessment's observation; the candidate is stale or "
+            "tampered (fail closed)"
+        )
+    # 8. The frozen binding rules: the S2-A re-derivation agreement,
+    #    the target / source / assessment / run / index /
+    #    request-description binding, and the COMPLETE candidate
+    #    evidence binding over the persisted observation.
+    try:
+        _verify_record_binding(
+            assessment,
+            ledger_record,
+            candidate.run_id,
+            candidate.assessment_index,
+            candidate.target_description,
+        )
+        _verify_complete_evidence_binding(assessment, ledger_record)
+    except V2ReviewAdmissionError as exc:
+        return _confirmation_failure(
+            f"the persisted ledger evidence no longer binds: {exc}"
+        )
+    # 9. The re-derivation, and its equality with the candidate's
+    #    immutable persisted classification (drift / tamper ⇒ fail
+    #    closed; a caller-supplied classification can never bypass the
+    #    verification).
+    try:
+        rederived = derive_v2_advisory_classification(
+            assessment,
+            ledger_record,
+            None,
+            run_id=candidate.run_id,
+            assessment_index=candidate.assessment_index,
+            request_description=candidate.target_description,
+        )
+    except V2ReviewAdmissionError as exc:
+        return _confirmation_failure(
+            f"the admission re-derivation failed closed: {exc}"
+        )
+    persisted = candidate.v2_review_admission
+    if rederived.advisory_class is None:
+        return _confirmation_failure(
+            "the re-derived admission is not the persisted class: the "
+            "recorded evidence re-derives to the bounded refusal "
+            f"{rederived.not_admitted_reason.value!r} (drift or tamper — "
+            "fail closed; the persisted field is a cache of a verifiable "
+            "derivation, never an independent authority)",
+            rederived_advisory_class=None,
+        )
+    if (
+        rederived.advisory_class is not persisted.advisory_class
+        or rederived.admission_provenance is not persisted.admission_provenance
+        or rederived.recorded_decision is not persisted.recorded_decision
+        or rederived.recorded_confidence is not persisted.recorded_confidence
+        or rederived.recorded_conflict_classes
+        != persisted.recorded_conflict_classes
+        or (
+            rederived.recorded_sales_unit_channel is None
+            or persisted.recorded_sales_unit_channel is None
+            or rederived.recorded_sales_unit_channel.canonical()
+            != persisted.recorded_sales_unit_channel.canonical()
+        )
+        or rederived.grounded_evidence_bar_met
+        != persisted.grounded_evidence_bar_met
+        or rederived.agreement_grounded != persisted.agreement_grounded
+    ):
+        return _confirmation_failure(
+            "the re-derived classification disagrees with the candidate's "
+            "immutable persisted admission metadata (advisory class / "
+            "provenance / recorded decision / confidence / conflict "
+            "classes / sales-unit channel / grounded-bar audit); drift "
+            "or tamper — fail closed",
+            rederived_advisory_class=rederived.advisory_class,
+        )
+    return V2ConfirmationResult(
+        ok=True,
+        reason=None,
+        rederived_advisory_class=rederived.advisory_class,
+    )

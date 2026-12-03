@@ -85,7 +85,10 @@ class TestComparableResearchExecutionFields(TestCase):
         assert not hasattr(ResearchRun, "comparable_executions")
 
     def test_research_run_exact_fields_unchanged(self) -> None:
-        """ResearchRun has exactly the approved fields (4D-B adds supplement)."""
+        """ResearchRun has exactly the approved fields (4D-B adds
+        supplement; SV2-B2-A adds the versioned review engine policy —
+        the reviewed product-contract section 4.9 additive column,
+        default V1_FIRST)."""
         expected = {
             "id",
             "manufacturer_part_number",
@@ -94,6 +97,7 @@ class TestComparableResearchExecutionFields(TestCase):
             "created_at",
             "started_at",
             "finished_at",
+            "review_engine_policy",  # SV2-B2-A: versioned run-level review policy
             "price_intelligence_snapshot",
             "execution_evidence",
             "ai_assisted_review_candidates",

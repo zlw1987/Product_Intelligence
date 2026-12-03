@@ -6,6 +6,303 @@
 
 
 
+**PRODUCT-INTEL.SEMANTIC-V2-B2-A — Persisted review candidates and
+human confirmation (B2-A1..B2-A5) — IMPLEMENTED / PENDING CHATGPT
+INDEPENDENT IMPLEMENTATION REVIEW (feature branch
+`feature/vendor-refresh-web` over the approved B1-FU2 endpoint
+`93bfec6edbff1589f35b29aff50f79b79a491562`; NOT merged, NOT
+deployed)**
+
+ChatGPT decisions of record applied: SV2-A1/FU1 APPROVED / SCOPED
+FROZEN; SV2-A2 DEFERRED — EVIDENCE GAP (not a blocking dependency);
+SV2-B1/FU1/FU2 APPROVED / SCOPED FROZEN; SV2-B2-A APPROVED FOR
+BOUNDED IMPLEMENTATION; SV2-B2-B pricing / projection integration
+HOLD; G-HR / G-CUT / G-AP not approved; V2_PRIMARY activation not
+approved; Option B not approved; F-2 deployment security HOLD OPEN.
+
+Bounded implementation of the persisted V2 review-candidate
+representation, the policy-specific candidate producer, the
+service-owned human confirmation, and the mandatory price isolation
+(reviewed product contract sections 4.2 / 4.3 / 4.7 / 4.9 / 4.10 /
+4.12). The V1 business behavior remains the only active default
+(`CURRENT_REVIEW_POLICY_VERSION` = V1_FIRST; no general
+configuration, request parameter, web control, or runtime flag may
+activate V2_PRIMARY in this phase). NO V2 price authority, NO public
+activation, NO production cutover.
+
+**B2-A1 — Default-safe persisted representation.** (1)
+`ResearchRun.review_engine_policy` — additive immutable column
+(bounded choices V1_FIRST / V2_PRIMARY, default V1_FIRST, set at
+creation from the frozen constant `CURRENT_REVIEW_POLICY_VERSION`;
+historical rows and newly created ordinary runs are V1_FIRST). A
+model save guard
+(`UnsupportedResearchRunReviewEnginePolicyChange`) refuses any policy
+mutation after establishment; `create_from_request` exposes no policy
+parameter. (2) `AiAssistedReviewCandidate.v2_review_admission` —
+additive nullable, versioned, immutable JSONField (contract
+`v2-review-admission/1`): contract version; admission provenance / S2-A
+substate; advisory class (SAME_PRODUCT / SUSPECTED_VARIANT only — the
+VERIFIED tier is unconstructible before SV2-C); the ledger reference
+(row UUID + verified payload digest + the recorded five-axis V2-PERF
+binding); the recorded decision / confidence / conflict classes; the
+(g1)/(g2) grounded-bar audit (U4 same-product only); the recorded
+sales-unit channel state; the explicit attestation absence of this
+phase. Strict codec
+(`decode_v2_review_admission_record` — exact key set, bounded
+vocabularies, canonical identities, cross-field invariants; a
+malformed field fails closed at the service). A model save guard
+(`ReviewAdmissionMetadataChangeError`) refuses instance-level
+mutation after persistence; confirm / reject / undo update only
+`review_state` / `reviewed_at` through the conditional update (the
+immutable metadata is byte-identical after every transition — pinned).
+(3) ONE additive migration (`0015_semantic_v2_b2_review_policy_and_
+admission` — exactly two AddField operations; `makemigrations --check`
+reports No changes detected). The existing unique (run,
+assessment_index) constraint is preserved (a database constraint is
+not the boundary — the service validation is).
+
+**B2-A2 — Shared verified admission evidence.** The pure research
+layer (`research/semantic_v2_review_admission.py` — same contract
+version, additive) gains `verify_v2_admission_evidence` — the SHARED
+PURE verification entry over a PRESENT decoded record + the site-
+verified row identity facts: the record-contract gate, the COMPLETE
+candidate evidence binding, the derivation — single-sourced with the
+B1 pure rules — returning the classification TOGETHER WITH the
+verified persisted record identity and provenance (the B2 services
+require the verified identity, not only the label). The absence / 
+recorded-outcome distinction is preserved (an absent row is the
+bounded NO_LEDGER_RECORD outcome — never verified evidence; a
+recorded NO_MATCH / UNCERTAIN / RUNTIME_FAILURE row verifies with its
+bounded refusal). The B1 bound admission entry
+(`admit_v2_review_from_persisted_run`) is UNCHANGED (its 65 pinned
+nodes pass); no runs/ → execution/ import is introduced — the runs
+service and the execution bound entry are two site-specific loading
+wrappers over the same pure rules (FU3 F2: one rule, two wrappers).
+
+**B2-A3 — Policy-specific candidate production.** The runs-owned
+producer `create_v2_review_candidates` (extension of the
+`runs/ai_assisted_review.py` review-write ownership): the caller
+instance contributes its IDENTIFIER ONLY; the service freshly loads
+the persisted run (and its PERSISTED policy — must be V2_PRIMARY or
+the invocation fails closed as a caller defect), the run's OWN
+persisted snapshot (explicit run-bound query, decoded at the recorded
+schema version, request identity verified), and each ledger row at
+(run, assessment_index) (digest anchor verified, strict codec
+dispatch). A candidate is created ONLY from a successfully persisted
+and verified V2-PERF ledger record and ONLY when the admission
+predicate returns True over the verified inputs (the admitted classes
+of this phase: SAME_PRODUCT / SUSPECTED_VARIANT — never VERIFIED). A
+missing row is the bounded NO_LEDGER_RECORD non-admission (no
+candidate, no error); a recorded non-admission preserves the ledger
+and creates no candidate; a duplicate / foreign existing candidate at
+(run, index) fails closed (never overwritten, never silently reused). 
+The recorded conflicting dimensions ride along in the existing
+`semantic_conflicting_attributes` field (the section 4.7 producer
+discipline — the frozen working-quote term layer continues to apply
+to V2 candidates). Orchestration dispatch: inside the atomic final
+publication transaction — V1_FIRST: byte-identical (V1 candidates →
+V2 evidence rows); V2_PRIMARY: V1 candidate creation suppressed, V2
+ledger rows → V2 candidates over the just-persisted rows →
+supplement / FX → complete_execution (the ordering contract). A
+deterministic admission defect fails the WHOLE publication (atomic
+rollback; re-terminalized FAILED per the existing handling) — pinned
+by an injected-failure rollback test. No asynchronous worker (Option
+B is NOT YET APPROVED). Production V2_PRIMARY execution remains
+disabled — demonstrable via the actual publication transaction over
+test-constructed runs (3 e2e nodes through `execute_research_run` with
+fake search / fetch / V1 / V2 transports).
+
+**B2-A4 — Service-owned human confirmation.** `confirm_candidate`
+gains ONE POLICY-FIRST guard inside the existing review-state
+transaction, applied for EVERY caller (web or non-web; the web 8-step
+POST pre-filter is preserved unchanged in strength as a supplementary
+fail-closed filter — a direct service invocation enforces the
+identical guard, N1). BEFORE any class branch, BEFORE the idempotent
+CONFIRMED early return, and BEFORE the conditional update, the
+service freshly loads the candidate and the run's PERSISTED
+`review_engine_policy` and applies the four-way matrix: V1_FIRST +
+null ⇒ the frozen V1 path (no ledger load, no verifier — byte-
+identical); V1_FIRST + non-null ⇒ refused (N2); V2_PRIMARY + null ⇒
+refused (N2); V2_PRIMARY + non-null ⇒ the MANDATORY V2 re-
+verification — runs-owned loads (the run's OWN snapshot decoded at
+the recorded schema version + request identity; the ledger row: row-
+identity binding to the persisted metadata, digest anchor, strict
+codec dispatch) + the pure verifier `verify_v2_review_confirmation`
+(the (policy, class) contract re-affirmed; the ledger universal /
+five-axis binding; the six provenance fields; the S2-A re-derivation;
+the complete evidence binding; the re-derived classification EQUAL to
+the candidate's immutable persisted classification — drift / tamper
+⇒ fail closed; the hard-conflict policy enforced through the frozen
+decision table). A failure maps to the bounded InvalidCandidateError
+and mutates nothing. Reject / undo / remove apply to V2 candidates
+through the SAME unchanged state machine (no new transitions) and
+never mutate the immutable metadata. A suspected-variant confirmation
+is a human review decision only — no identity promotion (the snapshot
+stays REJECTED — pinned). The existing concurrency and conditional-
+update safeguards are preserved (the race-loser semantics are pinned
+deterministically; the in-memory shared-cache suite database cannot
+demonstrate genuine file-lock behavior — the documented suite
+limitation).
+
+**B2-A5 — Mandatory price isolation.** A V2 CONFIRMED row cannot
+reach any legacy price-authority path (NO reviewed-price/2, NO
+compact-quote/2, NO new arithmetic — B2-B HOLD). The three actual
+surfaces: (1) LIVE WEB REPORT — `research_detail` does not invoke the
+frozen v1 confirmed-index derivation over a V2_PRIMARY run (the
+narrowly scoped policy-isolation guard); the Reviewed Price block is
+explicitly unavailable and the compact-quote summary fails closed
+(the replay guard) — zero HUMAN_CONFIRMED overlay, pinned by the
+FU3B-eligible worst-case fixture (a U1 index where EVERY legacy guard
+would pass). (2) AUTHORIZED/VENDOR REPLAY + (3) PUBLIC REPLAY — both
+derive through the SHARED `derive_human_confirmed_assessment_indices`
+/ `derive_ai_working_quote_unreviewed_indices`, which now fail closed
+(`V2PriceAuthorityUnavailableError`, a bounded
+`CompactQuoteProjectionError`) for a V2_PRIMARY run BEFORE any
+candidate is read — no index minted, no row projected, no fall-
+through. V1_FIRST runs (historical + new) are byte-identical (the
+control nodes: the V1 confirmed index derives as today; a V2-PERF
+evidence row on a V1_FIRST run mints no authority). V2_PRIMARY
+remains unavailable to ordinary production entry points (the web
+intake creates V1_FIRST runs — pinned). The R3 trusted price-
+authorization design remains deferred to B2-B; no pure Python object
+is described as an unforgeable authorization token.
+
+**B1 firewall evolution (documented + tested).** The B1 source-level
+firewall survives with EXACTLY two documented AST-verified exceptions:
+the B1 bound admission entry (unchanged — one production call of the
+pure derivation inside the named entry) and the runs-owned review
+service (the approved B2-A call sites: `verify_v2_admission_evidence` /
+`is_v2_review_admissible` / `encode_v2_review_admission_record` inside
+`create_v2_review_candidates`; `decode_v2_review_admission_record` /
+`verify_v2_review_confirmation` inside the confirm guard — each exactly
+once, each inside its approved function; no raw-derivation call; no
+execution import). Every other production file still names no
+classifier symbol and carries no call site. The narrow runs/ →
+pure-research/ import set is RE-PINNED by
+`tests/runs/test_research_run_boundaries.py::test_runs_research_
+import_allowlist` + the evolved `test_price_aggregation_boundaries` /
+`test_research_identity_boundaries` pins (module-level) — recorded in
+this handoff. Four pre-existing mechanical field-inventory pins were
+re-pinned to the approved additive field sets (the "decision made
+twice" mechanism the pins themselves describe): EXPECTED_FIELDS /
+EXPECTED_REVIEW_CANDIDATE_FIELDS (test_research_run_boundaries),
+test_research_run_exact_fields_unchanged (test_comparable_research_
+execution), test_ai_assisted_review_candidate_model_unchanged
+(test_semantic_decision_record). Three VREF-R1 byte-identity pins were
+re-pinned with recorded re-pin entries (orchestration.py /
+runs/models.py / runs/errors.py — the approved B2-A additive changes
+only; the other six protected files unchanged).
+
+**Validation (exact).** Focused: B2 pure 44 passed; B2 representation
+18 passed; B2 confirmation 23 passed; B2 production 22 passed; B2
+isolation 17 passed (9 execution + 8 web). Frozen: B1 pure 122 passed
++ B1 persisted 65 passed; V1 review 35 + candidate persistence 11 +
+web human review 32 passed; replay authority 24 + public replay 15 +
+compact quote replay 21 + web boundaries 208 + compact quote report 19
++ human confirmed compact quote 29 passed; research suite 3,294 passed
++ 17 failed (node-for-node in the 33-node persistent baseline: 12 CRLF
+raw-byte digest-pin + 5 load-sensitive WinError 50/6 subprocess members
+— each PASS in isolated execution, re-verified this session); execution
+suite fully green after the recorded re-pins; web suite fully green;
+domain + providers + semantic fully green; runs suite green (one
+load-sensitive Popen member flaked per-run, 6/6 isolated passes).
+FULL pytest suite ONE RUN over the final bytes (junit of record
+tmp_sv2b2a_full_junit.xml, console tmp_sv2b2a_full_run.txt — SAME
+invocation; console and junit failure sets verified EQUAL node-for-
+node): **9,323 junit test cases (9,260 items + 63 subtests), 9,227
+passed + 33 failed + 0 errors + 0 skipped, exit 1, 824.48 s** — the 33
+= the 33-node PERSISTENT baseline of endpoint `93bfec6` (24 CRLF raw-
+byte digest-pin + 9 persistent preview-fixtures — node-for-node
+present; 0 missing; 0 new) + ZERO load-sensitive WinError 50/6 members
+surfaced in this run (documented per-run variation: the baseline run
+surfaced 12 of the class; this run 0 — the 12 baseline members are NOT
+recovered persistent failures, they are per-run load-dependent Popen
+occurrences). Zero failures among the 129 added B2-A nodes; zero
+failures in any file changed by B2-A. `manage.py check` 0 issues (0
+silenced); `makemigrations --check --dry-run` No changes detected.
+
+**Test-node delta (exact).** Collection **9,131 → 9,260 (+129; 0
+removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected)** — 124 new
+B2-A nodes (36 pure + 18 representation + 23 confirmation + 22
+production + 17 isolation) + 5 auto-expanded members of existing
+parameterized boundary scans over the new migration file (providers
+wiring, runs persistence layer ×2, web inner layers — all pass; no
+scan widened, no allowlist except the documented B2-A runs-service
+exceptions above). Records: tmp_sv2b2a_col_base_nodes.txt /
+tmp_sv2b2a_col_cur_nodes.txt / tmp_sv2b2a_added_nodes.txt /
+tmp_sv2b2a_removed_nodes.txt (empty) / tmp_sv2b2a_full_failed_sorted.txt.
+
+**Invariance (exact).** The frozen V1 review / confirm / replay /
+pricing surfaces are UNCHANGED in behavior (the V1_FIRST path is byte-
+identical: same producer order, same confirm path with no ledger load
+/ no verifier, same replay derivations). NO live production path can
+reach V2_PRIMARY (the column is stamped V1_FIRST at creation from the
+frozen constant; no request parameter / web control / runtime flag
+exposes it). No provider / model call (fake transports only — the
+autouse bounded V2 runtime + the V1 runtime patches); no production
+database write; the v2-review-admission/1 contract version is
+UNCHANGED (B2-A delivers the represented / verified / produced / 
+confirmed half; the price half is B2-B). P1–P8, N1–N7, and PAG-V2 are
+PRESERVED as the eventual acceptance requirements — this phase does NOT
+claim the full product gates (G-HR / G-CUT / G-AP remain NOT opened; 
+the B2-A proof nodes cover the B2-slice of their evidence base: N1 /
+N2 at the service, N3 on all three surfaces, the P1/P2/P3-class
+admission + confirmation nodes, P5/P7-class preservation, P8-class
+zero-leak). No VariantSimilarityTable / VERIFIED tier, no SV2-A2 /
+schema 3, no SV2-G, no reviewed-price/2 / compact-quote/2, no Option
+B, no qualification-flag change (V2_AUTHORITY_QUALIFIED /
+V2_PERF_AUTHORITY_QUALIFIED stay False). No destructive Git command
+used; F-2 deployment security HOLD remains OPEN; NOT merged, NOT
+deployed.
+
+**Changed files (exact).** Production: 10 files
+(product_intelligence/runs/models.py — the two additive fields + the
+policy vocabulary + the save guards; product_intelligence/runs/errors.py
+— the two additive bounded errors; product_intelligence/runs/migrations/
+0015_semantic_v2_b2_review_policy_and_admission.py — NEW additive
+migration; product_intelligence/research/semantic_v2_review_admission.py
+— the additive B2-A pure deliverables (record codec / verified
+evidence / confirmation verifier); product_intelligence/research/
+__init__.py — additive exports; product_intelligence/runs/
+ai_assisted_review.py — the policy-first confirm guard + the runs-
+owned producer; product_intelligence/runs/__init__.py — additive
+exports; product_intelligence/execution/orchestration.py — the policy
+dispatch in the publication block; product_intelligence/execution/
+compact_quote_replay.py — the replay policy-isolation guard; 
+product_intelligence/web/views.py — the live-report policy-isolation
+guard). Tests: 13 files (6 NEW: tests/research/test_semantic_v2_b2_
+admission_record.py, tests/runs/test_semantic_v2_b2_representation.py,
+tests/runs/test_semantic_v2_b2_confirmation.py, tests/execution/
+test_semantic_v2_b2_candidate_production.py, tests/execution/
+test_semantic_v2_b2_price_isolation.py, tests/web/test_semantic_v2_b2_
+price_isolation.py; 7 evolved with documented pins: tests/research/
+test_semantic_v2_review_admission.py — the firewall exceptions; 
+tests/runs/test_research_run_boundaries.py — the field inventories +
+the new runs→research allowlist pin; tests/research/
+test_price_aggregation_boundaries.py + tests/research/
+test_research_identity_boundaries.py — the module-level runs→research
+pins; tests/runs/test_comparable_research_execution.py + tests/runs/
+test_semantic_decision_record.py — the field-inventory re-pins;
+tests/execution/test_vendor_refresh_network_boundary.py — the three
+recorded re-pin digests). Docs: this document + the PLAN AD-101 entry.
+Evidence: the tmp_sv2b2a_* artifacts of record (console + junit of the
+ONE full invocation; the node manifests; the failed-node record; the
+collection base/cur). No digest-pinned research file touched (the A1
+re-pinned semantic_v2.py row fails identically in the CRLF class — the
+worktree bytes are CRLF; the committed-LF pin is unchanged).
+
+**Next.** ChatGPT independent implementation review of B2-A over the
+commit of record. On approval: B2-A becomes APPROVED / SCOPED FROZEN;
+SV2-B2-B (the reviewed-price/2 + compact-quote/2 versioned boundaries
++ the variant offer partition — the R3 trusted price-authorization
+design over the minting boundary) remains the next bounded slice —
+still gated, still blocked on the B2-B approval; SV2-C (the
+attestation table / VERIFIED tier), SV2-A2 (D1/D2/D3), SV2-E (the
+G-CUT cutover — the CURRENT_REVIEW_POLICY_VERSION advancement), SV2-F
+(presentation) and the G-HR / G-AP gates remain future gated work.
+
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-B1-FU2 — Trusted load and evidence
 correction (F1-F5) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
 (feature branch `feature/vendor-refresh-web` over the B1-FU1 endpoint
@@ -195,13 +492,15 @@ provider / model call (fake transports only); no production
 database write. No destructive Git command used; F-2 deployment
 security HOLD remains OPEN; NOT merged, NOT deployed.
 
-**Next.** ChatGPT independent review of the B1-FU2 correction over
-the commit of record. On approval: B1 + B1-FU1 + B1-FU2 become
-APPROVED / SCOPED FROZEN; SV2-B2 (candidate creation + confirm
-re-verification under `v2-review-admission/1`) remains the next
-bounded slice — still gated, and still blocked on the R3 price-
-authorization boundary for its price-boundary half. The unresolved
-SV2-A2 structured-dimension preflight (D1/D2/D3) remains DEFERRED.
+**Next (superseded by the SEMANTIC-V2-B2-A section above).** Per the
+decisions of record, B1 + B1-FU1 + B1-FU2 are APPROVED / SCOPED
+FROZEN; SV2-B2-A (the persisted review candidates + the service-owned
+confirmation + the price isolation) is IMPLEMENTED by the SEMANTIC-
+V2-B2-A section above and awaits ChatGPT independent implementation
+review. SV2-B2-B (the versioned price boundaries) remains the next
+bounded slice — still gated, still blocked on the R3 price-
+authorization boundary. The unresolved SV2-A2 structured-dimension
+preflight (D1/D2/D3) remains DEFERRED.
 
 **PRODUCT-INTEL.SEMANTIC-V2-B1-FU1 — Bounded corrective review of the
 B1 implementation (F1-F5) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT

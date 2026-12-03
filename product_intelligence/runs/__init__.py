@@ -55,10 +55,12 @@ __all__ = [
     "reject_candidate",
     "remove_candidate_from_working_quote",
     "undo_review",
+    "create_v2_review_candidates",
     "CrossRunReviewError",
     "CandidateNotFoundError",
     "RunNotReviewableError",
     "ReviewConflictError",
+    "V2ReviewProducerError",
     "retry_run",
     "ResearchRun",
     "ResearchRunLifecycleError",
@@ -82,7 +84,7 @@ __all__ = [
     "trigger_vendor_refresh",
 ]
 
-_MODEL_EXPORTS = frozenset({"ALLOWED_TRANSITIONS", "ResearchRun", "TERMINAL_STATES", "PriceIntelligenceSnapshot", "ExecutionEvidenceRecord", "AiAssistedReviewCandidate", "ComparableResearchExecution", "ComparableResearchState", "ComparableResearchFailureReason", "ResearchSupplementSnapshot", "ResearchMicronAliasSnapshot", "FxObservationStore", "SemanticDecisionRecord", "VendorRefreshExecution", "VendorRefreshState", "VendorRefreshFailureReason", "VendorRefreshTriggerSource"})
+_MODEL_EXPORTS = frozenset({"ALLOWED_TRANSITIONS", "ResearchRun", "TERMINAL_STATES", "PriceIntelligenceSnapshot", "ExecutionEvidenceRecord", "AiAssistedReviewCandidate", "ComparableResearchExecution", "ComparableResearchState", "ComparableResearchFailureReason", "ResearchSupplementSnapshot", "ResearchMicronAliasSnapshot", "FxObservationStore", "SemanticDecisionRecord", "VendorRefreshExecution", "VendorRefreshState", "VendorRefreshFailureReason", "VendorRefreshTriggerSource", "CURRENT_REVIEW_POLICY_VERSION", "REVIEW_ENGINE_POLICY_V1_FIRST", "REVIEW_ENGINE_POLICY_V2_PRIMARY"})
 
 # Evidence enums and primitives are pure Python (no Django import), so they can
 # be exposed directly from this package without lazy loading.
@@ -91,8 +93,9 @@ _REVIEW_EXPORTS = frozenset({
     "reject_candidate",
     "remove_candidate_from_working_quote",
     "undo_review",
+    "create_v2_review_candidates",
 })
-_REVIEW_ERROR_EXPORTS = frozenset({"CrossRunReviewError", "CandidateNotFoundError", "RunNotReviewableError", "ReviewError", "ReviewConflictError", "InvalidCandidateError"})
+_REVIEW_ERROR_EXPORTS = frozenset({"CrossRunReviewError", "CandidateNotFoundError", "RunNotReviewableError", "ReviewError", "ReviewConflictError", "InvalidCandidateError", "V2ReviewProducerError"})
 
 _EVIDENCE_EXPORTS = frozenset({
     "ClaimExecutionFailed",

@@ -24,6 +24,8 @@ from product_intelligence.runs.errors import (
     InvalidInitialResearchRunState,
     InvalidResearchRunTransition,
     ResearchRunLifecycleError,
+    ReviewAdmissionMetadataChangeError,
+    UnsupportedResearchRunReviewEnginePolicyChange,
     UnsupportedResearchRunStateChange,
 )
 
@@ -82,6 +84,35 @@ LIFECYCLE_SHAPE = (
         finished_at__isnull=False,
     )
 )
+
+# ---------------------------------------------------------------------------
+# Versioned run-level review engine policy (PRODUCT-INTEL.SEMANTIC-V2-B2-A,
+# contract section 4.9 — "representation early, activation late")
+# ---------------------------------------------------------------------------
+#
+# The policy vocabulary is frozen: exactly two members. V1_FIRST is the
+# default and the only value any historical row carries and any newly
+# created ordinary run is stamped with in this phase; V2_PRIMARY is
+# representable but NOT activatable — no general configuration, request
+# parameter, web control, or runtime flag may establish a V2_PRIMARY run
+# before the separately gated SV2-E cutover (G-CUT). An explicit isolated
+# test construction path (a direct ORM create in the isolated test
+# database) may exercise the V2_PRIMARY contract.
+REVIEW_ENGINE_POLICY_V1_FIRST: str = "V1_FIRST"
+REVIEW_ENGINE_POLICY_V2_PRIMARY: str = "V2_PRIMARY"
+
+REVIEW_ENGINE_POLICY_CHOICES: tuple[tuple[str, str], ...] = (
+    (REVIEW_ENGINE_POLICY_V1_FIRST, REVIEW_ENGINE_POLICY_V1_FIRST),
+    (REVIEW_ENGINE_POLICY_V2_PRIMARY, REVIEW_ENGINE_POLICY_V2_PRIMARY),
+)
+
+#: The frozen code constant that stamps newly created ordinary runs with
+#: their versioned review policy at creation time. Its value today is
+#: V1_FIRST; its advancement to V2_PRIMARY is the separately gated SV2-E
+#: cutover (G-CUT: SV2-D qualification closure + PAG-V2 real customer
+#: variant coverage record + an explicit independent approval of record)
+#: and is NOT performed by this phase.
+CURRENT_REVIEW_POLICY_VERSION: str = REVIEW_ENGINE_POLICY_V1_FIRST
 
 
 class ResearchRunManager(models.Manager):
@@ -213,6 +244,26 @@ class ResearchRun(models.Model):
         editable=False,
     )
 
+    # The versioned run-level review engine policy (contract section 4.9).
+    # Established exactly once at run creation from the frozen code constant
+    # CURRENT_REVIEW_POLICY_VERSION (V1_FIRST for every historical row and
+    # every newly created ordinary run) and immutable afterwards (the save
+    # guard below refuses a change made behind the API). It decides which
+    # candidate producer may create review candidates for the run and which
+    # partition the confirmed-index derivation sites use. The default-safe
+    # column grants no authority by itself: no general configuration, request
+    # parameter, web control, or runtime flag may activate V2_PRIMARY in this
+    # phase (activation is the separately gated SV2-E cutover).
+    review_engine_policy = models.CharField(
+        max_length=16,
+        choices=REVIEW_ENGINE_POLICY_CHOICES,
+        default=CURRENT_REVIEW_POLICY_VERSION,
+        editable=False,
+        help_text="Versioned run-level review engine policy (V1_FIRST / "
+        "V2_PRIMARY). Set at creation from CURRENT_REVIEW_POLICY_VERSION; "
+        "immutable after establishment.",
+    )
+
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     started_at = models.DateTimeField(null=True, blank=True, editable=False)
     finished_at = models.DateTimeField(null=True, blank=True, editable=False)
@@ -254,6 +305,11 @@ class ResearchRun(models.Model):
         # freely. See `save`.
         self._persisted_state: str | None = None
         self._transition_in_progress = False
+        # What the database currently holds for `review_engine_policy`
+        # (the same tracking contract as `_persisted_state`). The policy is
+        # established at creation and may never change afterwards: the save
+        # guard below refuses a change made behind the API.
+        self._persisted_review_engine_policy: str | None = None
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -355,11 +411,16 @@ class ResearchRun(models.Model):
         instance = super().from_db(db, field_names, values)
         if "state" in field_names:
             instance._persisted_state = instance.state
+        if "review_engine_policy" in field_names:
+            instance._persisted_review_engine_policy = (
+                instance.review_engine_policy
+            )
         return instance
 
     def refresh_from_db(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         super().refresh_from_db(*args, **kwargs)
         self._persisted_state = self.state
+        self._persisted_review_engine_policy = self.review_engine_policy
 
     def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         """Persist the run, refusing a lifecycle change made behind the API.
@@ -390,8 +451,28 @@ class ResearchRun(models.Model):
         ):
             raise UnsupportedResearchRunStateChange(self._persisted_state, self.state)
 
+        # The versioned review engine policy is immutable after
+        # establishment (contract section 4.9): a run's review authority
+        # cannot switch engines mid-lifecycle. The policy takes its value at
+        # creation (the default CURRENT_REVIEW_POLICY_VERSION, or an explicit
+        # isolated test construction of V2_PRIMARY) and may never be written
+        # again — `run.review_engine_policy = ...; run.save()` is refused the
+        # same way a state change made behind the API is refused. The bounded
+        # choices vocabulary covers the value; this guard covers the
+        # immutability.
+        if (
+            not self._state.adding
+            and self._persisted_review_engine_policy is not None
+            and self.review_engine_policy != self._persisted_review_engine_policy
+        ):
+            raise UnsupportedResearchRunReviewEnginePolicyChange(
+                self._persisted_review_engine_policy,
+                self.review_engine_policy,
+            )
+
         super().save(*args, **kwargs)  # type: ignore[arg-type]
         self._persisted_state = self.state
+        self._persisted_review_engine_policy = self.review_engine_policy
 
 
 # ---------------------------------------------------------------------------
@@ -795,6 +876,41 @@ class AiAssistedReviewCandidate(models.Model):
         help_text='Semantic prompt version used.',
     )
 
+    # --- Immutable V2 review admission metadata (SV2-B2-A, contract
+    #     v2-review-admission/1 — written exactly once at creation, never
+    #     modified afterwards) ---
+    #
+    # The persisted, versioned V2 admission classification for V2-produced
+    # candidates; NULL for every V1 candidate and every historical row.
+    # The shape is owned by the research-layer admission-record codec
+    # (the versioned encode / decode of contract v2-review-admission/1):
+    # contract version; admission provenance
+    # (the S2-A substate); advisory class; the ledger reference (row UUID +
+    # the recorded five-axis binding + the verified payload digest);
+    # the recorded decision / confidence / conflict classes; the grounded-bar
+    # result; the recorded sales-unit channel state; and the explicit
+    # attestation absence of this phase. It is an identity-claim-free
+    # PROPOSAL record: it references the persisted, verified ledger evidence;
+    # it asserts no deterministic identity and no price fact. Confirming a
+    # candidate re-verifies it against the persisted state (the field is a
+    # cache of a verifiable derivation, never an independent authority), and
+    # no V2 CONFIRMED row reaches any legacy price-authority path before
+    # B2-B (the policy-isolation guards of the confirmed-index derivation
+    # sites). A database constraint alone is not the boundary: the service
+    # validation (strict decode at confirm, verified derivation at creation)
+    # is — this column only stores what the service validated.
+    v2_review_admission = models.JSONField(
+        null=True,
+        blank=True,
+        default=None,
+        editable=False,
+        help_text='Immutable persisted V2 review-admission classification '
+        '(contract v2-review-admission/1). NULL for V1 candidates and for '
+        'every historical row; set exactly once at creation by the '
+        'runs-owned admission producer and never modified by confirm, '
+        'reject, undo, or report rendering.',
+    )
+
     # --- Mutable review state ---
 
     review_state = models.CharField(
@@ -834,6 +950,61 @@ class AiAssistedReviewCandidate(models.Model):
             models.Index(fields=['run', 'review_state']),
         ]
         ordering = ['run', 'assessment_index']
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        # What the database currently holds for `v2_review_admission`, as
+        # far as this instance knows. None means "never loaded from, or
+        # written to, the database" — the only situations in which the
+        # field may be set freely are the initial creation and a row that
+        # genuinely carries NULL (indistinguishable in value; the guard
+        # below fires only on a persisted-then-changed value).
+        self._persisted_v2_review_admission: dict | None = None
+        self._persisted_v2_review_admission_tracked = False
+
+    @classmethod
+    def from_db(cls, db, field_names, values):  # type: ignore[no-untyped-def]
+        instance = super().from_db(db, field_names, values)
+        if "v2_review_admission" in field_names:
+            instance._persisted_v2_review_admission = (
+                instance.v2_review_admission
+            )
+            instance._persisted_v2_review_admission_tracked = True
+        return instance
+
+    def refresh_from_db(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
+        super().refresh_from_db(*args, **kwargs)
+        self._persisted_v2_review_admission = self.v2_review_admission
+        self._persisted_v2_review_admission_tracked = True
+
+    def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
+        """Persist the candidate, refusing a change to the immutable V2
+        review-admission metadata made behind the API.
+
+        The admission metadata is written exactly once at creation and is
+        never modified afterwards: the review-state transitions
+        (confirm / reject / undo) update `review_state` / `reviewed_at`
+        through a conditional `QuerySet.update()` (which bypasses this
+        method by design) and report rendering is read-only. A change
+        attempted by assigning to the field on a persisted instance and
+        saving is refused — the immutable admission provenance may not be
+        changed by confirm, reject, undo, or any other path.
+        """
+        if (
+            not self._state.adding
+            and self._persisted_v2_review_admission_tracked
+            and self.v2_review_admission != self._persisted_v2_review_admission
+        ):
+            raise ReviewAdmissionMetadataChangeError(
+                "the candidate's persisted V2 review-admission metadata "
+                "was changed outside creation; the immutable admission "
+                "provenance may not be modified by confirm, reject, undo, "
+                "or report rendering"
+            )
+        super().save(*args, **kwargs)  # type: ignore[arg-type]
+        if self.v2_review_admission is not None:
+            self._persisted_v2_review_admission = self.v2_review_admission
+            self._persisted_v2_review_admission_tracked = True
 
     def __str__(self) -> str:
         return (

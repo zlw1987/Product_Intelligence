@@ -45,6 +45,7 @@ if TYPE_CHECKING:
 
 from product_intelligence.research.compact_quote import (
     CompactQuoteProjection,
+    CompactQuoteProjectionError,
     CompactQuoteRow,
     project_ai_assisted_unreviewed_rows,
     project_condition_unknown_quote_rows,
@@ -67,10 +68,40 @@ from product_intelligence.research.price_result_codec import (
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
     PriceIntelligenceSnapshot,
+    REVIEW_ENGINE_POLICY_V2_PRIMARY,
     ResearchFxSnapshot,
     ResearchSupplementSnapshot,
     ResearchRun,
 )
+
+
+class V2PriceAuthorityUnavailableError(CompactQuoteProjectionError):
+    """SV2-B2-A5 (contract section 4.7 — the policy-isolation guard):
+    a V2_PRIMARY run has NO legacy human-confirmed / AI-working-quote
+    price authority before B2-B (the versioned ``reviewed-price/2`` /
+    ``compact-quote/2`` boundaries do not exist yet). The frozen legacy
+    confirmed-index derivation does not understand V2 classes and must
+    never fall through to a V2_PRIMARY run: the replay authority paths
+    fail closed rather than mint a legacy index a V2 candidate never
+    earned. V1_FIRST runs (every historical row and every newly created
+    ordinary run) are unaffected — their behavior is byte-identical.
+    """
+
+
+def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
+    """The narrowly scoped policy-isolation guard shared by BOTH legacy
+    confirmed-index derivations (ONE code path — the authorized and
+    denied replays must not diverge): a V2_PRIMARY run is refused
+    fail-closed; a V1_FIRST run proceeds byte-identically."""
+    if run.review_engine_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY:
+        raise V2PriceAuthorityUnavailableError(
+            "legacy human-confirmed / AI-working-quote price authority is "
+            "unavailable for a V2_PRIMARY run before the versioned "
+            "reviewed-price/2 + compact-quote/2 boundaries exist (B2-B); "
+            "the frozen v1 confirmed-index derivation does not understand "
+            "V2 classes and fails closed instead of falling through (no "
+            "index minted, no row projected)"
+        )
 
 
 @dataclass(frozen=True)
@@ -132,7 +163,13 @@ def derive_human_confirmed_assessment_indices(
     Zero live I/O: this reads persisted review state only (database).
     Candidates that fail any check are dropped (fail closed — the row
     simply does not exist); they never raise and never enter the quote.
+
+    SV2-B2-A5: the run's PERSISTED review engine policy is checked
+    FIRST — a V2_PRIMARY run fails closed
+    (``V2PriceAuthorityUnavailableError``) before any candidate is
+    read; a V1_FIRST run proceeds byte-identically.
     """
+    _require_v1_first_for_legacy_derivation(run)
     confirmed_candidates = AiAssistedReviewCandidate.objects.filter(
         run=run,
         review_state=AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED,
@@ -171,7 +208,14 @@ def derive_ai_working_quote_unreviewed_indices(
     human review. The pure policy then requires HIGH confidence, exact target
     SKU evidence, and no conflicts. Anything else fails closed out of the
     Working Quote.
+
+    SV2-B2-A5: a V2_PRIMARY run fails closed before any candidate is read
+    (contract section 4.9 — under V2_PRIMARY a v2 UNREVIEWED candidate is
+    display-only: no working-quote auto-inclusion, which remains
+    qualification territory; the legacy derivation does not understand V2
+    classes and must never fall through).
     """
+    _require_v1_first_for_legacy_derivation(run)
     candidates = AiAssistedReviewCandidate.objects.filter(
         run=run,
         review_state=AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED,

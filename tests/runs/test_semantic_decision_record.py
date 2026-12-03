@@ -338,7 +338,11 @@ class TestMigration:
 
     def test_ai_assisted_review_candidate_model_unchanged(self) -> None:
         """Human-review preservation: the review candidate model keeps its
-        exact frozen field inventory (S2-B adds a sibling, not a field)."""
+        frozen field inventory (S2-B adds a sibling, not a field). The
+        one exception of record: SV2-B2-A adds the additive immutable
+        ``v2_review_admission`` JSONField (reviewed product-contract
+        section 4.3 — the persisted V2 admission metadata, null for
+        every V1 candidate and historical row)."""
         expected = {
             "id",
             "run",
@@ -358,6 +362,7 @@ class TestMigration:
             "actual_provider",
             "actual_model",
             "prompt_version",
+            "v2_review_admission",  # SV2-B2-A: additive immutable V2 admission metadata
             "review_state",
             "created_at",
             "reviewed_at",
