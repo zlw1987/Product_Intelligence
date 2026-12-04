@@ -1,0 +1,8 @@
+junit cases: 9294
+failed now (junit): 33
+failed baseline (33-node): 33
+NEW vs baseline: 0
+MISSING (baseline nodes that passed this run): 0
+baseline nodes present node-for-node: True
+console failed nodes: 33
+console == junit failure sets (node-for-node): True

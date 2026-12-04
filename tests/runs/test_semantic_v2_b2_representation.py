@@ -18,8 +18,10 @@ from __future__ import annotations
 
 import inspect
 import json
+import uuid
 
 import pytest
+from django.db import DatabaseError
 
 from product_intelligence.domain import ResearchRequest
 from product_intelligence.domain.enums import ResearchRunState
@@ -54,6 +56,7 @@ from product_intelligence.runs.ai_assisted_review import (
 from product_intelligence.runs.errors import (
     ReviewAdmissionMetadataChangeError,
     UnsupportedResearchRunReviewEnginePolicyChange,
+    UnsupportedResearchRunStateChange,
 )
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
@@ -696,3 +699,258 @@ class TestF1ActualImmutabilityGuard:
             run.save(update_fields=["state"])
         run.refresh_from_db()
         assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+
+# ===========================================================================
+# SEMANTIC-V2-B2-A-FU2 F1 — the existing-identity save boundary
+# (a newly constructed instance can carry the primary key of an existing
+# database row while `_state.adding` is still True; a save that Django
+# routes to an UPDATE — force_update=True or a non-empty update_fields —
+# adopts the persisted baselines from the row itself BEFORE any guard, so
+# an existing identity is never treated as an authorized new record)
+# ===========================================================================
+
+
+class TestF1ExistingIdentitySaveBoundary:
+    """F1 (B2-A-FU2): the save-boundary bypass demonstrated over the
+    actual installed Django (5.2.17) and the isolated test database —
+    pre-fix, every existing-identity UPDATE below was accepted and the
+    row was rewritten; post-fix, each change is refused by the existing
+    bounded error types and the persisted rows stay identical, while an
+    unchanged existing-identity save, a legitimate first creation, and
+    a claim on a non-existent identity (Django's own zero-row UPDATE
+    refusal) are all preserved."""
+
+    @staticmethod
+    def _ghost_run(run: ResearchRun, **overrides: object) -> ResearchRun:
+        """A NEW Python instance (adding=True) carrying the existing
+        run's primary key."""
+        kwargs: dict = dict(
+            id=run.pk,
+            manufacturer_part_number=REQUEST.manufacturer_part_number,
+            description=REQUEST.description,
+        )
+        kwargs.update(overrides)
+        ghost = ResearchRun(**kwargs)  # type: ignore[arg-type]
+        assert ghost._state.adding is True
+        return ghost
+
+    @staticmethod
+    def _ghost_candidate(
+        candidate: AiAssistedReviewCandidate,
+        admission: object,
+    ) -> AiAssistedReviewCandidate:
+        """A NEW Python instance (adding=True) carrying the existing
+        candidate's primary key and the SAME provenance fields, with a
+        supplied admission-metadata value."""
+        ghost = AiAssistedReviewCandidate(
+            id=candidate.pk,
+            run=candidate.run,
+            assessment_index=candidate.assessment_index,
+            source_url=candidate.source_url,
+            target_mpn=candidate.target_mpn,
+            target_description=candidate.target_description,
+            candidate_title=candidate.candidate_title,
+            candidate_mpn_field=candidate.candidate_mpn_field,
+            candidate_sku=candidate.candidate_sku,
+            candidate_specs=candidate.candidate_specs,
+            evidence_source=candidate.evidence_source,
+            semantic_confidence=candidate.semantic_confidence,
+            semantic_reason_code=candidate.semantic_reason_code,
+            semantic_matched_attributes=list(
+                candidate.semantic_matched_attributes
+            ),
+            semantic_conflicting_attributes=list(
+                candidate.semantic_conflicting_attributes
+            ),
+            actual_provider=candidate.actual_provider,
+            actual_model=candidate.actual_model,
+            prompt_version=candidate.prompt_version,
+            v2_review_admission=admission,  # type: ignore[arg-type]
+        )
+        assert ghost._state.adding is True
+        return ghost
+
+    # -- ResearchRun.review_engine_policy --
+
+    def test_an_existing_identity_policy_change_is_refused_on_a_ghost_force_update_save(self) -> None:
+        """F1 (FU2) — the exact bypass of record: a new instance with
+        an existing run PK and a different review_engine_policy,
+        saved with force_update=True + update_fields, is refused and
+        the persisted policy is untouched."""
+        run = ResearchRun.objects.create_from_request(REQUEST)
+        assert run.state == ResearchRunState.CREATED.value
+        ghost = self._ghost_run(
+            run, review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY
+        )
+        with pytest.raises(
+            UnsupportedResearchRunReviewEnginePolicyChange
+        ) as excinfo:
+            ghost.save(
+                force_update=True, update_fields=["review_engine_policy"]
+            )
+        assert excinfo.value.persisted == REVIEW_ENGINE_POLICY_V1_FIRST
+        assert excinfo.value.attempted == REVIEW_ENGINE_POLICY_V2_PRIMARY
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+        assert run.state == ResearchRunState.CREATED.value
+
+    def test_an_existing_identity_policy_change_is_refused_on_a_ghost_update_fields_save(self) -> None:
+        """F1 (FU2): a non-empty update_fields ALONE routes Django to
+        the UPDATE path for a pk-set, non-force-insert save — the guard
+        applies there as well (no force_update needed)."""
+        run = ResearchRun.objects.create_from_request(REQUEST)
+        ghost = self._ghost_run(
+            run, review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY
+        )
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            ghost.save(update_fields=["review_engine_policy"])
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_an_existing_identity_full_force_update_over_a_completed_row_is_refused(self) -> None:
+        """F1 (FU2): a full force_update by a ghost over a COMPLETED
+        row is refused by the lifecycle guard before any write (the
+        ghost's default state CREATED disagrees with the persisted
+        COMPLETED) — the existing identity is never treated as an
+        authorized new record on the state axis either."""
+        run = _completed_run()
+        ghost = self._ghost_run(
+            run, review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY
+        )
+        with pytest.raises(UnsupportedResearchRunStateChange) as excinfo:
+            ghost.save(force_update=True)
+        assert excinfo.value.persisted == ResearchRunState.COMPLETED.value
+        assert excinfo.value.attempted == ResearchRunState.CREATED.value
+        run.refresh_from_db()
+        assert run.state == ResearchRunState.COMPLETED.value
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_an_unchanged_existing_identity_full_force_update_is_accepted(self) -> None:
+        """F1 (FU2) positive mirror: a ghost over a CREATED row with no
+        state / policy change performs an ordinary (no-op on the
+        guarded fields) UPDATE and is NOT refused — legitimate
+        unchanged-field saves are preserved."""
+        run = ResearchRun.objects.create_from_request(REQUEST)
+        ghost = self._ghost_run(run)
+        ghost.save(force_update=True)
+        run.refresh_from_db()
+        assert run.state == ResearchRunState.CREATED.value
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_a_ghost_save_on_a_nonexistent_identity_keeps_djangos_zero_row_refusal(self) -> None:
+        """F1 (FU2): a claim whose PK matches no row is not an
+        existing-identity write — Django's own zero-row UPDATE refusal
+        applies, unchanged by the correction."""
+        ghost = ResearchRun(
+            manufacturer_part_number=REQUEST.manufacturer_part_number,
+            description=REQUEST.description,
+        )
+        with pytest.raises(
+            DatabaseError, match="Forced update did not affect any rows"
+        ):
+            ghost.save(
+                force_update=True, update_fields=["review_engine_policy"]
+            )
+        assert not ResearchRun.objects.filter(pk=ghost.pk).exists()
+
+    # -- AiAssistedReviewCandidate.v2_review_admission --
+
+    def test_an_existing_identity_admission_replacement_is_refused_on_a_ghost_force_update_save(self) -> None:
+        """F1 (FU2) — the exact bypass of record: a new instance with
+        an existing candidate PK and a different v2_review_admission
+        (value-to-value), saved with force_update=True + update_fields,
+        is refused and the persisted metadata stays byte-identical."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        forged = dict(original)
+        forged["advisory_class"] = "V2_ADVISORY_VARIANT_SUSPECTED"
+        ghost = self._ghost_candidate(candidate, forged)
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            ghost.save(
+                force_update=True, update_fields=["v2_review_admission"]
+            )
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_an_existing_identity_null_to_value_change_is_refused_on_a_ghost_force_update_save(self) -> None:
+        """F1 (FU2): an unauthorized NULL-to-value admission metadata
+        replacement on an existing identity is refused (the persisted
+        NULL baseline is adopted from the row itself)."""
+        run = _completed_run()
+        candidate = _v1_candidate(run)
+        assert candidate.v2_review_admission is None
+        payload = json.loads(
+            json.dumps(_v2_candidate(run, index=1).v2_review_admission)
+        )
+        ghost = self._ghost_candidate(candidate, payload)
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            ghost.save(
+                force_update=True, update_fields=["v2_review_admission"]
+            )
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission is None
+
+    def test_an_existing_identity_value_to_null_change_is_refused_on_a_ghost_force_update_save(self) -> None:
+        """F1 (FU2): an unauthorized value-to-NULL admission metadata
+        replacement on an existing identity is refused the same way."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        ghost = self._ghost_candidate(candidate, None)
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            ghost.save(
+                force_update=True, update_fields=["v2_review_admission"]
+            )
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_an_unchanged_existing_identity_admission_save_is_accepted(self) -> None:
+        """F1 (FU2) positive mirror: a ghost carrying the SAME persisted
+        metadata (an ordinary unchanged-field save) is NOT refused."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        ghost = self._ghost_candidate(candidate, dict(original))
+        ghost.save(force_update=True, update_fields=["v2_review_admission"])
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_ghost_candidate_save_on_a_nonexistent_identity_keeps_djangos_zero_row_refusal(self) -> None:
+        """F1 (FU2): a candidate claim whose PK matches no row is not
+        an existing-identity write — Django's own zero-row UPDATE
+        refusal applies, unchanged by the correction."""
+        run = _completed_run()
+        ghost = AiAssistedReviewCandidate(
+            id=uuid.uuid4(),
+            run=run,
+            assessment_index=0,
+            source_url="https://example.com/candidate",
+            target_mpn=REQUEST.manufacturer_part_number,
+            target_description=REQUEST.description,
+            candidate_title="MZ-QL23T800 Enterprise NVMe SSD",
+            candidate_mpn_field="",
+            candidate_sku="",
+            candidate_specs="",
+            evidence_source="TITLE_TEXT",
+            semantic_confidence="HIGH",
+            semantic_reason_code="",
+            semantic_matched_attributes=[],
+            semantic_conflicting_attributes=[],
+            actual_provider="amax",
+            actual_model="qwen3.8-27b",
+            prompt_version="1.0",
+        )
+        with pytest.raises(
+            DatabaseError,
+            match="Forced update did not affect any rows",
+        ):
+            ghost.save(
+                force_update=True, update_fields=["v2_review_admission"]
+            )
+        assert (
+            not AiAssistedReviewCandidate.objects.filter(
+                pk=ghost.pk
+            ).exists()
+        )

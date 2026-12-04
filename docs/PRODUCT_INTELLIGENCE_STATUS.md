@@ -4,11 +4,229 @@
 
 ## Current state
 
-**PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1 — Immutability, confirmation and
-legacy price isolation (F1–F5) — IMPLEMENTED / PENDING CHATGPT
+**PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2 — Existing-identity save boundary
+and record-contract gate (F1–F4) — IMPLEMENTED / PENDING CHATGPT
 INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over
-the B2-A endpoint of record `89d2d3b23c07e21a33b66804686971aa2c0bb37a`;
+the B2-A-FU1 endpoint of record `338f4953d1e4953db2292d6608410c7555b72e8e`;
 NOT merged, NOT deployed)**
+
+Bounded CORRECTIVE phase on the B2-A-FU1 endpoint above, resolving the
+narrow remaining defects of the B2-A-FU1 independent review of record
+(verdict: CHANGES REQUIRED — narrow remaining defects only; expected
+collection baseline 9,294 — re-verified against the committed FU1
+final manifest). **FU1's F2 legacy price isolation, F4 Web
+presentation isolation, and F5 producer atomicity are ACCEPTED and
+UNCHANGED in this phase. NO B2-A / B2-A-FU1 redesign; NO B2-B; NO V2
+price authority; NO V2_PRIMARY activation; NO cutover; NO Option B; NO
+reviewed-price/2 / compact-quote/2; NO new price arithmetic; NO model
+qualification changes; NO live model / provider calls; NO production
+database write; NO merge / deployment.** Runtime of record for every
+result below: Python 3.14.7, Django 5.2.17, pytest 9.1.1, the project's
+isolated in-memory SQLite test database.
+
+**F1 — Existing-primary-key save bypass (closed).** FU1's immutable-
+field guards ran only under `if not self._state.adding:`, but a newly
+constructed Django instance can carry the primary key of an EXISTING
+database row while `_state.adding` is True, and Django 5.2.17's
+`_save_table` routes any pk-set, non-force-insert save with
+`force_update=True` OR a non-empty `update_fields` to an UPDATE of the
+claimed row. Demonstrated over the installed Django + isolated test DB
+(record `tmp_sv2b2afu2_repro_f1_before.txt`): a new `ResearchRun` with
+an existing run PK + a different `review_engine_policy` saved with
+`save(force_update=True, update_fields=["review_engine_policy"])` was
+ACCEPTED (the persisted policy flipped V1_FIRST → V2_PRIMARY); a new
+`AiAssistedReviewCandidate` with an existing candidate PK + a different
+`v2_review_admission` saved the same way was ACCEPTED (the persisted
+metadata replaced — value-to-value, NULL-to-value, AND value-to-NULL
+all accepted). Correction (bounded — no global ORM framework, no
+trigger, no model change): such a save now ADOPTS the persisted
+baselines from the row itself BEFORE the guards — `ResearchRun`: state
++ `review_engine_policy`; `AiAssistedReviewCandidate`: the
+deep-copied `v2_review_admission` (a persisted NULL is tracked as NULL)
+— so an existing database identity is never treated as an authorized
+new record merely because the current instance is marked adding. The
+adoption happens ONLY when the claimed row exists: a claim on a
+non-existent identity keeps Django's own zero-row UPDATE refusal
+(`DatabaseError` — pinned), and a plain INSERT claim on an existing
+identity is still refused by the primary-key constraint. Legitimate
+first creation (`create` / `create_from_request` / plain `save`
+INSERT — the only production paths; no production code uses
+`force_update`) and ordinary unchanged existing-identity saves are
+preserved (positive mirrors pinned). ALL FU1 protections preserved
+byte-for-byte in effect — independent deep-copy baselines, nested
+in-place mutation detection, persisted-NULL tracking, deferred /
+partial-load establishment, the update_fields discipline, the bounded
+vocabulary at the write boundaries; zero FU1 node changed. 10 new
+regression nodes over the actual save API
+(`TestF1ExistingIdentitySaveBoundary`): policy refusal on the exact
+repro save (force_update + update_fields, asserting persisted /
+attempted on the existing bounded error), policy refusal on
+update_fields ALONE (no force_update needed — Django's routing),
+state-first refusal of a full force_update over a COMPLETED row
+(lifecycle invariant on the same bypass), acceptance of an unchanged
+full force_update over a CREATED row, the phantom run zero-row
+refusal, and the five candidate mirrors (value-to-value / NULL-to-
+value / value-to-NULL refusals, equal-metadata acceptance, the
+phantom candidate zero-row refusal). Demonstrated against the PRE-fix
+bytes: all 8 negative nodes FAIL pre-fix and all 4 positive controls
+PASS pre-fix (the new nodes catch exactly the defect and nothing
+else).
+
+**F2 — Record-contract gate ordering (closed).**
+`verify_v2_review_confirmation` interpreted the ledger record's
+binding fields (the universal binding at check 4, the five-axis
+equality at check 5) BEFORE the supported V2-PERF record-type +
+five-axis contract gate (check 6). Demonstrated pre-fix: a coherent
+V1 record (wrong adapter / contract, agreeing on the universal
+binding) was MISREAD as a five-axis binding mismatch instead of the
+gate refusal, and a record lacking the binding attributes raised an
+UNBOUNDED `AttributeError` (`'object' object has no attribute
+'run_id'`) instead of the bounded refusal. Correction: the gate
+(`_require_v2_perf_record` — REUSED, same message, same bounded
+`V2ConfirmationResult` shape) now applies BEFORE any of the record's
+binding fields are interpreted. Every other check is preserved in
+order and wording: the (policy, class) contract, the attestation-
+None check, the ledger-presence check, the universal binding, the
+five-axis equality, the six provenance fields, the S2-A re-derivation
++ complete evidence binding, and the re-derived classification
+equality (the idempotent-confirmation ordering is the service's and is
+untouched). 2 new bounded regression nodes (the coherent V1 record →
+gate refusal, never a binding misread; the attribute-free stand-in →
+gate refusal, never an AttributeError) — both fail pre-fix
+(demonstrated).
+
+**F3 — Evidence made reviewable (closed).** The FU1 evidence of record
+remained untracked; it is now committed BYTE-IDENTICAL (original
+names, preserved — not overwritten, not reconstructed): the exact
+baseline / final collected-node manifests (9,260 / 9,294), the exact
+added (34) / removed (0) node manifests, the original matching
+console + JUnit of the ONE FU1 full invocation of record, the exact
+failed-node manifest (33), the machine-readable failure
+reconciliation, the focused-batch record, and the collection script
+(scratch files — the commit message + the pre-FU1 models.py backup —
+are NOT committed and remain in the worktree). The FU2 evidence set
+is recorded under unique `tmp_sv2b2afu2_*` names: base / cur node
+manifests (9,294 / 9,306), added (12) / removed (0) manifests, the
+ONE full invocation's console + JUnit (SAME invocation), the exact
+failed-node manifest + demonstrated failure causes, the focused-batch
+record, the pre / post-fix F1 repro transcripts, the collection
+script, and this section's evidence report
+(`tmp_sv2b2afu2_evidence.md`). Reconciliation (exact — subtest
+statistics NOT omitted): collected items 9,306; junit `tests` attr
+9,369 = 9,306 + 63 (the previously recorded 63-subtest baseline
+PRESERVED — the subtests come from six unchanged files' `self.subTest`
+loops); junit `<testcase>` elements 9,306 (this environment's
+pytest-junit aggregates subtests into the count attribute only —
+demonstrated node-for-node by the B2-A junit of record
+`tests="9323"` / 9,260 elements and the FU1 junit of record
+`tests="9357"` / 9,294 elements); console `34 failed, 9272 passed,
+14 warnings, 63 subtests passed in 874.46s`. Recorded discrepancy
+(of note, not silently resolved): PLAN entry AD-102 states the FU1
+full run as "9,259 passed + 35 failed … 838.69 s"; the committed FU1
+artifacts of record carry "9,261 passed + 33 failed + 63 subtests,
+829.72 s" (console) and `tests="9357" time="828.104"` (junit) — the
+artifacts are authoritative and AD-102's figures reference a
+superseded invocation; AD-102 is not rewritten. Every committed
+evidence file was sensitive-data-reviewed (credential / token /
+private-key scan: clean — see the report).
+
+**F4 — Validation (exact).** Focused batch (19 files: B2 pure + B1
+pure / persisted + representation + confirmation + production +
+isolation ×2 + V1 review + human review + replay authority ×3 +
+compact quote ×2 + Web boundaries + vendor boundary + runs boundaries
++ semantic decision record): 907 passed + 1 failed + 9 subtests — the
+1 failed = `tests/runs/test_research_run_boundaries.py::test_the_
+domain_still_imports_without_django_present`, a documented load-
+sensitive WinError 50/6 clean-interpreter Popen member (`OSError:
+[WinError 6]` at subprocess.py:1431 before any project code) that
+PASSES in isolated execution (demonstrated before and after). FULL
+pytest suite ONE RUN over the final bytes, console + JUnit from the
+SAME invocation (`tmp_sv2b2afu2_full_junit.xml` +
+`tmp_sv2b2afu2_full_run.txt`, 2026-12-03T19:10:55, 873.881 s; the two
+failure sets verified EQUAL node-for-node): **9,369 junit `tests`
+(9,306 items + 63 subtests), 34 failed + 0 errors + 0 skipped,
+console 9,272 passed + 63 subtests passed, exit 1, 874.46 s** — the
+34 = the 33-node PERSISTENT baseline node-for-node (24 CRLF raw-byte
+digest pins + 9 persistent preview fixtures; 0 missing; 0 new
+persistent) + 1 load-sensitive WinError 6 Popen member
+(`tests/domain/test_domain_boundaries.py::test_domain_imports_
+without_django_network_or_llm_dependencies` — demonstrated cause in
+the record; PASSES in isolated execution: file-level 61 passed). The
+33 historical environment failures remain UNRESOLVED — a comparison
+reference, not permission to ignore or skip tests. Zero failures
+among the 12 added FU2 nodes; zero failures in any file changed by
+FU2. `manage.py check` 0 issues (0 silenced); `makemigrations --check
+--dry-run` No changes detected (no model field change).
+
+**Test-node delta (exact).** Collection **9,294 → 9,306 (+12; 0
+removed / 0 renamed / 0 skipped / 0 xfailed / 0 deselected)** — 10 F1
+`TestF1ExistingIdentitySaveBoundary` nodes + 2 F2
+`TestConfirmationVerifier` gate-ordering nodes. Records:
+tmp_sv2b2afu2_col_base_nodes.txt / tmp_sv2b2afu2_col_cur_nodes.txt /
+tmp_sv2b2afu2_added_nodes.txt / tmp_sv2b2afu2_removed_nodes.txt
+(empty).
+
+**Preserved tests + re-pin (exact).** All existing test functions and
+assertions are preserved (no test deleted / renamed / weakened /
+skipped / xfailed / deselected). EXACTLY ONE VREF-R1 byte-identity re-
+pin with a recorded entry (tests/execution/
+test_vendor_refresh_network_boundary.py — `product_intelligence/runs/
+models.py` 35a90c4f… → 83da591adadd74123300c63c68329682c49986ac41a34218f53182e9fbf25bb3, the F1 existing-identity adoption — no new model field, no migration; tied to the committed source bytes by the pin test itself). The other eight protected files are unchanged (the F2 gate reordering lives in the non-protected `product_intelligence/research/semantic_v2_review_admission.py`). No field-inventory pin touched. The B1 / B2 authority firewall is not weakened (no new import; the runs-service call sites are exactly as pinned).
+
+**Changed files (exact).** Production: 2 files (product_intelligence/
+runs/models.py — the F1 existing-identity adoption + guards on both
+models; product_intelligence/research/semantic_v2_review_admission.py
+— the F2 gate reordering + the docstrings of the verifier and the
+shared gate). Tests: 3 files (tests/runs/
+test_semantic_v2_b2_representation.py +10; tests/research/
+test_semantic_v2_b2_admission_record.py +2; tests/execution/
+test_vendor_refresh_network_boundary.py — the one recorded re-pin).
+Docs: this document + the PLAN AD-103 entry (+ the AD-102 status note
+). Evidence (committed): the 10 original FU1 artifacts of record + the
+14 FU2 artifacts of record (tmp_sv2b2afu2_* — manifests, the ONE full
+invocation's console + JUnit, failed-node manifest + analysis,
+focused record, the repro script + before / after transcripts, the
+collection script, the evidence report). No migration.
+
+**Invariance (exact).** The ACCEPTED FU1 F2 / F4 / F5 behavior is
+UNCHANGED (no change to the replay / presentation / producer code —
+the F1 fix touches only the two models' save guards and the F2 fix
+only the verifier's check order). The frozen V1 review / confirm /
+replay / pricing surfaces are unchanged for legitimate V1 state (the
+U1 / U2 worst-case controls + the FU1 node set pass untouched); no
+production path can reach V2_PRIMARY (still stamped V1_FIRST at
+creation from the frozen constant; no request parameter / web control
+/ runtime flag); no provider / model call (fake transports only); no
+production database write (isolated test DB + the standalone repro
+over its own throwaway test DB); the v2-review-admission/1 contract
+version UNCHANGED (the pure verifier's SIGNATURE is unchanged; only
+its internal check order moved); no reviewed-price/2 / compact-quote/
+2, no new price arithmetic, no VariantSimilarityTable / VERIFIED
+tier, no SV2-A2 / schema 3, no SV2-G, no Option B, no qualification-
+flag change (V2_AUTHORITY_QUALIFIED / V2_PERF_AUTHORITY_QUALIFIED
+stay False). The recorded G-CUT cutover dependency (V1 semantic
+evaluation still executes before the V2_PRIMARY suppression — V1
+evaluation NOT replaced) remains a required SV2-E closure item.
+No destructive Git command used; F-2 deployment security HOLD remains
+OPEN; NOT merged, NOT deployed.
+
+**Next.** ChatGPT independent review of SEMANTIC-V2-B2-A-FU2 over the
+commit of record. On approval: B2-A + the FU1 + FU2 corrections become
+APPROVED / SCOPED FROZEN; SV2-B2-B (the reviewed-price/2 +
+compact-quote/2 versioned boundaries over the R3 trusted price-
+authorization design) remains the next bounded slice — still gated,
+still blocked on the B2-B approval; the recorded G-CUT cutover
+dependency (V1-evaluation replacement) remains a required SV2-E
+closure item; SV2-C, SV2-A2, SV2-F and the G-HR / G-AP gates remain
+future gated work.
+
+
+**PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1 — Immutability, confirmation and
+legacy price isolation (F1–F5) — CORRECTED BY
+PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2 ABOVE (independent review of
+record: CHANGES REQUIRED — narrow remaining defects only; base
+`338f4953d1e4953db2292d6608410c7555b72e8e`); the section below is the
+FU1 implementation snapshot of record.**
 
 Bounded CORRECTIVE phase on the B2-A endpoint above, resolving the
 FIVE findings of the B2-A independent review of record (verdict:
@@ -261,7 +479,8 @@ V2_PRIMARY suppression — V1 evaluation NOT replaced) is documented,
 not claimed closed. No destructive Git command used; F-2 deployment
 security HOLD remains OPEN; NOT merged, NOT deployed.
 
-**Next.** ChatGPT independent review of SEMANTIC-V2-B2-A-FU1 over the
+**Next (superseded by the SEMANTIC-V2-B2-A-FU2 section above).**
+ChatGPT independent review of SEMANTIC-V2-B2-A-FU1 over the
 commit of record. On approval: B2-A + the FU1 correction become
 APPROVED / SCOPED FROZEN; SV2-B2-B (the reviewed-price/2 +
 compact-quote/2 versioned boundaries over the R3 trusted

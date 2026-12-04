@@ -1,0 +1,35 @@
+installed Django: 5.2.17
+python: 3.14.7
+ghost ResearchRun: pk=c4a5497c-c01f-438b-afd0-b7ecb6b8e79e adding=True policy='V2_PRIMARY' (persisted: 'V1_FIRST')
+A. ghost.run.save(force_update=True, update_fields=['review_engine_policy'])
+  save refused: UnsupportedResearchRunStateChange: the state of a saved research run changed from COMPLETED to CREATED outside transition_to(); lifecycle state is not a freely assignable field
+  persisted after: V1_FIRST
+
+  persisted BEFORE was 'V1_FIRST'
+
+ghost candidate: pk=c30b0271-ec3c-472c-87fa-234b47f0af36 adding=True forged class='V2_ADVISORY_VARIANT_SUSPECTED' (persisted class='V2_ADVISORY_SAME_PRODUCT')
+B. ghost.candidate.save(force_update=True, update_fields=['v2_review_admission'])
+  save refused: ReviewAdmissionMetadataChangeError: the candidate's persisted V2 review-admission metadata was changed outside creation; the immutable admission provenance may not be modified by confirm, reject, undo, or report rendering
+  persisted after: {'contract_version': 'v2-review-admission/1', 'advisory_class': 'V2_ADVISORY_SAME_PRODUCT', 'admission_provenance': 'U1_TITLE_MPN', 'ledger_row_id': '00000000-0000-0000-0000-00000000000a', 'ledger_payload_digest': 'abababababababababababababababababababababababababababababababab', 'ledger_contract_binding': ['V2', '2.0', 1, 2, 'SEMANTIC_AUTHORITY_V2_S2A_FU2'], 'recorded_evaluation_state': 'EVALUATED', 'recorded_decision': 'MATCH', 'recorded_confidence': 'HIGH', 'recorded_conflict_classes': [], 'grounded_evidence_bar_met': None, 'agreement_grounded': None, 'recorded_sales_unit_channel': {'state': 'UNAVAILABLE', 'kind': None, 'quantity': None, 'raw_detail': None, 'source': None}, 'attestation_row_id': None, 'attestation_provenance_class': None}
+
+C1. NULL-to-value on existing V1 candidate
+  save refused: ReviewAdmissionMetadataChangeError: the candidate's persisted V2 review-admission metadata was changed outside creation; the immutable admission provenance may not be modified by confirm, reject, undo, or report rendering
+  persisted after: None
+
+C2. value-to-NULL on existing V2 candidate
+  save refused: ReviewAdmissionMetadataChangeError: the candidate's persisted V2 review-admission metadata was changed outside creation; the immutable admission provenance may not be modified by confirm, reject, undo, or report rendering
+  persisted after: {'contract_version': 'v2-review-admission/1', 'advisory_class': 'V2_ADVISORY_SAME_PRODUCT', 'admission_provenance': 'U1_TITLE_MPN', 'ledger_row_id': '00000000-0000-0000-0000-00000000000a', 'ledger_payload_digest': 'abababababababababababababababababababababababababababababababab', 'ledger_contract_binding': ['V2', '2.0', 1, 2, 'SEMANTIC_AUTHORITY_V2_S2A_FU2'], 'recorded_evaluation_state': 'EVALUATED', 'recorded_decision': 'MATCH', 'recorded_confidence': 'HIGH', 'recorded_conflict_classes': [], 'grounded_evidence_bar_met': None, 'agreement_grounded': None, 'recorded_sales_unit_channel': {'state': 'UNAVAILABLE', 'kind': None, 'quantity': None, 'raw_detail': None, 'source': None}, 'attestation_row_id': None, 'attestation_provenance_class': None}
+
+D1. phantom run (no such row) force_update save - expected Django zero-row refusal, unchanged
+  save refused: DatabaseError: Forced update did not affect any rows.
+  persisted after: no row created: False
+
+D2. phantom candidate (no such row) force_update save - expected Django zero-row refusal, unchanged
+  save refused: DatabaseError: Forced update did not affect any rows.
+  persisted after: no row created: False
+
+E. legitimate first creation (plain save INSERT) - must remain accepted
+  SAVE ACCEPTED (no exception)
+  persisted after: V1_FIRST
+
+repro complete

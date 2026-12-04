@@ -1,0 +1,35 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+............................................................... [ 83%]
+........................................................................ [ 92%]
+.................................................................        [100%]
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1042
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1042: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/research/test_semantic_v2_b2_admission_record.py::TestAdmissionRecordCodec::test_round_trip_u1_same_product
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/research/test_semantic_v2_b2_admission_record.py::TestAdmissionRecordCodec::test_round_trip_u1_same_product
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/research/test_semantic_v2_b2_admission_record.py::TestAdmissionRecordCodec::test_round_trip_u1_same_product
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/research/test_semantic_v2_b2_admission_record.py::TestAdmissionRecordCodec::test_round_trip_u1_same_product
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+848 passed, 5 warnings, 9 subtests passed in 29.76s

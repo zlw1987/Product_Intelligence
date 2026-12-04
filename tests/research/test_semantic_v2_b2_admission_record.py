@@ -338,6 +338,104 @@ def _identity(admission: V2ReviewAdmissionRecord) -> V2ReviewCandidateIdentity:
     )
 
 
+def _coherent_v1_record(assessment: object) -> object:
+    """A COHERENT V1 ledger record (the wrong adapter / contract for
+    the V2 boundary): its universal binding agrees with the candidate
+    identity under test (run / index / source URL), so a verifier that
+    interpreted the record's binding fields before the V2-PERF gate
+    would misread it (a five-axis mismatch over a V2-shaped row) or,
+    over a record lacking the fields, fail with an attribute-access
+    error — instead of the gate's bounded refusal (B2-A-FU2 F2).
+    Mirrors the construction of
+    ``test_a_wrong_record_contract_is_refused_before_access``."""
+    from product_intelligence.research import (
+        AttemptOutcome,
+        AttemptRole,
+        CandidateProductEvidenceSource,
+        ProductEvidenceDimension,
+        ProductEvidenceFactV2,
+        ProductEvidenceProfileV2,
+        SemanticDecisionAttempt,
+        SemanticDecisionRecordV1,
+        SemanticEvaluationV2,
+        derive_authority_tier,
+        derive_identity_state_v2,
+        derive_product_evidence_quality,
+        derive_relationship_authority,
+        substate_relationship_requirement,
+    )
+
+    context = derive_identity_state_v2(assessment)
+    profile = ProductEvidenceProfileV2(
+        has_usable_product_title=True,
+        matched_facts=frozenset(
+            {
+                ProductEvidenceFactV2(
+                    ProductEvidenceDimension.CAPACITY,
+                    frozenset(
+                        {CandidateProductEvidenceSource.LISTING_PRODUCT_TITLE}
+                    ),
+                )
+            }
+        ),
+    )
+    evaluation = SemanticEvaluationV2.evaluated(
+        V2SemanticDecision.MATCH, V2Confidence.HIGH, frozenset()
+    )
+    tier = derive_authority_tier(context, evaluation, frozenset(), profile)
+    return SemanticDecisionRecordV1.build(
+        run_id=RUN_ID,
+        assessment_index=0,
+        source_url=URL,
+        identity_state=context.state,
+        substate=context.substate,
+        relationship_signals=context.relationship_signals,
+        normalized_requested_part_number=context.normalized_requested_part_number,
+        normalized_candidate_part_number=context.normalized_candidate_part_number,
+        relationship_requirement=substate_relationship_requirement(
+            context.substate, context.primary_relationship_signal
+        ),
+        product_evidence=profile,
+        product_evidence_quality=derive_product_evidence_quality(
+            profile, frozenset()
+        ),
+        context_provenances=frozenset(),
+        case_id="sv2b2a-fu2-v1",
+        target_mpn=REQUEST.manufacturer_part_number,
+        target_description=REQUEST.description,
+        candidate_title=OBS_U1.product_title,
+        candidate_mpn_field=None,
+        candidate_sku=None,
+        candidate_specs=None,
+        evidence_source="TITLE_TEXT",
+        evaluation_state=SemanticEvaluationStateV2.EVALUATED,
+        decision=V2SemanticDecision.MATCH,
+        confidence=V2Confidence.HIGH,
+        conflict_classes=frozenset(),
+        reason_code="exact_mpn_match",
+        matched_attributes=("mpn", "capacity"),
+        conflicting_attributes=(),
+        missing_critical_attributes=(),
+        attempts=(
+            SemanticDecisionAttempt(
+                AttemptRole.PRIMARY, 1, "amax", "qwen3.8-27b", AttemptOutcome.OK
+            ),
+        ),
+        fallback_used=False,
+        fallback_reason=None,
+        error_type=None,
+        actual_provider="amax",
+        actual_model="qwen3.8-27b",
+        evaluation_started_at="2026-02-10T12:00:00Z",
+        evaluation_finished_at="2026-02-10T12:00:03.250000Z",
+        relationship_authority=derive_relationship_authority(
+            context, frozenset()
+        ),
+        authority_tier=tier.tier,
+        fired_rules=tier.fired_rules,
+    )
+
+
 # ===========================================================================
 # 1. The persisted admission record codec (strict)
 # ===========================================================================
@@ -1059,3 +1157,43 @@ class TestConfirmationVerifier:
         assert result.rederived_advisory_class is (
             V2AdvisoryClass.V2_ADVISORY_VARIANT_SUSPECTED
         )
+
+    # -- B2-A-FU2 F2: the record-contract gate applies BEFORE any of the
+    # record's binding fields are interpreted --
+
+    def test_a_wrong_record_contract_is_refused_before_any_binding_interpretation(self) -> None:
+        """B2-A-FU2 F2: a COHERENT V1 record (the wrong ledger adapter /
+        contract, agreeing on the universal binding) is refused by the
+        V2-PERF gate BEFORE any of the record's binding fields are
+        interpreted — the existing bounded gate refusal, never a
+        misread binding (the pre-fix order compared the five-axis
+        binding first) and never an exception."""
+        assessment, _record = _build_record(OBS_U1)
+        identity = _identity(_valid_record())
+        v1 = _coherent_v1_record(assessment)
+        result = verify_v2_review_confirmation(
+            identity, assessment, v1, None, "V2_PRIMARY"  # type: ignore[arg-type]
+        )
+        assert isinstance(result, V2ConfirmationResult)
+        assert result.ok is False
+        assert "must be the decoded V2-PERF record" in result.reason
+        assert "SemanticDecisionRecordV1" in result.reason
+        # Not interpreted as a binding mismatch of any kind.
+        assert "universal binding" not in result.reason
+        assert "five-axis contract binding does not equal" not in result.reason
+
+    def test_a_record_without_the_binding_fields_is_refused_bounded_not_by_attribute_failure(self) -> None:
+        """B2-A-FU2 F2: a record of an unknown / future contract (here
+        an attribute-free stand-in carrying none of the record's
+        binding fields) is refused by the gate with the existing
+        bounded refusal — the pre-fix order raised AttributeError at
+        the first binding-field access; the verifier never does."""
+        assessment, _record = _build_record(OBS_U1)
+        identity = _identity(_valid_record())
+        result = verify_v2_review_confirmation(
+            identity, assessment, object(), None, "V2_PRIMARY"  # type: ignore[arg-type]
+        )
+        assert isinstance(result, V2ConfirmationResult)
+        assert result.ok is False
+        assert "must be the decoded V2-PERF record" in result.reason
+        assert "got object" in result.reason

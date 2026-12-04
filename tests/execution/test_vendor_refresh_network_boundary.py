@@ -606,8 +606,22 @@ _FROZEN_DIGESTS = {
     # bounded policy vocabulary validation at the supported write
     # boundaries (REVIEW_ENGINE_POLICY_VALUES); no new model field, no
     # migration. Committed LF Git-blob SHA-256 of the final file.
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2, bounded corrective
+    # implementation — F1): the EXISTING-IDENTITY save boundary — a
+    # newly constructed instance carrying the primary key of an existing
+    # database row while `_state.adding` is True, whose save routes to
+    # an UPDATE (Django's `_save_table`: pk-set, non-force-insert, and
+    # `force_update=True` or a non-empty `update_fields`), adopts the
+    # persisted baselines from the row itself (state +
+    # review_engine_policy on ResearchRun; the deep-copied
+    # v2_review_admission, including a persisted NULL, on
+    # AiAssistedReviewCandidate) BEFORE the guards, so an existing
+    # identity is never treated as an authorized new record; a claim on
+    # a non-existent identity keeps Django's own zero-row UPDATE
+    # refusal; no new model field, no migration. Committed LF Git-blob
+    # SHA-256 of the final file.
     "product_intelligence/runs/models.py": (
-        "35a90c4f9131739622a83f924f0e342f2ecbf4176096f4a720c8e24fd7fc0e20"
+        "83da591adadd74123300c63c68329682c49986ac41a34218f53182e9fbf25bb3"
     ),
     # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A, approved bounded
     # implementation): the two additive bounded error types of the B2-A
@@ -677,7 +691,16 @@ class TestFrozenSurfacesByteIdentical(TestCase):
     boundaries — no new model field, no migration) and runs/errors.py
     (the vocabulary-write-boundary message path on the existing error
     type + the corrected guard contract documentation — no new error
-    type). The other seven protected files are unchanged.
+
+    Recorded re-pin (PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2): ONE protected
+    file re-pinned for the F1 existing-identity save boundary —
+    runs/models.py (a new instance carrying an existing row's primary
+    key whose save routes to an UPDATE adopts the persisted baselines
+    from the row itself before the guards, so an existing identity is
+    never treated as an authorized new record; no new model field, no
+    migration). The other eight protected files are unchanged (the F2
+    record-contract gate reordering lives in the non-protected
+    research/semantic_v2_review_admission.py).
     """
 
     def test_frozen_production_surfaces_match_the_approved_r1_1_base(self) -> None:

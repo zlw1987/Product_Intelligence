@@ -493,6 +493,36 @@ class ResearchRun(models.Model):
             )
             self._persisted_review_engine_policy_tracked = True
 
+    def _adopt_persisted_baselines_for_existing_identity(self) -> bool:
+        """B2-A-FU2 F1: a newly constructed instance can carry the
+        primary key of an EXISTING database row while `_state.adding`
+        is still True, and a save that Django routes to an UPDATE
+        (`force_update=True` or a non-empty `update_fields` — its
+        `_save_table` takes the UPDATE path for any pk-set,
+        non-force-insert save with either) would then rewrite the
+        existing row. That is an existing-identity write, never an
+        authorized first creation: establish the persisted-value
+        baselines (state + review engine policy) from the row itself
+        so the existing save guards apply exactly as for any loaded
+        instance. Returns False — and adopts nothing — when no row
+        exists for the claimed identity: Django's own zero-row UPDATE
+        refusal applies and the pre-existing behavior is unchanged.
+        An in-memory value can never bless itself: the baselines come
+        from the row, not the instance."""
+        row = (
+            type(self)
+            .objects.using(self._state.db)
+            .filter(pk=self.pk)
+            .values("state", "review_engine_policy")
+            .first()
+        )
+        if row is None:
+            return False
+        self._persisted_state = row["state"]
+        self._persisted_review_engine_policy = row["review_engine_policy"]
+        self._persisted_review_engine_policy_tracked = True
+        return True
+
     def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         """Persist the run, refusing a lifecycle change made behind the API.
 
@@ -510,14 +540,42 @@ class ResearchRun(models.Model):
 
         `_state.adding` is Django's own "this row is not in the database yet"
         flag, so a deferred or partially loaded instance is not mistaken for a
-        new one.
+        new one. B2-A-FU2 F1 — the flag is NOT the existing-identity
+        boundary: a newly constructed instance can carry the primary key of
+        an existing database row while still marked adding, and a save that
+        routes to an UPDATE (pk set, not force-insert, and
+        `force_update=True` or a non-empty `update_fields`) would then
+        rewrite the existing row. Such a save adopts the persisted baselines
+        (state + review engine policy) from the row itself BEFORE the rules
+        above, so an existing identity is never treated as an authorized new
+        record (a claim on a non-existent identity keeps Django's own
+        zero-row UPDATE refusal; a plain INSERT claim on an existing
+        identity is refused by the primary-key constraint).
         """
         update_fields = kwargs.get("update_fields")
         policy_written = (
             update_fields is None or "review_engine_policy" in update_fields
         )
 
-        if self._state.adding:
+        # B2-A-FU2 F1: an instance still marked adding can claim an
+        # EXISTING database identity (its pk matches a persisted row),
+        # and the claim is not an authorization: when the save routes to
+        # an UPDATE (`force_update=True` or a non-empty `update_fields`),
+        # the persisted baselines are adopted from the row itself so the
+        # state / policy guards below apply exactly as for any loaded
+        # instance.
+        existing_identity = (
+            self._state.adding
+            and self.pk is not None
+            and not kwargs.get("force_insert", False)
+            and (kwargs.get("force_update", False) or update_fields)
+        )
+        if existing_identity:
+            existing_identity = (
+                self._adopt_persisted_baselines_for_existing_identity()
+            )
+
+        if self._state.adding and not existing_identity:
             if self.state != ResearchRunState.CREATED.value:
                 raise InvalidInitialResearchRunState(self.state)
         elif (
@@ -547,7 +605,7 @@ class ResearchRun(models.Model):
                 None,
                 self.review_engine_policy,
             )
-        if not self._state.adding:
+        if not self._state.adding or existing_identity:
             if self._persisted_review_engine_policy_tracked:
                 if (
                     self.review_engine_policy
@@ -1112,6 +1170,41 @@ class AiAssistedReviewCandidate(models.Model):
             )
             self._persisted_v2_review_admission_tracked = True
 
+    def _adopt_persisted_v2_review_admission_baseline_for_existing_identity(
+        self,
+    ) -> bool:
+        """B2-A-FU2 F1: a newly constructed instance can carry the
+        primary key of an EXISTING database row while `_state.adding`
+        is still True, and a save that Django routes to an UPDATE
+        (`force_update=True` or a non-empty `update_fields` — its
+        `_save_table` takes the UPDATE path for any pk-set,
+        non-force-insert save with either) would then replace the
+        existing row's admission metadata (value-to-value,
+        NULL-to-value, or value-to-NULL). That is an
+        existing-identity write, never an authorized first creation:
+        establish the independent deep-copied persisted-value baseline
+        from the row itself (a persisted NULL is tracked as NULL) so
+        the existing save guard applies exactly as for any loaded
+        instance. Returns False — and adopts nothing — when no row
+        exists for the claimed identity: Django's own zero-row UPDATE
+        refusal applies and the pre-existing behavior is unchanged.
+        An in-memory value can never bless itself: the baseline comes
+        from the row, not the instance."""
+        row = (
+            type(self)
+            .objects.using(self._state.db)
+            .filter(pk=self.pk)
+            .values("v2_review_admission")
+            .first()
+        )
+        if row is None:
+            return False
+        self._persisted_v2_review_admission = copy.deepcopy(
+            row["v2_review_admission"]
+        )
+        self._persisted_v2_review_admission_tracked = True
+        return True
+
     def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         """Persist the candidate, refusing a change to the immutable V2
         review-admission metadata made behind the API.
@@ -1135,7 +1228,16 @@ class AiAssistedReviewCandidate(models.Model):
           comparing — saving an existing identity can never bypass the
           guard;
         * a save that does not write the field (an `update_fields`
-          subset) does not advance the baseline.
+          subset) does not advance the baseline;
+        * an existing-identity claim (B2-A-FU2 F1) — a newly
+          constructed instance carrying the primary key of an existing
+          row, whose save routes to an UPDATE (`force_update=True` or
+          a non-empty `update_fields`), adopts the persisted baseline
+          (including a persisted NULL) from the row itself BEFORE
+          comparing, so the identity cannot be treated as an authorized
+          new record (a claim on a non-existent identity keeps Django's
+          own zero-row UPDATE refusal; a plain INSERT claim on an
+          existing identity is refused by the primary-key constraint).
 
         A change attempted by assigning to the field on a persisted
         instance and saving is refused — the immutable admission
@@ -1149,7 +1251,24 @@ class AiAssistedReviewCandidate(models.Model):
         field_written = (
             update_fields is None or "v2_review_admission" in update_fields
         )
-        if not self._state.adding:
+        # B2-A-FU2 F1: an instance still marked adding can claim an
+        # EXISTING database identity (its pk matches a persisted row),
+        # and the claim is not an authorization: when the save routes
+        # to an UPDATE (`force_update=True` or a non-empty
+        # `update_fields`), the persisted baseline is adopted from the
+        # row itself so the guard below applies exactly as for any
+        # loaded instance.
+        existing_identity = (
+            self._state.adding
+            and self.pk is not None
+            and not kwargs.get("force_insert", False)
+            and (kwargs.get("force_update", False) or update_fields)
+        )
+        if existing_identity:
+            existing_identity = (
+                self._adopt_persisted_v2_review_admission_baseline_for_existing_identity()
+            )
+        if not self._state.adding or existing_identity:
             if self._persisted_v2_review_admission_tracked:
                 if self.v2_review_admission != self._persisted_v2_review_admission:
                     raise ReviewAdmissionMetadataChangeError(

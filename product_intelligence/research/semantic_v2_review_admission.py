@@ -940,8 +940,12 @@ def _require_v2_perf_record(record: object) -> None:
     .py``) calls this over the row its verified load path returned,
     before the complete candidate evidence binding (which reads
     ``record.case``); the pure derivation calls this over the supplied
-    record. A wrong record contract (a V1 row, an unknown / future
-    semantic contract) or a wrong five-axis binding is a caller /
+    record; the confirmation verifier (``verify_v2_review_confirmation``)
+    calls this BEFORE any of the record's binding fields are
+    interpreted (B2-A-FU2 F2: a wrong record contract produces the
+    bounded gate refusal, never an attribute-access failure or a
+    misread binding). A wrong record contract (a V1 row, an unknown /
+    future semantic contract) or a wrong five-axis binding is a caller /
     tamper defect — the admission boundary interprets the V2-PERF row
     only and fails closed.
     """
@@ -2352,15 +2356,18 @@ def verify_v2_review_confirmation(
     2. the attestation input is explicit None (this phase);
     3. the ledger record is present (a V2 candidate with no persisted,
        verified ledger row is never confirmable);
-    4. the record's universal binding (run / index / source URL) agrees
+    4. the record is the V2-PERF record under the supported binding
+       (the gate — B2-A-FU2 F2: applied BEFORE any of the record's
+       binding fields are interpreted, so a wrong ledger adapter /
+       contract, or an unknown / future record, is refused with the
+       existing bounded gate refusal, never an attribute-access
+       failure or a misread binding);
+    5. the record's universal binding (run / index / source URL) agrees
        with the candidate's persisted identity (foreign or stale
        admission metadata is refused);
-    5. the record's five-axis binding equals the candidate's persisted
+    6. the record's five-axis binding equals the candidate's persisted
        ledger contract binding (the row the metadata names is the row
        verified);
-    6. the record is the V2-PERF record under the supported binding
-       (wrong ledger adapter / contract is refused, never
-       misinterpreted);
     7. the candidate's six provenance fields bind the assessment's
        observation (the same structural binding the V1 primitive uses —
        without the FU3B eligibility re-check, which the V2-admitted
@@ -2430,7 +2437,17 @@ def verify_v2_review_confirmation(
             "never confirmable (fail closed — the recorded evidence is "
             "unavailable, not proof of anything)"
         )
-    # 4. The record's universal binding agrees with the candidate's
+    # 4. The record is the V2-PERF record under the supported binding
+    #    (B2-A-FU2 F2: the gate applies BEFORE any of the record's
+    #    binding fields are interpreted — a wrong ledger adapter /
+    #    contract, or an unknown / future record, produces the existing
+    #    bounded gate refusal, never an attribute-access failure or a
+    #    misread binding).
+    try:
+        _require_v2_perf_record(ledger_record)
+    except V2ReviewAdmissionError as exc:
+        return _confirmation_failure(str(exc))
+    # 5. The record's universal binding agrees with the candidate's
     #    persisted identity.
     if (
         ledger_record.run_id != candidate.run_id
@@ -2443,7 +2460,7 @@ def verify_v2_review_confirmation(
             "source URL); the admission metadata is foreign or stale "
             "(fail closed)"
         )
-    # 5. The record's five-axis binding equals the persisted metadata's
+    # 6. The record's five-axis binding equals the persisted metadata's
     #    ledger contract binding.
     if (
         ledger_record.semantic_contract_version,
@@ -2457,11 +2474,6 @@ def verify_v2_review_confirmation(
             "equal the candidate's persisted ledger contract binding; "
             "the admission metadata names a different row (fail closed)"
         )
-    # 6. The record is the V2-PERF record under the supported binding.
-    try:
-        _require_v2_perf_record(ledger_record)
-    except V2ReviewAdmissionError as exc:
-        return _confirmation_failure(str(exc))
     # 7. The candidate's six provenance fields bind the assessment's
     #    observation (the structural binding the V1 primitive uses,
     #    without the FU3B eligibility re-check).

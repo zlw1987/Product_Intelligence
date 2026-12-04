@@ -1,0 +1,19 @@
+junit tests attr: 9369 (9306 collected items + 63 subtests)
+junit testcase elements: 9306 (= collected items; this environment's pytest-junit aggregates the subtests into the tests attr only - demonstrated node-for-node by the B2-A junit of record: tests=9323 / 9260 elements, and the FU1 junit of record: tests=9357 / 9294 elements)
+junit failures: 34
+junit errors: 0
+junit skipped: 0
+junit time: 873.881 s
+junit timestamp: 2026-12-03T19:10:55.971448-08:00 (ONE invocation; console of the SAME invocation: tmp_sv2b2afu2_full_run.txt)
+console summary: 34 failed, 9272 passed, 14 warnings, 63 subtests passed in 874.46s (exit 1)
+subtests: 63 passed (the previously recorded 63-subtest baseline is PRESERVED - the subtests come from six unchanged files' self.subTest loops: tests/execution/test_vendor_refresh_execution.py, tests/execution/test_vendor_refresh_network_boundary.py, tests/runs/test_research_run_lifecycle.py, tests/runs/test_research_run_row_invariant.py, tests/runs/test_vendor_refresh_claims.py, tests/web/test_research_report.py)
+failed baseline (33-node persistent): 33
+baseline nodes present node-for-node: True
+NEW vs baseline: 1
+  tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+  demonstrated cause: OSError: [WinError 6] The handle is invalid at _winapi.DuplicateHandle in _make_inheritable (subprocess.py:1431) - the documented load-sensitive WinError 50/6 clean-interpreter Popen class; the node launches a clean interpreter (subprocess.run at tests/domain/test_domain_boundaries.py:180) and the failure occurs BEFORE any project code executes; per-run membership of this class varies with workstation state; PASSES in isolated execution (file-level: 61 passed, 1.32s)
+MISSING (baseline nodes that passed this run): 0
+console failed nodes: 34
+console == junit failure sets (node-for-node): True
+failures among the 12 added FU2 nodes: 0
+failures in any file changed by FU2 (product_intelligence/runs/models.py, product_intelligence/research/semantic_v2_review_admission.py, tests/runs/test_semantic_v2_b2_representation.py, tests/research/test_semantic_v2_b2_admission_record.py, tests/execution/test_vendor_refresh_network_boundary.py): 0
