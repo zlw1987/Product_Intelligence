@@ -831,3 +831,218 @@ class TestConcurrentTransitions:
         assert rows == 0
         candidate.refresh_from_db()
         assert candidate.review_state == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+
+
+# ===========================================================================
+# SEMANTIC-V2-B2-A-FU1 F3 — the confirmation binds to the actual
+# persisted target request (the freshly loaded canonical
+# ResearchRequest is the FINAL target binding: BOTH the candidate's and
+# the ledger's persisted target descriptions are verified against it,
+# never against each other alone)
+# ===========================================================================
+
+
+class TestF3ConfirmationTargetBinding:
+    """F3: an internally consistent candidate/ledger pair carrying a
+    FOREIGN target description (while the actual run and snapshot agree
+    on the original request) is refused by the actual confirmation
+    service without state mutation — the ledger row is rebuilt over the
+    foreign description with its digest anchor recomputed (the row
+    verifies itself), the candidate's target description and the
+    admission metadata's recorded digest are updated to match (the pair
+    is coherent and foreign); the out-of-band tamper is the documented
+    negative-test mechanism."""
+
+    FOREIGN_DESCRIPTION = "a foreign product description"
+
+    def _attach_coherent_foreign_target(
+        self, run: ResearchRun, candidate: AiAssistedReviewCandidate
+    ) -> None:
+        from dataclasses import replace as _dc_replace
+
+        from product_intelligence.research import canonical_payload_digest
+        from product_intelligence.research.semantic_decision_codec import (
+            SEMANTIC_DECISION_SCHEMA_VERSION,
+            encode_semantic_decision_record,
+        )
+
+        row = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=candidate.assessment_index
+        )
+        record = _decode_row(row)
+        foreign_target = _dc_replace(
+            record.case.target,
+            description_raw_text=self.FOREIGN_DESCRIPTION,
+        )
+        foreign_case = _dc_replace(record.case, target=foreign_target)
+        foreign_record = type(record).build(
+            run_id=str(run.id),
+            assessment_index=record.assessment_index,
+            source_url=record.source_url,
+            case=foreign_case,
+            evaluation_state=record.evaluation_state,
+            decision=record.decision,
+            confidence=record.confidence,
+            reason_code=record.reason_code,
+            conflict_classes=record.conflict_classes,
+            matched_attributes=record.matched_attributes,
+            conflicting_attributes=record.conflicting_attributes,
+            missing_critical_attributes=record.missing_critical_attributes,
+            attempts=record.attempts,
+            fallback_used=record.fallback_used,
+            fallback_reason=record.fallback_reason,
+            error_type=record.error_type,
+            actual_provider=record.actual_provider,
+            actual_model=record.actual_model,
+            evaluation_started_at=record.evaluation_started_at,
+            evaluation_finished_at=record.evaluation_finished_at,
+            product_evidence_quality=record.product_evidence_quality,
+            relationship_authority=record.relationship_authority,
+            authority_tier=record.authority_tier,
+            fired_rules=record.fired_rules,
+        )
+        foreign_payload = encode_semantic_decision_record(foreign_record)
+        foreign_digest = canonical_payload_digest(foreign_payload)
+        SemanticDecisionRecordRow.objects.filter(pk=row.pk).update(
+            payload=foreign_payload,
+            payload_digest=foreign_digest,
+            schema_version=SEMANTIC_DECISION_SCHEMA_VERSION,
+        )
+        # The candidate agrees with the ledger (target description) and
+        # records the ledger's new digest (the metadata stays coherent).
+        metadata = json.loads(json.dumps(candidate.v2_review_admission))
+        metadata["ledger_payload_digest"] = foreign_digest
+        AiAssistedReviewCandidate.objects.filter(pk=candidate.pk).update(
+            target_description=self.FOREIGN_DESCRIPTION,
+            v2_review_admission=metadata,
+        )
+
+    def _assert_pair_is_coherent_and_foreign(
+        self, run: ResearchRun, candidate: AiAssistedReviewCandidate
+    ) -> None:
+        """The pre-confirmation shape: candidate and ledger agree with
+        EACH OTHER (and the ledger verifies itself), while the actual
+        run and snapshot agree on the ORIGINAL request."""
+        candidate.refresh_from_db()
+        row = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=candidate.assessment_index
+        )
+        assert candidate.target_description == self.FOREIGN_DESCRIPTION
+        metadata = json.loads(json.dumps(candidate.v2_review_admission))
+        assert metadata["ledger_row_id"] == str(row.id)
+        assert metadata["ledger_payload_digest"] == row.payload_digest
+        from product_intelligence.research import canonical_payload_digest
+
+        assert row.payload_digest == canonical_payload_digest(row.payload)
+        # The run and the snapshot still agree on the original request.
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        decoded = decode_price_aggregation_result(
+            snapshot.payload, schema_version=snapshot.schema_version
+        )
+        assert decoded.request == run.to_research_request()
+        assert decoded.request.description == REQUEST.description
+
+    def test_a_foreign_target_description_is_refused_without_state_mutation(
+        self,
+    ) -> None:
+        """F3: the actual confirmation service refuses the coherent
+        foreign pair — the freshly loaded canonical ResearchRequest is
+        the final target binding — and mutates nothing (the candidate
+        stays UNREVIEWED; the state machine never ran)."""
+        run, candidate = _publish_coherent_v2_run()
+        self._attach_coherent_foreign_target(run, candidate)
+        self._assert_pair_is_coherent_and_foreign(run, candidate)
+        with pytest.raises(InvalidCandidateError):
+            confirm_candidate(candidate.id)
+        candidate.refresh_from_db()
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED
+        )
+        assert candidate.reviewed_at is None
+        # The persisted row / metadata are untouched by the refusal.
+        self._assert_pair_is_coherent_and_foreign(run, candidate)
+
+    def test_an_already_confirmed_foreign_target_description_is_refused_on_reconfirm(
+        self,
+    ) -> None:
+        """F3 (the already-CONFIRMED case): the verification runs
+        BEFORE the idempotent CONFIRMED early return — a lawfully
+        confirmed candidate whose evidence was tampered afterwards into
+        a coherent foreign pair is REFUSED on re-confirm (no silent
+        idempotent no-op), and the state stays CONFIRMED."""
+        run, candidate = _publish_coherent_v2_run()
+        confirm_candidate(candidate.id)
+        candidate.refresh_from_db()
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        self._attach_coherent_foreign_target(run, candidate)
+        self._assert_pair_is_coherent_and_foreign(run, candidate)
+        with pytest.raises(InvalidCandidateError):
+            confirm_candidate(candidate.id)
+        candidate.refresh_from_db()
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+
+    def test_a_coherent_original_target_description_confirms(self) -> None:
+        """F3 positive mirror (the empty-description behavior
+        preserved): a candidate and ledger that agree with each other
+        AND with the run's canonical request — an MPN-only request
+        (no description: the absent request description binds the
+        candidate's empty field and the ledger's absent target
+        description) — confirms through the actual service."""
+        mpn_only_request = ResearchRequest(REQUEST.manufacturer_part_number, "")
+        run = ResearchRun.objects.create(
+            manufacturer_part_number=mpn_only_request.manufacturer_part_number,
+            description=mpn_only_request.description,
+            review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+        )
+        run.transition_to(ResearchRunState.RUNNING)
+        assessments = (
+            assess_listing_identity(
+                mpn_only_request, normalize_listing_observation(OBS_U1)
+            ),
+        )
+        price_result = aggregate_listing_prices(mpn_only_request, assessments)
+        payload = (
+            encode_price_aggregation_result(price_result)
+            if CURRENT_PRICE_RESULT_SCHEMA_VERSION == 1
+            else encode_price_aggregation_result_v2(price_result)
+        )
+        PriceIntelligenceSnapshot.objects.create(
+            run=run,
+            schema_version=CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+            payload=payload,
+        )
+        outcomes = evaluate_semantic_matches_v2(
+            mpn_only_request,
+            assessments,
+            context_provenances_by_assessment={},
+            reviewed_target_context=None,
+            runtime_v2=_v2_runtime(_v2_response()),
+        )
+        records = build_semantic_decision_records_v2(
+            run, price_result.assessments, outcomes
+        )
+        persist_semantic_decision_records_v2(run, records)
+        run.transition_to(ResearchRunState.COMPLETED)
+        created = create_v2_review_candidates(run)
+        assert len(created) == 1
+        candidate = created[0]
+        # The empty-description binding: the candidate's field is the
+        # empty string; the ledger records the absent description.
+        assert candidate.target_description == ""
+        row = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=0
+        )
+        record = _decode_row(row)
+        assert record.case.target.description_raw_text is None
+        confirmed = confirm_candidate(candidate.id)
+        assert (
+            confirmed.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )

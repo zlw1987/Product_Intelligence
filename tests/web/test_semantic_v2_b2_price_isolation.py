@@ -473,3 +473,335 @@ class TestNoOrdinaryActivation:
         report = client.get(_detail_url(run))
         assert report.status_code == 200
         assert "<h2>Reviewed price</h2>" not in report.content.decode("utf-8")
+
+
+# ===========================================================================
+# SEMANTIC-V2-B2-A-FU1 F4 — legacy Web Working Quote presentation
+# isolation (V2 candidates never populate the legacy price-authorizing
+# presentation collections; they render only as explicitly
+# non-price-authorizing evidence in the unavailable state)
+# ===========================================================================
+
+
+def _sku_worst_case_observation() -> ListingObservation:
+    """The V1-compatible U2 worst case: the published SKU is the exact
+    target (HIGH + exact SKU + no conflicts would be the legacy
+    AUTO_INCLUDE_UNVERIFIED shape)."""
+    return _observation(sku_text=REQUEST.manufacturer_part_number)
+
+
+def _attach_coherent_v2_metadata(candidate) -> None:
+    """Out-of-band mixed-policy tamper (the documented negative-test
+    mechanism): give the candidate coherent persisted V2 admission
+    metadata bound to the run's own V2-PERF ledger row."""
+    from product_intelligence.runs.models import (
+        SemanticDecisionRecord as SemanticDecisionRecordRow,
+    )
+
+    from product_intelligence.research import (
+        CandidateSalesUnitEvidenceV2,
+        PackagingEvidenceStateV2,
+        SemanticEvaluationStateV2,
+        UncertainSubstateV2,
+        V2AdvisoryClass,
+        V2Confidence,
+        V2SemanticDecision,
+        V2_REVIEW_ADMISSION_CONTRACT,
+        V2_PERF_CONTRACT_BINDING,
+    )
+    from product_intelligence.research.semantic_v2_review_admission import (
+        V2ReviewAdmissionRecord,
+        encode_v2_review_admission_record,
+    )
+
+    row = SemanticDecisionRecordRow.objects.get(
+        run=candidate.run_id, assessment_index=candidate.assessment_index
+    )
+    metadata = encode_v2_review_admission_record(
+        V2ReviewAdmissionRecord(
+            contract_version=V2_REVIEW_ADMISSION_CONTRACT,
+            advisory_class=V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT,
+            admission_provenance=UncertainSubstateV2.U1_TITLE_MPN,
+            ledger_row_id=str(row.id),
+            ledger_payload_digest=row.payload_digest,
+            ledger_contract_binding=V2_PERF_CONTRACT_BINDING,
+            recorded_evaluation_state=SemanticEvaluationStateV2.EVALUATED,
+            recorded_decision=V2SemanticDecision.MATCH,
+            recorded_confidence=V2Confidence.HIGH,
+            recorded_conflict_classes=frozenset(),
+            grounded_evidence_bar_met=None,
+            agreement_grounded=None,
+            recorded_sales_unit_channel=CandidateSalesUnitEvidenceV2(
+                state=PackagingEvidenceStateV2.UNAVAILABLE,
+                kind=None,
+                quantity=None,
+                raw_detail=None,
+                source=None,
+            ),
+            attestation_row_id=None,
+            attestation_provenance_class=None,
+        )
+    )
+    AiAssistedReviewCandidate.objects.filter(pk=candidate.pk).update(
+        v2_review_admission=metadata
+    )
+
+
+def _force_confirmed_out_of_band(candidate) -> None:
+    """Out-of-band persisted CONFIRMED state (the tamper mechanism —
+    NOT proof of prior lawful service verification)."""
+    from django.utils import timezone
+
+    AiAssistedReviewCandidate.objects.filter(
+        pk=candidate.pk,
+        review_state=AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED,
+    ).update(
+        review_state=AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED,
+        reviewed_at=timezone.now(),
+    )
+
+
+class TestF4LegacyWorkingQuotePresentationIsolation:
+    """F4: the live report must not process V2 candidates through the
+    legacy V1 binding and Working Quote disposition path. The actual
+    rendered content AND the presentation / context collections are
+    asserted (ai_working_quote_candidates, ai_evidence_only_candidates,
+    the confirmed-count / Reviewed Price authority, and the compact
+    quote reconciliation)."""
+
+    def _get(self, client, run):
+        response = client.get(_detail_url(run))
+        assert response.status_code == 200
+        return response
+
+    def _assert_isolated(self, client, run, candidate) -> None:
+        response = self._get(client, run)
+        content = response.content.decode("utf-8")
+        ctx = response.context
+        # The context collections: no legacy price-authorizing
+        # population.
+        assert ctx["ai_working_quote_candidates"] == []
+        assert ctx["ai_evidence_only_candidates"] == []
+        assert ctx["confirmed_count"] == 0
+        # The candidate is presented (explicitly non-price-authorizing
+        # unavailable state only) — the bound presentation is isolated
+        # (disposition UNAVAILABLE, no quote price).
+        presentations = ctx["review_candidates"]
+        mine = [p for p in presentations if p.candidate_id == str(candidate.id)]
+        assert len(mine) == 1
+        assert mine[0].working_quote_disposition == "UNAVAILABLE"
+        assert mine[0].quote_price_available is False
+        assert mine[0].candidate_id in [
+            p.candidate_id for p in ctx["ai_unavailable_candidates"]
+        ]
+        # The rendered content: no legacy quote-evidence section, no
+        # Reviewed Price block, the compact summary fails closed (or
+        # carries no human-confirmed row), and the candidate card is
+        # still present (as unavailable evidence).
+        assert "AI-assisted quote evidence" not in content
+        assert "<h2>Reviewed price</h2>" not in content
+        assert "Human Confirmed" not in content
+        assert f'ai-candidate-{candidate.id}' in content
+
+    def test_confirmed_v2_candidate_populates_no_legacy_price_collections(
+        self, client
+    ) -> None:
+        """F4 (CONFIRMED path): a CONFIRMED V2 candidate at the FU3B-
+        eligible U1 worst case (the shape where EVERY legacy guard
+        would pass) populates no legacy price-authorizing presentation
+        collection and renders only as the unavailable state."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        assert candidate.v2_review_admission is not None
+        self._assert_isolated(client, run, candidate)
+        # The compact summary fails closed (the replay policy-isolation
+        # guard — the pre-FU2 behavior, preserved).
+        content = self._get(client, run).content.decode("utf-8")
+        assert "Quote & Market Summary unavailable." in content
+
+    def test_unreviewed_v2_candidate_is_not_auto_included(self, client) -> None:
+        """F4 (AUTO_INCLUDE_UNVERIFIED path): an UNREVIEWED V2 candidate
+        at the V1-compatible U2 SKU worst case (the shape the legacy
+        auto-inclusion would render as quote evidence) is not auto-
+        included — no working-quote collection population, no rendered
+        quote-evidence section."""
+        obs_u2 = _sku_worst_case_observation()
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(obs_u2,),
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=False,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED
+        )
+        assert candidate.v2_review_admission is not None
+        self._assert_isolated(client, run, candidate)
+        content = self._get(client, run).content.decode("utf-8")
+        assert "Quote & Market Summary unavailable." in content
+
+    def test_suspected_variant_confirmed_v2_candidate_is_isolated(
+        self, client
+    ) -> None:
+        """F4: a CONFIRMED V2 SUSPECTED_VARIANT candidate (human review
+        decision only — never identity) is isolated from the legacy
+        presentation the same way (no price authority of any kind)."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(
+                conflicting_attributes=[
+                    {"dimension": "REVISION_OR_SUFFIX", "detail": "B suffix"}
+                ],
+                conflict_classes=["REVISION_OR_SUFFIX"],
+            ),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.v2_review_admission["advisory_class"]
+            == "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        self._assert_isolated(client, run, candidate)
+
+    def test_v1_first_candidate_with_out_of_band_v2_metadata_is_isolated(
+        self, client
+    ) -> None:
+        """F4 + F2 (the mixed-policy row): a V1_FIRST run whose
+        CONFIRMED V1-shaped candidate (every legacy V1 check passing)
+        carries out-of-band non-NULL V2 admission metadata is isolated
+        from the legacy presentation — a persisted CONFIRMED state is
+        not proof of prior lawful service verification."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            v2_response=_v2_response(),
+            create_v1_candidate=True,
+            confirm=False,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        _attach_coherent_v2_metadata(candidate)
+        _force_confirmed_out_of_band(candidate)
+        candidate.refresh_from_db()
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        assert candidate.v2_review_admission is not None
+        self._assert_isolated(client, run, candidate)
+        # The compact summary renders (the persisted policy is
+        # V1_FIRST — the replay does not fail closed) but carries no
+        # human-confirmed row for the mixed-policy candidate.
+        response = self._get(client, run)
+        content = response.content.decode("utf-8")
+        assert "Quote & Market Summary unavailable." not in content
+        assert "Human Confirmed" not in content
+
+    def test_unknown_persisted_policy_fails_closed_on_the_live_report(
+        self, client
+    ) -> None:
+        """F4 + F2: an UNKNOWN persisted policy (out-of-band raw write)
+        fails closed on the live report — no Reviewed Price authority,
+        the compact summary fails closed, and every candidate is
+        isolated from the legacy presentation collections."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            create_v1_candidate=True,
+            confirm=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        ResearchRun.objects.filter(pk=run.pk).update(
+            review_engine_policy="V2_SECONDARY"
+        )
+        run.refresh_from_db()
+        self._assert_isolated(client, run, candidate)
+        content = self._get(client, run).content.decode("utf-8")
+        assert "Quote & Market Summary unavailable." in content
+
+    def test_v1_u1_worst_case_candidate_still_renders_legacy_quote_evidence(
+        self, client
+    ) -> None:
+        """F4 control (legitimate V1, CONFIRMED): the V1-compatible U1
+        worst case with a CONFIRMED NULL-metadata candidate renders the
+        legacy Reviewed Price authority AND the legacy quote-evidence
+        presentation (the historical V1 behavior is preserved)."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            create_v1_candidate=True,
+            confirm=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert candidate.v2_review_admission is None
+        response = self._get(client, run)
+        content = response.content.decode("utf-8")
+        ctx = response.context
+        assert len(ctx["ai_working_quote_candidates"]) == 1
+        assert ctx["ai_working_quote_candidates"][0].candidate_id == str(
+            candidate.id
+        )
+        assert ctx["confirmed_count"] == 1
+        assert "AI-assisted quote evidence" in content
+        assert "<h2>Reviewed price</h2>" in content
+        assert f'ai-candidate-{candidate.id}' in content
+
+    def test_v1_u2_worst_case_unreviewed_candidate_still_auto_includes(
+        self, client
+    ) -> None:
+        """F4 control (legitimate V1, AUTO_INCLUDE_UNVERIFIED): the
+        V1-compatible U2 SKU worst case (HIGH + exact target SKU + no
+        conflicts) with an UNREVIEWED NULL-metadata candidate is still
+        auto-included in the legacy working-quote presentation (the
+        historical V1 behavior is preserved)."""
+        obs_u2 = _sku_worst_case_observation()
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            observations=(obs_u2,),
+            create_v1_candidate=False,
+            confirm=False,
+        )
+        # The matching V1-shaped candidate (the SKU_FIELD evidence
+        # source the assessment carries — the helper's TITLE_TEXT
+        # default is for the U1 shape).
+        candidate = AiAssistedReviewCandidate.objects.create(
+            run=run,
+            assessment_index=0,
+            source_url=obs_u2.source_url,
+            target_mpn=REQUEST.manufacturer_part_number,
+            target_description=REQUEST.description,
+            candidate_title=obs_u2.product_title or "",
+            candidate_mpn_field=obs_u2.manufacturer_part_number_text or "",
+            candidate_sku=obs_u2.sku_text or "",
+            evidence_source="SKU_FIELD",
+            semantic_confidence="HIGH",
+            semantic_reason_code="",
+            semantic_matched_attributes=[],
+            semantic_conflicting_attributes=[],
+            actual_provider="amax",
+            actual_model="qwen3.8-27b",
+            prompt_version="1.0",
+        )
+        assert candidate.v2_review_admission is None
+        response = self._get(client, run)
+        content = response.content.decode("utf-8")
+        ctx = response.context
+        assert len(ctx["ai_working_quote_candidates"]) == 1
+        assert ctx["ai_working_quote_candidates"][0].candidate_id == str(
+            candidate.id
+        )
+        assert ctx["ai_working_quote_candidates"][0].working_quote_disposition == (
+            "AUTO_INCLUDE_UNVERIFIED"
+        )
+        assert "AI-assisted quote evidence" in content
+        assert "<h2>Reviewed price</h2>" not in content
+        assert f'ai-candidate-{candidate.id}' in content

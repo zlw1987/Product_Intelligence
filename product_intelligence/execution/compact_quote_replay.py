@@ -68,6 +68,7 @@ from product_intelligence.research.price_result_codec import (
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
     PriceIntelligenceSnapshot,
+    REVIEW_ENGINE_POLICY_V1_FIRST,
     REVIEW_ENGINE_POLICY_V2_PRIMARY,
     ResearchFxSnapshot,
     ResearchSupplementSnapshot,
@@ -76,24 +77,64 @@ from product_intelligence.runs.models import (
 
 
 class V2PriceAuthorityUnavailableError(CompactQuoteProjectionError):
-    """SV2-B2-A5 (contract section 4.7 — the policy-isolation guard):
-    a V2_PRIMARY run has NO legacy human-confirmed / AI-working-quote
-    price authority before B2-B (the versioned ``reviewed-price/2`` /
-    ``compact-quote/2`` boundaries do not exist yet). The frozen legacy
-    confirmed-index derivation does not understand V2 classes and must
-    never fall through to a V2_PRIMARY run: the replay authority paths
-    fail closed rather than mint a legacy index a V2 candidate never
-    earned. V1_FIRST runs (every historical row and every newly created
-    ordinary run) are unaffected — their behavior is byte-identical.
+    """SV2-B2-A5 (contract section 4.7 — the policy-isolation guard;
+    tightened by SEMANTIC-V2-B2-A-FU1 F2): a run has NO legacy
+    human-confirmed / AI-working-quote price authority before B2-B (the
+    versioned ``reviewed-price/2`` / ``compact-quote/2`` boundaries do not
+    exist yet). The frozen legacy confirmed-index derivation does not
+    understand V2 classes and must never fall through to a run whose
+    PERSISTED review engine policy is not exactly V1_FIRST: the replay
+    authority paths fail closed rather than mint a legacy index a V2
+    candidate never earned. V1_FIRST runs (every historical row and every
+    newly created ordinary run) are unaffected — their behavior is
+    byte-identical, subject to the candidate-level legacy price
+    eligibility contract (a candidate whose ``v2_review_admission`` is
+    not exactly NULL carries no legacy price authority either — an
+    out-of-band mixed-policy row is refused fail-closed).
     """
 
 
 def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
     """The narrowly scoped policy-isolation guard shared by BOTH legacy
     confirmed-index derivations (ONE code path — the authorized and
-    denied replays must not diverge): a V2_PRIMARY run is refused
-    fail-closed; a V1_FIRST run proceeds byte-identically."""
-    if run.review_engine_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY:
+    denied replays must not diverge).
+
+    SEMANTIC-V2-B2-A-FU1 F2 — legacy price eligibility requires the
+    run's FRESHLY ESTABLISHED PERSISTED policy to be exactly V1_FIRST:
+
+    * the persisted column is read from the row by identifier, never
+      from the caller's in-memory instance value — a caller-modified
+      in-memory policy (``run.review_engine_policy = 'V1_FIRST'`` over a
+      persisted V2_PRIMARY row, unsaved) can never bypass the guard;
+    * a V2_PRIMARY persisted policy is refused fail-closed (the
+      pre-FU2 behavior, preserved);
+    * an UNKNOWN persisted policy (outside the frozen two-member
+      vocabulary — an out-of-band raw write) is refused fail-closed
+      (never interpreted, never treated as V1_FIRST);
+    * a missing / unsaved run identity is refused fail-closed.
+
+    A V1_FIRST run proceeds byte-identically (the candidate-level
+    NULL-metadata eligibility is applied by the derivation loops).
+    """
+    if run.pk is None:
+        raise V2PriceAuthorityUnavailableError(
+            "the legacy price-eligibility derivation requires the run's "
+            "freshly established PERSISTED review engine policy; an "
+            "unsaved run identity carries no persisted policy (fail "
+            "closed)"
+        )
+    persisted_policy = (
+        ResearchRun.objects.filter(pk=run.pk)
+        .values_list("review_engine_policy", flat=True)
+        .first()
+    )
+    if persisted_policy is None:
+        raise V2PriceAuthorityUnavailableError(
+            "the legacy price-eligibility derivation requires the run's "
+            "freshly established PERSISTED review engine policy; the "
+            f"persisted run row {run.pk} is missing (fail closed)"
+        )
+    if persisted_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY:
         raise V2PriceAuthorityUnavailableError(
             "legacy human-confirmed / AI-working-quote price authority is "
             "unavailable for a V2_PRIMARY run before the versioned "
@@ -101,6 +142,15 @@ def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
             "the frozen v1 confirmed-index derivation does not understand "
             "V2 classes and fails closed instead of falling through (no "
             "index minted, no row projected)"
+        )
+    if persisted_policy != REVIEW_ENGINE_POLICY_V1_FIRST:
+        raise V2PriceAuthorityUnavailableError(
+            f"the run's persisted review engine policy {persisted_policy!r} "
+            "is outside the frozen two-member vocabulary (V1_FIRST / "
+            "V2_PRIMARY); the legacy price-eligibility derivation "
+            "interprets the persisted policy fail-closed and mints no "
+            "authority for an unknown policy (no index minted, no row "
+            "projected)"
         )
 
 
@@ -164,10 +214,16 @@ def derive_human_confirmed_assessment_indices(
     Candidates that fail any check are dropped (fail closed — the row
     simply does not exist); they never raise and never enter the quote.
 
-    SV2-B2-A5: the run's PERSISTED review engine policy is checked
-    FIRST — a V2_PRIMARY run fails closed
+    SV2-B2-A5 + SEMANTIC-V2-B2-A-FU1 F2: the run's PERSISTED review
+    engine policy is checked FIRST (freshly established — the persisted
+    column by identifier, never the caller's in-memory value) — a
+    V2_PRIMARY or UNKNOWN persisted policy fails closed
     (``V2PriceAuthorityUnavailableError``) before any candidate is
-    read; a V1_FIRST run proceeds byte-identically.
+    read; a V1_FIRST run proceeds byte-identically. A persisted
+    CONFIRMED state is NOT treated as proof of prior lawful service
+    verification: a candidate whose ``v2_review_admission`` is not
+    exactly NULL carries no legacy price authority and is excluded
+    (fail closed — no index minted).
     """
     _require_v1_first_for_legacy_derivation(run)
     confirmed_candidates = AiAssistedReviewCandidate.objects.filter(
@@ -176,6 +232,11 @@ def derive_human_confirmed_assessment_indices(
     )
     valid_indices: set[int] = set()
     for candidate in confirmed_candidates:
+        # F2 legacy price eligibility (2): the candidate's V2 admission
+        # metadata must be exactly NULL — a non-NULL (out-of-band mixed-
+        # policy) candidate carries no legacy price authority.
+        if candidate.v2_review_admission is not None:
+            continue  # non-null V2 admission: no legacy authority
         idx = candidate.assessment_index
         if not isinstance(idx, int) or isinstance(idx, bool):
             continue  # contract-invalid persisted row: fail closed
@@ -209,11 +270,16 @@ def derive_ai_working_quote_unreviewed_indices(
     SKU evidence, and no conflicts. Anything else fails closed out of the
     Working Quote.
 
-    SV2-B2-A5: a V2_PRIMARY run fails closed before any candidate is read
-    (contract section 4.9 — under V2_PRIMARY a v2 UNREVIEWED candidate is
-    display-only: no working-quote auto-inclusion, which remains
-    qualification territory; the legacy derivation does not understand V2
-    classes and must never fall through).
+    SV2-B2-A5 + SEMANTIC-V2-B2-A-FU1 F2: the run's PERSISTED policy is
+    checked first (freshly established — the persisted column by
+    identifier, never the caller's in-memory value); a V2_PRIMARY or
+    UNKNOWN persisted policy fails closed before any candidate is read
+    (contract section 4.9 — under V2_PRIMARY a v2 UNREVIEWED candidate
+    is display-only: no working-quote auto-inclusion, which remains
+    qualification territory; the legacy derivation does not understand
+    V2 classes and must never fall through). A candidate whose
+    ``v2_review_admission`` is not exactly NULL carries no legacy
+    price authority and is excluded (fail closed — no index minted).
     """
     _require_v1_first_for_legacy_derivation(run)
     candidates = AiAssistedReviewCandidate.objects.filter(
@@ -222,6 +288,11 @@ def derive_ai_working_quote_unreviewed_indices(
     )
     valid_indices: set[int] = set()
     for candidate in candidates:
+        # F2 legacy price eligibility (2): the candidate's V2 admission
+        # metadata must be exactly NULL — a non-NULL (out-of-band mixed-
+        # policy) candidate carries no legacy price authority.
+        if candidate.v2_review_admission is not None:
+            continue  # non-null V2 admission: no legacy authority
         idx = candidate.assessment_index
         if type(idx) is not int or idx < 0 or idx >= len(assessments):
             continue

@@ -20,6 +20,7 @@ Query flags used for transient error notices:
 from logging import getLogger
 
 import uuid
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from django.core.exceptions import ObjectDoesNotExist
@@ -46,7 +47,7 @@ from product_intelligence.runs import (
     ClaimExecutionFailed,
     ComparableResearchClaimError,
     ComparableResearchTriggerError,
-    REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    REVIEW_ENGINE_POLICY_V1_FIRST,
     VendorRefreshExecution,
     VendorRefreshState,
     VendorRefreshTriggerDecision,
@@ -738,11 +739,55 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
                 candidate_title=candidate.candidate_title,
             ))
 
+    # SV2-B2-A-FU1 F2 / F4 — legacy price eligibility of review
+    # candidates on the live report. A candidate may carry legacy (V1)
+    # price-authorizing presentation ONLY when (1) the run's PERSISTED
+    # review engine policy is exactly V1_FIRST (this view loaded the run
+    # fresh for this request — the persisted column, never a caller
+    # value; an unknown persisted policy is NOT V1_FIRST — fail closed)
+    # and (2) the candidate's v2_review_admission is exactly NULL (a
+    # persisted CONFIRMED state is not treated as proof of prior lawful
+    # service verification). Every other candidate is a V2 candidate
+    # (a V2_PRIMARY run's candidate, or an out-of-band mixed-policy
+    # row) and is isolated from ALL legacy price-authorizing
+    # presentation collections (ai_working_quote_candidates, the
+    # evidence-only quote collection, the reviewed-price confirmed
+    # indices, and the compact-quote row reconciliation): it renders
+    # only as explicitly non-price-authorizing evidence in the
+    # unavailable state (disposition UNAVAILABLE, no quote price). The
+    # frozen review actions remain: a V2 confirmation still reaches the
+    # runs service, where the policy-first guard owns the V2
+    # re-verification — the web never mints V2 price authority itself
+    # (before B2-B, V2 candidates have none).
+    run_legacy_price_eligible = (
+        run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+    )
+    isolated_positions = {
+        position
+        for position, candidate in enumerate(raw_candidates)
+        if (not run_legacy_price_eligible)
+        or (candidate.v2_review_admission is not None)
+    }
+    if isolated_positions:
+        review_candidates = [
+            replace(
+                presentation,
+                working_quote_disposition="UNAVAILABLE",
+                quote_price_available=False,
+            )
+            if position in isolated_positions
+            else presentation
+            for position, presentation in enumerate(review_candidates)
+        ]
+
+    # The CONFIRMED subset is computed AFTER the isolation: a V2
+    # candidate (isolated presentation) never enters the reviewed-
+    # price confirmed-index derivation, regardless of its persisted
+    # review state.
     confirmed_candidates = [
         c for c in review_candidates
         if c.review_state == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
     ]
-
 
     ai_working_quote_candidates = [
         c for c in review_candidates
@@ -784,19 +829,23 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
 
 
     # Validate candidate -> snapshot binding before aggregation.
-    # SV2-B2-A5 (the narrowly scoped policy-isolation guard): a
-    # V2_PRIMARY run has NO legacy Reviewed Price authority before
-    # B2-B — the frozen v1 confirmed-index derivation is NOT invoked
-    # over it and the Reviewed Price block is explicitly unavailable
-    # (zero HUMAN_CONFIRMED overlay: no V2 confirmed row can leak into
-    # the legacy reviewed-price buckets). The report otherwise renders
-    # its persisted, non-V2 content. V1_FIRST runs (every historical
-    # row and every newly created ordinary run) are byte-identical.
+    # SV2-B2-A5 + SEMANTIC-V2-B2-A-FU1 F2 (the narrowly scoped
+    # policy-isolation guard): legacy Reviewed Price authority requires
+    # the run's PERSISTED review engine policy to be EXACTLY V1_FIRST —
+    # a V2_PRIMARY run has NO legacy Reviewed Price authority before
+    # B2-B, and an UNKNOWN persisted policy fails closed the same way
+    # (never interpreted as V1_FIRST). The frozen v1 confirmed-index
+    # derivation is NOT invoked over any other policy: zero
+    # HUMAN_CONFIRMED overlay (no V2 confirmed row can leak into the
+    # legacy reviewed-price buckets). The report otherwise renders its
+    # persisted, non-V2 content. V1_FIRST runs (every historical row
+    # and every newly created ordinary run) are byte-identical, subject
+    # to the candidate-level NULL-metadata isolation above.
     confirmed_indices = frozenset()
     if (
         confirmed_candidates
         and decoded_result is not None
-        and run.review_engine_policy != REVIEW_ENGINE_POLICY_V2_PRIMARY
+        and run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
     ):
         confirmed_indices = _validate_confirmed_candidates(
             confirmed_candidates,

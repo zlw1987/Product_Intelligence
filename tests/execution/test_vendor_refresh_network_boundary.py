@@ -596,8 +596,18 @@ _FROZEN_DIGESTS = {
     # 0015 ships the additive columns (default-safe: historical rows
     # carry V1_FIRST / NULL). Committed LF Git-blob SHA-256 of the final
     # file.
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1, bounded corrective
+    # implementation — F1): the ACTUAL immutability guards — the
+    # independent deep-copied persisted-value baselines (nested in-place
+    # mutation detection), persisted-NULL tracking immediately after
+    # initial creation, the deferred / partial-load baseline
+    # establishment from the row itself, the update_fields discipline
+    # (no baseline advance for a field not actually persisted), and the
+    # bounded policy vocabulary validation at the supported write
+    # boundaries (REVIEW_ENGINE_POLICY_VALUES); no new model field, no
+    # migration. Committed LF Git-blob SHA-256 of the final file.
     "product_intelligence/runs/models.py": (
-        "842c5c200af4a3b7334592c7266a72ce0e9f41f73c6226c21ba4d0653cc36f34"
+        "35a90c4f9131739622a83f924f0e342f2ecbf4176096f4a720c8e24fd7fc0e20"
     ),
     # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A, approved bounded
     # implementation): the two additive bounded error types of the B2-A
@@ -606,8 +616,15 @@ _FROZEN_DIGESTS = {
     # ReviewAdmissionMetadataChangeError (the immutable persisted
     # admission metadata). Committed LF Git-blob SHA-256 of the final
     # file.
+    # Re-pinned (PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1, bounded corrective
+    # implementation — F1): the vocabulary-write-boundary message path of
+    # UnsupportedResearchRunReviewEnginePolicyChange (persisted is None
+    # marks the bounded-vocabulary refusal at the supported write
+    # boundaries) and the corrected actual-guard contract documented on
+    # ReviewAdmissionMetadataChangeError; no new error type. Committed
+    # LF Git-blob SHA-256 of the final file.
     "product_intelligence/runs/errors.py": (
-        "20024ba117f6045c260d45a8ab77f8f8192172a3897fd45ccd7cdbdd395ab3dd"
+        "ec5e32ba62a352557a827703c6ccaefb71887f8773ac84ddded5aed904226c67"
     ),
     "product_intelligence/providers/internal_vendor.py": (
         "a6f84a9f151ddcbe97bb58ab01a54d941d6e12d84d9f93c5be15edf0d8316fb8"
@@ -650,6 +667,17 @@ class TestFrozenSurfacesByteIdentical(TestCase):
     additive bounded error types), and execution/orchestration.py (the
     policy dispatch in the atomic final publication block). The other
     six protected files are unchanged.
+
+    Recorded re-pin (PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1): two protected
+    files re-pinned for the F1 corrected immutability guards —
+    runs/models.py (the independent deep-copied persisted-value
+    baselines, persisted-NULL tracking, the deferred / partial-load
+    baseline establishment, the update_fields discipline, and the
+    bounded policy vocabulary validation at the supported write
+    boundaries — no new model field, no migration) and runs/errors.py
+    (the vocabulary-write-boundary message path on the existing error
+    type + the corrected guard contract documentation — no new error
+    type). The other seven protected files are unchanged.
     """
 
     def test_frozen_production_surfaces_match_the_approved_r1_1_base(self) -> None:

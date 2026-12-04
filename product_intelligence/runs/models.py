@@ -11,6 +11,7 @@ and decodes the payload lives in `research/price_result_codec.py`, not here —
 
 from __future__ import annotations
 
+import copy
 import uuid
 from datetime import datetime
 from typing import Mapping
@@ -106,6 +107,19 @@ REVIEW_ENGINE_POLICY_CHOICES: tuple[tuple[str, str], ...] = (
     (REVIEW_ENGINE_POLICY_V2_PRIMARY, REVIEW_ENGINE_POLICY_V2_PRIMARY),
 )
 
+#: The bounded policy vocabulary the supported write boundaries validate
+#: (SEMANTIC-V2-B2-A-FU1 F1). `choices` is validation, not a stored
+#: constraint — a raw value can only reach the database through a model
+#: save, so the save guard refuses a value outside this two-member set
+#: fail-closed (the same pattern as the frozen two-member review-state
+#: vocabulary the conditional updates interpret).
+REVIEW_ENGINE_POLICY_VALUES: frozenset[str] = frozenset(
+    {
+        REVIEW_ENGINE_POLICY_V1_FIRST,
+        REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    }
+)
+
 #: The frozen code constant that stamps newly created ordinary runs with
 #: their versioned review policy at creation time. Its value today is
 #: V1_FIRST; its advancement to V2_PRIMARY is the separately gated SV2-E
@@ -146,6 +160,27 @@ class ResearchRunManager(models.Manager):
             description=request.description,
             created_at=created_at if created_at is not None else timezone.now(),
         )
+
+
+def _refresh_reloaded_field(
+    args: tuple,
+    kwargs: dict,
+    attname: str,
+) -> bool:
+    """Whether a `refresh_from_db(*args, **kwargs)` call actually
+    reloaded `attname` from the database (SEMANTIC-V2-B2-A-FU1 F1): a
+    refresh with no `fields` argument reloads every non-deferred field, a
+    refresh with `fields` reloads exactly those (positionally or by
+    keyword). A field that was NOT reloaded must not have its tracking
+    baseline re-established from the instance's (possibly mutated)
+    in-memory value — that is the deferred / partial refresh bypass the
+    immutability guards close."""
+    fields = kwargs.get("fields")
+    if len(args) >= 2 and fields is None and "fields" not in kwargs:
+        fields = args[1]
+    if fields is None:
+        return True
+    return attname in fields
 
 
 class ResearchRun(models.Model):
@@ -306,10 +341,18 @@ class ResearchRun(models.Model):
         self._persisted_state: str | None = None
         self._transition_in_progress = False
         # What the database currently holds for `review_engine_policy`
-        # (the same tracking contract as `_persisted_state`). The policy is
-        # established at creation and may never change afterwards: the save
-        # guard below refuses a change made behind the API.
+        # (the same tracking contract as `_persisted_state`, with the
+        # B2-A-FU1 F1 correction). The policy is established at creation
+        # and may never change afterwards: the save guard below refuses a
+        # change made behind the API. `tracked` records whether the
+        # baseline below was actually established from a persisted row
+        # (a first load, a tracked refresh, or a first save) — an
+        # untracked baseline on a persisted instance means the field was
+        # never loaded into this instance (deferred / partial load) and
+        # is established from the row itself before any comparison, so a
+        # deferred load can never bypass the guard.
         self._persisted_review_engine_policy: str | None = None
+        self._persisted_review_engine_policy_tracked = False
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -415,12 +458,40 @@ class ResearchRun(models.Model):
             instance._persisted_review_engine_policy = (
                 instance.review_engine_policy
             )
+            instance._persisted_review_engine_policy_tracked = True
         return instance
 
     def refresh_from_db(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         super().refresh_from_db(*args, **kwargs)
         self._persisted_state = self.state
-        self._persisted_review_engine_policy = self.review_engine_policy
+        if _refresh_reloaded_field(
+            tuple(args), kwargs, "review_engine_policy"
+        ) and "review_engine_policy" not in self.get_deferred_fields():
+            self._persisted_review_engine_policy = self.review_engine_policy
+            self._persisted_review_engine_policy_tracked = True
+
+    def _establish_persisted_review_engine_policy_baseline(
+        self,
+    ) -> None:
+        """Establish the persisted-value baseline for a persisted
+        instance that never loaded the field (B2-A-FU1 F1). A still-
+        deferred field is loaded through Django's own deferred-load
+        path (which routes through `refresh_from_db` and tracks the
+        freshly loaded value); a value already present in the instance
+        dict but untracked is read from the row by identifier, so an
+        in-memory mutation can never be mistaken for the persisted
+        value or bless itself into the baseline."""
+        if "review_engine_policy" in self.get_deferred_fields():
+            self.review_engine_policy  # deferred load (now tracked)
+        if not self._persisted_review_engine_policy_tracked:
+            self._persisted_review_engine_policy = (
+                type(self)
+                .objects.using(self._state.db)
+                .filter(pk=self.pk)
+                .values_list("review_engine_policy", flat=True)
+                .first()
+            )
+            self._persisted_review_engine_policy_tracked = True
 
     def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         """Persist the run, refusing a lifecycle change made behind the API.
@@ -441,6 +512,11 @@ class ResearchRun(models.Model):
         flag, so a deferred or partially loaded instance is not mistaken for a
         new one.
         """
+        update_fields = kwargs.get("update_fields")
+        policy_written = (
+            update_fields is None or "review_engine_policy" in update_fields
+        )
+
         if self._state.adding:
             if self.state != ResearchRunState.CREATED.value:
                 raise InvalidInitialResearchRunState(self.state)
@@ -451,28 +527,52 @@ class ResearchRun(models.Model):
         ):
             raise UnsupportedResearchRunStateChange(self._persisted_state, self.state)
 
-        # The versioned review engine policy is immutable after
-        # establishment (contract section 4.9): a run's review authority
-        # cannot switch engines mid-lifecycle. The policy takes its value at
-        # creation (the default CURRENT_REVIEW_POLICY_VERSION, or an explicit
-        # isolated test construction of V2_PRIMARY) and may never be written
-        # again — `run.review_engine_policy = ...; run.save()` is refused the
-        # same way a state change made behind the API is refused. The bounded
-        # choices vocabulary covers the value; this guard covers the
-        # immutability.
-        if (
-            not self._state.adding
-            and self._persisted_review_engine_policy is not None
-            and self.review_engine_policy != self._persisted_review_engine_policy
-        ):
+        # The versioned review engine policy (contract section 4.9) is
+        # validated at every supported write boundary and immutable after
+        # establishment: a run's review authority cannot switch engines
+        # mid-lifecycle. The policy takes its value at creation (the default
+        # CURRENT_REVIEW_POLICY_VERSION, or an explicit isolated test
+        # construction of V2_PRIMARY) and may never be written again —
+        # `run.review_engine_policy = ...; run.save()` is refused the same
+        # way a state change made behind the API is refused. `choices` is
+        # validation, not a stored constraint, so the bounded vocabulary is
+        # enforced here (a value outside the two-member set is refused at
+        # every save — the database never stores an unknown policy); the
+        # independent persisted-value baseline covers the immutability
+        # (B2-A-FU1 F1: the baseline is tracked from the first load / save,
+        # established from the row itself for deferred / partial loads, and
+        # never advanced for a save that does not write the field).
+        if self.review_engine_policy not in REVIEW_ENGINE_POLICY_VALUES:
             raise UnsupportedResearchRunReviewEnginePolicyChange(
-                self._persisted_review_engine_policy,
+                None,
                 self.review_engine_policy,
             )
+        if not self._state.adding:
+            if self._persisted_review_engine_policy_tracked:
+                if (
+                    self.review_engine_policy
+                    != self._persisted_review_engine_policy
+                ):
+                    raise UnsupportedResearchRunReviewEnginePolicyChange(
+                        self._persisted_review_engine_policy,
+                        self.review_engine_policy,
+                    )
+            elif policy_written:
+                self._establish_persisted_review_engine_policy_baseline()
+                if (
+                    self.review_engine_policy
+                    != self._persisted_review_engine_policy
+                ):
+                    raise UnsupportedResearchRunReviewEnginePolicyChange(
+                        self._persisted_review_engine_policy,
+                        self.review_engine_policy,
+                    )
 
         super().save(*args, **kwargs)  # type: ignore[arg-type]
         self._persisted_state = self.state
-        self._persisted_review_engine_policy = self.review_engine_policy
+        if policy_written:
+            self._persisted_review_engine_policy = self.review_engine_policy
+            self._persisted_review_engine_policy_tracked = True
 
 
 # ---------------------------------------------------------------------------
@@ -954,11 +1054,20 @@ class AiAssistedReviewCandidate(models.Model):
     def __init__(self, *args: object, **kwargs: object) -> None:
         super().__init__(*args, **kwargs)
         # What the database currently holds for `v2_review_admission`, as
-        # far as this instance knows. None means "never loaded from, or
-        # written to, the database" — the only situations in which the
-        # field may be set freely are the initial creation and a row that
-        # genuinely carries NULL (indistinguishable in value; the guard
-        # below fires only on a persisted-then-changed value).
+        # far as this instance knows (SEMANTIC-V2-B2-A-FU1 F1 — the ACTUAL
+        # immutability guard). The baseline is an INDEPENDENT deep copy of
+        # the persisted value: in-place top-level or nested dictionary / list
+        # mutation of the live field value cannot mutate the baseline, so
+        # the save-time comparison detects it. `tracked` records whether the
+        # baseline was actually established from a persisted row — and it
+        # is established for persisted NULL immediately after the initial
+        # creation (a NULL row is tracked, so a later NULL-to-value or
+        # value-to-NULL change is refused), from the first load, or from a
+        # tracked refresh. An untracked baseline on a persisted instance
+        # means the field was never loaded into this instance (deferred /
+        # partial load); it is established from the row itself before any
+        # comparison, so deferred loading can never bypass the guard. A
+        # save that does not write the field never advances the baseline.
         self._persisted_v2_review_admission: dict | None = None
         self._persisted_v2_review_admission_tracked = False
 
@@ -966,7 +1075,7 @@ class AiAssistedReviewCandidate(models.Model):
     def from_db(cls, db, field_names, values):  # type: ignore[no-untyped-def]
         instance = super().from_db(db, field_names, values)
         if "v2_review_admission" in field_names:
-            instance._persisted_v2_review_admission = (
+            instance._persisted_v2_review_admission = copy.deepcopy(
                 instance.v2_review_admission
             )
             instance._persisted_v2_review_admission_tracked = True
@@ -974,8 +1083,34 @@ class AiAssistedReviewCandidate(models.Model):
 
     def refresh_from_db(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         super().refresh_from_db(*args, **kwargs)
-        self._persisted_v2_review_admission = self.v2_review_admission
-        self._persisted_v2_review_admission_tracked = True
+        if _refresh_reloaded_field(
+            tuple(args), kwargs, "v2_review_admission"
+        ) and "v2_review_admission" not in self.get_deferred_fields():
+            self._persisted_v2_review_admission = copy.deepcopy(
+                self.v2_review_admission
+            )
+            self._persisted_v2_review_admission_tracked = True
+
+    def _establish_persisted_v2_review_admission_baseline(self) -> None:
+        """Establish the independent persisted-value baseline for a
+        persisted instance that never loaded the field (B2-A-FU1 F1).
+        A still-deferred field is loaded through Django's own
+        deferred-load path (which routes through `refresh_from_db` and
+        tracks the freshly loaded value); a value already present in the
+        instance dict but untracked is read from the row by identifier,
+        so an in-memory mutation can never be mistaken for the persisted
+        value or bless itself into the baseline."""
+        if "v2_review_admission" in self.get_deferred_fields():
+            self.v2_review_admission  # deferred load (now tracked)
+        if not self._persisted_v2_review_admission_tracked:
+            self._persisted_v2_review_admission = copy.deepcopy(
+                type(self)
+                .objects.using(self._state.db)
+                .filter(pk=self.pk)
+                .values_list("v2_review_admission", flat=True)
+                .first()
+            )
+            self._persisted_v2_review_admission_tracked = True
 
     def save(self, *args: object, **kwargs: object) -> None:  # type: ignore[override]
         """Persist the candidate, refusing a change to the immutable V2
@@ -985,25 +1120,60 @@ class AiAssistedReviewCandidate(models.Model):
         never modified afterwards: the review-state transitions
         (confirm / reject / undo) update `review_state` / `reviewed_at`
         through a conditional `QuerySet.update()` (which bypasses this
-        method by design) and report rendering is read-only. A change
-        attempted by assigning to the field on a persisted instance and
-        saving is refused — the immutable admission provenance may not be
-        changed by confirm, reject, undo, or any other path.
+        method by design) and report rendering is read-only.
+
+        The guard (B2-A-FU1 F1 — the ACTUAL immutability contract):
+
+        * the persisted-value baseline is an independent deep copy, so
+          top-level assignment AND in-place nested dictionary / list
+          mutation are both detected at save time;
+        * a persisted NULL is tracked immediately after the initial
+          creation — an unauthorized NULL-to-value or value-to-NULL
+          change on an existing row is refused;
+        * a deferred / partial load (the field never reached this
+          instance) establishes the baseline from the row itself before
+          comparing — saving an existing identity can never bypass the
+          guard;
+        * a save that does not write the field (an `update_fields`
+          subset) does not advance the baseline.
+
+        A change attempted by assigning to the field on a persisted
+        instance and saving is refused — the immutable admission
+        provenance may not be changed by confirm, reject, undo, or any
+        other path. Direct out-of-band database tampering does not pass
+        through this method; it remains a negative-test mechanism, and
+        the read-side verifiers (strict decode + re-derivation) refuse
+        the tampered data wherever it is consumed.
         """
-        if (
-            not self._state.adding
-            and self._persisted_v2_review_admission_tracked
-            and self.v2_review_admission != self._persisted_v2_review_admission
-        ):
-            raise ReviewAdmissionMetadataChangeError(
-                "the candidate's persisted V2 review-admission metadata "
-                "was changed outside creation; the immutable admission "
-                "provenance may not be modified by confirm, reject, undo, "
-                "or report rendering"
-            )
+        update_fields = kwargs.get("update_fields")
+        field_written = (
+            update_fields is None or "v2_review_admission" in update_fields
+        )
+        if not self._state.adding:
+            if self._persisted_v2_review_admission_tracked:
+                if self.v2_review_admission != self._persisted_v2_review_admission:
+                    raise ReviewAdmissionMetadataChangeError(
+                        "the candidate's persisted V2 review-admission "
+                        "metadata was changed outside creation; the "
+                        "immutable admission provenance may not be "
+                        "modified by confirm, reject, undo, or report "
+                        "rendering"
+                    )
+            elif field_written:
+                self._establish_persisted_v2_review_admission_baseline()
+                if self.v2_review_admission != self._persisted_v2_review_admission:
+                    raise ReviewAdmissionMetadataChangeError(
+                        "the candidate's persisted V2 review-admission "
+                        "metadata was changed outside creation; the "
+                        "immutable admission provenance may not be "
+                        "modified by confirm, reject, undo, or report "
+                        "rendering"
+                    )
         super().save(*args, **kwargs)  # type: ignore[arg-type]
-        if self.v2_review_admission is not None:
-            self._persisted_v2_review_admission = self.v2_review_admission
+        if field_written:
+            self._persisted_v2_review_admission = copy.deepcopy(
+                self.v2_review_admission
+            )
             self._persisted_v2_review_admission_tracked = True
 
     def __str__(self) -> str:

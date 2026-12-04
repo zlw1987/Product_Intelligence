@@ -236,7 +236,10 @@ class VendorRefreshFailureError(VendorRefreshError):
 
 class UnsupportedResearchRunReviewEnginePolicyChange(ResearchRunLifecycleError):
     """Raised when a persisted run's review engine policy was changed after
-    establishment (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract section 4.9).
+    establishment, or when a save attempts to write a policy value outside
+    the bounded vocabulary (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract
+    section 4.9; the vocabulary-write-boundary check added by
+    SEMANTIC-V2-B2-A-FU1 F1).
 
     The ``review_engine_policy`` column is the versioned run-level review
     policy that decides which candidate producer may create review
@@ -248,31 +251,50 @@ class UnsupportedResearchRunReviewEnginePolicyChange(ResearchRunLifecycleError):
     request parameter, web control, or runtime flag may activate
     V2_PRIMARY in this phase. A change attempted by assigning to the
     field and saving is refused — the policy is not a freely assignable
-    field.
+    field. ``choices`` is validation, not a stored constraint, so the
+    bounded two-member vocabulary is additionally refused at the supported
+    write boundary (the model save): ``persisted is None`` marks that
+    vocabulary refusal (a value outside the set was attempted, for a new
+    or an existing row); ``persisted`` and ``attempted`` both present
+    marks the immutability refusal (an established value was changed).
     """
 
-    def __init__(self, persisted: str, attempted: str) -> None:
+    def __init__(self, persisted: object, attempted: object) -> None:
         self.persisted = persisted
         self.attempted = attempted
-        super().__init__(
-            f"the review engine policy of a saved research run changed from "
-            f"{persisted} to {attempted} after establishment; the versioned "
-            "run-level review policy is immutable once the run is persisted"
-        )
+        if persisted is None:
+            super().__init__(
+                f"the review engine policy value {attempted!r} is outside "
+                "the bounded two-member vocabulary (V1_FIRST / "
+                "V2_PRIMARY); the supported write boundary refuses an "
+                "unknown policy fail-closed (the choices set is "
+                "validation, not a stored constraint)"
+            )
+        else:
+            super().__init__(
+                f"the review engine policy of a saved research run changed from "
+                f"{persisted} to {attempted} after establishment; the versioned "
+                "run-level review policy is immutable once the run is persisted"
+            )
 
 
 class ReviewAdmissionMetadataChangeError(ResearchRunLifecycleError):
     """Raised when a persisted review candidate's immutable V2
     review-admission metadata is changed after creation
-    (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract sections 4.2 / 4.3).
+    (PRODUCT-INTEL.SEMANTIC-V2-B2-A, contract sections 4.2 / 4.3; the
+    ACTUAL guard semantics corrected by SEMANTIC-V2-B2-A-FU1 F1).
 
     The ``v2_review_admission`` field is written exactly once at creation
     by the runs-owned admission producer and is never modified afterwards:
     the review-state transitions (confirm / reject / undo) update
     ``review_state`` / ``reviewed_at`` through a conditional
     ``QuerySet.update()`` that bypasses the model save, and report
-    rendering is read-only. A change attempted by assigning to the field on
-    a persisted instance and saving is refused — the immutable admission
-    provenance may not be changed by confirm, reject, undo, or any other
-    path.
+    rendering is read-only. The save guard compares the field against an
+    INDEPENDENT deep copy of the persisted value (established from the
+    row itself, including for persisted NULL immediately after the
+    initial creation, and for deferred / partially loaded instances), so
+    a top-level assignment, an in-place nested dictionary / list
+    mutation, an unauthorized NULL-to-value change, or a value-to-NULL
+    change is refused on the next save that writes the field. A save that
+    does not write the field does not advance the baseline.
     """

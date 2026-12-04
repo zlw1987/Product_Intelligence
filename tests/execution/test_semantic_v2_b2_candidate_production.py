@@ -1150,3 +1150,226 @@ class TestEndToEndPublicationTransaction:
         assert result.run.current_state is ResearchRunState.COMPLETED
         assert _candidates(result.run) == []
         assert SemanticDecisionRecordRow.objects.filter(run=result.run).count() == 1
+
+
+# ===========================================================================
+# SEMANTIC-V2-B2-A-FU1 F5 — the producer's explicit atomicity and
+# lifecycle contract (direct calls are all-or-nothing; inappropriate
+# production lifecycle entry states are refused; duplicate / foreign
+# refusal and the unique constraint are preserved)
+# ===========================================================================
+
+
+class TestF5ProducerAtomicityAndLifecycleContract:
+    def test_a_direct_call_over_a_later_invalid_ledger_leaves_no_partial_set(
+        self,
+    ) -> None:
+        """F5: the producer's OWN atomicity contract, demonstrated
+        through the ACTUAL service on a DIRECT call (no outer
+        transaction): two admitted assessments whose LATER ledger row
+        is invalidated — the earlier newly created candidate must NOT
+        be left behind (the direct call is all-or-nothing)."""
+        obs_a = _observation(
+            source_url="https://example.com/candidate-a",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+        )
+        obs_b = _observation(
+            source_url="https://example.com/candidate-b",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+        )
+        run, _snapshot, _price, _assessments, _records = _publish_v2_state(
+            REQUEST, (obs_a, obs_b), _v2_response()
+        )
+        # Both ledger rows persist and verify before the tamper.
+        assert SemanticDecisionRecordRow.objects.filter(run=run).count() == 2
+        row_a = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=0
+        )
+        row_b = SemanticDecisionRecordRow.objects.get(
+            run=run, assessment_index=1
+        )
+        assert row_a.payload_digest == canonical_payload_digest(row_a.payload)
+        assert row_b.payload_digest == canonical_payload_digest(row_b.payload)
+        # Out-of-band invalidation of the LATER row only (the documented
+        # tamper mechanism): the producer must fail on row_b and leave
+        # NO candidate behind for row_a.
+        SemanticDecisionRecordRow.objects.filter(pk=row_b.pk).update(
+            payload_digest="00" * 32
+        )
+        with pytest.raises(V2ReviewProducerError):
+            create_v2_review_candidates(run)
+        # No partial candidate set — the direct call is all-or-nothing.
+        assert AiAssistedReviewCandidate.objects.filter(run=run).count() == 0
+        # The run's state / policy are untouched (there is no outer
+        # publication to roll back on a direct call).
+        run.refresh_from_db()
+        assert run.current_state is ResearchRunState.RUNNING
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY
+        # The earlier row still verifies — the refusal was the LATER
+        # ledger's, not the state's (and the earlier row is preserved).
+        assert row_a.payload_digest == canonical_payload_digest(row_a.payload)
+
+    def test_the_outer_publication_transaction_is_preserved(self) -> None:
+        """F5: the producer composes with the outer snapshot + ledger +
+        candidate + completion publication transaction (the existing
+        rollback contract, preserved — the nested producer block is a
+        savepoint; a producer failure still fails the WHOLE outer
+        publication, demonstrated over the actual service)."""
+        from django.db import transaction
+
+        run = _create_run(REQUEST, policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        obs_a = _observation(
+            source_url="https://example.com/candidate-a",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+        )
+        obs_b = _observation(
+            source_url="https://example.com/candidate-b",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+        )
+        assessments = tuple(
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(obs)
+            )
+            for obs in (obs_a, obs_b)
+        )
+        price_result = aggregate_listing_prices(REQUEST, assessments)
+        payload = (
+            encode_price_aggregation_result(price_result)
+            if CURRENT_PRICE_RESULT_SCHEMA_VERSION == 1
+            else encode_price_aggregation_result_v2(price_result)
+        )
+        with pytest.raises(V2ReviewProducerError):
+            with transaction.atomic():
+                PriceIntelligenceSnapshot.objects.create(
+                    run=run,
+                    schema_version=CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+                    payload=payload,
+                )
+                outcomes = evaluate_semantic_matches_v2(
+                    REQUEST,
+                    assessments,
+                    context_provenances_by_assessment={},
+                    reviewed_target_context=None,
+                    runtime_v2=_v2_runtime(_v2_response()),
+                )
+                records = build_semantic_decision_records_v2(
+                    run, price_result.assessments, outcomes
+                )
+                persist_semantic_decision_records_v2(run, records)
+                # Invalidate the LATER row in-transaction, then invoke
+                # the actual producer (the earlier row is admitted).
+                row_b = SemanticDecisionRecordRow.objects.get(
+                    run=run, assessment_index=1
+                )
+                SemanticDecisionRecordRow.objects.filter(
+                    pk=row_b.pk
+                ).update(payload_digest="00" * 32)
+                create_v2_review_candidates(run)
+        # The WHOLE outer publication rolled back (snapshot + both
+        # ledger rows + any candidate) — the outer transaction is
+        # preserved.
+        assert PriceIntelligenceSnapshot.objects.filter(run=run).count() == 0
+        assert SemanticDecisionRecordRow.objects.filter(run=run).count() == 0
+        assert AiAssistedReviewCandidate.objects.filter(run=run).count() == 0
+        run.refresh_from_db()
+        assert run.current_state is ResearchRunState.RUNNING
+
+    def test_a_direct_call_rejects_a_created_entry_state(self) -> None:
+        """F5: a CREATED run (no publication started) is an
+        inappropriate production lifecycle entry — refused fail-closed
+        BEFORE any candidate is read or created (the refusal is the
+        state, demonstrated with out-of-band snapshot + ledger
+        artifacts present)."""
+        run = ResearchRun.objects.create(
+            manufacturer_part_number=REQUEST.manufacturer_part_number,
+            description=REQUEST.description,
+            review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+        )
+        assessments = (
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(OBS_U1)
+            ),
+        )
+        price_result = aggregate_listing_prices(REQUEST, assessments)
+        payload = (
+            encode_price_aggregation_result(price_result)
+            if CURRENT_PRICE_RESULT_SCHEMA_VERSION == 1
+            else encode_price_aggregation_result_v2(price_result)
+        )
+        PriceIntelligenceSnapshot.objects.create(
+            run=run,
+            schema_version=CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+            payload=payload,
+        )
+        outcomes = evaluate_semantic_matches_v2(
+            REQUEST,
+            assessments,
+            context_provenances_by_assessment={},
+            reviewed_target_context=None,
+            runtime_v2=_v2_runtime(_v2_response()),
+        )
+        records = build_semantic_decision_records_v2(
+            run, price_result.assessments, outcomes
+        )
+        persist_semantic_decision_records_v2(run, records)
+        # The artifacts are present and coherent — the state alone is
+        # the refusal.
+        assert SemanticDecisionRecordRow.objects.filter(run=run).count() == 1
+        with pytest.raises(V2ReviewProducerError) as excinfo:
+            create_v2_review_candidates(run)
+        assert "CREATED" in str(excinfo.value)
+        assert AiAssistedReviewCandidate.objects.filter(run=run).count() == 0
+
+    def test_a_direct_call_rejects_a_failed_entry_state(self) -> None:
+        """F5: a FAILED run (the publication rolled back / never
+        committed) is an inappropriate production lifecycle entry —
+        refused fail-closed (demonstrated with out-of-band snapshot +
+        ledger artifacts present: the state is the refusal)."""
+        run = _create_run(REQUEST, policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        assessments = (
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(OBS_U1)
+            ),
+        )
+        price_result = aggregate_listing_prices(REQUEST, assessments)
+        payload = (
+            encode_price_aggregation_result(price_result)
+            if CURRENT_PRICE_RESULT_SCHEMA_VERSION == 1
+            else encode_price_aggregation_result_v2(price_result)
+        )
+        PriceIntelligenceSnapshot.objects.create(
+            run=run,
+            schema_version=CURRENT_PRICE_RESULT_SCHEMA_VERSION,
+            payload=payload,
+        )
+        outcomes = evaluate_semantic_matches_v2(
+            REQUEST,
+            assessments,
+            context_provenances_by_assessment={},
+            reviewed_target_context=None,
+            runtime_v2=_v2_runtime(_v2_response()),
+        )
+        records = build_semantic_decision_records_v2(
+            run, price_result.assessments, outcomes
+        )
+        persist_semantic_decision_records_v2(run, records)
+        # The publication fails (RUNNING -> FAILED) over the artifacts.
+        run.transition_to(ResearchRunState.FAILED)
+        assert SemanticDecisionRecordRow.objects.filter(run=run).count() == 1
+        with pytest.raises(V2ReviewProducerError) as excinfo:
+            create_v2_review_candidates(run)
+        assert "FAILED" in str(excinfo.value)
+        assert AiAssistedReviewCandidate.objects.filter(run=run).count() == 0
+
+    def test_the_running_entry_state_remains_the_publication_path(self) -> None:
+        """F5 positive control: the RUNNING entry state (the
+        in-progress publication — the orchestration path) remains
+        authorized — a direct call over a coherent RUNNING run creates
+        the candidate (the pre-FU2 behavior, preserved)."""
+        run, _snapshot, _price, _assessments, _records = _publish_v2_state(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        assert run.current_state is ResearchRunState.RUNNING
+        created = create_v2_review_candidates(run)
+        assert len(created) == 1
+        assert created[0].v2_review_admission is not None

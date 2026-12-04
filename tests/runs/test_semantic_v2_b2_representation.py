@@ -468,3 +468,231 @@ class TestProducerPolicyDispatch:
         )
         with pytest.raises(V2ReviewProducerError):
             create_v2_review_candidates(run)
+
+
+# ===========================================================================
+# SEMANTIC-V2-B2-A-FU1 F1 — the ACTUAL immutable persisted representation
+# (the independent persisted-value baseline: nested in-place mutation,
+# persisted NULL tracking immediately after creation, deferred-field
+# loading, partial refresh, and the update_fields discipline — for the
+# admission metadata AND the review engine policy)
+# ===========================================================================
+
+
+class TestF1ActualImmutabilityGuard:
+    """F1 negative coverage over the actual save path: the persisted-
+    value baseline is an INDEPENDENT deep copy, so top-level and nested
+    in-place mutation, unauthorized NULL-to-value / value-to-NULL
+    changes, and deferred / partially loaded identities are all refused
+    on the supported write boundaries (direct out-of-band database
+    tamper remains a negative-test mechanism for the READ side, not an
+    application write path)."""
+
+    def test_a_nested_in_place_list_mutation_is_refused_on_save(self) -> None:
+        """F1: in-place mutation of a NESTED list (the top-level
+        dictionary reference untouched) is detected — the baseline is
+        an independent copy, never the same mutable reference."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        candidate.v2_review_admission["recorded_conflict_classes"].append(
+            "REVISION_OR_SUFFIX"
+        )
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_nested_in_place_dict_mutation_is_refused_on_save(self) -> None:
+        """F1: in-place mutation of a NESTED dictionary (the recorded
+        sales-unit channel state) is detected the same way."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        candidate.v2_review_admission["recorded_sales_unit_channel"]["state"] = (
+            "OBSERVED"
+        )
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_persisted_null_is_tracked_immediately_after_creation(self) -> None:
+        """F1: a V1 candidate (persisted NULL) tracks its NULL baseline
+        immediately after the initial creation — an unauthorized
+        NULL-to-value change is refused (the pre-FU1 guard skipped NULL
+        rows entirely)."""
+        run = _completed_run()
+        candidate = _v1_candidate(run)
+        assert candidate.v2_review_admission is None
+        foreign = json.loads(
+            json.dumps(_v2_candidate(run, index=1).v2_review_admission)
+        )
+        candidate.v2_review_admission = foreign
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission is None
+
+    def test_a_value_to_null_change_is_refused_on_save(self) -> None:
+        """F1: an unauthorized value-to-NULL change of the persisted
+        admission metadata is refused the same way."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        candidate.v2_review_admission = None
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_deferred_load_cannot_bypass_the_admission_guard(self) -> None:
+        """F1: an existing identity that never loaded the field (a
+        deferred load) establishes its baseline from the row itself
+        before comparing — a mutated value over the deferred load is
+        refused, never persisted."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        deferred = AiAssistedReviewCandidate.objects.only(
+            "review_state"
+        ).get(pk=candidate.pk)
+        assert "v2_review_admission" in deferred.get_deferred_fields()
+        deferred.v2_review_admission  # the deferred load (now tracked)
+        original = json.loads(json.dumps(deferred.v2_review_admission))
+        deferred.v2_review_admission["advisory_class"] = (
+            "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            deferred.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_an_unmodified_deferred_identity_save_is_not_refused(self) -> None:
+        """F1 positive mirror: saving an existing identity whose
+        deferred field was loaded but never changed persists (the
+        baseline is established from the row; the comparison holds)."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        deferred = AiAssistedReviewCandidate.objects.only(
+            "review_state"
+        ).get(pk=candidate.pk)
+        deferred.v2_review_admission  # the deferred load
+        deferred.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_partial_refresh_does_not_bless_an_in_memory_mutation(self) -> None:
+        """F1: a refresh that does NOT reload the field must not
+        re-establish the baseline from the instance's mutated in-memory
+        value (the partial-refresh bypass)."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        original = json.loads(json.dumps(candidate.v2_review_admission))
+        candidate.v2_review_admission["advisory_class"] = (
+            "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        candidate.refresh_from_db(fields=["review_state"])
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save()
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission == original
+
+    def test_a_non_writing_save_does_not_bless_a_mutation(self) -> None:
+        """F1: the tracked baseline is not advanced for a field that
+        was not actually persisted — a mutation present at the time of
+        an update_fields save that excludes the field is still refused
+        by that save (the pre-existing tracked-instance behavior,
+        preserved)."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        candidate = _v2_candidate(run)
+        candidate.v2_review_admission["advisory_class"] = (
+            "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        with pytest.raises(ReviewAdmissionMetadataChangeError):
+            candidate.save(update_fields=["assessment_index"])
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission["advisory_class"] == (
+            "V2_ADVISORY_SAME_PRODUCT"
+        )
+
+    # -- the review engine policy: the equivalent existing-instance and
+    # deferred-field bypasses (F1 audit requirement) --
+
+    def test_a_deferred_policy_load_cannot_bypass_the_immutability_guard(self) -> None:
+        """F1: a persisted run identity that never loaded the policy
+        (deferred) establishes the baseline from the row itself — a
+        policy change over the deferred load is refused, never
+        persisted."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        deferred = ResearchRun.objects.only("state").get(pk=run.pk)
+        assert "review_engine_policy" in deferred.get_deferred_fields()
+        deferred.review_engine_policy  # the deferred load (now tracked)
+        deferred.review_engine_policy = REVIEW_ENGINE_POLICY_V1_FIRST
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            deferred.save()
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY
+
+    def test_an_unmodified_deferred_policy_identity_save_is_not_refused(self) -> None:
+        """F1 positive mirror: saving an existing identity whose
+        deferred policy was loaded but never changed persists."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V1_FIRST)
+        deferred = ResearchRun.objects.only("state").get(pk=run.pk)
+        deferred.review_engine_policy  # the deferred load
+        deferred.save()
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_a_partial_refresh_does_not_bless_a_policy_mutation(self) -> None:
+        """F1: a refresh that does NOT reload the policy must not
+        re-establish the baseline from the mutated in-memory value."""
+        run = _completed_run(policy=REVIEW_ENGINE_POLICY_V1_FIRST)
+        run.review_engine_policy = REVIEW_ENGINE_POLICY_V2_PRIMARY
+        run.refresh_from_db(fields=["state"])
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            run.save()
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_an_unknown_policy_is_refused_at_the_creation_write_boundary(self) -> None:
+        """F1: the bounded policy vocabulary is validated at the
+        supported write boundary — a creation carrying a value outside
+        the two-member set is refused (the database stores no unknown
+        policy)."""
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            ResearchRun.objects.create(
+                manufacturer_part_number=REQUEST.manufacturer_part_number,
+                description=REQUEST.description,
+                review_engine_policy="V2_SECONDARY",
+            )
+        assert (
+            ResearchRun.objects.filter(
+                review_engine_policy="V2_SECONDARY"
+            ).count()
+            == 0
+        )
+
+    def test_an_unknown_policy_is_refused_at_the_existing_instance_write_boundary(self) -> None:
+        """F1: the vocabulary refusal applies to the existing-instance
+        write boundary as well (an out-of-band value assigned in memory
+        cannot be persisted through a save)."""
+        run = _completed_run()
+        run.review_engine_policy = "V2_SECONDARY"
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            run.save()
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+    def test_a_non_writing_save_does_not_bless_a_policy_mutation(self) -> None:
+        """F1: the tracked policy baseline is not advanced for a save
+        that does not write the field — a mutation present at the time
+        of an update_fields save that excludes the policy is still
+        refused (the pre-existing tracked-instance behavior,
+        preserved)."""
+        run = _completed_run()
+        run.review_engine_policy = REVIEW_ENGINE_POLICY_V2_PRIMARY
+        with pytest.raises(UnsupportedResearchRunReviewEnginePolicyChange):
+            run.save(update_fields=["state"])
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST

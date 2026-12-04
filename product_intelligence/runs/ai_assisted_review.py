@@ -615,6 +615,26 @@ def _verify_v2_confirmation_admission(
             "the run's canonical request; the V2 re-verification cannot "
             "bridge them (fail closed)."
         )
+    # SV2-B2-A-FU1 F3 — the freshly loaded canonical ResearchRequest
+    # (the run's persisted identity) is the FINAL target binding: BOTH
+    # the candidate's persisted target description and the ledger's
+    # recorded target description are verified against IT, never
+    # against each other alone — an internally consistent
+    # candidate/ledger pair carrying a foreign description is refused.
+    # (The ledger-side check runs through the pure verifier's
+    # request-description binding below, over this same verified value;
+    # the empty-description behavior is preserved — an absent request
+    # description binds the candidate's empty field.)
+    if candidate.target_description != (
+        persisted_run.to_research_request().description or ""
+    ):
+        raise InvalidCandidateError(
+            "The candidate's persisted target description does not bind "
+            "the run's canonical (freshly loaded) request description; "
+            "the confirmation's final target binding is the persisted "
+            "request, never the candidate's or the ledger's own value "
+            "(fail closed)."
+        )
     if candidate.assessment_index >= len(price_result.assessments):
         raise InvalidCandidateError(
             f"The candidate's assessment index {candidate.assessment_index} "
@@ -802,6 +822,29 @@ def create_v2_review_candidates(run: ResearchRun) -> list[AiAssistedReviewCandid
     request parameter, web control, or runtime flag activates the
     policy — the producer is demonstrable using isolated test
     fixtures and the actual publication transaction only.
+
+    ATOMICITY AND LIFECYCLE CONTRACT (SV2-B2-A-FU1 F5):
+
+    * the candidate creation is ALL-OR-NOTHING even when this service
+      is invoked DIRECTLY (exported and callable outside the
+      orchestration): the two-phase contract (the read phase verifies
+      every ledger row and applies the duplicate refusal BEFORE any
+      write; the write unit is the producer's own
+      ``transaction.atomic()`` block over the prepared creations) — an
+      invalid later ledger can never leave earlier newly created
+      candidates behind; inside the orchestration publication the write
+      unit composes with the outer snapshot + ledger + candidate +
+      completion transaction (a nested savepoint — a producer failure
+      still fails the WHOLE outer publication, the existing rollback
+      contract is preserved);
+    * the production lifecycle entry is authorized over a persisted
+      run in state RUNNING (the in-progress publication, the
+      orchestration path) or COMPLETED (the committed publication, the
+      direct-service / test-construction path); every other entry
+      state is refused fail-closed (CREATED / PARTIALLY_COMPLETED /
+      FAILED — see the entry-state check below);
+    * the duplicate / foreign-candidate refusal and the unique
+      (run, assessment_index) constraint are preserved unchanged.
     """
     if not isinstance(run, ResearchRun):
         raise TypeError(
@@ -823,6 +866,31 @@ def create_v2_review_candidates(run: ResearchRun) -> list[AiAssistedReviewCandid
             "producer refuses to create candidates over caller-supplied "
             "unsaved state (fail closed)"
         ) from None
+
+    # SV2-B2-A-FU1 F5 — the production lifecycle entry contract: the
+    # producer runs at the candidate-production step of ONE run's
+    # publication — while that publication is in progress (RUNNING, the
+    # orchestration path) or over the committed publication state
+    # (COMPLETED, the direct-service / test-construction path, where a
+    # first creation is idempotently safe: an admitted index already
+    # carries its candidate — the duplicate refusal below — and a
+    # recorded non-admission creates nothing again). Every other entry
+    # state is refused fail-closed before any candidate is read or
+    # created: CREATED (no publication started — there is nothing to
+    # produce over) and PARTIALLY_COMPLETED / FAILED (no authorized
+    # production entry exists over them — the publication either did
+    # not commit or rolled back).
+    if persisted_run.current_state not in (
+        ResearchRunState.RUNNING,
+        ResearchRunState.COMPLETED,
+    ):
+        raise V2ReviewProducerError(
+            f"the V2 review-candidate producer was invoked over a run in "
+            f"state {persisted_run.current_state.value}; production "
+            "entry is authorized at the publication's candidate step "
+            "(RUNNING) or over the committed publication (COMPLETED) "
+            "only (fail closed — no candidate read or created)"
+        )
 
     # The dispatch decision is the PERSISTED column (immutable after
     # establishment — the model save guard): a producer invocation
@@ -868,7 +936,27 @@ def create_v2_review_candidates(run: ResearchRun) -> list[AiAssistedReviewCandid
             "them (fail closed)"
         )
 
-    created: list[AiAssistedReviewCandidate] = []
+    # SV2-B2-A-FU1 F5 — the producer's OWN atomicity and lifecycle
+    # contract (direct invocation): the producer is two-phase. The READ
+    # phase verifies every persisted ledger row, applies the duplicate /
+    # foreign-candidate refusal, and prepares the admitted candidate
+    # writes (a binding / digest / codec / class / duplicate defect
+    # raises BEFORE any write — an invalid later ledger can never leave
+    # earlier newly created candidates behind). The WRITE phase is ONE
+    # atomic unit over the prepared creations only: the direct call is
+    # all-or-nothing (no outer transaction). Inside the orchestration
+    # publication this composes with the outer snapshot + ledger +
+    # candidate + completion transaction (the nested block is a savepoint
+    # — a producer failure still fails the WHOLE publication; the
+    # existing rollback contract is preserved). The two-phase split keeps
+    # the read phase lock-light on the direct-call path (autocommit
+    # reads): the write unit carries no read-then-write on the candidate
+    # table (the duplicate check ran in the read phase), so concurrent
+    # direct calls keep the documented winner / loser semantics on the
+    # in-memory shared-cache suite database (exactly one candidate, ever
+    # — the unique (run, assessment_index) constraint is the backstop for
+    # the narrow race between the read-phase check and the write).
+    prepared: list[tuple[int, dict]] = []
     for assessment_index, assessment in enumerate(price_result.assessments):
         # Runs-owned ledger load at the SAME (run, assessment_index):
         # the row the candidate (if admitted) will bind.
@@ -953,11 +1041,18 @@ def create_v2_review_candidates(run: ResearchRun) -> list[AiAssistedReviewCandid
                 "publication rolls back)"
             )
 
-        # Duplicate / foreign-candidate safety: an existing candidate
-        # at (run, assessment_index) is a caller defect — a duplicate
-        # attempt neither overwrites the immutable evidence nor
-        # silently reuses the existing candidate (the unique
-        # constraint is the backstop).
+        # Duplicate / foreign-candidate safety — the READ phase
+        # (autocommit, outside the write unit): an existing candidate at
+        # (run, assessment_index) is a caller defect — a duplicate
+        # attempt neither overwrites the immutable evidence nor silently
+        # reuses the existing candidate. The check runs BEFORE the
+        # atomic write unit deliberately: a read-then-write on the same
+        # table inside one transaction deadlocks concurrent direct calls
+        # on the in-memory shared-cache suite database (the documented
+        # suite limitation), while the unique (run, assessment_index)
+        # constraint is the backstop for the narrow race between this
+        # check and the write (the loser fails closed with the
+        # constraint violation — exactly one candidate, ever).
         if AiAssistedReviewCandidate.objects.filter(
             run_id=persisted_run.id,
             assessment_index=assessment_index,
@@ -1005,35 +1100,60 @@ def create_v2_review_candidates(run: ResearchRun) -> list[AiAssistedReviewCandid
             attestation_row_id=None,
             attestation_provenance_class=None,
         )
-        candidate = AiAssistedReviewCandidate.objects.create(
-            run=persisted_run,
-            assessment_index=assessment_index,
-            source_url=observation.source_url,
-            # The canonical target request (the binding verification
-            # already proved the recorded target MPN is the requested
-            # part number; the description is the run's persisted
-            # request description).
-            target_mpn=record.case.target.mpn,
-            target_description=request.description or "",
-            candidate_title=observation.product_title or "",
-            candidate_mpn_field=observation.manufacturer_part_number_text or "",
-            candidate_sku=observation.sku_text or "",
-            candidate_specs=_build_v2_candidate_specs(observation) or "",
-            evidence_source=assessment.candidate_evidence_source.value,
-            semantic_confidence=classification.recorded_confidence.value,
-            semantic_reason_code=(
-                record.reason_code.value
-                if record.reason_code is not None
-                else ""
-            ),
-            semantic_matched_attributes=matched_dimension_names,
-            semantic_conflicting_attributes=conflicting_dimension_names,
-            actual_provider=record.actual_provider or "",
-            actual_model=record.actual_model or "",
-            prompt_version=record.prompt_version,
-            v2_review_admission=encode_v2_review_admission_record(
-                admission_record
-            ),
+        prepared.append(
+            (
+                assessment_index,
+                {
+                    "run": persisted_run,
+                    "assessment_index": assessment_index,
+                    "source_url": observation.source_url,
+                    # The canonical target request (the binding
+                    # verification already proved the recorded target
+                    # MPN is the requested part number; the description
+                    # is the run's persisted request description).
+                    "target_mpn": record.case.target.mpn,
+                    "target_description": request.description or "",
+                    "candidate_title": observation.product_title or "",
+                    "candidate_mpn_field": (
+                        observation.manufacturer_part_number_text or ""
+                    ),
+                    "candidate_sku": observation.sku_text or "",
+                    "candidate_specs": (
+                        _build_v2_candidate_specs(observation) or ""
+                    ),
+                    "evidence_source": (
+                        assessment.candidate_evidence_source.value
+                    ),
+                    "semantic_confidence": (
+                        classification.recorded_confidence.value
+                    ),
+                    "semantic_reason_code": (
+                        record.reason_code.value
+                        if record.reason_code is not None
+                        else ""
+                    ),
+                    "semantic_matched_attributes": matched_dimension_names,
+                    "semantic_conflicting_attributes": (
+                        conflicting_dimension_names
+                    ),
+                    "actual_provider": record.actual_provider or "",
+                    "actual_model": record.actual_model or "",
+                    "prompt_version": record.prompt_version,
+                    "v2_review_admission": (
+                        encode_v2_review_admission_record(admission_record)
+                    ),
+                },
+            )
         )
-        created.append(candidate)
+
+    created: list[AiAssistedReviewCandidate] = []
+    with transaction.atomic():
+        # The WRITE unit: the prepared creations only (no reads — the
+        # duplicate refusal ran in the read phase; the unique constraint
+        # is the backstop for the documented shared-cache race).
+        for assessment_index, candidate_fields in prepared:
+            candidate = AiAssistedReviewCandidate.objects.create(
+                **candidate_fields
+            )
+            created.append(candidate)
     return created
