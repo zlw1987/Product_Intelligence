@@ -469,13 +469,93 @@
 
 {% if review_candidates %}
   <h2>AI-assisted evidence & review</h2>
-  <p>
-    AI confidence is a workflow tier, not a calibrated probability.
-    Human confirmation changes review state only; deterministic Machine Price
-    and public-market authority remain unchanged.
-  </p>
+  {% if v2_review_section %}
+    {# SV2-B2-B (B2-B4): the policy-aware V2 review surface (V2_PRIMARY runs only). The AI MATCH is a proposal, not deterministic verification. #}
+    <p>
+      The AI match below is a PROPOSAL from the semantic model over the
+      persisted evidence — not a deterministic identity verification.
+      Your confirmation records a human judgment over that evidence: a
+      verified confirmed same-product offer may then contribute to the
+      Reviewed Price (it never changes the Machine Price, and a
+      confirmed listing without persisted price evidence contributes
+      nothing); a confirmed suspected variant appears only in the
+      separate Variant Offers block.
+    </p>
 
-  {% if ai_working_quote_candidates %}
+    {% if v2_same_product_awaiting %}
+      <h3>Same-product proposals awaiting review</h3>
+      {% for candidate in v2_same_product_awaiting %}
+        {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+      {% endfor %}
+    {% endif %}
+
+    {% if v2_same_product_confirmed %}
+      <h3>Confirmed same-product offers</h3>
+      <p>
+        Confirmed offers below carry their actual price-contributing
+        eligibility in the note on each card — confirmation is a
+        review-state fact, not a claim that every confirmed listing
+        contributed a usable price.
+      </p>
+      {% for candidate in v2_same_product_confirmed %}
+        {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+      {% endfor %}
+    {% endif %}
+
+    {% if v2_variant_awaiting %}
+      <h3>Suspected variants awaiting review</h3>
+      <p>
+        A suspected variant is the model's proposal that the offer is a
+        comparable (not identical) product. Confirming records that you
+        consider it useful for comparison — it never verifies cosmetic
+        equivalence or same-product identity.
+      </p>
+      {% for candidate in v2_variant_awaiting %}
+        {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+      {% endfor %}
+    {% endif %}
+
+    {% if v2_variant_confirmed %}
+      <h3>Confirmed variant offers</h3>
+      <p>
+        These are comparison evidence only — see the separate
+        <a href="#variant-offers">Variant Offers</a> section. They
+        never enter same-product statistics.
+      </p>
+      {% for candidate in v2_variant_confirmed %}
+        {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+      {% endfor %}
+    {% endif %}
+
+    {% if v2_rejected %}
+      <details>
+        <summary><strong>Rejected proposals ({{ v2_rejected|length }})</strong></summary>
+        <p>Rejected by the reviewer — no price contribution of any kind.</p>
+        {% for candidate in v2_rejected %}
+          {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+        {% endfor %}
+      </details>
+    {% endif %}
+
+    {% if v2_unavailable %}
+      <h3>Review evidence unavailable</h3>
+      <p>
+        The persisted evidence for these entries could not be verified
+        (the bounded reason is shown on each card where recorded). They
+        carry no price authority.
+      </p>
+      {% for candidate in v2_unavailable %}
+        {% include "web/_ai_candidate_card.html" with candidate=candidate %}
+      {% endfor %}
+    {% endif %}
+  {% else %}
+    <p>
+      AI confidence is a workflow tier, not a calibrated probability.
+      Human confirmation changes review state only; deterministic Machine Price
+      and public-market authority remain unchanged.
+    </p>
+
+    {% if ai_working_quote_candidates %}
     <h3>AI-assisted quote evidence</h3>
     {% for candidate in ai_working_quote_candidates %}
       {% include "web/_ai_candidate_card.html" with candidate=candidate %}
@@ -533,6 +613,66 @@
       {% include "web/_ai_candidate_card.html" with candidate=candidate %}
     {% endfor %}
   {% endif %}
+  {% endif %}
+{% endif %}
+
+{% if variant_offers %}
+  <section id="variant-offers">
+    <h2>Variant Offers</h2>
+    <p>
+      Labeled <strong>Suspected variant — pending verification</strong>:
+      a human reviewer considered each offer below useful for comparison.
+      This does NOT verify cosmetic equivalence or same-product identity.
+      Variant offers are excluded from Machine Price, the same-product
+      Reviewed Price, same-product ranges and counts, human-confirmed
+      quote rows, and Working Quote price authority — published values
+      exactly as recorded, never unit-normalized.
+    </p>
+    {% for offer in variant_offers %}
+      <div class="evidence-entry" id="variant-offer-{{ offer.candidate_id }}">
+        <p><strong>{{ offer.label }}</strong></p>
+        <dl>
+          <dt>Product title</dt>
+          <dd>{{ offer.product_title|default:"Not published" }}</dd>
+          <dt>Source</dt>
+          <dd>
+            {% if offer.source_url_safe %}
+              <a href="{{ offer.source_url }}" target="_blank" rel="noopener noreferrer">{{ offer.source_url }}</a>
+            {% else %}
+              {{ offer.source_url }}
+            {% endif %}
+          </dd>
+          {% if offer.seller_name %}
+          <dt>Seller</dt>
+          <dd>{{ offer.seller_name }}</dd>
+          {% endif %}
+          <dt>Recorded conflict dimensions</dt>
+          <dd>{{ offer.conflict_dimensions|join:", " }}</dd>
+          <dt>Published price</dt>
+          <dd>{% if offer.price %}{{ offer.price }}{% else %}<span class="absent">Not recorded</span>{% endif %}</dd>
+          <dt>Availability</dt>
+          <dd>{{ offer.availability }}</dd>
+          <dt>Condition</dt>
+          <dd>{{ offer.condition }}</dd>
+          <dt>Sales unit</dt>
+          <dd>{{ offer.sales_unit_display }}</dd>
+          <dt>MPN field</dt>
+          <dd>{% if offer.candidate_mpn_field %}{{ offer.candidate_mpn_field }}{% else %}<span class="absent">None</span>{% endif %}</dd>
+          <dt>SKU</dt>
+          <dd>{% if offer.candidate_sku %}{{ offer.candidate_sku }}{% else %}<span class="absent">None</span>{% endif %}</dd>
+          <dt>Evidence source</dt>
+          <dd>{{ offer.evidence_source }}</dd>
+          <dt>Human review</dt>
+          <dd><strong>{{ offer.review_state }}</strong>{% if offer.reviewed_at %} at {{ offer.reviewed_at }}{% endif %}</dd>
+          {% if offer.retrieved_at %}
+          <dt>Retrieved</dt>
+          <dd>{{ offer.retrieved_at }}</dd>
+          {% endif %}
+        </dl>
+        <a href="#ai-candidate-{{ offer.candidate_id }}">Review entry</a>
+      </div>
+    {% endfor %}
+  </section>
 {% endif %}
 
 {% if micron_alias or micron_alias_unavailable %}

@@ -131,12 +131,28 @@ class ReviewCandidatePresentation:
     target_mpn: str
     candidate_title: str
 
+    # SV2-B2-B (B2-B4): the policy-aware V2 review fields (None for
+    # every V1_FIRST presentation — the historical rendering is
+    # byte-identical). ``advisory_class`` is the persisted V2
+    # classification value (display label only — never an authority
+    # input); ``v2_price_note`` is the truthful bounded distinction
+    # between the human review state and the actual
+    # price-contributing eligibility (it never overclaims: a
+    # confirmed candidate is not claimed to have contributed a usable
+    # price when it did not); ``raw_description_evidence`` is the
+    # persisted RAW published description of the bound assessment
+    # (untrusted display content — escaped in the template).
+    advisory_class: "str | None" = None
+    v2_price_note: "str | None" = None
+    raw_description_evidence: "str | None" = None
+
 
 def _build_review_candidate_presentations(
     candidates,
     assessments,
     logger,
     working_quote_classifier,
+    binding_checker=None,
 ):
     """Build ReviewCandidatePresentation objects for a list of candidates.
 
@@ -147,11 +163,20 @@ def _build_review_candidate_presentations(
         working_quote_classifier: callable(candidate, assessment) -> disposition
             supplied by the web application boundary after research binding
             is validated. Presentation itself owns no workflow policy.
+        binding_checker: callable(candidate, assessment, logger) -> bool.
+            Defaults to the frozen V1 shared binding
+            (``_check_candidate_binding`` — byte-identical historical
+            behavior). SV2-B2-B: a V2_PRIMARY run supplies the policy-
+            specific V2 structural binding (the frozen FU3B triple does
+            not apply to the V2-admitted U4 / U5 shapes).
 
     Returns:
         list of ReviewCandidatePresentation objects
     """
     from datetime import datetime
+
+    if binding_checker is None:
+        binding_checker = _check_candidate_binding
 
     presentations = []
     for candidate in candidates:
@@ -161,7 +186,7 @@ def _build_review_candidate_presentations(
 
         if 0 <= idx < len(assessments):
             assessment = assessments[idx]
-            binding_valid = _check_candidate_binding(
+            binding_valid = binding_checker(
                 candidate, assessment, logger,
             )
 
@@ -527,3 +552,128 @@ def build_reviewed_report_presentation(
         )
 
     return presentation
+
+# ---------------------------------------------------------------------------
+# Variant offer presentation — SV2-B2-B (B2-B3 / SV2-F)
+# ---------------------------------------------------------------------------
+
+_VARIANT_AVAILABILITY_DISPLAY = {
+    "IN_STOCK": "In stock",
+    "LIMITED": "In stock (limited)",
+    "OUT_OF_STOCK": "Out of stock",
+    "PREORDER": "Preorder",
+    "BACKORDER": "Backorder",
+    "DISCONTINUED": "Discontinued",
+    "UNKNOWN": "Not stated",
+}
+
+_VARIANT_CONDITION_DISPLAY = {
+    "NEW": "New",
+    "USED": "Used",
+    "REFURBISHED": "Refurbished",
+    "DAMAGED": "Damaged",
+    "UNKNOWN": "Not stated",
+}
+
+
+@dataclass(frozen=True)
+class VariantOfferPresentation:
+    """Display-ready bounded suspected-variant offer (B2-B3).
+
+    Display evidence ONLY: the published values exactly as persisted
+    (never recomputed, never unit-normalized), the explicit label, the
+    recorded conflict dimensions, the sales-unit state, the source
+    link (safe-URL rule), the retrieval provenance, and the human
+    review state. A variant offer never contributes to Machine Price,
+    the same-product Reviewed Price, any price range or count, the
+    Human Confirmed quote rows, or the Working Quote price authority —
+    the template renders it in its own separate labeled section.
+    """
+
+    candidate_id: str
+    assessment_index: int
+    label: str
+    product_title: "str | None"
+    source_url: str
+    source_url_safe: bool
+    seller_name: "str | None"
+    candidate_mpn_field: str
+    candidate_sku: str
+    evidence_source: str
+    conflict_dimensions: "list[str]"
+    price: "str | None"
+    currency: "str | None"
+    availability: str
+    condition: str
+    sales_unit_display: str
+    review_state: str
+    reviewed_at: "str | None"
+    retrieved_at: "str | None"
+
+
+def _format_variant_timestamp(value) -> "str | None":
+    """Bounded display formatting of one persisted timestamp (UTC)."""
+    if value is None:
+        return None
+    from datetime import datetime as _dt
+    from datetime import timezone as _tz
+
+    if not isinstance(value, _dt):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=_tz.utc)
+    return value.astimezone(_tz.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def build_variant_offer_presentations(
+    offers,
+) -> "list[VariantOfferPresentation]":
+    """Build display-ready variant offers from the trusted partition's
+    ``V2VariantOffer`` rows (B2-B3).
+
+    The offers already carry the independently re-verified persisted
+    content (the trusted partition service minted them); this builder
+    only formats display values (the bounded availability / condition
+    vocabulary, the persisted price string when one is recorded, the
+    safe-URL rule, the bounded timestamps). It adds no authority and
+    fabricates no value: an absent price is displayed as absent.
+    """
+    from decimal import Decimal as _Decimal
+
+    presentations: list[VariantOfferPresentation] = []
+    for offer in offers:
+        price = None
+        if (
+            offer.price_amount is not None
+            and offer.price_currency is not None
+            and isinstance(offer.price_amount, _Decimal)
+        ):
+            price = f"{offer.price_currency} {offer.price_amount}"
+        presentations.append(
+            VariantOfferPresentation(
+                candidate_id=offer.candidate_id,
+                assessment_index=offer.assessment_index,
+                label=offer.label,
+                product_title=offer.product_title,
+                source_url=offer.source_url,
+                source_url_safe=_is_safe_href_url(offer.source_url),
+                seller_name=offer.seller_name,
+                candidate_mpn_field=offer.candidate_mpn_field,
+                candidate_sku=offer.candidate_sku,
+                evidence_source=offer.evidence_source,
+                conflict_dimensions=list(offer.conflict_dimensions),
+                price=price,
+                currency=offer.price_currency,
+                availability=_VARIANT_AVAILABILITY_DISPLAY.get(
+                    offer.availability or "UNKNOWN", "Not stated"
+                ),
+                condition=_VARIANT_CONDITION_DISPLAY.get(
+                    offer.condition or "UNKNOWN", "Not stated"
+                ),
+                sales_unit_display=offer.sales_unit_display,
+                review_state=offer.review_state,
+                reviewed_at=_format_variant_timestamp(offer.reviewed_at),
+                retrieved_at=_format_variant_timestamp(offer.retrieved_at),
+            )
+        )
+    return presentations

@@ -7,6 +7,24 @@
     </p>
     <p><strong>Review state:</strong> {{ candidate.review_state }}</p>
   {% else %}
+    {% if candidate.advisory_class %}
+      <p class="notice">
+        <strong>AI match is a proposal, not a verified identity.</strong>
+        The model's advisory classification over the persisted evidence
+        is shown below. Confirming records YOUR human judgment over that
+        evidence
+        {% if candidate.advisory_class == "V2_ADVISORY_SAME_PRODUCT" %}
+        — when the persisted evidence verifies, a confirmed same-product
+        offer may contribute to the Reviewed Price (never the Machine
+        Price; a confirmed listing without persisted price evidence
+        contributes nothing).
+        {% else %}
+        only — the offer then appears in the separate Variant Offers
+        block (never same-product price, never a quote row, never
+        unit-normalized).
+        {% endif %}
+      </p>
+    {% endif %}
     <dl>
       <dt>Seller</dt>
       <dd>{{ candidate.seller_name|default:"Not identified" }}</dd>
@@ -38,13 +56,41 @@
       <dd>{% if candidate.semantic_matched_attributes %}{{ candidate.semantic_matched_attributes|join:", " }}{% else %}<span class="absent">None</span>{% endif %}</dd>
       <dt>Conflicting attributes</dt>
       <dd>{% if candidate.semantic_conflicting_attributes %}{{ candidate.semantic_conflicting_attributes|join:", " }}{% else %}<span class="absent">None</span>{% endif %}</dd>
+      {% if candidate.raw_description_evidence %}
+      <dt>Published description (raw evidence)</dt>
+      <dd>{{ candidate.raw_description_evidence }}</dd>
+      {% endif %}
       <dt>Provider / Model</dt>
       <dd>{{ candidate.actual_provider }} / {{ candidate.actual_model }}</dd>
+      {% if candidate.advisory_class %}
+      <dt>Model proposal (advisory)</dt>
+      <dd>{% if candidate.advisory_class == "V2_ADVISORY_SAME_PRODUCT" %}Same product{% else %}Suspected variant{% endif %}</dd>
+      {% endif %}
       <dt>Review state</dt>
       <dd><strong>{{ candidate.review_state }}</strong></dd>
     </dl>
 
-    {% if candidate.working_quote_disposition == "HARD_CONFLICT" %}
+    {% if candidate.v2_price_note %}
+      <p class="notice">{{ candidate.v2_price_note }}</p>
+    {% endif %}
+
+    {% if candidate.advisory_class %}
+      {# SV2-B2-B (B2-B4): the policy-aware V2 review actions (the persisted class + review state — the legacy workflow tier is not the V2 authority). #}
+      <form method="post" action="{% url "research-review" run_id=run.id candidate_id=candidate.candidate_id %}" style="display:inline;">
+        {% csrf_token %}
+        {% if candidate.review_state == "REJECTED" %}
+          <button type="submit" name="action" value="undo">Restore</button>
+        {% elif candidate.review_state == "CONFIRMED" %}
+          <button type="submit" name="action" value="undo">Undo confirmation</button>
+          {% if candidate.advisory_class == "V2_ADVISORY_SAME_PRODUCT" and candidate.quote_price_available %}
+            <button type="submit" name="action" value="remove">Remove from quote</button>
+          {% endif %}
+        {% else %}
+          <button type="submit" name="action" value="confirm">Confirm proposal</button>
+          <button type="submit" name="action" value="reject">Reject</button>
+        {% endif %}
+      </form>
+    {% elif candidate.working_quote_disposition == "HARD_CONFLICT" %}
       <p class="notice">
         <strong>Automatically excluded — explicit identity conflict.</strong>
         Confidence cannot override this exclusion. Review state is not

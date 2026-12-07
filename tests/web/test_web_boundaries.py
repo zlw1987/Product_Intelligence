@@ -50,6 +50,27 @@ ALLOWED_RESEARCH_IMPORTS: dict[str, set[str]] = {
     "product_intelligence.research.aggregation": {
         "PriceAggregationResult",
         "aggregate_reviewed_listing_prices",  # HUMAN-REVIEW: read-side reviewed aggregation
+        # SV2-B2-B (B2-B4): the truthful v2 price-contribution display
+        # (the HUMAN_CONFIRMED origin of the versioned reviewed-price/2
+        # result — the human review state vs actual price-eligibility
+        # distinction on the live report).
+        "ReviewedListingOrigin",
+    },
+    "product_intelligence.research.semantic_v2_price_authority": {
+        # SV2-B2-B (B2-B4): the versioned reviewed-price/2 boundary
+        # over the trusted partition's verified same-product
+        # authorizations (the live report's Reviewed Price for a
+        # V2_PRIMARY run — the frozen business arithmetic, the
+        # versioned origin semantics).
+        "aggregate_reviewed_listing_prices_v2",
+    },
+    "product_intelligence.research.semantic_v2_review_admission": {
+        # SV2-B2-B (B2-B4): the persisted advisory class of each V2
+        # candidate for the policy-aware display (strict decode — a
+        # malformed field fails closed and renders as unavailable
+        # evidence, never a silent guess).
+        "V2ReviewAdmissionDecodeError",
+        "decode_v2_review_admission_record",
     },
     "product_intelligence.research.matching": {
         "ListingIdentityAssessment",

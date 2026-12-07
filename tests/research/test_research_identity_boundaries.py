@@ -394,11 +394,35 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
         }
         if root.name == "runs" and path.name == "ai_assisted_review.py":
             # The B2-A authorized narrow module set (see above) —
-            # nothing else.
+            # nothing else (SV2-B2-B: the confirm-guard symbols moved
+            # to the shared verification in the price-authority
+            # service; the module set is unchanged in shape).
             assert offending <= {
                 "product_intelligence.research.price_result_codec",
                 "product_intelligence.research.semantic_decision_codec",
                 "product_intelligence.research.semantic_v2_review_admission",
+            }, f"{path} imports {sorted(offending)}"
+            continue
+        if root.name == "runs" and path.name == "semantic_v2_price_authority.py":
+            # SV2-B2-B (recorded decision, same least-privilege
+            # mechanism): the trusted V2 price-authority service
+            # imports the research core ONLY through the recorded
+            # narrow module set (the versioned reviewed-price/2 +
+            # compact-quote/2 pure boundary, the admission verifier it
+            # reuses — one verification rule — the bounded
+            # hard-conflict protection, the snapshot decode, the
+            # ledger digest + strict codec helpers, the structural
+            # binding + the row type). The symbol-level exactness is
+            # pinned by tests/runs/test_research_run_boundaries.py::
+            # test_runs_research_import_allowlist.
+            assert offending <= {
+                "product_intelligence.research.compact_quote",
+                "product_intelligence.research.matching",
+                "product_intelligence.research.price_result_codec",
+                "product_intelligence.research.semantic_decision_codec",
+                "product_intelligence.research.semantic_v2_price_authority",
+                "product_intelligence.research.semantic_v2_review_admission",
+                "product_intelligence.research.working_quote_policy",
             }, f"{path} imports {sorted(offending)}"
             continue
         assert not offending, f"{path} imports {sorted(offending)}"

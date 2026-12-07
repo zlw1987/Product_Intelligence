@@ -76,6 +76,10 @@ from product_intelligence.research.fx_codec import (
 from product_intelligence.research.price_result_codec import (
     decode_price_aggregation_result,
 )
+from product_intelligence.research.semantic_v2_price_authority import (
+    V2VariantOffer,
+    project_human_confirmed_rows_v2,
+)
 from product_intelligence.runs.models import (
     PriceIntelligenceSnapshot,
     ResearchFxSnapshot,
@@ -85,9 +89,19 @@ from product_intelligence.runs.models import (
 # FU1: the human-confirmation authority derivation is shared with the
 # authorized-path replay (ONE code path proves the persisted CONFIRMED
 # candidates; the two DENIED/ALLOWED branches must not diverge).
+# SV2-B2-B: the version-first dispatch helpers + the trusted V2
+# partition service (the V2_PRIMARY path never reaches the shared
+# legacy derivation — N3; the denied branch stays vendor-free: the
+# partition reads the run's own public price snapshot and persisted
+# review state only, and never the vendor supplement).
 from product_intelligence.execution.compact_quote_replay import (
+    REVIEW_ENGINE_POLICY_V1_FIRST,
+    _persisted_policy_or_refuse,
     derive_ai_working_quote_unreviewed_indices,
     derive_human_confirmed_assessment_indices,
+)
+from product_intelligence.runs import (
+    derive_v2_review_price_partitions,
 )
 
 
@@ -107,6 +121,12 @@ class PublicCompactQuoteReplayResult:
     projection: CompactQuoteProjection
     fx_snapshot: FxObservationSnapshot | None
     run: ResearchRun
+    # SV2-B2-B: the separate bounded suspected-variant offers of a
+    # V2_PRIMARY run (display evidence only — public listing facts of
+    # this run's own persisted snapshot; never vendor data, never a
+    # quote row, never same-product arithmetic; empty for V1_FIRST
+    # runs). Additive field — the frozen fields above are unchanged.
+    variant_offers: tuple[V2VariantOffer, ...] = ()
 
 
 def replay_public_compact_quote_projection(
@@ -231,33 +251,63 @@ def replay_public_compact_quote_projection(
         fx_snapshot=fx_snapshot,
     )
 
-    # Human-confirmed rows (FU1 authority ownership): the effective
-    # human-confirmed selection is derived from PERSISTED state via the
-    # shared derivation helper (CONFIRMED run-scoped candidates with
-    # still-valid full bindings against THIS run's persisted
-    # assessments). A caller cannot inject indices: this entry point
-    # does not accept them. Zero vendor data.
+    # Human-confirmed rows (FU1 authority ownership) + the bounded
+    # UNREVIEWED AI Working Quote rows: SV2-B2-B VERSION-FIRST
+    # DISPATCH — the run's FRESHLY ESTABLISHED PERSISTED review engine
+    # policy selects the price-authority path (the same dispatch the
+    # authorized replay applies — the two DENIED/ALLOWED branches must
+    # not diverge):
+    #
+    # * V1_FIRST: the frozen legacy behavior, byte-identical (the
+    #   shared derivations over the persisted candidates with the
+    #   NULL-metadata eligibility).
+    # * V2_PRIMARY: the trusted versioned ``compact-quote/2`` boundary
+    #   over the runs-owned partition (the run's own freshly verified
+    #   persisted state). The frozen legacy v1 derivations are NOT
+    #   invoked on this path (N3). No automatic V2 Working Quote
+    #   inclusion. Vendor supplemental data is NEVER read in this path
+    #   (the partition reads the public price snapshot only — the
+    #   zero-knowledge contract is preserved).
     human_confirmed_rows: tuple = ()
-    human_confirmed_indices = derive_human_confirmed_assessment_indices(
-        run, price_result.assessments
-    )
-    if human_confirmed_indices:
-        human_confirmed_rows = project_human_confirmed_rows(
-            price_result,
-            human_confirmed_indices,
-            fx_snapshot=fx_snapshot,
-        )
-
     ai_unreviewed_rows: tuple = ()
-    ai_unreviewed_indices = derive_ai_working_quote_unreviewed_indices(
-        run, price_result.assessments
-    )
-    if ai_unreviewed_indices:
-        ai_unreviewed_rows = project_ai_assisted_unreviewed_rows(
-            price_result,
-            ai_unreviewed_indices,
-            fx_snapshot=fx_snapshot,
+    variant_offers: tuple[V2VariantOffer, ...] = ()
+    persisted_policy = _persisted_policy_or_refuse(run)
+    if persisted_policy == REVIEW_ENGINE_POLICY_V1_FIRST:
+        # The effective human-confirmed selection is derived from
+        # PERSISTED state via the shared derivation helper (CONFIRMED
+        # run-scoped candidates with still-valid full bindings against
+        # THIS run's persisted assessments). A caller cannot inject
+        # indices: this entry point does not accept them. Zero vendor
+        # data.
+        human_confirmed_indices = derive_human_confirmed_assessment_indices(
+            run, price_result.assessments
         )
+        if human_confirmed_indices:
+            human_confirmed_rows = project_human_confirmed_rows(
+                price_result,
+                human_confirmed_indices,
+                fx_snapshot=fx_snapshot,
+            )
+
+        ai_unreviewed_indices = derive_ai_working_quote_unreviewed_indices(
+            run, price_result.assessments
+        )
+        if ai_unreviewed_indices:
+            ai_unreviewed_rows = project_ai_assisted_unreviewed_rows(
+                price_result,
+                ai_unreviewed_indices,
+                fx_snapshot=fx_snapshot,
+            )
+    else:
+        # V2_PRIMARY — the trusted versioned boundary (B2-B).
+        partitions = derive_v2_review_price_partitions(run)
+        variant_offers = partitions.variant_offers
+        if partitions.same_product_authorizations:
+            human_confirmed_rows = project_human_confirmed_rows_v2(
+                price_result,
+                partitions.same_product_authorizations,
+                fx_snapshot=fx_snapshot,
+            )
 
     projection = CompactQuoteProjection(
         rows=(
@@ -272,4 +322,5 @@ def replay_public_compact_quote_projection(
         projection=projection,
         fx_snapshot=fx_snapshot,
         run=run,
+        variant_offers=variant_offers,
     )

@@ -4,11 +4,262 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-B2-B — Trusted price authority and
+human-review product integration (B2-B1..B2-B4 + the synchronous SV2-F
+presentation) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
+(feature branch `feature/vendor-refresh-web` over the B2-A-FU2 endpoint
+of record `82b67b0904d8ecd11268ef44fa03bb304bc1c71c`; NOT merged, NOT
+deployed)**
+
+Bounded IMPLEMENTATION phase per the SEMANTIC-V2-B2-B task of record
+(chatGPT decisions of record: SV2-A1 / FU1, SV2-B1 / FU1 / FU2, and
+SV2-B2-A / FU1 / FU2 APPROVED / SCOPED FROZEN — the latter superseding
+the PENDING status of its section below; SV2-A2 DEFERRED — EVIDENCE
+GAP; SV2-B2-B APPROVED FOR BOUNDED IMPLEMENTATION with the
+synchronous SV2-F presentation included; G-HR / G-CUT / G-AP remain
+separately gated; V2_PRIMARY activation NOT authorized; Option B NOT
+authorized; F-2 deployment security HOLD OPEN). The human-review
+workflow is complete end-to-end: V2 evaluation → persisted ledger →
+admitted review candidate → human confirmation → authorized price
+comparison. NO cutover; NO V2_PRIMARY activation; NO Option B; NO
+SV2-C / SV2-G / SV2-A2; NO new price arithmetic; NO live model /
+provider calls; NO production database write. Runtime of record:
+Python 3.14.7, Django 5.2.17, pytest 9.1.1, isolated in-memory SQLite
+test DB.
+
+**R3 architecture amendment (of record — the product-contract clauses
+amended in place, narrow: final-gate R3 index, §4.7, P2 negative (b),
+N3 / N2 sources, §7 SV2-B; the document not expanded beyond the
+necessary corrections):** the typed
+`ReviewedPriceIndexAuthorization` artifact is a CARRIER of verified
+persisted content, NOT an unforgeable capability — an unkeyed digest
+and a frozen dataclass do not establish database row existence,
+authenticity, or the actual human confirmation, and pure code CANNOT
+detect an internally consistent fabrication (pinned as a property:
+`tests/research/test_semantic_v2_price_authority.py::
+TestArtifactInvariants`). The production authority entry owns BOTH the
+trusted persisted-state verification AND the invocation of the pure
+calculation/projection over that verified state; no business-authority
+entry point accepts caller-created artifacts or bare index sets; a
+read-only verification never invokes a state-changing confirm action;
+the research layer stays pure (runs must not import execution —
+preserved).
+
+**B2-B1 — ONE trusted persisted-state partition (all three production
+consumers: live report, authorized / vendor replay, public /
+vendor-denied replay).** `product_intelligence/runs/
+semantic_v2_price_authority.py`: `derive_v2_review_price_partitions(run)`
+reads the caller instance's IDENTIFIER ONLY and freshly loads /
+verifies the run's own persisted state — the ResearchRun row + its
+PERSISTED policy (must be exactly V2_PRIMARY; unsaved / missing /
+caller-mutated-in-memory / UNKNOWN policies fail closed), the run's
+OWN PriceIntelligenceSnapshot (explicit run-bound query, decoded at
+the recorded schema version, request identity verified), each
+persisted CONFIRMED candidate row (review state read from the
+database), the bound ledger row (row-identity binding, whole-artifact
+digest anchor, the metadata's recorded digest, strict codec dispatch,
+five-axis V2-PERF binding), and the re-derived advisory class (must
+equal the immutable persisted class). ONE VERIFICATION RULE: the
+shared `verify_v2_confirmation_persisted_state` is the SAME
+verification the B2-A confirm guard applies — the confirm guard now
+DELEGATES to it (every check preserved; a read-time defect and a
+confirm-time defect over the same persisted state fail closed with the
+same bounded reason). Dispatch on the RE-DERIVED class: SAME_PRODUCT →
+the same-product authorization partition (subject to the existing
+applicable hard-conflict protection — the frozen term check over the
+candidate's persisted conflicting dimensions); VARIANT_SUSPECTED → the
+separate labeled variant partition; VARIANT_VERIFIED → refused
+(unavailable before SV2-C); null metadata on V2_PRIMARY →
+OUT_OF_CONTRACT_NULL_CLASS refusal; tampered / stale / foreign
+persisted evidence → the bounded refusal vocabulary — a malformed
+candidate NEVER falls back to an alternative authority engine. V2
+UNREVIEWED candidates are non-price-authorizing (no automatic Working
+Quote inclusion); RUNTIME_FAILURE / NO_MATCH / UNCERTAIN /
+missing-ledger confer no authority. READ-ONLY (mutates nothing).
+
+**B2-B2 — the versioned reviewed-price/2 + compact-quote/2 pure
+boundary.** `product_intelligence/research/semantic_v2_price_
+authority.py` (stdlib + research imports only — pure): the IDENTICAL
+frozen 4A bucket arithmetic (Decimal prices, (currency, condition)
+keys, low / median / high, market range at ≥3, confidence,
+verification status, truthful exclusions with origin provenance) over
+the authorized index set under the versioned origin semantics
+(HUMAN_CONFIRMED identity authority = the verified V2 authorization,
+NOT the FU3B triple — the historical V1 constructors keep their FU3B
+invariants untouched); the versioned "Human Confirmed" projection (a
+confirmed listing without persisted price / currency produces NO row);
+the typed artifact invariants fail closed on every internally
+inconsistent shape; a bare index / UUID / list / None / substitute is
+refused; a HUMAN_CONFIRMED entry at an unauthorized assessment is
+unconstructible. The V1 public APIs are UNCHANGED and reject
+everything they rejected before. **V1/V2 business-projection
+equivalence (acceptance 9) test-enforced**: for equivalent authorized
+inputs inside the V1 eligibility shape (U1 / U2 / U3), the v2 business
+projection (bucket contents, arithmetic, exclusions, quote rows) is
+equivalent to the v1's — version-envelope metadata excluded. Machine
+Price, deterministic identity, Vendor API price authority,
+comparable-research authority, and public-search fallback authority
+UNCHANGED (the frozen Machine Price snapshot pinned byte-identical
+across confirm + replay). Unknown packaging alone does not invalidate
+otherwise admissible identity review and never creates unsupported
+per-unit pricing (pinned).
+
+**B2-B3 — the bounded Variant Offers projection (SV2-F synchronous;
+SUSPECTED only).** `V2VariantOffer`: display evidence ONLY — the
+actual persisted title / source identity, the recorded conflict
+dimensions, the published price + currency exactly as persisted (never
+unit-normalized), availability + condition, the explicit sales-unit
+state (`Sales unit unknown — not normalized` for UNAVAILABLE — an
+unknown unit is never treated as a single unit), the safe source link
++ retrieval provenance, and the human review state; the ONLY
+constructible label is `Suspected variant — pending verification`
+(human confirmation = useful for comparison, NOT verified cosmetic
+equivalence or same-product identity; the VERIFIED tier is
+unconstructible before SV2-C). Variant offers never contribute to
+Machine Price, the same-product Reviewed Price, same-product ranges /
+counts, Human Confirmed quote rows, or Working Quote price authority
+(pinned on all three surfaces). `V2ReviewPricePartitions` enforces ONE
+ASSESSMENT IN AT MOST ONE PARTITION (a refusal is in neither).
+
+**B2-B4 — the Web human-review experience (the temporary B2-A
+unavailable presentation REPLACED).** V1_FIRST historical reports
+remain byte-identical (INCLUDING the B2-A-FU1 F2 mixed-policy
+isolation; an UNKNOWN persisted policy fails closed). V2_PRIMARY
+test-constructed runs present: same-product proposals awaiting review,
+confirmed same-product offers, suspected variants awaiting review,
+confirmed variant offers (separate), rejected, and review-evidence-
+unavailable (with the bounded reason); the persisted model
+explanation (confidence tier, matched / conflict dimensions, provider
+/ model), the RAW published description as untrusted display evidence
+(HTML-escaped, safe-URL preserved); the explicit "AI match is a
+PROPOSAL, not deterministic verification" framing; and the truthful
+review-state-vs-price-eligibility distinction (a confirmed candidate
+is never claimed to have contributed a price it did not). The web
+review POST's V1 eligibility pre-filter is replaced ONLY where
+necessary: a V2 candidate is validated with the single-sourced V2
+structural binding (WITHOUT the FU3B re-check that would incorrectly
+block legitimate U4 / U5 shapes — the binding is now single-sourced in
+`v2_candidate_provenance_fields_bind`, additive); a structurally
+unbound V2 candidate is still refused with no state change (the
+pre-filter is NOT weakened); a V1 candidate keeps the frozen V1
+binding; the legacy V1 HARD_CONFLICT pre-check applies to V1
+candidates only. The frozen state machine (confirm / reject / undo /
+remove) and the service-owned confirmation verification are UNCHANGED;
+refresh / reopen renders the same verified persisted results with ZERO
+live model / provider calls. Confirm SAME_PRODUCT → Reviewed Price +
+quote contribution when commercially eligible; confirm
+SUSPECTED_VARIANT → the separate Variant Offers projection only;
+reject / undo / remove → no price contribution / removed authority
+(pinned end-to-end over the actual Web POST lifecycle).
+
+**Three-surface version-first dispatch (N3 / acceptance 21):** all
+three consumers dispatch on the FRESHLY ESTABLISHED persisted policy
+(one shared helper): V1_FIRST → the frozen legacy behavior;
+V2_PRIMARY → the trusted partition + the versioned boundaries (NO
+legacy v1 price-authority function is invoked on any V2_PRIMARY path —
+pinned); unknown → fail closed. The public / vendor-denied replay
+PRESERVES the frozen zero-knowledge contract (REMOTE_ADDR-only
+decisions, the vendor-commercial gate, zero vendor rows, NO
+ResearchSupplementSnapshot read in the V2 path, the FX isolation) —
+V2 is NOT an alternative path around vendor-commercial permissions.
+The three-surface replay equivalence + zero-leakage are pinned
+(authorized and public replays reproduce the identical review-derived
+business result without live work).
+
+**TEST GOVERNANCE (exact):** the temporary B2-A V2_PRIMARY
+pricing-unavailable expectations REPLACED by the stronger verified-
+price behavior — 12 authorized replacements (the zero-leakage
+assertions PRESERVED and the mixed-policy negatives STRENGTHENED); 5
+same-name class moves (bodies verified byte-identical); NO other test
+deleted / renamed / weakened / skipped / xfailed / deselected.
+Authorized boundary / firewall re-pins (each a mechanical recorded
+re-pin to the approved additive sets — the runs → research import
+allowlist for the new service [two pins, one recorded truth]; the B1
+firewall's runs-service exception re-pinned to the producer set, the
+confirm-guard call sites having moved to the shared verification; the
+web → research symbol allowlist display set — the web NEVER calls the
+classifier / predicate / verifier / binding (zero AST call sites
+pinned); the runs module-scan firewall + the identity-primitive wiring
+scan + the Decimal-usage module whitelist for the versioned price-
+boundary module [the last one DISCOVERED by the full run — a
+directly-affected authority-boundary scan of the explicitly authorized
+B2-B entry point, disclosed as the authorized re-pin of record]; 13
+auto-expanded members of EXISTING parameterized boundary scans over
+the two new modules — all pass, no scan widened). NO VREF-R1
+protected file changed (0 byte re-pins; the nine protected files are
+byte-identical).
+
+**TEST-NODE DELTA (exact):** collection 9,306 → 9,381 (+75 net; 92
+added / 17 removed = the 12 authorized replacements + the 5 same-name
+moves; 0 skipped / 0 xfailed / 0 deselected) — 54 new pure boundary
+nodes + 3 execution partition-refusal nodes + 4 web admitted-state
+nodes (U2 / U3 / U5-MATCH confirm → verified price; the missing-price
+truthful exclusion) + 2 new web lifecycle nodes + 13 auto-expanded
+boundary-scan members. Records `tmp_sv2b2b_col_base_nodes.txt` /
+`tmp_sv2b2b_col_cur_nodes.txt` / `tmp_sv2b2b_col_final_nodes.txt` /
+`tmp_sv2b2b_added_nodes.txt` / `tmp_sv2b2b_removed_nodes.txt`
+(independently accessible; the per-file collection record
+`tmp_sv2b2b_col_base.txt`).
+
+**VALIDATION (exact):** focused end-to-end product / authority / Web /
+replay batches green (web b2 isolation 21 passed; execution b2
+isolation 17 passed; pure boundary 54 passed; the 19-file focused
+batch 522 passed — its two subprocess-boundary members PASS in
+isolated execution, the documented environmental class). FULL pytest
+suite ONE RUN over the final bytes, console + JUnit from the SAME
+invocation (`tmp_sv2b2b_full_run.txt` + `tmp_sv2b2b_full_junit.xml`,
+start 2026-12-07T19:36:41Z, 1085.97 s): 9,444 junit tests attr
+(9,381 items + 63 subtests — the 63-subtest baseline PRESERVED) /
+9,381 testcase elements, 46 failed + 0 errors + 0 skipped, console
+9,335 passed + 63 subtests passed, exit 1 — the 46 = the 33-node
+PERSISTENT baseline NODE-FOR-NODE (24 CRLF raw-byte digest pins + 9
+persistent preview fixtures; 0 missing; 0 new persistent) + 13
+members of the documented load-sensitive WinError 50/6 Popen class
+(each `OSError [WinError 50|6]` at subprocess.py:1380 `_get_handles`
+BEFORE any project code; per-run membership varies with workstation
+state — the documented class; ALL 13 PASS in isolated execution —
+demonstrated). The 33 historical environment failures remain
+UNRESOLVED — a comparison reference, not permission to skip. ZERO
+failures among the 75 added / replaced B2-B nodes; ZERO failures in
+any file changed by B2-B. `manage.py check` 0 issues (0 silenced);
+`makemigrations --check --dry-run` No changes detected.
+
+**INVARIANCE:** V1_FIRST historical reports / replays byte-identical
+in behavior (controls pinned, incl. the mixed-policy isolation); no
+V2_PRIMARY production activation (`CURRENT_REVIEW_POLICY_VERSION`
+stays V1_FIRST; the web intake creates V1_FIRST runs — pinned); no
+provider / model call (fake recorded transports only); no production
+database write; no migration; no new ledger row shape / codec adapter
+/ authority table / capability-token framework / cryptographic
+signing; no new price arithmetic; no automatic V2 pricing; no SV2-C
+attestation registry / VERIFIED tier; no SV2-G; no SV2-A2 / schema 3;
+no Option B / async worker; no new qualification flags (V2_AUTHORITY_
+QUALIFIED / V2_PERF_AUTHORITY_QUALIFIED stay False); the actual V1
+semantic evaluation suppression under V2_PRIMARY REMAINS a mandatory
+G-CUT item (recorded — not addressed by this phase); P1–P8 / N1–N7 /
+PAG-V2 PRESERVED — this phase does NOT claim full G-HR / PAG-V2 /
+qualification completion on the basis of synthetic integration cases;
+no destructive Git command used; F-2 deployment security HOLD remains
+OPEN; NOT merged, NOT deployed.
+
+**Next.** ChatGPT independent implementation review of
+SEMANTIC-V2-B2-B over the commit of record. On approval: B2-B
+(including the synchronous SV2-F presentation) becomes APPROVED /
+SCOPED FROZEN; G-HR, G-CUT and G-AP remain separately gated (the
+recorded G-CUT cutover dependency — V1 semantic evaluation still
+executes before the V2_PRIMARY candidate-publication suppression, V1
+evaluation NOT replaced — remains a required SV2-E closure item);
+SV2-C (VERIFIED variant attestation), SV2-A2, SV2-E (V2_PRIMARY
+activation / cutover), SV2-G, and all later SV2 phases remain future
+gated work.
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2 — Existing-identity save boundary
-and record-contract gate (F1–F4) — IMPLEMENTED / PENDING CHATGPT
-INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over
-the B2-A-FU1 endpoint of record `338f4953d1e4953db2292d6608410c7555b72e8e`;
-NOT merged, NOT deployed)**
+and record-contract gate (F1–F4) — APPROVED / SCOPED FROZEN per the
+decisions of record (the SEMANTIC-V2-B2-B task of record; the section
+below is the implementation snapshot of record; feature branch
+`feature/vendor-refresh-web` over the B2-A-FU1 endpoint of record
+`338f4953d1e4953db2292d6608410c7555b72e8e`; NOT merged, NOT deployed)**
 
 Bounded CORRECTIVE phase on the B2-A-FU1 endpoint above, resolving the
 narrow remaining defects of the B2-A-FU1 independent review of record
@@ -210,15 +461,17 @@ evaluation NOT replaced) remains a required SV2-E closure item.
 No destructive Git command used; F-2 deployment security HOLD remains
 OPEN; NOT merged, NOT deployed.
 
-**Next.** ChatGPT independent review of SEMANTIC-V2-B2-A-FU2 over the
-commit of record. On approval: B2-A + the FU1 + FU2 corrections become
-APPROVED / SCOPED FROZEN; SV2-B2-B (the reviewed-price/2 +
-compact-quote/2 versioned boundaries over the R3 trusted price-
-authorization design) remains the next bounded slice — still gated,
-still blocked on the B2-B approval; the recorded G-CUT cutover
-dependency (V1-evaluation replacement) remains a required SV2-E
-closure item; SV2-C, SV2-A2, SV2-F and the G-HR / G-AP gates remain
-future gated work.
+**Next (superseded by the SEMANTIC-V2-B2-B section above).** The
+independent review of record approved B2-A + FU1 + FU2 as APPROVED /
+SCOPED FROZEN; the bounded continuation was PRODUCT-INTEL.
+SEMANTIC-V2-B2-B (the reviewed-price/2 + compact-quote/2 versioned
+boundaries over the R3 trusted price-authorization design, as amended
+by B2-B, + the synchronous SV2-F presentation) — IMPLEMENTED and PENDING
+ITS OWN INDEPENDENT IMPLEMENTATION REVIEW (see above); the recorded
+G-CUT cutover dependency (V1-evaluation replacement) remains a required
+SV2-E closure item; G-HR / G-CUT / G-AP remain separately gated; SV2-C,
+SV2-A2, SV2-E, SV2-G and the other later SV2 phases remain future gated
+work.
 
 
 **PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU1 — Immutability, confirmation and

@@ -91,7 +91,24 @@
 > only (no Django model query, no ledger reload) and project the frozen
 > arithmetic; a bare index, a bare UUID, or a fabricated dataclass
 > gains no price authority; v1 price arithmetic and historical replay
-> are unchanged. R4 — N3 corrected without weakening safety: the frozen
+> are unchanged. **R3 AS AMENDED BY SV2-B2-B (of record):** the typed
+> authorization artifact is a CARRIER of verified persisted content, NOT
+> an unforgeable capability — an unkeyed digest and a frozen dataclass do
+> not establish database row existence, authenticity, or the actual
+> human confirmation, and pure code CANNOT detect an internally
+> consistent fabricated artifact (the in-memory checks — digest anchor
+> over the embedded payload, strict decode, five-axis constant, universal
+> binding, provenance, class — validate INTERNAL CONSISTENCY,
+> PROVENANCE, and SUPPORTED CONTRACT SHAPE only). The production
+> authority entry therefore owns BOTH the trusted persisted-state
+> verification (the runs-owned service over the run's own freshly
+> loaded/verified state, reusing the B2-A confirmation verification
+> logic — one verification rule) AND the invocation of the pure
+> calculation/projection over that verified state; no business-authority
+> entry point accepts caller-created artifacts or bare index sets as a
+> substitute. The pure research layer stays pure; a read-only
+> verification operation never invokes a state-changing confirm action
+> to obtain authorization. R4 — N3 corrected without weakening safety: the frozen
 > legacy `derive_human_confirmed_assessment_indices` is NOT required to
 > behave differently when directly invoked on a `V2_PRIMARY` run;
 > instead no actual `V2_PRIMARY` live-report, public-replay, or
@@ -1530,8 +1547,10 @@ presentation).**
   handling, same low / median / high, same market-range-at-≥3 rule,
   same exclusions, same verification status, same "Human Confirmed" row
   shape) over the authorized index set. **Verified authorization
-  artifact (FU3 F6 + R3 — enforceable: no bare caller-supplied indices,
-  no bare UUIDs, no fabricated dataclass):** the v2 boundaries do NOT
+  artifact (FU3 F6 + R3 as amended by B2-B — no bare caller-supplied
+  indices, no bare UUIDs, no caller-minted substitute; the artifact is a
+  typed CARRIER of verified persisted content, not an unforgeable
+  capability):** the v2 boundaries do NOT
   accept a bare `frozenset[int]`, a bare row UUID, or any caller-minted
   substitute. Price authority is a tuple of per-index artifacts —
   `ReviewedPriceIndexAuthorization` (frozen research-layer dataclass,
@@ -1541,20 +1560,29 @@ presentation).**
   `candidate_id`, the ledger row's canonical payload + its
   `payload_digest` + the typed decoded `SemanticDecisionRecordV2Perf` +
   `ledger_row_id`, and the recorded five-axis binding. The trust is
-  established in TWO separated layers:
-  * **Trusted persisted-state verification boundary (runs/execution-
-    owned — the ONLY minting site):** the confirmed-index derivation at
-    each of the three sites — the execution-layer
-    `derive_v2_same_product_confirmed_indices` (vendor / public replay)
-    and the runs-owned service path (live report) — one minting rule,
-    site-specific load wrappers (FU3 F2) — loads the run's own persisted
+  established in TWO separated layers (R3 as amended: the production
+  authority entry owns BOTH — the pure layer never claims to
+  independently establish database authorization):
+  * **Trusted persisted-state verification boundary (runs-owned — the
+    ONLY minting site; ONE verification rule shared with the B2-A
+    confirm guard — `verify_v2_confirmation_persisted_state`, reused,
+    not separately evolving):** the runs-owned partition service
+    `derive_v2_review_price_partitions` (SV2-B2-B of record — one
+    service over the run's own freshly loaded and verified persisted
+    state, consumed by all THREE authority surfaces: the live report,
+    the authorized / vendor replay, and the public / vendor-denied
+    replay) loads the run's own persisted
     state (snapshot assessment, the CONFIRMED candidate row, the ledger
     row), verifies it AGAINST PERSISTED STATE (digest anchor
     `canonical_payload_digest(row.payload) == row.payload_digest`; strict
     codec dispatch; the universal `(run, assessment_index, source_url)`
     binding; class re-derivation; attestation for the VERIFIED tier; the
     hard-conflict disposition), and only then MINTS the artifact
-    embedding the verified content.
+    embedding the verified content. A read-only verification operation
+    must not invoke a state-changing confirm action merely to obtain
+    authorization; a historical CONFIRMED value alone is insufficient —
+    the verification re-runs over freshly loaded persisted state at
+    read time.
   * **Pure research-layer validation and price projection (`reviewed-
     price/2` / `compact-quote/2`):** consumes the artifact tuple + the
     run's own snapshot assessments and performs IN-MEMORY re-validation
@@ -1569,14 +1597,24 @@ presentation).**
     layer performs NO persisted-state verification of its own — row
     existence and the digest-against-column check belong to the minting
     boundary.
-  A caller supplying only an index, only row UUIDs, or a fabricated
-  authorization dataclass gains NO price authority: a bare index / UUID
-  is not an input type of the v2 boundaries (refused by signature); a
-  fabricated artifact fails the in-memory re-validation (digest anchor /
-  strict decode / five-axis constant / universal binding / provenance /
-  class); and in production the artifacts are minted ONLY by the
-  trusted boundary over the run's own persisted state (the lineage
-  pinned by P2 / P8 / N3). A bare integer can never mint reviewed-price
+  A caller supplying only an index or only row UUIDs gains NO price
+  authority (a bare index / UUID is not an input type of the v2
+  boundaries — refused by signature). R3 AS AMENDED BY B2-B (of record):
+  an UNKEYED digest and a FROZEN dataclass do not establish database row
+  existence, authenticity, or the actual human confirmation, so an
+  INTERNALLY CONSISTENT fabricated artifact PASSES the pure in-memory
+  checks — pure code cannot detect it, and no longer claims to (the
+  in-memory checks validate internal consistency, provenance, and
+  supported contract shape only: the digest anchor over the embedded
+  payload, the strict decode, the five-axis constant, the universal
+  binding, the provenance binding, the class, the CONFIRMED state — and
+  they DO fail closed on every internally INCONSISTENT shape). Price
+  authority therefore derives from the MINTING LINEAGE — in production
+  the artifacts are minted ONLY by the trusted persisted-state service
+  over the run's own freshly verified persisted state, and NO
+  business-authority entry point accepts caller-created artifacts or
+  bare index sets as a substitute (the lineage pinned by P2 / P8 / N3).
+  A bare integer can never mint reviewed-price
   authority at the v2 boundary — the §26.11.2 lineage ("a bare integer
   can never mint HUMAN_CONFIRMED authority") extended to the versioned
   surface. **Equivalence
@@ -2025,12 +2063,20 @@ review → confirmed comparison.**
   without a grounded recorded match admits nothing); (b) pin: routing
   the `U4` index through the frozen v1 `aggregate_reviewed_listing_prices`
   raises (its guard is unchanged) — the v2 boundary is the only path;
-  a bare index set, a bare row UUID, or a fabricated
-  `ReviewedPriceIndexAuthorization` dataclass presented to
-  `reviewed-price/2` / `compact-quote/2` is refused (the in-memory
-  re-validation — digest anchor / strict decode / five-axis constant /
-  universal binding / provenance / class — fails closed; the pure layer
-  performs no model query or ledger reload — FU3 F6 / R3);
+  a bare index set or a bare row UUID presented to
+  `reviewed-price/2` / `compact-quote/2` is refused by signature; an
+  internally INCONSISTENT fabricated artifact fails closed on the
+  in-memory checks (digest anchor / strict decode / five-axis constant /
+  universal binding / provenance / class — the pure layer performs no
+  model query or ledger reload); R3 AS AMENDED BY B2-B: an internally
+  CONSISTENT fabricated artifact passes those pure checks (pure code
+  cannot detect it — the checks validate internal consistency,
+  provenance, and supported contract shape only) but gains NO price
+  authority: in production the artifacts are minted ONLY by the
+  trusted persisted-state service over the run's own freshly verified
+  persisted state, and no business-authority entry point accepts
+  caller-created artifacts or bare index sets as a substitute (FU3 F6 /
+  R3 as amended; the lineage pinned by P2 / P8 / N3);
   (c) `NONE` without a usable title ⇒ `E2_NO_CANDIDATE_EVIDENCE` ⇒ no V2
   execution at all ⇒ no ledger row ⇒ recorded evidence unavailable for
   that candidate (distinct
@@ -2253,29 +2299,35 @@ source(s), the exact negative assertion, and the gate it enforces.
   null-class candidates on `V1_FIRST` runs; the `V2_PRIMARY` + non-null
   path is the mandatory V2 verification. Source: the runs-owned policy
   load + policy-first branch in `runs/ai_assisted_review.py` (R1),
-  `verify_v2_review_confirmation` (policy/class contract),
-  `derive_v2_same_product_confirmed_indices` (refusal branch), the
+  `verify_v2_review_confirmation` (policy/class contract), the runs-
+  owned trusted partition service (B2-B of record:
+  `derive_v2_review_price_partitions` — the shared verification rule
+  `verify_v2_confirmation_persisted_state`, refusal branches), the
   replay boundaries.
 * **N3 (F4 / P8) — a confirmed variant entering the same-product
   price calculation.** A confirmed variant-class candidate at a
   FU3B-ELIGIBLE assessment (worst case: every legacy guard would pass,
-  §4.7 demonstration) ⇒ NO index in the v2 same-product artifact set,
-  NO index in the live-report `_validate_confirmed_candidates` v2
-  partition output, NO "Human Confirmed" quote row at that index in
-  either replay — asserted on the live report AND both replays (three
-  surfaces, zero leak). The frozen legacy
+  §4.7 demonstration) ⇒ NO index in the trusted partition's v2
+  same-product output (one shared derivation consumed by all three
+  surfaces — live report, vendor replay, public replay), NO "Human
+  Confirmed" quote row at that index in either replay — asserted on
+  the live report AND both replays (three surfaces, zero leak). The frozen legacy
   `derive_human_confirmed_assessment_indices` does not understand V2
   classes: N3 does NOT assert — and does not require — that it returns
   different results when directly invoked on a `V2_PRIMARY` run (its
   historical V1 behavior and all historical V1 tests are unchanged
   byte-identically). Instead, N3 enforces and tests the dispatch
   property: NO `V2_PRIMARY` live-report, vendor-replay, or public-
-  replay authority path calls that legacy derivation (the derivation
-  sites partition by the persisted class and dispatch on the run's
-  persisted policy — §4.7), and the zero-leak assertion above holds on
-  all three surfaces via the v2 partition. Source: the partition rule
-  at all three derivation sites (§4.7) + the policy-dispatch pin (R4),
-  the variant partition, the variant-offer projection.
+  replay authority path calls that legacy derivation (the version-
+  first dispatch — V1_FIRST: the frozen legacy behavior; V2_PRIMARY:
+  the trusted partition service; unknown: fail closed — partitions by
+  the persisted class and dispatches on the run's persisted policy —
+  §4.7), and the zero-leak assertion above holds on all three surfaces
+  via the partition. Source: the partition rule in the runs-owned
+  trusted partition service shared by all three authority surfaces
+  (B2-B of record — `derive_v2_review_price_partitions`, §4.7) + the
+  policy-dispatch pin (R4), the variant partition, the variant-offer
+  projection.
 * **N4 (F4) — a strong description-only missing-MPN review case.** A
   `U4_NO_MPN` candidate whose recorded case carries strong published
   description / specification text (SV2-A `description_text` persisted;
@@ -2843,14 +2895,19 @@ evidence is the G-HR gate's evidence base (§4.10).
   supplementary; the narrow runs→research import set re-pinned;
   N1 / N2 enforcement).
 * The partition rule + the versioned derivations / boundaries at ALL
-  THREE confirmed-index sites (live report, vendor replay, public
-  replay): `derive_v2_same_product_confirmed_indices` as the TRUSTED
-  MINTING BOUNDARY producing the per-index `ReviewedPriceIndexAuthorization`
-  artifacts (verified persisted content embedded; FU3 F6 / R3 — no bare
-  caller-supplied index set, no bare UUID, no fabricated dataclass at
-  the v2 boundary; the pure `reviewed-price/2` / `compact-quote/2`
-  functions re-verify in memory only — no model query, no ledger
-  reload), the `reviewed-price/2`
+  THREE authority surfaces (live report, vendor replay, public replay):
+  the runs-owned trusted partition service
+  `derive_v2_review_price_partitions` as the TRUSTED MINTING BOUNDARY
+  (one verification rule shared with the B2-A confirm guard —
+  `verify_v2_confirmation_persisted_state`, reused) producing the
+  per-index `ReviewedPriceIndexAuthorization` artifacts (verified
+  persisted content embedded; FU3 F6 / R3 as amended by B2-B — no bare
+  caller-supplied index set, no bare UUID, no caller-minted substitute:
+  the pure `reviewed-price/2` / `compact-quote/2` functions re-validate
+  in memory only (no model query, no ledger reload) and are NOT the
+  business-authority entry — a consistent fabrication passes them, and
+  only the minting lineage grants price authority), the
+  `reviewed-price/2`
   aggregation boundary, the `compact-quote/2` projection, and the
   variant partition feeding the SV2-F offer projection — with the
   business-projection equivalence proofs over v1-guard-passing inputs

@@ -459,6 +459,10 @@ _CLASSIFIER_CALL_SITES: frozenset[str] = frozenset(
         "verify_v2_review_confirmation",
         "decode_v2_review_admission_record",
         "encode_v2_review_admission_record",
+        # SV2-B2-B (the single-sourced structural provenance binding —
+        # the confirmation verifier's check 7 + the web supplementary
+        # pre-filter):
+        "v2_candidate_provenance_fields_bind",
     }
 )
 
@@ -485,6 +489,13 @@ def _top_level_function(path: Path, name: str):
 #: specific loading wrappers). Re-pinned here AND in
 #: tests/runs/test_research_run_boundaries.py::test_runs_research_
 #: import_allowlist (two pins, one recorded truth).
+# SV2-B2-B (recorded B2-B evolution): the B2-A confirm-guard call
+# sites (decode_v2_review_admission_record / verify_v2_review_
+# confirmation) moved to the SHARED V2 persisted-state verification
+# (runs/semantic_v2_price_authority.py — the trusted price-authority
+# service; one verification rule, not separately evolving
+# confirmation and pricing rules), so the review service's recorded
+# import set carries the producer symbols only.
 _B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST: dict[str, frozenset[str]] = {
     "product_intelligence.research.price_result_codec": frozenset(
         {"PriceResultCodecError", "decode_price_aggregation_result"}
@@ -496,15 +507,67 @@ _B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST: dict[str, frozenset[str]] = {
         {
             "V2_REVIEW_ADMISSION_CONTRACT",
             "V2AdvisoryClass",
-            "V2ReviewAdmissionDecodeError",
             "V2ReviewAdmissionRecord",
-            "V2ReviewCandidateIdentity",
-            "decode_v2_review_admission_record",
             "encode_v2_review_admission_record",
             "is_v2_review_admissible",
             "verify_v2_admission_evidence",
+        }
+    ),
+}
+
+#: SV2-B2-B (recorded B2-B evolution): the trusted V2 price-authority
+#: service (runs/semantic_v2_price_authority.py) — the runs-owned
+#: half of the version-first price boundary (the trusted
+#: persisted-state verification + the partition over it). The shared
+#: V2 persisted-state verification REUSES the B2-A confirmation
+#: verification logic (ONE rule — the confirm guard and the price
+#: partition both run it); the versioned reviewed-price/2 +
+#: compact-quote/2 pure boundary and the variant-offer projection are
+#: the research-layer half it invokes. The exact recorded narrow
+#: import set (re-pinned in
+#: tests/runs/test_research_run_boundaries.py::test_runs_research_
+#: import_allowlist — two pins, one recorded truth).
+_B2B_RUNS_PRICE_AUTHORITY_IMPORT_ALLOWLIST: dict[str, frozenset[str]] = {
+    "product_intelligence.research.compact_quote": frozenset(
+        {"CompactQuoteProjectionError"}
+    ),
+    "product_intelligence.research.matching": frozenset(
+        {"ListingIdentityAssessment"}
+    ),
+    "product_intelligence.research.price_result_codec": frozenset(
+        {
+            "PriceAggregationResult",
+            "PriceResultCodecError",
+            "decode_price_aggregation_result",
+        }
+    ),
+    "product_intelligence.research.semantic_decision_codec": frozenset(
+        {"SemanticDecisionCodecError", "canonical_payload_digest", "decode_semantic_decision_record"}
+    ),
+    "product_intelligence.research.semantic_v2_price_authority": frozenset(
+        {
+            "REVIEWED_PRICE_V2_CONTRACT",
+            "SUSPECTED_VARIANT_OFFER_LABEL",
+            "ReviewedPriceIndexAuthorization",
+            "V2PartitionRefusal",
+            "V2PartitionRefusalReason",
+            "V2ReviewPricePartitions",
+            "V2VariantOffer",
+            "format_v2_sales_unit_evidence",
+        }
+    ),
+    "product_intelligence.research.semantic_v2_review_admission": frozenset(
+        {
+            "V2AdvisoryClass",
+            "V2ReviewAdmissionDecodeError",
+            "V2ReviewCandidateIdentity",
+            "decode_v2_review_admission_record",
+            "v2_candidate_provenance_fields_bind",
             "verify_v2_review_confirmation",
         }
+    ),
+    "product_intelligence.research.working_quote_policy": frozenset(
+        {"has_hard_identity_conflict"}
     ),
 }
 
@@ -774,17 +837,18 @@ class TestModulePurity:
             if path.name == "ai_assisted_review.py" and (
                 "semantic_v2_review_admission" in source
             ):
-                # SV2-B2-A EXPLICIT exception (documented + tested):
-                # the runs-owned review service IS the authority-owning
-                # site of the policy-first confirmation boundary
-                # (contract section 4.2, final gate R1) and the runs-
-                # owned V2 review-candidate producer (sections 4.2 /
-                # 4.9). The narrow runs/ -> pure-research/ import set
-                # is re-pinned by
-                # test_runs_research_import_allowlist (tests/runs/
-                # test_research_run_boundaries.py). The ACTUAL call
-                # sites (AST) are exactly the approved B2-A set, each
-                # exactly once, each inside its approved function:
+                # SV2-B2-A EXPLICIT exception (documented + tested;
+                # evolved by SV2-B2-B — recorded): the runs-owned
+                # review service IS the authority-owning site of the
+                # policy-first confirmation boundary (contract section
+                # 4.2, final gate R1) and the runs-owned V2
+                # review-candidate producer (sections 4.2 / 4.9). The
+                # narrow runs/ -> pure-research/ import set is re-
+                # pinned by test_runs_research_import_allowlist
+                # (tests/runs/test_research_run_boundaries.py). The
+                # ACTUAL call sites (AST) are exactly the approved B2-A
+                # PRODUCER set, each exactly once, each inside its
+                # approved function:
                 #   * verify_v2_admission_evidence — the producer
                 #     (create_v2_review_candidates): the shared pure
                 #     verification (record gate + complete evidence
@@ -795,22 +859,20 @@ class TestModulePurity:
                 #     verified inputs);
                 #   * encode_v2_review_admission_record — the producer
                 #     (the immutable metadata written exactly once at
-                #     creation);
-                #   * decode_v2_review_admission_record — the confirm
-                #     guard (_verify_v2_confirmation_admission): the
-                #     strict decode (a malformed field fails closed at
-                #     the service, never at the web);
-                #   * verify_v2_review_confirmation — the confirm
-                #     guard (the pure verifier: ledger binding +
-                #     provenance binding + admission-class
-                #     re-derivation + equality with the persisted
-                #     classification).
+                #     creation).
+                # SV2-B2-B: the B2-A confirm-guard call sites
+                # (decode_v2_review_admission_record /
+                # verify_v2_review_confirmation) MOVED to the SHARED
+                # V2 persisted-state verification in
+                # runs/semantic_v2_price_authority.py (one
+                # verification rule, not separately evolving
+                # confirmation and pricing rules — the confirm guard
+                # now delegates to it; the price partition runs the
+                # same rule at read time).
                 expected_sites = {
                     "verify_v2_admission_evidence": "create_v2_review_candidates",
                     "is_v2_review_admissible": "create_v2_review_candidates",
                     "encode_v2_review_admission_record": "create_v2_review_candidates",
-                    "decode_v2_review_admission_record": "_verify_v2_confirmation_admission",
-                    "verify_v2_review_confirmation": "_verify_v2_confirmation_admission",
                 }
                 sites = _classifier_call_sites(path)
                 assert {
@@ -859,6 +921,143 @@ class TestModulePurity:
                 assert research_imports == {
                     module: set(symbols)
                     for module, symbols in _B2A_RUNS_RESEARCH_IMPORT_ALLOWLIST.items()
+                }, (path, research_imports)
+                continue
+            if path.parent.name == "web" and (
+                "semantic_v2_review_admission" in source
+            ):
+                # SV2-B2-B EXPLICIT exception (documented + tested):
+                # the web LIVE REPORT names the admission module for
+                # the POLICY-AWARE DISPLAY ONLY — the strict decode of
+                # each V2 candidate's persisted advisory class
+                # (decode_v2_review_admission_record + its bounded
+                # decode error) drives the review-section routing and
+                # the truthful "AI match is a proposal" presentation.
+                # The web NEVER calls the classifier / admission
+                # predicate / verification rules / provenance binding
+                # (zero AST call sites for those), and names no other
+                # admission symbol (the price authority is the runs-
+                # owned service + the versioned pure boundary, never
+                # the web). The ONLY call site permitted in the web
+                # layer is the display decode — exactly once.
+                assert (
+                    "derive_v2_advisory_classification" not in source
+                    and "is_v2_review_admissible" not in source
+                    and "verify_v2_review_confirmation" not in source
+                    and "verify_v2_admission_evidence" not in source
+                    and "encode_v2_review_admission_record" not in source
+                    and "v2_candidate_provenance_fields_bind" not in source
+                ), path
+                web_sites = _classifier_call_sites(path)
+                assert {symbol for _line, symbol in web_sites} <= {
+                    "decode_v2_review_admission_record"
+                }, web_sites
+                assert sum(
+                    1 for _line, symbol in web_sites
+                    if symbol == "decode_v2_review_admission_record"
+                ) == 1, web_sites
+                web_tree = ast.parse(source)
+                web_admission_imports: set[str] = set()
+                for node in ast.walk(web_tree):
+                    if (
+                        isinstance(node, ast.ImportFrom)
+                        and node.module
+                        == "product_intelligence.research.semantic_v2_review_admission"
+                    ):
+                        web_admission_imports.update(
+                            a.asname or a.name for a in node.names
+                        )
+                assert web_admission_imports == {
+                    "V2ReviewAdmissionDecodeError",
+                    "decode_v2_review_admission_record",
+                }, (path, web_admission_imports)
+                continue
+            if path.name == "semantic_v2_price_authority.py" and (
+                "semantic_v2_review_admission" in source
+            ):
+                # SV2-B2-B EXPLICIT exception (documented + tested):
+                # the trusted V2 price-authority service (the runs-
+                # owned half of the version-first price boundary —
+                # contract section 4.7, R3 as amended by B2-B: the
+                # production authority entry owns BOTH the trusted
+                # persisted-state verification and the invocation of
+                # the pure calculation over that verified state). The
+                # shared V2 persisted-state verification
+                # (verify_v2_confirmation_persisted_state) REUSES the
+                # B2-A confirmation verification logic (ONE rule — the
+                # confirm guard and the price partition both run it):
+                #   * decode_v2_review_admission_record — the shared
+                #     verification (the strict decode — a malformed
+                #     field fails closed at the service, never at the
+                #     web);
+                #   * verify_v2_review_confirmation — the shared
+                #     verification (the pure verifier: ledger binding
+                #     + provenance binding + admission-class
+                #     re-derivation + equality with the persisted
+                #     classification);
+                #   * v2_candidate_provenance_fields_bind — the web
+                #     supplementary pre-filter wrapper
+                #     (v2_candidate_structurally_binds — the single-
+                #     sourced structural binding, no FU3B re-check).
+                # The versioned reviewed-price/2 + compact-quote/2
+                # pure boundary is the RESEARCH layer the service
+                # invokes (the exact recorded narrow import set —
+                # re-pinned by test_runs_research_import_allowlist);
+                # the legacy v1 price-authority functions are NOT
+                # imported or invoked here (N3 / negative case 21).
+                expected_sites = {
+                    "decode_v2_review_admission_record": "verify_v2_confirmation_persisted_state",
+                    "verify_v2_review_confirmation": "verify_v2_confirmation_persisted_state",
+                    "v2_candidate_provenance_fields_bind": "v2_candidate_structurally_binds",
+                }
+                sites = _classifier_call_sites(path)
+                assert {
+                    symbol for _line, symbol in sites
+                } <= set(expected_sites), sites
+                for line, symbol in sites:
+                    fn = _top_level_function(path, expected_sites[symbol])
+                    assert (
+                        fn is not None and fn.lineno <= line <= fn.end_lineno
+                    ), (path, symbol, line)
+                for symbol in expected_sites:
+                    assert sum(
+                        1 for _line, s in sites if s == symbol
+                    ) == 1, (symbol, sites)
+                # The raw derivation is NOT called in the price
+                # authority service: the service composes the shared
+                # verified evidence / confirmation verifier (one
+                # rule, site-specific loading wrappers).
+                assert "derive_v2_advisory_classification" not in source, path
+                assert "is_v2_review_admissible" not in source, path
+                assert "verify_v2_admission_evidence" not in source, path
+                assert "encode_v2_review_admission_record" not in source, path
+                # The exact recorded narrow research import set (no
+                # execution import — the runs layer owns its loads).
+                tree = ast.parse(source)
+                research_imports: dict[str, set[str]] = {}
+                execution_imports: list[str] = []
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module:
+                        if node.module.startswith(
+                            "product_intelligence.research"
+                        ):
+                            research_imports.setdefault(node.module, set()).update(
+                                a.asname or a.name for a in node.names
+                            )
+                        elif node.module.startswith(
+                            "product_intelligence.execution"
+                        ):
+                            execution_imports.append(node.module)
+                    elif isinstance(node, ast.Import):
+                        for alias in node.names:
+                            if alias.name.startswith(
+                                "product_intelligence.execution"
+                            ):
+                                execution_imports.append(alias.name)
+                assert not execution_imports, (path, execution_imports)
+                assert research_imports == {
+                    module: set(symbols)
+                    for module, symbols in _B2B_RUNS_PRICE_AUTHORITY_IMPORT_ALLOWLIST.items()
                 }, (path, research_imports)
                 continue
             assert "semantic_v2_review_admission" not in source, path

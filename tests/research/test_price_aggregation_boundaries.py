@@ -151,6 +151,23 @@ class TestAggregationDoesNotWireOthers:
             "product_intelligence.research.semantic_decision_codec",
             "product_intelligence.research.semantic_v2_review_admission",
         }
+        # SV2-B2-B (recorded B2-B evolution): the trusted V2
+        # price-authority service imports the research core through its
+        # own recorded narrow module set (the versioned reviewed-price/2
+        # + compact-quote/2 pure boundary, the admission verifier it
+        # reuses — one verification rule — and the bounded hard-conflict
+        # protection). The symbol-level exactness is pinned by
+        # tests/runs/test_research_run_boundaries.py::
+        # test_runs_research_import_allowlist.
+        price_authority_modules = {
+            "product_intelligence.research.compact_quote",
+            "product_intelligence.research.matching",
+            "product_intelligence.research.price_result_codec",
+            "product_intelligence.research.semantic_decision_codec",
+            "product_intelligence.research.semantic_v2_price_authority",
+            "product_intelligence.research.semantic_v2_review_admission",
+            "product_intelligence.research.working_quote_policy",
+        }
         for py_file in runs_dir.glob("*.py"):
             source = py_file.read_text(encoding="utf-8")
             tree = ast.parse(source)
@@ -159,6 +176,8 @@ class TestAggregationDoesNotWireOthers:
                     if node.module and "research" in node.module:
                         if py_file.name == "ai_assisted_review.py" and node.module in allowed_modules:
                             continue  # the B2-A authorized narrow set
+                        if py_file.name == "semantic_v2_price_authority.py" and node.module in price_authority_modules:
+                            continue  # the B2-B authorized narrow set
                         pytest.fail(
                             f"runs/{py_file.name} imports research core: "
                             f"from {node.module}"

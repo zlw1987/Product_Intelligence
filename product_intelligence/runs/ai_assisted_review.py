@@ -66,14 +66,10 @@ from product_intelligence.research.semantic_decision_codec import (
 from product_intelligence.research.semantic_v2_review_admission import (
     V2_REVIEW_ADMISSION_CONTRACT,
     V2AdvisoryClass,
-    V2ReviewAdmissionDecodeError,
     V2ReviewAdmissionRecord,
-    V2ReviewCandidateIdentity,
-    decode_v2_review_admission_record,
     encode_v2_review_admission_record,
     is_v2_review_admissible,
     verify_v2_admission_evidence,
-    verify_v2_review_confirmation,
 )
 from product_intelligence.runs.errors import ResearchRunLifecycleError
 from product_intelligence.runs.models import (
@@ -84,6 +80,10 @@ from product_intelligence.runs.models import (
     REVIEW_ENGINE_POLICY_V2_PRIMARY,
     SemanticDecisionRecord,
     TERMINAL_STATES,
+)
+from product_intelligence.runs.semantic_v2_price_authority import (
+    V2ConfirmationStateDefect,
+    verify_v2_confirmation_persisted_state,
 )
 
 
@@ -560,166 +560,36 @@ def _verify_v2_confirmation_admission(
     """The MANDATORY V2 re-verification (runs-owned loads + the pure
     verifier; contract section 4.2).
 
-    All loads are runs-owned and happen INSIDE the review-state
-    transaction, over the run's OWN persisted state (never the
-    caller's related-object cache): the snapshot assessment (the
-    version-dispatching decode at the candidate's index), the ledger
-    row (digest-verified + strictly decoded), and the candidate's
-    strictly decoded admission metadata. The pure verifier
-    (``verify_v2_review_confirmation`` — the frozen classification /
-    verification rules, single-sourced in the research layer) then
-    re-derives the classification over the persisted, verified inputs
-    and requires equality with the candidate's immutable persisted
-    classification. No caller-supplied classification can bypass the
-    verification: the persisted field is a cache of a verifiable
-    derivation, never an independent authority.
+    SV2-B2-B: the verification body is the SHARED rule
+    (``verify_v2_confirmation_persisted_state`` in
+    ``runs/semantic_v2_price_authority.py``) — the SAME runs-owned
+    loads and the SAME pure verifier the trusted price partition
+    applies at read time (one verification rule, not separately
+    evolving confirmation and pricing rules). All loads are runs-owned
+    and happen INSIDE the review-state transaction, over the run's
+    OWN persisted state (never the caller's related-object cache):
+    the snapshot assessment (the version-dispatching decode at the
+    candidate's index), the ledger row (digest-verified + strictly
+    decoded), and the candidate's strictly decoded admission metadata.
+    The pure verifier (``verify_v2_review_confirmation`` — the frozen
+    classification / verification rules, single-sourced in the
+    research layer) re-derives the classification over the persisted,
+    verified inputs and requires equality with the candidate's
+    immutable persisted classification. No caller-supplied
+    classification can bypass the verification: the persisted field
+    is a cache of a verifiable derivation, never an independent
+    authority.
+
+    Every bounded defect maps to the same InvalidCandidateError text
+    the B2-A guard raised (fail closed — the conditional update never
+    runs; nothing is mutated).
     """
-    # Strict decode of the persisted admission metadata — a malformed
-    # field fails closed at the service, never at the web.
     try:
-        admission = decode_v2_review_admission_record(
-            candidate.v2_review_admission
+        verify_v2_confirmation_persisted_state(
+            persisted_run, candidate, policy
         )
-    except V2ReviewAdmissionDecodeError as exc:
-        raise InvalidCandidateError(
-            "The candidate's persisted V2 admission metadata does not "
-            f"decode under the versioned contract (fail closed): {exc}"
-        ) from None
-
-    # The run's OWN persisted snapshot, freshly loaded through an
-    # explicit run-bound query (the snapshot existence is already
-    # validated by _validate_assessment_mapping; this is the runs-
-    # owned assessment load).
-    try:
-        snapshot = PriceIntelligenceSnapshot.objects.get(
-            run_id=persisted_run.id
-        )
-    except PriceIntelligenceSnapshot.DoesNotExist:
-        raise InvalidCandidateError(
-            f"Run {persisted_run.id} has no persisted "
-            "PriceIntelligenceSnapshot; the V2 re-verification cannot "
-            "load the assessment (fail closed)."
-        ) from None
-    try:
-        price_result = decode_price_aggregation_result(
-            snapshot.payload, schema_version=snapshot.schema_version
-        )
-    except PriceResultCodecError as exc:
-        raise InvalidCandidateError(
-            "The run's persisted snapshot does not decode; the V2 "
-            f"re-verification cannot load the assessment (fail closed): {exc}"
-        ) from None
-    if price_result.request != persisted_run.to_research_request():
-        raise InvalidCandidateError(
-            "The persisted snapshot's request identity disagrees with "
-            "the run's canonical request; the V2 re-verification cannot "
-            "bridge them (fail closed)."
-        )
-    # SV2-B2-A-FU1 F3 — the freshly loaded canonical ResearchRequest
-    # (the run's persisted identity) is the FINAL target binding: BOTH
-    # the candidate's persisted target description and the ledger's
-    # recorded target description are verified against IT, never
-    # against each other alone — an internally consistent
-    # candidate/ledger pair carrying a foreign description is refused.
-    # (The ledger-side check runs through the pure verifier's
-    # request-description binding below, over this same verified value;
-    # the empty-description behavior is preserved — an absent request
-    # description binds the candidate's empty field.)
-    if candidate.target_description != (
-        persisted_run.to_research_request().description or ""
-    ):
-        raise InvalidCandidateError(
-            "The candidate's persisted target description does not bind "
-            "the run's canonical (freshly loaded) request description; "
-            "the confirmation's final target binding is the persisted "
-            "request, never the candidate's or the ledger's own value "
-            "(fail closed)."
-        )
-    if candidate.assessment_index >= len(price_result.assessments):
-        raise InvalidCandidateError(
-            f"The candidate's assessment index {candidate.assessment_index} "
-            "is out of range for the run's persisted assessments (stale "
-            "mapping — fail closed)."
-        )
-    assessment = price_result.assessments[candidate.assessment_index]
-
-    # Runs-owned ledger load: the row at the candidate's persisted
-    # (run, assessment_index) — the address the admission metadata
-    # binds. No row => explicit failure (a V2 candidate with no
-    # persisted, verified ledger row is never confirmable).
-    row = SemanticDecisionRecord.objects.filter(
-        run_id=persisted_run.id,
-        assessment_index=candidate.assessment_index,
-    ).first()
-    if row is None:
-        raise InvalidCandidateError(
-            f"No persisted ledger row at (run, {candidate.assessment_index}): "
-            "a V2 candidate with no persisted, verified ledger record is "
-            "never confirmable (fail closed — the recorded evidence is "
-            "unavailable, not proof of anything)."
-        )
-
-    # The row identity the metadata names is THIS row (a foreign or
-    # stale admission metadata is refused) ...
-    if str(row.id) != admission.ledger_row_id:
-        raise InvalidCandidateError(
-            "The candidate's persisted V2 admission metadata names a "
-            "different ledger row than the bound row at (run, "
-            f"assessment_index) (stale or foreign metadata — fail "
-            "closed)."
-        )
-    # ... and the whole-artifact digest anchor verifies (the payload
-    # is unaltered) and equals the metadata's recorded digest.
-    if row.payload_digest != canonical_payload_digest(row.payload):
-        raise InvalidCandidateError(
-            "The bound ledger row's payload does not match its canonical "
-            "digest; the artifact was altered outside the persistence "
-            "service (fail closed — the row is never repaired)."
-        )
-    if row.payload_digest != admission.ledger_payload_digest:
-        raise InvalidCandidateError(
-            "The candidate's persisted V2 admission metadata records a "
-            "different ledger payload digest than the bound row's "
-            "verified digest (stale or foreign metadata — fail "
-            "closed)."
-        )
-    try:
-        record = decode_semantic_decision_record(
-            row.payload, schema_version=row.schema_version
-        )
-    except SemanticDecisionCodecError as exc:
-        raise InvalidCandidateError(
-            "The bound ledger row does not decode strictly through the "
-            f"universal codec (fail closed): {exc}"
-        ) from None
-
-    # The pure verifier (contract section 4.2 — the complete input
-    # contract): the (policy, class) contract re-affirmed, the ledger
-    # binding, the provenance binding, the S2-A re-derivation, the
-    # complete evidence binding, and the re-derived classification's
-    # equality with the persisted one. The attestation input is
-    # explicit None in this phase (no attestation may be fabricated).
-    identity = V2ReviewCandidateIdentity(
-        run_id=str(persisted_run.id),
-        assessment_index=candidate.assessment_index,
-        source_url=candidate.source_url,
-        target_mpn=candidate.target_mpn,
-        target_description=candidate.target_description,
-        candidate_title=candidate.candidate_title,
-        candidate_mpn_field=candidate.candidate_mpn_field,
-        candidate_sku=candidate.candidate_sku,
-        evidence_source=candidate.evidence_source,
-        review_state=candidate.review_state,
-        v2_review_admission=admission,
-    )
-    result = verify_v2_review_confirmation(
-        identity, assessment, record, None, policy
-    )
-    if not result.ok:
-        raise InvalidCandidateError(
-            "The V2 confirmation re-verification failed closed: "
-            f"{result.reason}"
-        )
+    except V2ConfirmationStateDefect as defect:
+        raise InvalidCandidateError(defect.detail) from None
 
 
 # ---------------------------------------------------------------------------

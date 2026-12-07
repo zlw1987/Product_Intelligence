@@ -420,6 +420,12 @@ def test_runs_research_import_allowlist() -> None:
     execution) remains the command ONLY and is preserved, not
     widened.
     """
+    # SV2-B2-A (evolved by SV2-B2-B — recorded): the B2-A confirm-
+    # guard call sites moved to the SHARED V2 persisted-state
+    # verification (the trusted price-authority service below — one
+    # verification rule, not separately evolving confirmation and
+    # pricing rules), so the review service's import set carries the
+    # producer symbols only.
     expected_service_imports: dict[str, set[str]] = {
         "product_intelligence.research.price_result_codec": {
             "PriceResultCodecError",
@@ -433,14 +439,57 @@ def test_runs_research_import_allowlist() -> None:
         "product_intelligence.research.semantic_v2_review_admission": {
             "V2_REVIEW_ADMISSION_CONTRACT",
             "V2AdvisoryClass",
-            "V2ReviewAdmissionDecodeError",
             "V2ReviewAdmissionRecord",
-            "V2ReviewCandidateIdentity",
-            "decode_v2_review_admission_record",
             "encode_v2_review_admission_record",
             "is_v2_review_admissible",
             "verify_v2_admission_evidence",
+        },
+    }
+    # SV2-B2-B: the trusted V2 price-authority service (the runs-owned
+    # half of the version-first price boundary — the trusted
+    # persisted-state verification reusing the B2-A confirmation
+    # verification logic, the partition over it, and the web
+    # supplementary structural binding pre-filter). The exact recorded
+    # narrow import set (re-pinned in
+    # tests/research/test_semantic_v2_review_admission.py — two pins,
+    # one recorded truth).
+    expected_price_authority_imports: dict[str, set[str]] = {
+        "product_intelligence.research.compact_quote": {
+            "CompactQuoteProjectionError",
+        },
+        "product_intelligence.research.matching": {
+            "ListingIdentityAssessment",
+        },
+        "product_intelligence.research.price_result_codec": {
+            "PriceAggregationResult",
+            "PriceResultCodecError",
+            "decode_price_aggregation_result",
+        },
+        "product_intelligence.research.semantic_decision_codec": {
+            "SemanticDecisionCodecError",
+            "canonical_payload_digest",
+            "decode_semantic_decision_record",
+        },
+        "product_intelligence.research.semantic_v2_price_authority": {
+            "REVIEWED_PRICE_V2_CONTRACT",
+            "SUSPECTED_VARIANT_OFFER_LABEL",
+            "ReviewedPriceIndexAuthorization",
+            "V2PartitionRefusal",
+            "V2PartitionRefusalReason",
+            "V2ReviewPricePartitions",
+            "V2VariantOffer",
+            "format_v2_sales_unit_evidence",
+        },
+        "product_intelligence.research.semantic_v2_review_admission": {
+            "V2AdvisoryClass",
+            "V2ReviewAdmissionDecodeError",
+            "V2ReviewCandidateIdentity",
+            "decode_v2_review_admission_record",
+            "v2_candidate_provenance_fields_bind",
             "verify_v2_review_confirmation",
+        },
+        "product_intelligence.research.working_quote_policy": {
+            "has_hard_identity_conflict",
         },
     }
     for path in _python_files(RUNS_ROOT):
@@ -472,6 +521,11 @@ def test_runs_research_import_allowlist() -> None:
             )
         if path.name == "ai_assisted_review.py":
             assert research_imports == expected_service_imports, (
+                path.name,
+                research_imports,
+            )
+        elif path.name == "semantic_v2_price_authority.py":
+            assert research_imports == expected_price_authority_imports, (
                 path.name,
                 research_imports,
             )

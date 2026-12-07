@@ -1,31 +1,32 @@
-"""PRODUCT-INTEL.SEMANTIC-V2-B2-A — replay price isolation (contract
-section 4.7 — the policy-isolation guard; mandatory negative check N3's
-replay surfaces):
-
-A V2 CONFIRMED row must not reach the legacy authorized/vendor replay
-or public replay authority paths. Both replays derive their
-human-confirmed (and AI-working-quote) rows through the shared
-``derive_human_confirmed_assessment_indices`` /
-``derive_ai_working_quote_unreviewed_indices`` — the frozen legacy
-derivations that do not understand V2 classes. The narrowly scoped
-policy-isolation guard refuses them fail-closed for a V2_PRIMARY run
-(``V2PriceAuthorityUnavailableError``) BEFORE any candidate is read:
-no index minted, no row projected, no fall-through into the legacy V1
-confirmed-index derivation. Historical V1 paths remain unchanged
-(byte-identical control: a V1_FIRST run with a V2-PERF evidence row
-derives exactly its V1 candidate's index — the V2 row mints no
-authority).
-
+"""PRODUCT-INTEL.SEMANTIC-V2-B2-B — replay price authority and isolation
+(contract section 4.7 as amended by B2-B; the temporary B2-A
+unavailable expectation is REPLACED by the stronger verified-price
+behavior — the zero-leakage assertions are preserved and the
+mixed-policy negatives strengthened):
+The authorized/vendor replay and the public (vendor-denied) replay of a
+V2_PRIMARY run dispatch version-first on the run's FRESHLY ESTABLISHED
+PERSISTED policy: a CONFIRMED V2 SAME_PRODUCT candidate whose persisted
+evidence verifies contributes through the trusted persisted-state
+partition + the versioned compact-quote/2 boundary (never the frozen
+legacy derivation — mandatory negative N3's replay surfaces); a
+CONFIRMED V2 SUSPECTED_VARIANT candidate leaks ONLY the labeled variant
+offer; a V2_PRIMARY run reaching the legacy derivation directly is
+refused; an UNKNOWN persisted policy fails closed on both paths.
+The public replay keeps the frozen zero-knowledge contract: zero vendor
+rows, zero ResearchSupplementSnapshot access, the review-derived
+business result reproduced identically to the authorized replay.
+Historical V1 paths remain unchanged (byte-identical control: a
+V1_FIRST run with a V2-PERF evidence row derives exactly its V1
+candidate's index — the V2 row mints no authority; the mixed-policy row
+and the caller-mutated in-memory policy both fail closed / stay
+byte-identical respectively).
 Isolated test database only; fake model transports (zero live model /
 provider / network calls — the replays read persisted state only).
 """
-
 from __future__ import annotations
-
 import json
-
+from decimal import Decimal
 import pytest
-
 from product_intelligence.domain import ResearchRequest
 from product_intelligence.domain.enums import ResearchRunState
 from product_intelligence.execution.compact_quote_public_replay import (
@@ -70,10 +71,8 @@ from product_intelligence.semantic.runtime_v2 import (
     SemanticRuntimeV2,
 )
 from product_intelligence.semantic.transport import FakeSemanticModelTransport
-
 REQUEST = ResearchRequest("MZ-QL23T800", "enterprise NVMe SSD for datacenters")
 URL = "https://example.com/candidate"
-
 
 def _v2_response(
     decision: str = "MATCH",
@@ -95,7 +94,6 @@ def _v2_response(
         }
     )
 
-
 def _v2_runtime(response: str) -> SemanticRuntimeV2:
     return SemanticRuntimeV2(
         primary_transport=FakeSemanticModelTransport(
@@ -109,7 +107,6 @@ def _v2_runtime(response: str) -> SemanticRuntimeV2:
         ),
     )
 
-
 def _observation(**kw) -> ListingObservation:
     base = dict(
         source_url=URL,
@@ -122,12 +119,9 @@ def _observation(**kw) -> ListingObservation:
     )
     base.update(kw)
     return ListingObservation(**base)
-
-
 # The worst-case isolation shape (FU3B-eligible U1 index — every legacy
 # guard would pass for a confirmed candidate there).
 OBS_U1 = _observation(product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB")
-
 
 def _encoded_payload(price_result) -> tuple[int, dict]:
     if CURRENT_PRICE_RESULT_SCHEMA_VERSION == 1:
@@ -140,15 +134,14 @@ def _encoded_payload(price_result) -> tuple[int, dict]:
         encode_price_aggregation_result_v2(price_result),
     )
 
-
 @pytest.fixture(autouse=True)
+
 def _cleanup():
     yield
     AiAssistedReviewCandidate.objects.all().delete()
     SemanticDecisionRecordRow.objects.all().delete()
     PriceIntelligenceSnapshot.objects.all().delete()
     ResearchRun.objects.all().delete()
-
 
 def _build_run(
     *,
@@ -215,13 +208,11 @@ def _build_run(
         confirm_candidate(candidate.id, run_id=run.id)
     return run
 
-
 def _assessments(run: ResearchRun) -> tuple:
     snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
     return decode_price_aggregation_result(
         snapshot.payload, schema_version=snapshot.schema_version
     ).assessments
-
 
 def _human_confirmed_rows(run: ResearchRun) -> list:
     """The 'Human Confirmed' quote rows of the authorized replay
@@ -235,22 +226,29 @@ def _human_confirmed_rows(run: ResearchRun) -> list:
         for row in result.projection.rows
         if row.source_type == "HUMAN_CONFIRMED"
     ]
-
-
 # ===========================================================================
-# 26. Zero V2 confirmed-row leakage into the authorized/vendor replay
+# 26. The authorized/vendor replay over a V2_PRIMARY run (B2-B: the
+# temporary B2-A "pricing unavailable" expectation is replaced by the
+# stronger verified-price behavior; the zero-leakage assertions are
+# preserved and strengthened)
 # ===========================================================================
-
 
 class TestVendorReplayIsolation:
-    def test_a_confirmed_v2_candidate_leaks_nothing_into_vendor_replay(
+    def test_a_confirmed_v2_candidate_contributes_through_the_versioned_boundary(
         self,
     ) -> None:
-        """Acceptance 26: the authorized replay of a V2_PRIMARY run with
-        a CONFIRMED V2 SAME_PRODUCT candidate at the FU3B-eligible
-        worst-case index fails closed — no legacy index minted, no
-        'Human Confirmed' row projected, no fall-through into the
-        legacy derivation."""
+        """B2-B replacement of the temporary B2-A unavailable
+        expectation (acceptance 26, strengthened; the zero-leakage
+        assertion preserved): the authorized replay of a V2_PRIMARY run
+        with a CONFIRMED V2 SAME_PRODUCT candidate at the FU3B-eligible
+        worst-case index (the shape where EVERY legacy guard would
+        pass) derives the verified price through the trusted
+        persisted-state partition + the versioned compact-quote/2
+        boundary: exactly ONE 'Human Confirmed' row at that index, zero
+        rows of any other review kind (no variant leakage, no AI auto-
+        inclusion, no fall-through into the legacy derivation — N3),
+        and the frozen Machine Price snapshot byte-identical (the
+        confirmation + replay are read-only over it)."""
         run = _build_run(
             policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
             v2_response=_v2_response(),
@@ -263,9 +261,33 @@ class TestVendorReplayIsolation:
             == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
         )
         assert candidate.v2_review_admission is not None
-        with pytest.raises(V2PriceAuthorityUnavailableError):
-            replay_compact_quote_projection(str(run.id))
-        assert _human_confirmed_rows(run) == []
+        original_payload = json.loads(
+            json.dumps(PriceIntelligenceSnapshot.objects.get(run=run).payload)
+        )
+        result = replay_compact_quote_projection(str(run.id))
+        rows = [
+            row
+            for row in result.projection.rows
+            if row.source_type == "HUMAN_CONFIRMED"
+        ]
+        assert len(rows) == 1
+        row = rows[0]
+        assert row.price_amount == Decimal("1500")
+        assert row.price_currency == "USD"
+        assert row.note == "Human Confirmed"
+        # Zero review-derived rows of any other kind (no variant
+        # leakage into same-product rows, no auto-inclusion).
+        assert not [
+            r
+            for r in result.projection.rows
+            if r.source_type == "AI_ASSISTED_UNVERIFIED"
+        ]
+        assert result.variant_offers == ()
+        # The Machine Price snapshot is untouched (read-only authority).
+        after_payload = json.loads(
+            json.dumps(PriceIntelligenceSnapshot.objects.get(run=run).payload)
+        )
+        assert after_payload == original_payload
 
     def test_the_shared_legacy_derivation_is_refused_for_v2_primary(self) -> None:
         """The single shared derivation (ONE code path — the authorized
@@ -283,12 +305,20 @@ class TestVendorReplayIsolation:
         with pytest.raises(V2PriceAuthorityUnavailableError):
             derive_ai_working_quote_unreviewed_indices(run, _assessments(run))
 
-    def test_a_confirmed_v2_variant_candidate_leaks_nothing_either(self) -> None:
-        """A confirmed SUSPECTED_VARIANT candidate (worst case: the
-        FU3B-eligible index, a REVIEWABLE-conflict-grounded variant) —
-        the replay fails closed; the variant is NEVER identity and
-        mints no legacy row (the variant offer projection is a later,
-        separately gated slice — B2-B / SV2-F)."""
+    def test_a_confirmed_v2_variant_candidate_leaks_only_the_labeled_variant_offer(
+        self,
+    ) -> None:
+        """B2-B replacement (acceptance 26b; P8 / N3 zero-leakage
+        preserved and strengthened): a confirmed SUSPECTED_VARIANT
+        candidate (worst case: the FU3B-eligible index, a REVIEWABLE-
+        conflict-grounded variant — every legacy guard would pass)
+        produces NO 'Human Confirmed' row, NO AI row, and NO same-
+        product authority of any kind — only the separate labeled
+        variant offer on the replay result: the published price exactly
+        as persisted (never recomputed, never unit-normalized), the
+        explicit sales-unit state (unknown stays unknown), the recorded
+        conflict dimensions, and the human review state. The assessment
+        stays REJECTED — a variant is NEVER identity."""
         run = _build_run(
             policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
             v2_response=_v2_response(
@@ -309,16 +339,38 @@ class TestVendorReplayIsolation:
             candidate.review_state
             == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
         )
-        with pytest.raises(V2PriceAuthorityUnavailableError):
-            replay_compact_quote_projection(str(run.id))
+        result = replay_compact_quote_projection(str(run.id))
         assert _human_confirmed_rows(run) == []
+        assert not [
+            r
+            for r in result.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        assert len(result.variant_offers) == 1
+        offer = result.variant_offers[0]
+        assert offer.label == "Suspected variant — pending verification"
+        assert offer.price_amount == Decimal("1500")
+        assert offer.price_currency == "USD"
+        assert offer.conflict_dimensions == ("REVISION_OR_SUFFIX",)
+        assert offer.sales_unit_display == "Sales unit unknown — not normalized"
+        assert offer.sales_unit_quantity is None
+        assert offer.review_state == "CONFIRMED"
+        # The assessment stays REJECTED (no identity promotion).
+        from product_intelligence.domain.enums import EvidenceDecision
+        assert _assessments(run)[0].decision is EvidenceDecision.REJECTED
 
-    def test_an_unconfirmed_v2_candidate_run_also_fails_closed(self) -> None:
-        """The guard is policy-based (not confirmation-state-based): a
-        V2_PRIMARY run whose V2 candidate is still UNREVIEWED also
-        refuses the legacy derivation (no AI-working-quote auto-
-        inclusion of a V2 candidate — display-only until the versioned
-        boundaries exist)."""
+    def test_an_unconfirmed_v2_candidate_run_derives_no_review_authority(
+        self,
+    ) -> None:
+        """B2-B (acceptance 11 — an UNREVIEWED V2 candidate with HIGH
+        confidence never auto-includes): the legacy derivation guard is
+        preserved policy-based (a DIRECT invocation on a V2_PRIMARY run
+        still fails closed — the version-first dispatch is the single
+        authorized entry, never a fall-through), and the ACTUAL replay
+        derives zero review rows of any kind for a run whose V2
+        candidate is still UNREVIEWED — no AI-working-quote auto-
+        inclusion (display-only; automatic V2 inclusion remains
+        qualification territory), no confirmed row, no variant offer."""
         run = _build_run(
             policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
             v2_response=_v2_response(),
@@ -327,44 +379,96 @@ class TestVendorReplayIsolation:
         )
         with pytest.raises(V2PriceAuthorityUnavailableError):
             derive_ai_working_quote_unreviewed_indices(run, _assessments(run))
-
-
+        with pytest.raises(V2PriceAuthorityUnavailableError):
+            derive_human_confirmed_assessment_indices(run, _assessments(run))
+        result = replay_compact_quote_projection(str(run.id))
+        assert not [
+            r
+            for r in result.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        assert result.variant_offers == ()
 # ===========================================================================
 # 27. Zero V2 confirmed-row leakage into the public replay
 # ===========================================================================
 
-
 class TestPublicReplayIsolation:
-    def test_a_confirmed_v2_candidate_leaks_nothing_into_public_replay(
+
+    def test_a_confirmed_v2_candidate_reproduces_the_same_review_derived_result(
         self,
     ) -> None:
-        """Acceptance 27: the public (denied-branch) replay of the same
-        V2_PRIMARY run fails closed through the SAME shared derivation
-        (one code path — the two branches cannot diverge)."""
+        """B2-B replacement (acceptance 27 + 10 — three-surface
+        equivalence; the zero-knowledge contract preserved): the public
+        (denied-branch) replay of the SAME V2_PRIMARY run reproduces
+        the identical review-derived business result through the SAME
+        trusted partition (one derivation — the two branches cannot
+        diverge): exactly ONE 'Human Confirmed' row matching the
+        authorized replay's row on the business values, ZERO vendor
+        rows (the public replay never reads the vendor supplement —
+        the confirmed row + variant offers are public listing evidence
+        of this run's own persisted snapshot), and zero variant
+        leakage into the same-product rows."""
         run = _build_run(
             policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
             v2_response=_v2_response(),
             create_v2_candidate=True,
             confirm=True,
         )
-        with pytest.raises(V2PriceAuthorityUnavailableError):
-            replay_public_compact_quote_projection(run=run)
+        result = replay_public_compact_quote_projection(run=run)
+        hc = [
+            r
+            for r in result.projection.rows
+            if r.source_type == "HUMAN_CONFIRMED"
+        ]
+        assert len(hc) == 1
+        assert not [
+            r for r in result.projection.rows if r.source_type == "VENDOR_API"
+        ]
+        authorized = replay_compact_quote_projection(str(run.id))
+        ahc = [
+            r
+            for r in authorized.projection.rows
+            if r.source_type == "HUMAN_CONFIRMED"
+        ]
+        assert len(ahc) == 1
+        assert (
+            ahc[0].price_amount,
+            ahc[0].price_currency,
+            ahc[0].source,
+            ahc[0].inventory,
+            ahc[0].brand_new,
+        ) == (
+            hc[0].price_amount,
+            hc[0].price_currency,
+            hc[0].source,
+            hc[0].inventory,
+            hc[0].brand_new,
+        )
+        assert result.variant_offers == authorized.variant_offers == ()
 
-    def test_public_replay_refuses_even_without_candidates(self) -> None:
-        """A V2_PRIMARY run with no candidates at all still refuses the
-        legacy derivation — the guard is on the run's persisted policy,
-        not on the candidate population."""
+    def test_public_replay_of_a_candidate_free_v2_run_derives_nothing(
+        self,
+    ) -> None:
+        """B2-B replacement: a V2_PRIMARY run with no candidates at all
+        replays successfully through the version-first dispatch with
+        zero review-derived rows and zero variant offers — the
+        dispatch is on the run's PERSISTED policy (an UNKNOWN persisted
+        policy still fails closed — the F2 node below), not on the
+        candidate population."""
         run = _build_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
-        with pytest.raises(V2PriceAuthorityUnavailableError):
-            replay_public_compact_quote_projection(run=run)
-
-
+        result = replay_public_compact_quote_projection(run=run)
+        assert not [
+            r
+            for r in result.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        assert result.variant_offers == ()
 # ===========================================================================
 # 28. Existing V1 replay contracts preserved (byte-identical behavior)
 # ===========================================================================
 
-
 class TestV1ReplayControl:
+
     def test_v1_first_replay_derives_only_the_v1_candidate_index(self) -> None:
         """Acceptance 28 (control): a V1_FIRST run with a CONFIRMED V1
         candidate at the index — the legacy derivation returns exactly
@@ -418,15 +522,12 @@ class TestV1ReplayControl:
         rows = _human_confirmed_rows_from(result)
         assert len(rows) == 1
 
-
 def _human_confirmed_rows_from(result) -> list:
     return [
         row
         for row in result.projection.rows
         if row.source_type == "HUMAN_CONFIRMED"
     ]
-
-
 # ===========================================================================
 # SEMANTIC-V2-B2-A-FU1 F2 — mixed-policy legacy price isolation
 # (legacy price eligibility: FRESHLY ESTABLISHED persisted policy exactly
@@ -436,13 +537,11 @@ def _human_confirmed_rows_from(result) -> list:
 # UNVERIFIED legacy paths)
 # ===========================================================================
 
-
 def _sku_worst_case_observation() -> ListingObservation:
     """The V1-compatible U2 worst case: the published SKU is the exact
     target (HIGH + exact SKU + no conflicts would be the legacy
     AUTO_INCLUDE_UNVERIFIED shape)."""
     return _observation(sku_text=REQUEST.manufacturer_part_number)
-
 
 def _attach_coherent_v2_metadata(candidate: AiAssistedReviewCandidate) -> None:
     """Out-of-band mixed-policy tamper (the documented negative-test
@@ -463,7 +562,6 @@ def _attach_coherent_v2_metadata(candidate: AiAssistedReviewCandidate) -> None:
         V2ReviewAdmissionRecord,
         encode_v2_review_admission_record,
     )
-
     row = SemanticDecisionRecordRow.objects.get(
         run=candidate.run_id, assessment_index=candidate.assessment_index
     )
@@ -496,13 +594,11 @@ def _attach_coherent_v2_metadata(candidate: AiAssistedReviewCandidate) -> None:
         v2_review_admission=metadata
     )
 
-
 def _force_confirmed_out_of_band(candidate: AiAssistedReviewCandidate) -> None:
     """Out-of-band persisted CONFIRMED state (the tamper mechanism — a
     persisted CONFIRMED state is NOT proof of prior lawful service
     verification; the legacy derivation must not treat it as such)."""
     from django.utils import timezone
-
     AiAssistedReviewCandidate.objects.filter(
         pk=candidate.pk,
         review_state=AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED,
@@ -510,7 +606,6 @@ def _force_confirmed_out_of_band(candidate: AiAssistedReviewCandidate) -> None:
         review_state=AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED,
         reviewed_at=timezone.now(),
     )
-
 
 def _build_sku_worst_case_run() -> tuple[ResearchRun, AiAssistedReviewCandidate]:
     """A V1_FIRST COMPLETED run over the U2 SKU worst case with the
@@ -547,8 +642,8 @@ def _build_sku_worst_case_run() -> tuple[ResearchRun, AiAssistedReviewCandidate]
     run.transition_to(ResearchRunState.COMPLETED)
     return run, candidate
 
-
 class TestF2MixedPolicyLegacyIsolation:
+
     def test_v1_first_confirmed_candidate_with_non_null_metadata_mints_no_index(
         self,
     ) -> None:
@@ -680,3 +775,195 @@ class TestF2MixedPolicyLegacyIsolation:
         )
         run.refresh_from_db()
         assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+# ===========================================================================
+# B2-B partition refusals (the trusted persisted-state service over the
+# run's own freshly verified state — bounded unavailable/refusal behavior
+# for invalid persisted evidence; no fallback into any alternative
+# authority engine)
+# ===========================================================================
+
+
+class TestB2BPartitionRefusals:
+    """The trusted V2 partition's bounded refusals (B2-B1): an invalid
+    or non-admitted classification confers NO authority; a malformed
+    candidate never falls back to an alternative authority engine (the
+    legacy v1 derivation is a different policy path, refused for this
+    run's persisted policy by its own guard — not a fallback)."""
+
+    def test_a_v2_primary_confirmed_null_metadata_candidate_is_refused(self) -> None:
+        """B2-B (acceptance 14 — V2_PRIMARY + null metadata refused):
+        a CONFIRMED candidate on a V2_PRIMARY run whose persisted V2
+        admission metadata was nulled out-of-band is out of contract
+        (the V1 producer is suppressed under this policy) — the trusted
+        partition refuses it with the bounded reason and mints no
+        authority of either kind; BOTH replays derive zero
+        review-derived rows for it (no fall-through into the legacy
+        derivation — N3)."""
+        from django.utils import timezone
+
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=False,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        # Out-of-band tamper: null the metadata + force CONFIRMED (the
+        # documented negative-test mechanism — a persisted CONFIRMED
+        # state is not proof of prior lawful service verification).
+        AiAssistedReviewCandidate.objects.filter(pk=candidate.pk).update(
+            v2_review_admission=None,
+            review_state=AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED,
+            reviewed_at=timezone.now(),
+        )
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission is None
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+
+        partitions = derive_v2_review_price_partitions(run)
+        assert partitions.same_product_authorizations == ()
+        assert partitions.variant_offers == ()
+        assert len(partitions.refusals) == 1
+        refusal = partitions.refusals[0]
+        assert refusal.candidate_id == str(candidate.id)
+        assert (
+            refusal.reason
+            is type(refusal.reason)("OUT_OF_CONTRACT_NULL_CLASS")
+        )
+
+        # Both replays: zero review-derived rows, zero variant
+        # leakage — the run's public listing evidence still replays,
+        # but nothing review-derived.
+        authorized = replay_compact_quote_projection(str(run.id))
+        assert not [
+            r for r in authorized.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        assert authorized.variant_offers == ()
+        public = replay_public_compact_quote_projection(run=run)
+        assert not [
+            r for r in public.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        assert public.variant_offers == ()
+
+    def test_a_confirmed_candidate_with_a_hard_conflict_term_is_refused_from_price_authority(
+        self,
+    ) -> None:
+        """B2-B (acceptance 19 — actual hard identity conflicts remain
+        excluded): a CONFIRMED V2 SAME_PRODUCT candidate whose persisted
+        conflicting dimensions match the frozen hard-identity conflict
+        terms (an out-of-band tamper over the persisted field — the
+        defense-in-depth layer the partition applies over the re-
+        verified evidence) is refused from same-product price authority
+        with the bounded reason: no authorization, no quote row on
+        EITHER replay, no variant offer (the confirmation is a
+        review-state fact only — it does not override the exclusion).
+        The genuine ALWAYS_HARD shape is already refused at admission
+        (no candidate is ever created over it — the B1 rule-level
+        pin); this is the partition-level protection."""
+        from django.utils import timezone
+
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        # Out-of-band tamper of the persisted conflicting dimensions
+        # with a frozen hard-identity term (capacity).
+        AiAssistedReviewCandidate.objects.filter(pk=candidate.pk).update(
+            semantic_conflicting_attributes=["Capacity mismatch"],
+        )
+        candidate.refresh_from_db()
+
+        partitions = derive_v2_review_price_partitions(run)
+        assert partitions.same_product_authorizations == ()
+        assert partitions.variant_offers == ()
+        assert len(partitions.refusals) == 1
+        assert (
+            partitions.refusals[0].reason
+            is type(partitions.refusals[0].reason)("HARD_IDENTITY_CONFLICT")
+        )
+
+        # The confirmation still persists (review state is a fact) —
+        # but it carries no price authority on either replay surface.
+        assert (
+            AiAssistedReviewCandidate.objects.get(pk=candidate.pk).review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        authorized = replay_compact_quote_projection(str(run.id))
+        assert not [
+            r for r in authorized.projection.rows
+            if r.source_type == "HUMAN_CONFIRMED"
+        ]
+        assert authorized.variant_offers == ()
+        public = replay_public_compact_quote_projection(run=run)
+        assert not [
+            r for r in public.projection.rows
+            if r.source_type == "HUMAN_CONFIRMED"
+        ]
+        assert public.variant_offers == ()
+
+    def test_the_partition_service_refuses_caller_state_and_unsaved_runs(self) -> None:
+        """B2-B (acceptance 20 — caller-supplied state cannot bypass the
+        persisted-state service): the trusted partition reads ONLY the
+        run's own persisted state (the caller instance contributes its
+        identifier): an unsaved run identity is refused; a persisted
+        V1_FIRST run whose in-memory policy was mutated to V2_PRIMARY
+        (unsaved) is refused on the PERSISTED policy; a persisted
+        UNKNOWN policy (out-of-band raw write) is refused — the
+        version-first dispatch fails closed and mints no authority."""
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+        from product_intelligence.runs.semantic_v2_price_authority import (
+            V2ReviewPriceAuthorityError,
+        )
+
+        # (a) An unsaved run instance carries no persisted state.
+        unsaved = ResearchRun(
+            manufacturer_part_number=REQUEST.manufacturer_part_number,
+            description=REQUEST.description,
+            review_engine_policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+        )
+        with pytest.raises(V2ReviewPriceAuthorityError):
+            derive_v2_review_price_partitions(unsaved)
+
+        # (b) A persisted V1_FIRST run, in-memory mutated to
+        # V2_PRIMARY (unsaved): the service re-reads the persisted
+        # policy and refuses the caller's V2_PRIMARY claim.
+        run = _build_run(policy=REVIEW_ENGINE_POLICY_V1_FIRST)
+        run.review_engine_policy = REVIEW_ENGINE_POLICY_V2_PRIMARY
+        with pytest.raises(V2ReviewPriceAuthorityError, match="V2_PRIMARY"):
+            derive_v2_review_price_partitions(run)
+        run.refresh_from_db()
+        assert run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
+
+        # (c) A persisted UNKNOWN policy (out-of-band raw write):
+        # refused fail-closed (never interpreted).
+        unknown_run = _build_run(policy=REVIEW_ENGINE_POLICY_V1_FIRST)
+        ResearchRun.objects.filter(pk=unknown_run.pk).update(
+            review_engine_policy="V9_UNKNOWN",
+        )
+        unknown_run.refresh_from_db()
+        assert unknown_run.review_engine_policy == "V9_UNKNOWN"
+        with pytest.raises(V2ReviewPriceAuthorityError, match="V9_UNKNOWN"):
+            derive_v2_review_price_partitions(unknown_run)

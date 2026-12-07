@@ -48,13 +48,17 @@ from product_intelligence.runs import (
     ComparableResearchClaimError,
     ComparableResearchTriggerError,
     REVIEW_ENGINE_POLICY_V1_FIRST,
+    REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    V2ReviewPriceAuthorityError,
     VendorRefreshExecution,
     VendorRefreshState,
     VendorRefreshTriggerDecision,
     VendorRefreshTriggerSource,
+    derive_v2_review_price_partitions,
     retry_run,
     trigger_and_claim_vendor_refresh,
     trigger_comparable_research,
+    v2_candidate_structurally_binds,
 )
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
@@ -68,11 +72,21 @@ from product_intelligence.runs.models import (
 from product_intelligence.web.commercial_access import vendor_price_access_allowed
 
 from .forms import ResearchRequestForm
-from .presentation import build_report_presentation
-from product_intelligence.research.aggregation import PriceAggregationResult
+from .presentation import build_report_presentation, build_variant_offer_presentations
+from product_intelligence.research.aggregation import (
+    PriceAggregationResult,
+    ReviewedListingOrigin,
+)
 from product_intelligence.research.price_result_codec import (
     PriceResultCodecError,
     decode_price_aggregation_result,
+)
+from product_intelligence.research.semantic_v2_price_authority import (
+    aggregate_reviewed_listing_prices_v2,
+)
+from product_intelligence.research.semantic_v2_review_admission import (
+    V2ReviewAdmissionDecodeError,
+    decode_v2_review_admission_record,
 )
 from product_intelligence.research.comparable_result_codec import (
     ComparableResultCodecError,
@@ -694,8 +708,31 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
     ).order_by("assessment_index")
     raw_candidates = list(candidates_qs)
 
-    # Build presentation objects from snapshot assessments + candidate metadata.
-    # The snapshot is the authoritative source of listing evidence.
+    # Build presentation objects from snapshot assessments + candidate
+    # metadata. The snapshot is the authoritative source of listing
+    # evidence.
+    #
+    # SV2-B2-B (B2-B4): policy-specific binding routing for the
+    # presentation — a V2_PRIMARY run validates V2 candidates with the
+    # V2 structural binding (the frozen FU3B triple does not apply: the
+    # V2-admitted U4 / U5 shapes are precisely the assessments it
+    # excludes — they must not be incorrectly blocked); every other
+    # policy uses the frozen V1 binding (byte-identical — the
+    # historical path is not weakened).
+    run_is_v2_primary = (
+        run.review_engine_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY
+    )
+
+    def _v2_presentation_binding_checker(candidate, assessment, log):
+        if v2_candidate_structurally_binds(candidate, assessment):
+            return True
+        log.warning(
+            "Candidate %s (assessment_index=%s) failed the V2 structural "
+            "binding validation; binding invalid.",
+            candidate.id, getattr(candidate, "assessment_index", None),
+        )
+        return False
+
     review_candidates = []
     if decoded_result is not None:
         from .presentation import _build_review_candidate_presentations
@@ -704,6 +741,11 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
             decoded_result.assessments,
             logger,
             _classify_bound_candidate_for_working_quote,
+            binding_checker=(
+                _v2_presentation_binding_checker
+                if run_is_v2_primary
+                else None
+            ),
         )
     else:
         # No snapshot: build minimal presentations with binding_valid=False
@@ -739,35 +781,46 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
                 candidate_title=candidate.candidate_title,
             ))
 
-    # SV2-B2-A-FU1 F2 / F4 — legacy price eligibility of review
-    # candidates on the live report. A candidate may carry legacy (V1)
-    # price-authorizing presentation ONLY when (1) the run's PERSISTED
-    # review engine policy is exactly V1_FIRST (this view loaded the run
-    # fresh for this request — the persisted column, never a caller
-    # value; an unknown persisted policy is NOT V1_FIRST — fail closed)
-    # and (2) the candidate's v2_review_admission is exactly NULL (a
-    # persisted CONFIRMED state is not treated as proof of prior lawful
-    # service verification). Every other candidate is a V2 candidate
-    # (a V2_PRIMARY run's candidate, or an out-of-band mixed-policy
-    # row) and is isolated from ALL legacy price-authorizing
-    # presentation collections (ai_working_quote_candidates, the
-    # evidence-only quote collection, the reviewed-price confirmed
-    # indices, and the compact-quote row reconciliation): it renders
-    # only as explicitly non-price-authorizing evidence in the
-    # unavailable state (disposition UNAVAILABLE, no quote price). The
-    # frozen review actions remain: a V2 confirmation still reaches the
-    # runs service, where the policy-first guard owns the V2
-    # re-verification — the web never mints V2 price authority itself
-    # (before B2-B, V2 candidates have none).
+    # SV2-B2-B (B2-B4) — the version-first policy-aware review surface.
+    #
+    # The run's PERSISTED review engine policy (this view loaded the run
+    # fresh for this request) selects the review / price surface — the
+    # same version-first dispatch the authorized and public replays
+    # apply:
+    #
+    # * V1_FIRST: the frozen legacy behavior, byte-identical — including
+    #   the B2-A mixed-policy isolation (an out-of-band non-NULL V2
+    #   metadata candidate on a V1_FIRST run, and every candidate under
+    #   an UNKNOWN persisted policy, stays isolated from ALL legacy
+    #   price-authorizing presentation collections and renders only as
+    #   the explicitly non-price-authorizing unavailable state).
+    # * V2_PRIMARY: the policy-aware V2 surface — the trusted
+    #   persisted-state partition (the runs-owned service over the run's
+    #   own freshly verified persisted state) drives the Reviewed Price
+    #   (the versioned reviewed-price/2 boundary), the separate labeled
+    #   Variant Offers block (display evidence only), and the truthful
+    #   distinction between the human review state and the actual
+    #   price-contributing eligibility. The frozen legacy v1
+    #   price-authority functions are NOT invoked on this path (N3 —
+    #   no V2_PRIMARY authority path calls them; they are not a
+    #   fallback). A V2 UNREVIEWED candidate is non-price-authorizing
+    #   (no automatic Working Quote inclusion — qualification
+    #   territory).
     run_legacy_price_eligible = (
         run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
     )
-    isolated_positions = {
-        position
-        for position, candidate in enumerate(raw_candidates)
-        if (not run_legacy_price_eligible)
-        or (candidate.v2_review_admission is not None)
-    }
+    v2_review_section = run_is_v2_primary
+
+    isolated_positions = set()
+    if not run_is_v2_primary:
+        # V1_FIRST: isolate the out-of-band mixed-policy candidates
+        # (non-NULL V2 metadata). UNKNOWN persisted policy: isolate
+        # every candidate (fail closed — never interpreted).
+        for position, candidate in enumerate(raw_candidates):
+            if (not run_legacy_price_eligible) or (
+                candidate.v2_review_admission is not None
+            ):
+                isolated_positions.add(position)
     if isolated_positions:
         review_candidates = [
             replace(
@@ -780,70 +833,281 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
             for position, presentation in enumerate(review_candidates)
         ]
 
-    # The CONFIRMED subset is computed AFTER the isolation: a V2
-    # candidate (isolated presentation) never enters the reviewed-
-    # price confirmed-index derivation, regardless of its persisted
-    # review state.
+    # The CONFIRMED subset (the persisted review state, presentation-
+    # level; the price authority is the partition's, computed below).
     confirmed_candidates = [
         c for c in review_candidates
         if c.review_state == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
     ]
 
-    ai_working_quote_candidates = [
-        c for c in review_candidates
-        if c.quote_price_available
-        and c.working_quote_disposition in (
-            "AUTO_INCLUDE_UNVERIFIED",
-            "CONFIRMED",
-        )
-    ]
-    ai_evidence_only_candidates = [
-        c for c in review_candidates
-        if c.binding_valid
-        and not c.quote_price_available
-        and c.working_quote_disposition in (
-            "AUTO_INCLUDE_UNVERIFIED",
-            "CONFIRMED",
-        )
-    ]
-    ai_needs_review_candidates = [
-        c for c in review_candidates
-        if c.working_quote_disposition == "NEEDS_REVIEW"
-    ]
-    ai_low_confidence_candidates = [
-        c for c in review_candidates
-        if c.working_quote_disposition == "LOW_CONFIDENCE"
-    ]
-    ai_hard_conflict_candidates = [
-        c for c in review_candidates
-        if c.working_quote_disposition == "HARD_CONFLICT"
-    ]
-    ai_rejected_candidates = [
-        c for c in review_candidates
-        if c.working_quote_disposition == "REJECTED"
-    ]
-    ai_unavailable_candidates = [
-        c for c in review_candidates
-        if c.working_quote_disposition == "UNAVAILABLE"
-    ]
+    # --- SV2-B2-B: the trusted V2 partition (V2_PRIMARY runs) --------
+    v2_class_by_candidate: dict = {}
+    v2_description_by_candidate: dict = {}
+    v2_price_note_by_candidate: dict = {}
+    v2_partitions = None
+    v2_reviewed_raw = None
+    variant_offers = []
+    authorized_by_candidate: dict = {}
 
+    if run_is_v2_primary:
+        # The persisted advisory class of each V2 candidate (display
+        # routing + the truthful partition notes). A malformed
+        # persisted field decodes to None — never a silent guess (it
+        # renders as unavailable evidence).
+        for candidate in raw_candidates:
+            if candidate.v2_review_admission is None:
+                continue
+            cid = str(candidate.id)
+            try:
+                admission = decode_v2_review_admission_record(
+                    candidate.v2_review_admission
+                )
+            except V2ReviewAdmissionDecodeError:
+                v2_class_by_candidate[cid] = None
+            else:
+                v2_class_by_candidate[cid] = admission.advisory_class.value
+            if decoded_result is not None:
+                idx = candidate.assessment_index
+                if 0 <= idx < len(decoded_result.assessments):
+                    observation = (
+                        decoded_result.assessments[idx]
+                        .normalized_listing.observation
+                    )
+                    v2_description_by_candidate[cid] = (
+                        observation.description_text
+                    )
+
+        if decoded_result is not None:
+            try:
+                v2_partitions = derive_v2_review_price_partitions(run)
+            except V2ReviewPriceAuthorityError as exc:
+                # Bounded unavailable state (never a 500, never a
+                # fall-through into the legacy derivation): the
+                # partition's verified content is displayable only when
+                # the run's persisted state verifies.
+                logger.warning(
+                    "V2 price partition unavailable for run %s: %s",
+                    run.id, exc,
+                )
+                v2_partitions = None
+
+    if run_is_v2_primary and v2_partitions is not None:
+        authorized_by_candidate = {
+            artifact.candidate_id: artifact.assessment_index
+            for artifact in v2_partitions.same_product_authorizations
+        }
+        for refusal in v2_partitions.refusals:
+            v2_price_note_by_candidate[refusal.candidate_id] = (
+                "Confirmation is not price-verifiable against the "
+                "persisted evidence — no price authority. "
+                f"{refusal.detail}"
+            )
+        # The versioned reviewed-price boundary (reviewed-price/2) over
+        # the verified same-product authorizations — the frozen bucket
+        # arithmetic, the truthful exclusions.
+        if v2_partitions.same_product_authorizations:
+            try:
+                v2_reviewed_raw = aggregate_reviewed_listing_prices_v2(
+                    request=decoded_result.request,
+                    assessments=decoded_result.assessments,
+                    authorizations=v2_partitions.same_product_authorizations,
+                )
+            except (ValueError, TypeError) as exc:
+                logger.warning(
+                    "Reviewed price (v2) aggregation failed for run %s: %s",
+                    run.id, exc,
+                )
+                v2_reviewed_raw = None
+        # The truthful price-contribution notes: a confirmed candidate
+        # is NEVER claimed to have contributed a usable price it did
+        # not (price-level exclusions carry their bounded reason).
+        if v2_reviewed_raw is not None:
+            bucketed_indices: set = set()
+            for bucket in v2_reviewed_raw.buckets:
+                for entry in bucket.entries:
+                    if entry.origin is ReviewedListingOrigin.HUMAN_CONFIRMED:
+                        bucketed_indices.add(
+                            v2_reviewed_raw.assessments.index(entry.assessment)
+                        )
+            price_excluded: dict = {}
+            for exclusion in v2_reviewed_raw.exclusions:
+                if (
+                    exclusion.origin is not None
+                    and exclusion.origin is ReviewedListingOrigin.HUMAN_CONFIRMED
+                ):
+                    price_excluded[exclusion.assessment] = exclusion.reason
+            for cid, idx in authorized_by_candidate.items():
+                assessment = decoded_result.assessments[idx]
+                if idx in bucketed_indices:
+                    v2_price_note_by_candidate[cid] = (
+                        "Confirmed — contributing to the Reviewed Price "
+                        "(human-confirmed offer)."
+                    )
+                elif assessment in price_excluded:
+                    reason_text = {
+                        "NO_NUMERIC_PRICE": "no persisted price evidence",
+                        "NO_COMPARABLE_CURRENCY": (
+                            "no persisted currency evidence"
+                        ),
+                        "UNKNOWN_CONDITION": "condition not stated",
+                    }[price_excluded[assessment].value]
+                    v2_price_note_by_candidate[cid] = (
+                        "Confirmed — not price-eligible for the Reviewed "
+                        f"Price: {reason_text}."
+                    )
+                else:
+                    v2_price_note_by_candidate[cid] = (
+                        "Confirmed — not in a Reviewed Price group."
+                    )
+        for offer in v2_partitions.variant_offers:
+            v2_price_note_by_candidate[offer.candidate_id] = (
+                "Confirmed — shown in the separate Variant Offers block "
+                "only (never same-product price, never a quote row)."
+            )
+        variant_offers = build_variant_offer_presentations(
+            v2_partitions.variant_offers
+        )
+
+    # --- The policy-aware V2 presentation enrichment (B2-B4) ----------
+    if run_is_v2_primary:
+        enriched = []
+        for presentation in review_candidates:
+            cid = presentation.candidate_id
+            cls = v2_class_by_candidate.get(cid)
+            if (
+                presentation.review_state
+                == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+                and cls == "V2_ADVISORY_SAME_PRODUCT"
+                and cid in authorized_by_candidate
+            ):
+                # The compact-quote row reconciliation attaches the
+                # review link on "CONFIRMED" dispositions (the verified
+                # same-product authorization).
+                disp = "CONFIRMED"
+            elif not presentation.binding_valid:
+                disp = "UNAVAILABLE"
+            else:
+                # The legacy workflow tier is not the V2 authority —
+                # the V2 card branch keys on the persisted class + the
+                # persisted review state.
+                disp = "V2_PENDING"
+            enriched.append(
+                replace(
+                    presentation,
+                    working_quote_disposition=disp,
+                    advisory_class=cls,
+                    v2_price_note=v2_price_note_by_candidate.get(cid),
+                    raw_description_evidence=v2_description_by_candidate.get(
+                        cid
+                    ),
+                )
+            )
+        review_candidates = enriched
+
+    if run_is_v2_primary:
+        ai_working_quote_candidates = []
+        ai_evidence_only_candidates = []
+        ai_needs_review_candidates = []
+        ai_low_confidence_candidates = []
+        ai_hard_conflict_candidates = []
+        ai_rejected_candidates = []
+        ai_unavailable_candidates = []
+        # The policy-aware V2 groupings (persisted class + persisted
+        # review state + the presentation's binding validity — the AI
+        # MATCH is a proposal, never a verified identity).
+        v2_same_product_awaiting = []
+        v2_same_product_confirmed = []
+        v2_variant_awaiting = []
+        v2_variant_confirmed = []
+        v2_rejected = []
+        v2_unavailable = []
+        for presentation in review_candidates:
+            cid = presentation.candidate_id
+            cls = v2_class_by_candidate.get(cid)
+            state = presentation.review_state
+            if not presentation.binding_valid:
+                v2_unavailable.append(presentation)
+                continue
+            is_same_product = cls == "V2_ADVISORY_SAME_PRODUCT"
+            is_variant = cls == "V2_ADVISORY_VARIANT_SUSPECTED"
+            if state == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED:
+                if is_same_product:
+                    v2_same_product_confirmed.append(presentation)
+                elif is_variant:
+                    v2_variant_confirmed.append(presentation)
+                else:
+                    # A malformed / out-of-contract persisted class
+                    # renders truthfully as unavailable evidence.
+                    v2_unavailable.append(presentation)
+            elif state == AiAssistedReviewCandidate.REVIEW_STATE_REJECTED:
+                v2_rejected.append(presentation)
+            else:  # UNREVIEWED — awaiting the human decision
+                if is_same_product:
+                    v2_same_product_awaiting.append(presentation)
+                elif is_variant:
+                    v2_variant_awaiting.append(presentation)
+                else:
+                    v2_unavailable.append(presentation)
+    else:
+        ai_working_quote_candidates = [
+            c for c in review_candidates
+            if c.quote_price_available
+            and c.working_quote_disposition in (
+                "AUTO_INCLUDE_UNVERIFIED",
+                "CONFIRMED",
+            )
+        ]
+        ai_evidence_only_candidates = [
+            c for c in review_candidates
+            if c.binding_valid
+            and not c.quote_price_available
+            and c.working_quote_disposition in (
+                "AUTO_INCLUDE_UNVERIFIED",
+                "CONFIRMED",
+            )
+        ]
+        ai_needs_review_candidates = [
+            c for c in review_candidates
+            if c.working_quote_disposition == "NEEDS_REVIEW"
+        ]
+        ai_low_confidence_candidates = [
+            c for c in review_candidates
+            if c.working_quote_disposition == "LOW_CONFIDENCE"
+        ]
+        ai_hard_conflict_candidates = [
+            c for c in review_candidates
+            if c.working_quote_disposition == "HARD_CONFLICT"
+        ]
+        ai_rejected_candidates = [
+            c for c in review_candidates
+            if c.working_quote_disposition == "REJECTED"
+        ]
+        ai_unavailable_candidates = [
+            c for c in review_candidates
+            if c.working_quote_disposition == "UNAVAILABLE"
+        ]
+        v2_same_product_awaiting = []
+        v2_same_product_confirmed = []
+        v2_variant_awaiting = []
+        v2_variant_confirmed = []
+        v2_rejected = []
+        v2_unavailable = []
 
     # Validate candidate -> snapshot binding before aggregation.
-    # SV2-B2-A5 + SEMANTIC-V2-B2-A-FU1 F2 (the narrowly scoped
-    # policy-isolation guard): legacy Reviewed Price authority requires
-    # the run's PERSISTED review engine policy to be EXACTLY V1_FIRST —
-    # a V2_PRIMARY run has NO legacy Reviewed Price authority before
-    # B2-B, and an UNKNOWN persisted policy fails closed the same way
-    # (never interpreted as V1_FIRST). The frozen v1 confirmed-index
-    # derivation is NOT invoked over any other policy: zero
-    # HUMAN_CONFIRMED overlay (no V2 confirmed row can leak into the
-    # legacy reviewed-price buckets). The report otherwise renders its
-    # persisted, non-V2 content. V1_FIRST runs (every historical row
-    # and every newly created ordinary run) are byte-identical, subject
-    # to the candidate-level NULL-metadata isolation above.
+    # SV2-B2-B version-first dispatch: the legacy v1 confirmed-index
+    # derivation runs for V1_FIRST runs ONLY (byte-identical — the
+    # frozen FU3B guards, the frozen arithmetic). A V2_PRIMARY run's
+    # Reviewed Price authority is the trusted partition's verified
+    # same-product authorizations (the versioned reviewed-price/2
+    # boundary below) — the legacy v1 function is NOT invoked on that
+    # path (N3). An UNKNOWN persisted policy fails closed on the
+    # legacy surface (confirmed_indices stays empty).
     confirmed_indices = frozenset()
-    if (
-        confirmed_candidates
+    if run_is_v2_primary and v2_partitions is not None:
+        confirmed_indices = frozenset(authorized_by_candidate.values())
+    elif (
+        not run_is_v2_primary
+        and confirmed_candidates
         and decoded_result is not None
         and run.review_engine_policy == REVIEW_ENGINE_POLICY_V1_FIRST
     ):
@@ -858,7 +1122,18 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
     reviewed_result = None
     reviewed_confirmed_price_count = 0
     reviewed_deterministic_price_count = 0
-    if confirmed_indices and decoded_result is not None:
+    if run_is_v2_primary:
+        if v2_reviewed_raw is not None:
+            from .presentation import build_reviewed_report_presentation
+
+            reviewed_result = build_reviewed_report_presentation(v2_reviewed_raw)
+            reviewed_confirmed_price_count = sum(
+                bucket.human_confirmed_count for bucket in v2_reviewed_raw.buckets
+            )
+            reviewed_deterministic_price_count = sum(
+                bucket.deterministic_count for bucket in v2_reviewed_raw.buckets
+            )
+    elif confirmed_indices and decoded_result is not None:
         from product_intelligence.research.aggregation import aggregate_reviewed_listing_prices
         try:
             reviewed_result_raw = aggregate_reviewed_listing_prices(
@@ -1337,6 +1612,20 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
         # not price-eligible, e.g. UNKNOWN condition).
         "reviewed_confirmed_price_count": reviewed_confirmed_price_count,
         "reviewed_deterministic_price_count": reviewed_deterministic_price_count,
+        # SV2-B2-B (B2-B4): the policy-aware V2 review surface (V2
+        # PRIMARY runs only — empty for V1_FIRST, whose frozen
+        # presentation is byte-identical). The AI MATCH is a proposal
+        # (the persisted advisory class), never a verified identity;
+        # the variant offers are display evidence only (never
+        # same-product price, never a quote row).
+        "v2_review_section": v2_review_section,
+        "v2_same_product_awaiting": v2_same_product_awaiting,
+        "v2_same_product_confirmed": v2_same_product_confirmed,
+        "v2_variant_awaiting": v2_variant_awaiting,
+        "v2_variant_confirmed": v2_variant_confirmed,
+        "v2_rejected": v2_rejected,
+        "v2_unavailable": v2_unavailable,
+        "variant_offers": variant_offers,
         "comparable_child": comparable_child,
         "comparable_presentation": comparable_presentation,
         "comparable_decode_error": comparable_decode_error,
@@ -1548,16 +1837,40 @@ def research_review(
         )
         return redirect("research-detail", run_id=run_id)
 
-    # Step C-8: binding helper must pass (same logic as GET presentation)
+    # Step C-8: binding helper must pass (policy-specific routing —
+    # SV2-B2-B B2-B4): a V2 candidate (persisted v2_review_admission
+    # non-NULL) is validated with the V2 structural binding — the
+    # frozen FU3B eligibility triple does NOT apply (the V2-admitted
+    # assessments are precisely the ones it excludes; a legitimate
+    # U4 / U5 candidate must not be incorrectly blocked). A V1
+    # candidate is validated with the frozen V1 binding (byte-
+    # identical — the historical path is not weakened). This remains a
+    # SUPPLEMENTARY fail-closed pre-filter: the service-owned
+    # verification (the policy-first guard + the trusted persisted-
+    # state re-verification) is the authority for every caller.
     assessment = decoded.assessments[candidate.assessment_index]
-    if not _check_candidate_binding(candidate, assessment, logger):
+    if candidate.v2_review_admission is not None:
+        binding_holds = v2_candidate_structurally_binds(
+            candidate, assessment
+        )
+    else:
+        binding_holds = _check_candidate_binding(candidate, assessment, logger)
+    if not binding_holds:
         logger.warning(
             "Review action %s failed for candidate %s: binding validation failed.",
             action, candidate_id,
         )
         return redirect("research-detail", run_id=run_id)
 
-    if action == "confirm":
+    # The legacy V1 HARD_CONFLICT confirm pre-check applies to V1
+    # candidates only (policy-specific routing, SV2-B2-B B2-B4): for a
+    # V2 candidate the class-appropriate rules are the service's and
+    # the trusted partition's — a suspected-variant confirmation is a
+    # legitimate human review decision (the offer is displayed, never
+    # priced), and a same-product hard-conflict term is refused at the
+    # partition (the frozen term check over the persisted dimensions),
+    # exactly as the V1 legacy derivation refuses it.
+    if action == "confirm" and candidate.v2_review_admission is None:
         disposition = _classify_bound_candidate_for_working_quote(
             candidate,
             assessment,

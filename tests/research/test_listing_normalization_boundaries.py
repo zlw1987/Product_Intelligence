@@ -124,6 +124,15 @@ def test_normalization_and_aggregation_may_use_decimal() -> None:
     if fx_cache_contract_module.exists():
         allowed_decimal.add(fx_cache_contract_module)
 
+    # SV2-B2-B (recorded B2-B evolution): the versioned reviewed-price/2
+    # + compact-quote/2 boundary uses Decimal for the IDENTICAL frozen 4A
+    # bucket arithmetic over the authorized index set (money is never a
+    # float in a reviewed bucket) — the versioned sibling of the frozen
+    # aggregation.py / compact_quote.py entries above; no new arithmetic.
+    v2_price_authority_module = RESEARCH_ROOT / "semantic_v2_price_authority.py"
+    if v2_price_authority_module.exists():
+        allowed_decimal.add(v2_price_authority_module)
+
     for path in _python_files(RESEARCH_ROOT):
         if path in allowed_decimal:
             continue
@@ -134,7 +143,8 @@ def test_normalization_and_aggregation_may_use_decimal() -> None:
             "enterprise_ssd.py, enterprise_ssd_similarity.py, "
             "comparable_result_codec.py, comparable_research_results.py, "
             "commercial_supplement_codec.py, fx_codec.py, fx_math.py, "
-            "compact_quote.py, and fx_cache_contract.py may use Decimal"
+            "compact_quote.py, fx_cache_contract.py, and "
+            "semantic_v2_price_authority.py may use Decimal"
         )
 
 

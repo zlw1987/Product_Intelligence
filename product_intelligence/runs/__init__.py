@@ -56,11 +56,14 @@ __all__ = [
     "remove_candidate_from_working_quote",
     "undo_review",
     "create_v2_review_candidates",
+    "derive_v2_review_price_partitions",
+    "v2_candidate_structurally_binds",
     "CrossRunReviewError",
     "CandidateNotFoundError",
     "RunNotReviewableError",
     "ReviewConflictError",
     "V2ReviewProducerError",
+    "V2ReviewPriceAuthorityError",
     "retry_run",
     "ResearchRun",
     "ResearchRunLifecycleError",
@@ -95,7 +98,13 @@ _REVIEW_EXPORTS = frozenset({
     "undo_review",
     "create_v2_review_candidates",
 })
-_REVIEW_ERROR_EXPORTS = frozenset({"CrossRunReviewError", "CandidateNotFoundError", "RunNotReviewableError", "ReviewError", "ReviewConflictError", "InvalidCandidateError", "V2ReviewProducerError"})
+# SV2-B2-B: the trusted V2 price-authority service (the runs-owned
+# partition derivation + the web supplementary binding pre-filter).
+_V2_PRICE_AUTHORITY_EXPORTS = frozenset({
+    "derive_v2_review_price_partitions",
+    "v2_candidate_structurally_binds",
+})
+_REVIEW_ERROR_EXPORTS = frozenset({"CrossRunReviewError", "CandidateNotFoundError", "RunNotReviewableError", "ReviewError", "ReviewConflictError", "InvalidCandidateError", "V2ReviewProducerError", "V2ReviewPriceAuthorityError"})
 
 _EVIDENCE_EXPORTS = frozenset({
     "ClaimExecutionFailed",
@@ -179,8 +188,16 @@ def __getattr__(name: str) -> object:
         from product_intelligence.runs import ai_assisted_review
         return getattr(ai_assisted_review, name)
 
+    # SV2-B2-B: the trusted V2 price-authority service exports
+    if name in _V2_PRICE_AUTHORITY_EXPORTS:
+        from product_intelligence.runs import semantic_v2_price_authority
+        return getattr(semantic_v2_price_authority, name)
+
     # Review error exports (HUMAN-REVIEW)
     if name in _REVIEW_ERROR_EXPORTS:
+        if name == "V2ReviewPriceAuthorityError":
+            from product_intelligence.runs import semantic_v2_price_authority
+            return getattr(semantic_v2_price_authority, name)
         from product_intelligence.runs import ai_assisted_review
         return getattr(ai_assisted_review, name)
 

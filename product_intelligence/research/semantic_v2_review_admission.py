@@ -2178,6 +2178,45 @@ def verify_v2_admission_evidence(
     )
 
 
+def v2_candidate_provenance_fields_bind(
+    *,
+    source_url: str,
+    target_mpn: str,
+    candidate_title: str,
+    candidate_mpn_field: str,
+    candidate_sku: str,
+    evidence_source: str,
+    assessment: ListingIdentityAssessment,
+) -> bool:
+    """The structural six-field provenance binding of one persisted V2
+    candidate to one assessment (contract ``v2-review-admission/1``,
+    B2-B additive; the SINGLE SOURCE of the confirmation verifier's
+    provenance check 7).
+
+    The same structural fields the V1 binding primitive checks — but
+    WITHOUT the FU3B eligibility re-check: the V2-admitted assessments
+    are precisely the ones the frozen V1 triple excludes (U4 / U5 and
+    the out-of-triple shapes), so the V2 path must never route through
+    the V1 predicate. A structural mismatch (stale / tampered /
+    foreign candidate) returns False — fail closed; no rule is relaxed.
+    """
+    if not isinstance(assessment, ListingIdentityAssessment):
+        raise TypeError(
+            "assessment must be ListingIdentityAssessment, got "
+            f"{type(assessment).__name__}"
+        )
+    observation = assessment.normalized_listing.observation
+    return (
+        source_url == observation.source_url
+        and target_mpn == assessment.requested_part_number
+        and candidate_title == (observation.product_title or "")
+        and candidate_mpn_field
+        == (observation.manufacturer_part_number_text or "")
+        and candidate_sku == (observation.sku_text or "")
+        and evidence_source == assessment.candidate_evidence_source.value
+    )
+
+
 @dataclass(frozen=True)
 class V2ReviewCandidateIdentity:
     """The persisted candidate row's structural fields for the pure
@@ -2476,17 +2515,16 @@ def verify_v2_review_confirmation(
         )
     # 7. The candidate's six provenance fields bind the assessment's
     #    observation (the structural binding the V1 primitive uses,
-    #    without the FU3B eligibility re-check).
-    observation = assessment.normalized_listing.observation
-    if (
-        candidate.source_url != observation.source_url
-        or candidate.target_mpn != assessment.requested_part_number
-        or candidate.candidate_title != (observation.product_title or "")
-        or candidate.candidate_mpn_field
-        != (observation.manufacturer_part_number_text or "")
-        or candidate.candidate_sku != (observation.sku_text or "")
-        or candidate.evidence_source
-        != assessment.candidate_evidence_source.value
+    #    without the FU3B eligibility re-check — single-sourced in
+    #    ``v2_candidate_provenance_fields_bind``, B2-B).
+    if not v2_candidate_provenance_fields_bind(
+        source_url=candidate.source_url,
+        target_mpn=candidate.target_mpn,
+        candidate_title=candidate.candidate_title,
+        candidate_mpn_field=candidate.candidate_mpn_field,
+        candidate_sku=candidate.candidate_sku,
+        evidence_source=candidate.evidence_source,
+        assessment=assessment,
     ):
         return _confirmation_failure(
             "the candidate's persisted provenance fields do not bind the "

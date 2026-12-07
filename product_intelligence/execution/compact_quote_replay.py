@@ -53,6 +53,10 @@ from product_intelligence.research.compact_quote import (
     project_public_rows,
     project_vendor_api_row,
 )
+from product_intelligence.research.semantic_v2_price_authority import (
+    V2VariantOffer,
+    project_human_confirmed_rows_v2,
+)
 from product_intelligence.research.fx_codec import (
     FxObservationSnapshot,
     decode_fx_observation,
@@ -76,52 +80,63 @@ from product_intelligence.runs.models import (
 )
 
 
+from product_intelligence.runs import (
+    derive_v2_review_price_partitions,
+)
+from product_intelligence.runs.models import (
+    AiAssistedReviewCandidate,
+    PriceIntelligenceSnapshot,
+    REVIEW_ENGINE_POLICY_V1_FIRST,
+    REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    ResearchFxSnapshot,
+    ResearchSupplementSnapshot,
+    ResearchRun,
+)
+
+
 class V2PriceAuthorityUnavailableError(CompactQuoteProjectionError):
-    """SV2-B2-A5 (contract section 4.7 — the policy-isolation guard;
-    tightened by SEMANTIC-V2-B2-A-FU1 F2): a run has NO legacy
-    human-confirmed / AI-working-quote price authority before B2-B (the
-    versioned ``reviewed-price/2`` / ``compact-quote/2`` boundaries do not
-    exist yet). The frozen legacy confirmed-index derivation does not
-    understand V2 classes and must never fall through to a run whose
-    PERSISTED review engine policy is not exactly V1_FIRST: the replay
-    authority paths fail closed rather than mint a legacy index a V2
-    candidate never earned. V1_FIRST runs (every historical row and every
-    newly created ordinary run) are unaffected — their behavior is
-    byte-identical, subject to the candidate-level legacy price
-    eligibility contract (a candidate whose ``v2_review_admission`` is
-    not exactly NULL carries no legacy price authority either — an
-    out-of-band mixed-policy row is refused fail-closed).
+    """SV2-B2-A5 + B2-B (contract section 4.7 — the version-first
+    policy dispatch; mandatory negative check N3): the FROZEN LEGACY
+    (v1) human-confirmed / AI-working-quote price derivation does not
+    understand V2 classes and must never run for a run whose PERSISTED
+    review engine policy is not exactly V1_FIRST: a V2_PRIMARY run is
+    dispatched to the trusted versioned ``reviewed-price/2`` /
+    ``compact-quote/2`` boundaries (B2-B) — the legacy derivation is
+    NOT a fallback for it — and an UNKNOWN persisted policy (outside
+    the frozen two-member vocabulary) fails closed everywhere. This
+    error is raised by the legacy derivations (direct invocation) and
+    by the dispatch on a missing / unknown persisted policy; a
+    V2_PRIMARY run reaching a legacy derivation directly is refused
+    rather than falling through (no index minted, no row projected).
+    V1_FIRST runs (every historical row and every newly created
+    ordinary run) are unaffected — their behavior is byte-identical,
+    subject to the candidate-level legacy price eligibility contract
+    (a candidate whose ``v2_review_admission`` is not exactly NULL
+    carries no legacy price authority either — an out-of-band
+    mixed-policy row is refused fail-closed).
     """
 
 
-def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
-    """The narrowly scoped policy-isolation guard shared by BOTH legacy
-    confirmed-index derivations (ONE code path — the authorized and
-    denied replays must not diverge).
-
-    SEMANTIC-V2-B2-A-FU1 F2 — legacy price eligibility requires the
-    run's FRESHLY ESTABLISHED PERSISTED policy to be exactly V1_FIRST:
+def _persisted_policy_or_refuse(run: ResearchRun) -> str:
+    """The FRESHLY ESTABLISHED persisted review engine policy — the
+    version-first dispatch axis (B2-B).
 
     * the persisted column is read from the row by identifier, never
       from the caller's in-memory instance value — a caller-modified
-      in-memory policy (``run.review_engine_policy = 'V1_FIRST'`` over a
-      persisted V2_PRIMARY row, unsaved) can never bypass the guard;
-    * a V2_PRIMARY persisted policy is refused fail-closed (the
-      pre-FU2 behavior, preserved);
+      in-memory policy can never bypass or falsely block the dispatch;
+    * a missing / unsaved run identity is refused fail-closed;
     * an UNKNOWN persisted policy (outside the frozen two-member
       vocabulary — an out-of-band raw write) is refused fail-closed
       (never interpreted, never treated as V1_FIRST);
-    * a missing / unsaved run identity is refused fail-closed.
-
-    A V1_FIRST run proceeds byte-identically (the candidate-level
-    NULL-metadata eligibility is applied by the derivation loops).
+    * V1_FIRST and V2_PRIMARY are returned as-is (the dispatch is the
+      caller's: V1_FIRST → the frozen legacy behavior; V2_PRIMARY →
+      the trusted versioned boundaries — never the legacy derivation).
     """
     if run.pk is None:
         raise V2PriceAuthorityUnavailableError(
-            "the legacy price-eligibility derivation requires the run's "
-            "freshly established PERSISTED review engine policy; an "
-            "unsaved run identity carries no persisted policy (fail "
-            "closed)"
+            "the price-authority dispatch requires the run's freshly "
+            "established PERSISTED review engine policy; an unsaved run "
+            "identity carries no persisted policy (fail closed)"
         )
     persisted_policy = (
         ResearchRun.objects.filter(pk=run.pk)
@@ -130,27 +145,54 @@ def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
     )
     if persisted_policy is None:
         raise V2PriceAuthorityUnavailableError(
-            "the legacy price-eligibility derivation requires the run's "
-            "freshly established PERSISTED review engine policy; the "
-            f"persisted run row {run.pk} is missing (fail closed)"
+            "the price-authority dispatch requires the run's freshly "
+            "established PERSISTED review engine policy; the persisted "
+            f"run row {run.pk} is missing (fail closed)"
         )
-    if persisted_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY:
-        raise V2PriceAuthorityUnavailableError(
-            "legacy human-confirmed / AI-working-quote price authority is "
-            "unavailable for a V2_PRIMARY run before the versioned "
-            "reviewed-price/2 + compact-quote/2 boundaries exist (B2-B); "
-            "the frozen v1 confirmed-index derivation does not understand "
-            "V2 classes and fails closed instead of falling through (no "
-            "index minted, no row projected)"
-        )
-    if persisted_policy != REVIEW_ENGINE_POLICY_V1_FIRST:
+    if persisted_policy not in (
+        REVIEW_ENGINE_POLICY_V1_FIRST,
+        REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    ):
         raise V2PriceAuthorityUnavailableError(
             f"the run's persisted review engine policy {persisted_policy!r} "
             "is outside the frozen two-member vocabulary (V1_FIRST / "
-            "V2_PRIMARY); the legacy price-eligibility derivation "
-            "interprets the persisted policy fail-closed and mints no "
-            "authority for an unknown policy (no index minted, no row "
-            "projected)"
+            "V2_PRIMARY); the dispatch interprets the persisted policy "
+            "fail-closed and mints no authority for an unknown policy "
+            "(no index minted, no row projected)"
+        )
+    return persisted_policy
+
+
+def _require_v1_first_for_legacy_derivation(run: ResearchRun) -> None:
+    """The narrowly scoped policy guard of the FROZEN LEGACY
+    confirmed-index derivations (ONE code path — the authorized and
+    denied replays must not diverge).
+
+    SEMANTIC-V2-B2-A-FU1 F2 (preserved): legacy price eligibility
+    requires the run's FRESHLY ESTABLISHED PERSISTED policy to be
+    exactly V1_FIRST (read by identifier — a caller-modified
+    in-memory policy cannot bypass the guard, and cannot falsely
+    block a V1_FIRST row either); a V2_PRIMARY persisted policy is
+    refused fail-closed; an UNKNOWN persisted policy is refused
+    fail-closed (never interpreted, never treated as V1_FIRST); a
+    missing / unsaved run identity is refused fail-closed.
+
+    SV2-B2-B: a V2_PRIMARY run is NOT routed into the legacy
+    derivation — the version-first dispatch sends it to the trusted
+    ``reviewed-price/2`` / ``compact-quote/2`` boundaries (the legacy
+    derivation is not a fallback). The candidate-level
+    NULL-metadata eligibility is applied by the derivation loops.
+    """
+    persisted_policy = _persisted_policy_or_refuse(run)
+    if persisted_policy == REVIEW_ENGINE_POLICY_V2_PRIMARY:
+        raise V2PriceAuthorityUnavailableError(
+            "legacy human-confirmed / AI-working-quote price authority "
+            "is unavailable for a V2_PRIMARY run: the version-first "
+            "dispatch routes V2_PRIMARY runs through the trusted "
+            "versioned reviewed-price/2 + compact-quote/2 boundaries "
+            "(B2-B); the frozen v1 confirmed-index derivation does not "
+            "understand V2 classes and is not a fallback for it (no "
+            "index minted, no row projected)"
         )
 
 
@@ -179,6 +221,12 @@ class CompactQuoteReplayResult:
     run: ResearchRun
     warnings: tuple[str, ...]
     supplemental_result: "ResearchSupplementResult | None" = None
+    # SV2-B2-B: the separate bounded suspected-variant offers of a
+    # V2_PRIMARY run (display evidence only — never a quote row, never
+    # same-product arithmetic; empty for V1_FIRST runs and for V2
+    # runs with no confirmed variant candidates). Additive field — the
+    # frozen fields above are unchanged.
+    variant_offers: tuple[V2VariantOffer, ...] = ()
 
 
 def derive_human_confirmed_assessment_indices(
@@ -440,33 +488,65 @@ def replay_compact_quote_projection(
             )
             vendor_rows.append(row)
 
-    # Project human-confirmed rows (FU1 authority ownership): the
-    # effective human-confirmed selection is derived from PERSISTED state
-    # — CONFIRMED run-scoped candidates with still-valid full bindings.
-    # A caller cannot inject indices: this entry point no longer accepts
-    # them. Never touches the frozen Machine Price artifact;
-    # price/currency/condition are read from it as-is.
+    # Human-confirmed rows (FU1 authority ownership) + the bounded
+    # UNREVIEWED AI Working Quote rows: SV2-B2-B VERSION-FIRST
+    # DISPATCH — the run's FRESHLY ESTABLISHED PERSISTED review engine
+    # policy selects the price-authority path:
+    #
+    # * V1_FIRST: the frozen legacy behavior, byte-identical (the
+    #   shared derivations over the persisted CONFIRMED / UNREVIEWED
+    #   candidates with the NULL-metadata eligibility).
+    # * V2_PRIMARY: the trusted versioned ``reviewed-price/2`` /
+    #   ``compact-quote/2`` boundaries (the runs-owned partition over
+    #   the run's own freshly verified persisted state — one verified
+    #   same-product authorization per admitted confirmation, the
+    #   separate suspected-variant offers, the bounded refusals). The
+    #   frozen legacy v1 derivations are NOT invoked on this path
+    #   (N3 — no V2_PRIMARY authority path calls them; they are not a
+    #   fallback). No automatic V2 Working Quote inclusion (a V2
+    #   UNREVIEWED candidate is display-only — qualification
+    #   territory). A V2 confirmation contributes ONLY through the
+    #   verified same-product partition (identity authority — the
+    #   frozen persisted price / currency / condition evidence as-is);
+    #   it never alters the frozen Machine Price artifact.
     human_confirmed_rows: tuple[CompactQuoteRow, ...] = ()
-    human_confirmed_indices = derive_human_confirmed_assessment_indices(
-        run, decoded_price.assessments
-    )
-    if human_confirmed_indices:
-        human_confirmed_rows = project_human_confirmed_rows(
-            decoded_price,
-            human_confirmed_indices,
-            fx_snapshot=fx_snapshot,
-        )
-
     ai_unreviewed_rows: tuple[CompactQuoteRow, ...] = ()
-    ai_unreviewed_indices = derive_ai_working_quote_unreviewed_indices(
-        run, decoded_price.assessments
-    )
-    if ai_unreviewed_indices:
-        ai_unreviewed_rows = project_ai_assisted_unreviewed_rows(
-            decoded_price,
-            ai_unreviewed_indices,
-            fx_snapshot=fx_snapshot,
+    variant_offers: tuple[V2VariantOffer, ...] = ()
+    persisted_policy = _persisted_policy_or_refuse(run)
+    if persisted_policy == REVIEW_ENGINE_POLICY_V1_FIRST:
+        # The legacy selection is derived from PERSISTED state —
+        # CONFIRMED run-scoped candidates with still-valid full
+        # bindings. A caller cannot inject indices: this entry point
+        # does not accept them.
+        human_confirmed_indices = derive_human_confirmed_assessment_indices(
+            run, decoded_price.assessments
         )
+        if human_confirmed_indices:
+            human_confirmed_rows = project_human_confirmed_rows(
+                decoded_price,
+                human_confirmed_indices,
+                fx_snapshot=fx_snapshot,
+            )
+
+        ai_unreviewed_indices = derive_ai_working_quote_unreviewed_indices(
+            run, decoded_price.assessments
+        )
+        if ai_unreviewed_indices:
+            ai_unreviewed_rows = project_ai_assisted_unreviewed_rows(
+                decoded_price,
+                ai_unreviewed_indices,
+                fx_snapshot=fx_snapshot,
+            )
+    else:
+        # V2_PRIMARY — the trusted versioned boundary (B2-B).
+        partitions = derive_v2_review_price_partitions(run)
+        variant_offers = partitions.variant_offers
+        if partitions.same_product_authorizations:
+            human_confirmed_rows = project_human_confirmed_rows_v2(
+                decoded_price,
+                partitions.same_product_authorizations,
+                fx_snapshot=fx_snapshot,
+            )
 
     # Combine: vendor rows first, then human-confirmed rows, then public
     # rows (deterministic order; frozen 4D-C vendor-first rule preserved)
@@ -486,4 +566,5 @@ def replay_compact_quote_projection(
         run=run,
         warnings=tuple(warnings),
         supplemental_result=supplemental_result,
+        variant_offers=variant_offers,
     )
