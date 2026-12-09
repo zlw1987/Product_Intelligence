@@ -1,0 +1,15 @@
+== PART 1: live-evidence runs ==
+[P1_nomatch_ledger] recorded
+[P1_uncertain_ledger] recorded
+[S7_no_usable_price] recorded
+== PART 2: workflow scenarios (recorded responses, real evidence) ==
+[cleanup] discarded 1 malformed-construction run(s)
+[S1_same_product_confirm] recorded
+[S2_variant_confirm] recorded
+[S3_reject] recorded
+[S4_unreviewed] recorded
+[S5_confirmed_incomplete_commercial] recorded
+[S6_mixed_report] recorded
+[S6b_mixed_report_with_variant] recorded
+
+WEB UAT DONE — 10 scenarios recorded

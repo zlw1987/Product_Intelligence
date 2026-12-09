@@ -18,11 +18,16 @@ Proves the cache cannot change anything but FX evidence ACQUISITION:
 from __future__ import annotations
 
 import ast
+import os
+import threading
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 import urllib.error
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -132,6 +137,139 @@ def _arm_urlopen(*, fail: bool = False):
     return patch("urllib.request.urlopen", mock)
 
 
+# ---------------------------------------------------------------------------
+# Vendor environment isolation (authorized test-only correction of record,
+# PRODUCT-INTEL.SEMANTIC-V2-REAL-PRODUCT-UAT Workstream E; the 8A-FX-A1
+# ambient PI_VENDOR_LOOKUP_BASE_URL isolation gap demonstrated by
+# SEMANTIC-V2-B2-B-FU1 F3 — repro of record tmp_sv2b2bfu1_fx_repro.py / .txt,
+# PRESERVED UNCHANGED below this tree).
+#
+# The invariance tests execute the REAL pipeline (execute_research_run),
+# whose 4D-B vendor step performs ONE network call through the vendor
+# adapter's dedicated cached OpenerDirector (internal_vendor.
+# _get_vendor_opener) — OUTSIDE this test's urllib.request.urlopen patch.
+# On a workstation whose ambient environment carries the production vendor
+# endpoint, live MUTABLE vendor data could enter one run's persisted
+# ResearchSupplementSnapshot and project a vendor row into the replayed
+# compact quote, making the FX cache-invariance assertion state-dependent.
+#
+# The correction isolates the vendor dependency at the TEST boundary only:
+# the pipeline's vendor call is pointed at a deterministic local loopback
+# canned server (the SEMANTIC-V2-B2-B-FU1 F3 scenario-C symmetric control),
+# and every URL the adapter attempts is recorded by a guard that refuses
+# any non-loopback host BEFORE any network I/O. No production FX logic and
+# no vendor adapter behavior is changed; the original test nodes and their
+# business assertions are unchanged.
+# ---------------------------------------------------------------------------
+
+# The canned bounded section body: exactly the PROD-FIX1/FU3 production
+# wire shape (the same template test_4d_b_vendor_section_integration.py
+# proves usable) with this file's fixture MPN and a fixed price.
+CANNED_VENDOR_BODY = (
+    "Ingram Product: {'vendorPartNumber': 'MZ-QL23T800', "
+    "'pricing': {'customerPrice': 6388.71, 'retailPrice': 7000.00, "
+    "'currencyCode': 'USD'}, 'availability': False, 'Avl_Quantity': 0, "
+    "'vendorName': 'ISOLATION-CANNED', 'warehouse': 'ISOLATION-WH'}\n"
+    "CDW Product: {Not Found}\n"
+    "Synnex EU Product: {Not Found}\n"
+)
+
+LOOPBACK_HOSTS = ("127.0.0.1", "::1")
+
+
+class _CannedVendorHandler(BaseHTTPRequestHandler):
+    """Deterministic local vendor stand-in: one fixed body per GET."""
+
+    calls: list[str] = []
+
+    def do_GET(self) -> None:  # noqa: N802
+        _CannedVendorHandler.calls.append(self.path)
+        body = CANNED_VENDOR_BODY.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args) -> None:  # silence
+        pass
+
+
+class _RecordingVendorOpener:
+    """Test-only guard around the vendor adapter's dedicated opener.
+
+    Records every URL the pipeline attempts and refuses every URL whose
+    host is not loopback with a bounded transport error BEFORE any
+    network I/O, so an ambient production vendor endpoint can never be
+    reached from this test file. Loopback URLs are delegated to the real
+    (proxy-less, no-redirect) opener built by the adapter itself.
+    """
+
+    def __init__(self, inner) -> None:
+        self._inner = inner
+        self.attempted_urls: list[str] = []
+        self.loopback_io_count: int = 0
+
+    @property
+    def non_loopback_attempts(self) -> list[str]:
+        return [
+            url
+            for url in self.attempted_urls
+            if urlsplit(url).hostname not in LOOPBACK_HOSTS
+        ]
+
+    def open(self, req, timeout=None):
+        url = getattr(req, "full_url", None) or str(req)
+        self.attempted_urls.append(url)
+        if urlsplit(url).hostname not in LOOPBACK_HOSTS:
+            # Refused before any I/O: the ambient endpoint is never
+            # contacted; the adapter's own bounded transport-failure
+            # handling turns this into a FAILED supplemental result.
+            raise urllib.error.URLError(
+                "isolated FX test: non-loopback vendor URL refused"
+            )
+        self.loopback_io_count += 1
+        return self._inner.open(req, timeout=timeout)
+
+
+@contextmanager
+def _isolated_vendor_environment():
+    """Context manager: deterministic loopback vendor environment for the
+    real-pipeline tests. On exit the ambient environment is restored
+    exactly (the ambient value, whatever it is, is never modified)."""
+    import product_intelligence.providers.internal_vendor as vendor_mod
+
+    _CannedVendorHandler.calls = []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _CannedVendorHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base_url = f"http://127.0.0.1:{server.server_address[1]}/vendor"
+
+    ambient = os.environ.get("PI_VENDOR_LOOKUP_BASE_URL")
+    os.environ["PI_VENDOR_LOOKUP_BASE_URL"] = base_url
+
+    guard = _RecordingVendorOpener(vendor_mod._get_vendor_opener())
+    opener_patch = patch.object(
+        vendor_mod, "_get_vendor_opener", return_value=guard
+    )
+    opener_patch.start()
+    try:
+        yield guard
+    finally:
+        opener_patch.stop()
+        if ambient is None:
+            os.environ.pop("PI_VENDOR_LOOKUP_BASE_URL", None)
+        else:
+            os.environ["PI_VENDOR_LOOKUP_BASE_URL"] = ambient
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.fixture
+def isolated_vendor():
+    with _isolated_vendor_environment() as guard:
+        yield guard
+
+
 def _seed_reusable_row() -> FxObservationStore:
     """Ensure a reusable row for the canonical document (idempotent:
     a LIVE run of the same document may have already proved it)."""
@@ -232,6 +370,16 @@ class TestAuthorityInvariance:
     price snapshot bytes, and the USD-equivalent display are
     invariant."""
 
+    @pytest.fixture(autouse=True)
+    def _vendor_isolated(self, isolated_vendor):
+        # The real pipeline's 4D-B vendor step is isolated to the
+        # deterministic loopback canned environment (Workstream E
+        # correction of record): the FX invariance assertions below are
+        # deterministic regardless of the workstation's ambient
+        # PI_VENDOR_LOOKUP_BASE_URL, and no external vendor endpoint can
+        # be reached. The business assertions are unchanged.
+        self._vendor_guard = isolated_vendor
+
     def _live_run(self) -> ResearchRun:
         run = _make_run()
         with _arm_urlopen(), patch.object(
@@ -320,6 +468,108 @@ class TestAuthorityInvariance:
             if row.price_currency
         }
         assert "EUR" in currencies
+
+
+# ===========================================================================
+# Vendor-environment isolation pins (Workstream E regression of record)
+# ===========================================================================
+
+
+class TestVendorEnvironmentIsolation:
+    """Pins the isolation behavior added by the authorized Workstream E
+    correction of record (the 8A-FX-A1 ambient PI_VENDOR_LOOKUP_BASE_URL
+    isolation gap demonstrated by SEMANTIC-V2-B2-B-FU1 F3).
+
+    The original TestAuthorityInvariance nodes and business assertions are
+    unchanged; these nodes prove the isolation itself:
+
+    * an ambient NON-loopback vendor endpoint (as configured on the
+      workstation carrying the production endpoint) is never reached —
+      the guard refuses it before any network I/O and the FX
+      cache-invariance assertion still holds;
+    * with the deterministic loopback canned vendor (the FU1 F3
+      scenario-C symmetric control) the two pipeline runs persist
+      IDENTICAL supplemental snapshots — vendor data present cannot make
+      the FX assertion state-dependent;
+    * every vendor network I/O that does occur is loopback-only.
+    """
+
+    def _usd_rows(self, run: ResearchRun) -> list[str]:
+        replay = replay_compact_quote_projection(str(run.id))
+        return [
+            row.usd_equivalent
+            for row in replay.projection.rows
+            if row.usd_equivalent and row.usd_equivalent != "Unavailable"
+        ]
+
+    def test_ambient_vendor_endpoint_is_never_reached(self):
+        # The ambient environment carries a non-loopback ("production")
+        # vendor endpoint. The pipeline must not touch it, and the FX
+        # invariance assertion must still hold.
+        ambient_sentinel = "http://ambient-vendor.invalid:8443/vendor"
+        with _isolated_vendor_environment() as guard:
+            os.environ["PI_VENDOR_LOOKUP_BASE_URL"] = ambient_sentinel
+            t = TestAuthorityInvariance()
+            t._vendor_guard = guard
+            with _arm_urlopen(), patch.object(
+                fx_observation_cache, "_utc_now", return_value=SAT_09,
+            ):
+                run_a = execute_research_run(
+                    str(_make_run().id),
+                    search_provider=_pipeline()[0],
+                    page_fetcher=_pipeline()[1],
+                ).run
+            with _arm_urlopen(fail=True), patch.object(
+                fx_observation_cache, "_utc_now", return_value=SAT_09,
+            ):
+                run_b = execute_research_run(
+                    str(_make_run().id),
+                    search_provider=_pipeline()[0],
+                    page_fetcher=_pipeline()[1],
+                ).run
+
+        # The adapter attempted the ambient URL exactly once per run...
+        ambient_attempts = [u for u in guard.attempted_urls
+                            if ambient_sentinel in u]
+        assert len(ambient_attempts) == 2, guard.attempted_urls
+        # ...and the guard refused every one of them BEFORE any I/O: zero
+        # loopback network calls occurred at all.
+        assert guard.loopback_io_count == 0
+        assert all(u in ambient_attempts for u in guard.attempted_urls)
+        # No external (non-loopback) network I/O can occur by
+        # construction; pin the observable half of that claim.
+        assert guard.non_loopback_attempts == ambient_attempts
+        # The FX cache-invariance business assertion holds with the
+        # ambient endpoint configured: both runs carry identical
+        # USD-equivalent rows and a usable EUR public row.
+        assert self._usd_rows(run_a) == self._usd_rows(run_b)
+        assert self._usd_rows(run_a), "expected a USD-equivalent row"
+
+    def test_canned_loopback_vendor_data_is_symmetric_across_runs(self):
+        with _isolated_vendor_environment() as guard:
+            t = TestAuthorityInvariance()
+            t._vendor_guard = guard
+            run_a = t._live_run()
+            run_b = t._cache_hit_run()
+
+        # Both runs made exactly one vendor call, loopback only...
+        assert len(guard.attempted_urls) == 2
+        assert guard.non_loopback_attempts == []
+        assert guard.loopback_io_count == 2
+        # ...against the deterministic canned server (one request per
+        # run — the one-network-call invariant preserved).
+        assert len(_CannedVendorHandler.calls) == 2
+        # The persisted supplemental snapshots are byte-identical across
+        # the two runs: vendor data present is deterministic, so the FX
+        # invariance assertion cannot become state-dependent.
+        from product_intelligence.runs.models import ResearchSupplementSnapshot
+
+        payload_a = ResearchSupplementSnapshot.objects.get(run=run_a).payload
+        payload_b = ResearchSupplementSnapshot.objects.get(run=run_b).payload
+        assert payload_a == payload_b
+        # And the original business assertion over the isolated runs.
+        assert self._usd_rows(run_a) == self._usd_rows(run_b)
+        assert self._usd_rows(run_a), "expected a USD-equivalent row"
 
 
 # ===========================================================================

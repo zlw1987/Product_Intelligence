@@ -1,0 +1,3 @@
+2009a2010,2011
+> tests/execution/test_fx_cache_authority.py::TestVendorEnvironmentIsolation::test_ambient_vendor_endpoint_is_never_reached
+> tests/execution/test_fx_cache_authority.py::TestVendorEnvironmentIsolation::test_canned_loopback_vendor_data_is_symmetric_across_runs

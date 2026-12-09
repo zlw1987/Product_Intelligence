@@ -1,0 +1,532 @@
+[
+ {
+  "scenario": "P1_nomatch_ledger",
+  "case_id": "RPUAT-008",
+  "run_id": "067e358b-bff0-45fd-83b4-0f55f1fb9b22",
+  "page": {
+   "url": "http://127.0.0.1:18471/research/067e358b-bff0-45fd-83b4-0f55f1fb9b22",
+   "html": "tmp_rpuat_web_uat_artifacts\\P1_nomatch_ledger.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\P1_nomatch_ledger.png",
+   "html_bytes": 22332
+  },
+  "live_decision": "NO_MATCH/HIGH",
+  "live_reason": "NO_MATCH_MULTIPLE_CONFLICTS",
+  "live_missing": [],
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  }
+ },
+ {
+  "scenario": "P1_uncertain_ledger",
+  "case_id": "RPUAT-011",
+  "run_id": "012375c3-c836-43d0-9eeb-57f6d18eec55",
+  "page": {
+   "url": "http://127.0.0.1:18471/research/012375c3-c836-43d0-9eeb-57f6d18eec55",
+   "html": "tmp_rpuat_web_uat_artifacts\\P1_uncertain_ledger.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\P1_uncertain_ledger.png",
+   "html_bytes": 22562
+  },
+  "live_decision": "UNCERTAIN/MEDIUM",
+  "live_reason": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+  "live_missing": [
+   "PACKAGING_QUANTITY"
+  ],
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  }
+ },
+ {
+  "scenario": "S7_no_usable_price",
+  "case_id": "RPUAT-002",
+  "run_id": "71cf59a8-0059-48f1-9c8b-13086cd65a4f",
+  "page": {
+   "url": "http://127.0.0.1:18471/research/71cf59a8-0059-48f1-9c8b-13086cd65a4f",
+   "html": "tmp_rpuat_web_uat_artifacts\\S7_no_usable_same_product_price.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S7_no_usable_same_product_price.png",
+   "html_bytes": 22842
+  },
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  },
+  "note": "recorded page publishes price 'undefined' in its own JSON-LD — no price evidence; the report must not present a same-product price"
+ },
+ {
+  "scenario": "S1_same_product_confirm",
+  "run_id": "0bdf35d7-f38a-4102-baa7-4a303533296e",
+  "candidate": {
+   "title": "Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4",
+   "mpn": "",
+   "sku": "501489"
+  },
+  "before": {
+   "url": "http://127.0.0.1:18471/research/0bdf35d7-f38a-4102-baa7-4a303533296e",
+   "html": "tmp_rpuat_web_uat_artifacts\\S1_before_confirm.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S1_before_confirm.png",
+   "html_bytes": 26628
+  },
+  "after": {
+   "url": "http://127.0.0.1:18471/research/0bdf35d7-f38a-4102-baa7-4a303533296e",
+   "html": "tmp_rpuat_web_uat_artifacts\\S1_after_confirm.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S1_after_confirm.png",
+   "html_bytes": 29286
+  },
+  "markers_before": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "markers_after": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "machine_price_sha256": "94ba17d186bdaaa05bc103bc1cadf8dc5466164f7ded195d891781ee9841a667",
+  "replays_after": {
+   "authorized": {
+    "rows": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ]
+   },
+   "public_denied": {
+    "rows": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "scenario": "S2_variant_confirm",
+  "run_id": "a15701ed-f509-48df-93fe-a12ba833496e",
+  "candidate": {
+   "title": "",
+   "mpn": "MTFDKCC3T8TGP-1BK1JABYY",
+   "sku": "",
+   "advisory": "V2_ADVISORY_VARIANT_SUSPECTED"
+  },
+  "before": {
+   "url": "http://127.0.0.1:18471/research/a15701ed-f509-48df-93fe-a12ba833496e",
+   "html": "tmp_rpuat_web_uat_artifacts\\S2_before_confirm.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S2_before_confirm.png",
+   "html_bytes": 25764
+  },
+  "after": {
+   "url": "http://127.0.0.1:18471/research/a15701ed-f509-48df-93fe-a12ba833496e",
+   "html": "tmp_rpuat_web_uat_artifacts\\S2_after_confirm.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S2_after_confirm.png",
+   "html_bytes": 27798
+  },
+  "markers_before": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "markers_after": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "replays_after": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  },
+  "note": "the candidate has NO recorded price (manufacturer catalog) — a confirmed variant offer must render without price facts and never enter same-product statistics"
+ },
+ {
+  "scenario": "S3_reject",
+  "run_id": "9787f8b9-c77f-4fa2-b16d-723947f26d6f",
+  "rejected": {
+   "title": "Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4",
+   "mpn": ""
+  },
+  "page": {
+   "url": "http://127.0.0.1:18471/research/9787f8b9-c77f-4fa2-b16d-723947f26d6f",
+   "html": "tmp_rpuat_web_uat_artifacts\\S3_rejected.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S3_rejected.png",
+   "html_bytes": 26668
+  },
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  }
+ },
+ {
+  "scenario": "S4_unreviewed",
+  "run_id": "d4e4ef52-8c99-48f7-a446-c7542aaeca6d",
+  "candidate": {
+   "title": "Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4",
+   "mpn": ""
+  },
+  "page": {
+   "url": "http://127.0.0.1:18471/research/d4e4ef52-8c99-48f7-a446-c7542aaeca6d",
+   "html": "tmp_rpuat_web_uat_artifacts\\S4_unreviewed.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S4_unreviewed.png",
+   "html_bytes": 26628
+  },
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_sha256": "94ba17d186bdaaa05bc103bc1cadf8dc5466164f7ded195d891781ee9841a667",
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  }
+ },
+ {
+  "scenario": "S5_confirmed_incomplete_commercial",
+  "run_id": "6e396578-4e6c-45b7-8406-6e97b42c34ba",
+  "candidate": {
+   "title": "PM9A3 NVMe® U.2 3.84TB",
+   "sku": "MZ-QL23T800",
+   "price_text_recorded": "undefined"
+  },
+  "page": {
+   "url": "http://127.0.0.1:18471/research/6e396578-4e6c-45b7-8406-6e97b42c34ba",
+   "html": "tmp_rpuat_web_uat_artifacts\\S5_confirmed_no_price.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S5_confirmed_no_price.png",
+   "html_bytes": 26798
+  },
+  "markers": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "replays": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  },
+  "note": "the confirmed listing carries NO persisted price — the report must show the confirmed offer without claiming a price contribution (truthful exclusion)"
+ },
+ {
+  "scenario": "S6_mixed_report",
+  "run_id": "39086414-7842-4941-a8fd-5c53405770bd",
+  "layout": {
+   "index0": "exxactcorp recorded page — V1 EXACT accepted (machine price; price without currency)",
+   "index1": "oempcworld recorded page — U2 SKU V2 candidate, recorded MATCH → same-product proposal"
+  },
+  "before": {
+   "url": "http://127.0.0.1:18471/research/39086414-7842-4941-a8fd-5c53405770bd",
+   "html": "tmp_rpuat_web_uat_artifacts\\S6_mixed_before.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S6_mixed_before.png",
+   "html_bytes": 27709
+  },
+  "after": {
+   "url": "http://127.0.0.1:18471/research/39086414-7842-4941-a8fd-5c53405770bd",
+   "html": "tmp_rpuat_web_uat_artifacts\\S6_mixed_after.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S6_mixed_after.png",
+   "html_bytes": 30367
+  },
+  "markers_before": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "markers_after": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "replays_after": {
+   "authorized": {
+    "rows": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ]
+   },
+   "public_denied": {
+    "rows": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "scenario": "S6b_mixed_report_with_variant",
+  "run_id": "cff1e161-0f7e-4920-b7a8-3f0f36f88c08",
+  "layout": {
+   "index0": "base DABYY — V1 EXACT accepted (machine-accepted offer; the manufacturer catalog publishes no price — no machine price from it)",
+   "index1": "JABYY — U5 NM-2, recorded MATCH + REVISION_OR_SUFFIX -> confirmed suspected variant (manufacturer-recorded 7000 vs 6800 MB/s read difference in the conflict detail)",
+   "index2": "DABYYT — U4 title, recorded MATCH + REVISION_OR_SUFFIX -> UNREVIEWED suspected variant candidate (the 'Invalid Partnumber' API recording in the conflict detail)"
+  },
+  "confirmed_indices": [
+   "1"
+  ],
+  "candidates": [
+   {
+    "title": "",
+    "mpn": "MTFDKCC3T8TGP-1BK1JABYY",
+    "sku": "",
+    "advisory": "V2_ADVISORY_VARIANT_SUSPECTED",
+    "state": "UNREVIEWED"
+   },
+   {
+    "title": "MTFDKCC3T8TGP-1BK1DABYYT 7500 NVMeTM SSD part detail | Micron Technology Inc.",
+    "mpn": "",
+    "sku": "",
+    "advisory": "V2_ADVISORY_VARIANT_SUSPECTED",
+    "state": "UNREVIEWED"
+   }
+  ],
+  "before": {
+   "url": "http://127.0.0.1:18471/research/cff1e161-0f7e-4920-b7a8-3f0f36f88c08",
+   "html": "tmp_rpuat_web_uat_artifacts\\S6b_mixed_variant_before.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S6b_mixed_variant_before.png",
+   "html_bytes": 29928
+  },
+  "after": {
+   "url": "http://127.0.0.1:18471/research/cff1e161-0f7e-4920-b7a8-3f0f36f88c08",
+   "html": "tmp_rpuat_web_uat_artifacts\\S6b_mixed_variant_after.html",
+   "screenshot": "tmp_rpuat_web_uat_artifacts\\screenshots\\S6b_mixed_variant_after.png",
+   "html_bytes": 32308
+  },
+  "markers_before": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "markers_after": {
+   "proposal_framing": false,
+   "same_product_awaiting": false,
+   "same_product_confirmed": false,
+   "variant_awaiting": false,
+   "variant_confirmed": false,
+   "rejected_block": false,
+   "unavailable_block": false,
+   "variant_offers_block": false,
+   "reviewed_price_label": false,
+   "machine_price_label": false,
+   "sales_unit_unknown_label": false,
+   "suspected_variant_label": false,
+   "price_snapshot_recorded_label": false,
+   "ai_review_heading": false
+  },
+  "machine_price_invariant": true,
+  "replays_after": {
+   "authorized": {
+    "rows": []
+   },
+   "public_denied": {
+    "rows": []
+   }
+  }
+ }
+]

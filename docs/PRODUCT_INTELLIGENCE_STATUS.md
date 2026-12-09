@@ -4,11 +4,298 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-REAL-PRODUCT-UAT — Real product UAT of the
+B2-B human-review workflow (Workstreams A–E) — IMPLEMENTED / PENDING
+CHATGPT INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web`
+over the frozen starting SHA
+`16a7c704b7ce0318406eae7539ad90efd3e9bf53`; NOT merged, NOT deployed)**
+
+Bounded REAL-PRODUCT UAT task of record over the APPROVED / SCOPED
+FROZEN B2-B + FU1 endpoint (SEMANTIC-V2-B2-B-FU1 is APPROVED / SCOPED
+FROZEN per the ChatGPT independent review of record — the section below
+is updated accordingly; the 9,403-node collection baseline is the B2-B-
+FU1 final manifest of record, re-verified at the starting SHA before
+any change). Objective: concrete evidence of whether the existing V2
+human-review workflow improves real product research for AMAX users —
+demonstrated product behavior, not additional infrastructure. No
+frozen architecture redesigned; no new UAT framework (one bounded
+diagnostic script per workstream over the existing production
+interfaces + the existing B2-B preview/test entry point). Evidence of
+record: `tmp_rpuat_evidence.md` (report) + the `tmp_rpuat_*` artifact
+set (sensitive-data reviewed: clean — no credentials / tokens /
+provider base URLs / vendor IPs; public provenance URLs only).
+
+**Workstream A — case set of record.** 10 real product targets / 78
+target-candidate cases, every one with verifiable provenance (recorded
+page fixtures of 2026-08-17 / 2026-09-22, the recorded 4D-D Micron
+manufacturer catalog + detail/API captures, the recorded pilot source-
+feasibility audit field reports, the frozen semantic corpus with its
+own project_uat / synthetic labels preserved, the REAL_VERIFIED
+manufacturer references REAL-0001..0005 incl. the mandated
+MZ-QL23T800 known-difficult case, and the recorded 2026-11-19 UAT
+request incl. its recorded conflicting description). All ten mandated
+coverage categories hit (per-case mapping in `tmp_rpuat_case_manifest.
+md`); synthetic rows (53 corpus-derived + 3 constructed Seagate
+candidates) are separately labeled and never presented as real
+commercial listings. Recorded coverage gap: NO recorded GPU /
+accelerator real evidence exists in the repository — no GPU case was
+invented (F-NB-2). The frozen qualification corpus and its labels are
+untouched.
+
+**Workstream B — V1 vs V2 over the recorded evidence (74 live model
+calls executed; 68 evaluations of record).** Live calls on the
+existing configured V2 route (pinned `amax/qwen3.8-27b`, prompt 2.0,
+temperature 0.0, max_tokens 32,768; the vllm-262k fallback is NOT
+configured and was never used — recorded per case). No mocked
+responses substitute live results; the 10 not-evaluated rows are
+contractually ineligible (V1-accepted exact ×3 — RPUAT-003/006/042;
+C1 out-of-shape ×3 — RPUAT-048/052/053; no-target-MPN unevaluable ×3 —
+RPUAT-076/077/078; the zero-observation recorded page ×1 — RPUAT-004)
+and each labeled. Exact results:
+**0 MATCH / 29 NO_MATCH (24 HIGH + 5 MEDIUM) / 39 UNCERTAIN (20 MEDIUM
++ 19 LOW)**; advisory/admission: 29 RECORDED_NO_MATCH + 39
+RECORDED_UNCENTAIN + **0 admitted review candidates**; **0 false-MATCH
+(safety-direction) outcomes**; 39/68 evaluated correct (NO_MATCH over
+29/33 expected-different pairs — the 4 abstainers are the recorded
+conflicting-wording rows — + UNCERTAIN over 10/10 expected-ambiguous
+pairs, grounded abstention); **29/68 conservative misses: 17/17
+expected-same-product rows abstained (incl. the four recorded
+exact-MPN-in-title offers and both recorded U2 SKU-exact offers with
+real prices) + 8/8 expected-variant rows abstained (incl. the
+manufacturer-recorded JABYY NM-2 sibling) + 4 expected-different rows
+that abstained instead of NO_MATCH**. Dominant root cause (recorded on
+37/68 cases): `PACKAGING_QUANTITY` listed in `missing_critical_
+attributes` + `UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES` — the frozen
+main-flow evidence shape publishes no packaging channel (explicit
+UNAVAILABLE by construction), so the model cannot satisfy its own
+critical-attribute bar on the dominant shapes; the other abstentions
+are `UNCERTAIN_IDENTIFIER_RELATION` on the recorded suffix rows. This
+confirms the Q3-B2 primary-recall diagnosis (11/11 expected-MATCH
+abstained on the qualification corpus) on REAL product evidence.
+Latency (n=68): min 6.2 s / p50 23.8 s / max 69.8 s / mean 25.8 s;
+tokens (provider-reported): prompt 2,624–2,929 (p50 2,661), completion
+678–5,790 (p50 2,690); finish `stop` on all; zero runtime failures.
+A DISCLOSED FIDELITY FIX of record: the first pass constructed seven
+corpus-derived observations with a TITLE_TEXT-recorded MPN value
+promoted into the structured MPN field (contrary to the recorded
+evidence source — one of them, RPUAT-065, was even V1-ACCEPTED under
+the unfaithful channel); corrected to the recorded channels, the six
+superseded runs discarded from the evaluation DB, and all seven
+re-evaluated live (all seven answer UNCERTAIN; RPUAT-065 as a faithful
+U1 title-exact case also abstains). No qualification claim is made on
+the basis of this exploratory UAT.
+
+**Workstream C — real Web workflow UAT (all seven mandated scenarios
+executed).** On the isolated evaluation DB (throwaway file SQLite via
+the documented PI_SQLITE_PATH mechanism with hard isolation asserts —
+see the disclosed UAT-process defect below) over an isolated loopback
+runserver: (1) S1 valid V2 same-product advisory candidate before +
+after confirmation (recorded oempcworld offer, real $1,055.85 USD):
+before = "Same-product proposals awaiting review" + the proposal
+framing + Confirm/Reject actions; after = "Confirmed same-product
+offers" + card note "Confirmed — not price-eligible for the Reviewed
+Price: condition not stated" + the Reviewed Price section stating the
+truthfully empty group; the HUMAN_CONFIRMED quote row ($1,055.85 USD)
+is identical in the authorized AND public/vendor-denied replays. (2) S2
+suspected suffix/revision variant before + after confirmation (recorded
+Micron JABYY catalog sibling — NM-2, the manufacturer-recorded 7000 vs
+6800 MB/s delta in the recorded conflict): after = "Confirmed variant
+offers" + the separate "Variant Offers" block; ZERO rows in both
+replays (variants never contribute). (3) S3 explicit rejection
+("Rejected proposals (1) … no price contribution of any kind"; replays
+empty). (4) S4 unreviewed candidate (awaiting-review card; no price
+authority — replays carry no human-confirmed row). (5) S5 confirmed
+candidate with incomplete commercial evidence — TWO recorded shapes:
+the samsung.com page (its own JSON-LD publishes price "undefined" →
+"Price: Not available" + "no persisted price evidence") and the
+exxactcorp page (price 1300.53 WITHOUT a currency tag — the FU1 F2
+half-recorded shape → excluded with the truthful reason
+`NO_COMPARABLE_CURRENCY`, never given a fabricated currency). (6) S6 /
+S6b mixed reports: machine-accepted offer (V1 EXACT) + V2 review
+candidate + suspected variant(s) in one run — all three states render
+side by side; variants stay out of every price surface. (7) S7 no
+usable same-product price: "Price aggregation status: UNKNOWN — No
+comparable price was established" with the excluded listing's source /
+title / V1 reason. Machine Price invariance: the persisted snapshot
+bytes are unchanged across every confirm / reject action (8/8 action
+scenarios, SHA-256 of record). Three-surface consistency (live report /
+authorized replay / public replay): verified per scenario in
+`tmp_rpuat_web_uat_artifacts/results.json`. Rendered HTML + 14
+headless-Chrome screenshots: `tmp_rpuat_web_uat_artifacts/`.
+
+**MANDATORY HONESTY NOTE (Part 2 construction):** the live model
+admitted ZERO candidates on the recorded evidence (Workstream B), so
+the S1–S6b workflow runs were constructed with contract-coherent
+RECORDED model responses through the existing B2-B test entry point
+(FakeSemanticModelTransport — the mechanism of the B2-B web isolation
+suite) over the same real recorded candidate evidence. They
+demonstrate the human-review WORKFLOW machinery (confirmation, price
+contribution rules, variant isolation, truthful exclusions, rejection,
+unreviewed states); the live model's actual decisions are reported
+separately (Workstream B) and were never substituted silently. One
+script artifact of record: the first S6b attempt used a conflict-class
+name where the frozen output schema requires an attribute dimension —
+the production validator correctly refused it (SCHEMA_INVALID →
+RUNTIME_FAILURE ledger, no candidate); the malformed run was discarded
+from the evaluation DB (the refusal itself is evidence the frozen
+output contract holds).
+
+**DISCLOSED UAT-PROCESS DEFECT (corrected during the task):** the
+comparison script's first two attempts mutated `settings.DATABASES`
+after `django.setup()` — a Django 5.2 ConnectionHandler caching
+behavior that made the change silently ineffective — so ~15 evaluation
+runs were written to the repository's UNTRACKED development
+`db.sqlite3` (a dev artifact, not the production database; the
+production vendor endpoint was never touched). All 15 rows + children
+were surgically deleted by exact run id (the dev file's 9 pre-existing
+runs verified untouched); the scripts now use the documented
+`PI_SQLITE_PATH` mechanism with hard asserts that the connection opened
+the throwaway file (demonstrated).
+
+**Workstream D — SV2-G evidence-driven gap matrix (14 rows, no
+implementation).** Every row is a real recorded shape with the
+authoritative recorded evidence and its status (PROVEN_EQUIVALENCE /
+PROVEN_MATERIAL_DIFFERENCE / INSUFFICIENT_EVIDENCE — a suffix is never
+assumed insignificant because the base MPN is identical), the existing
+V1 behavior, the existing V2 behavior (the actual live evaluation of
+record or the frozen routing), the expected safe behavior, the
+commercial risk of incorrect identity, whether the existing V2 human-
+review workflow handles it, whether SV2-G is required, and the proposed
+narrow acceptance test (`tmp_rpuat_gap_matrix.md` / `.json`).
+CONCLUSION: the single SV2-G row is **G4** — the out-of-shape
+same-length multi-substitution configuration-suffix shape (recorded
+Micron 7500 PRO `…ABYY` vs `…FCYY`: same manufacturer family per the
+recorded catalog, two substituted characters, insufficient
+relationship evidence, and therefore invisible to V2 today —
+`C1_INCOMPATIBLE_EXPLICIT_MPN`, no ledger row, no review surface).
+Minimal bounded scope: a named additional shape set admitting exactly
+that class (same-length, multi-substitution confined to the
+manufacturer's configuration-token positions, same recorded
+manufacturer family) to V2 execution under the carried hard guards
+(never admit ALWAYS_HARD; never promote identity; NM-1/NM-2 and the C1
+default otherwise unchanged; qualification-corpus coverage before any
+authority change). Negative pins: G5 (capacity tokens 3T8/1T9 — proven
+material difference, must stay C1), G6 (cross-family TGP/TFR — must
+stay C1), G13 (wrapper/case formatting — 2A/3C domain, unchanged). All
+in-shape rows (G1–G3, G7–G9, G10–G12) are V2-execution-eligible TODAY
+(needing no mapping change) but their utility is gated by the Workstream
+B model-recall finding (the model abstains on all of them under the
+current recorded evidence shape). No universal suffix normalization, no
+heuristic equivalence registry, no new authority table, no capability
+framework — per the Phase SV2-G spec and the PAG-V2 requirement.
+
+**Workstream E — authorized FX test-isolation correction (complete).**
+The 8A-FX-A1 test's ambient `PI_VENDOR_LOOKUP_BASE_URL` isolation gap
+(the frozen-contract defect demonstrated by B2-B-FU1 F3) is corrected
+at the TEST boundary only in
+`tests/execution/test_fx_cache_authority.py` (purely additive: +250
+lines, 0 removed — the original invariance nodes and business
+assertions are byte-identical): the real pipeline's 4D-B vendor step is
+isolated to a deterministic local loopback canned server (the FU1 F3
+scenario-C symmetric control, the production wire shape with this
+file's fixture MPN) under a recording guard that refuses any
+non-loopback URL BEFORE any network I/O (the ambient production
+endpoint can never be reached); the ambient value is restored exactly
+on exit. Two focused regression nodes pin the isolation: (1) an
+ambient NON-loopback sentinel endpoint is attempted-but-refused
+before I/O (zero network I/O) and the FX invariance assertion still
+holds; (2) with the deterministic loopback canned vendor, both runs
+persist byte-identical supplemental snapshots (vendor data PRESENT
+cannot make the assertion state-dependent). Demonstrated: 11/11 passed
+in three consecutive full-file invocations WITH the workstation's
+ambient production vendor endpoint configured in the environment. The
+original FU1 reproduction artifacts (`tmp_sv2b2bfu1_fx_repro.py` /
+`.txt` / `fx_repro1.txt`) are preserved unchanged. NO production FX
+logic or vendor adapter behavior changed. **This correction does NOT
+close the F-2 deployment security HOLD** (the production deployment's
+vendor-endpoint exposure remains a separate OPEN gate).
+
+**TEST-NODE DELTA (exact).** Collection **9,403 → 9,405 (+2; 2 added /
+0 removed — the Workstream E regression pins; 0 skipped / 0 xfailed /
+0 deselected; no existing test deleted / renamed / weakened)**.
+Records: `tmp_rpuat_col_base_nodes.txt` (9,403 — byte-identical to the
+B2-B-FU1 manifest of record) / `tmp_rpuat_col_cur_nodes.txt` (9,405) /
+`tmp_rpuat_col_diff.txt` (exactly the two added nodes).
+
+**VALIDATION (exact).** Focused batch (FX authority + both B2 price-
+isolation suites + the pure price boundary + the admission engine +
+the public replay + the A1 report) **271 passed**. FULL pytest suite
+ONE RUN over the final bytes, console + JUnit from the SAME invocation
+(`tmp_rpuat_full_run.txt` + `tmp_rpuat_full_junit.xml`, end
+2026-12-09T20:11:19Z, 1,066.29 s): junit `tests=9,468` (9,405 items +
+63 subtests — the 63-subtest baseline PRESERVED) / failures=33 /
+errors=0 / skipped=0; console `33 failed, 9,372 passed, 14 warnings,
+63 subtests passed in 1066.80 s (0:17:46)`, exit 1 — the 33 = the
+33-node PERSISTENT historical environment baseline NODE-FOR-NODE
+(24 CRLF raw-byte digest pins + 9 persistent preview fixtures;
+`diff` vs `tmp_sv2b2bfu1_full_failed_sorted.txt` EMPTY — 0 missing,
+0 new persistent; the FX test node PASSED in this run). `manage.py
+check` 0 issues (0 silenced); `makemigrations --check --dry-run`
+No changes detected (no model change; no migration).
+
+**CHANGED FILES (exact).** Production: NONE. Tests: 1 file
+(`tests/execution/test_fx_cache_authority.py` — the authorized Workstream
+E isolation correction, purely additive). Docs: this document + the
+PLAN AD-106 entry. Evidence (committed): the `tmp_rpuat_*` set (case
+manifest json/md, comparison json/md + scripts + run transcripts, web
+UAT script + artifacts — 14 rendered HTML + 14 screenshots + results +
+run log — gap matrix md/json + builder, this evidence report, the
+sensitive-data scan, collection manifests, the ONE full-run console +
+JUnit + failed manifest + reconciliation).
+
+**INVARIANCE (exact).** The accepted B2-B + FU1 architecture
+UNCHANGED (no redesign); no production file changed (zero diff outside
+the one authorized test file + docs + evidence); V1_FIRST surfaces
+unchanged; no V2_PRIMARY production activation (CURRENT_REVIEW_POLICY_
+VERSION stays V1_FIRST; the web intake still creates V1_FIRST runs —
+the V2_PRIMARY runs under review are test-constructed via the existing
+preview/test entry point); no new price arithmetic; no automatic V2
+pricing; no legacy fallback; no new authority table / capability
+framework / normalization algorithm / equivalence registry; no SV2-G
+implementation; no model / prompt / route / threshold / qualification-
+corpus change (the frozen qualification corpus and its labels are
+byte-untouched; no qualification claim made on the basis of this UAT);
+no database schema / migration change; no production database or
+production vendor endpoint used (the workstation's ambient vendor
+endpoint was removed from every UAT process and guarded in the
+corrected test); the 33-node historical environment failure baseline
+stands unmasked (comparison reference only — NOT claimed resolved); no
+destructive Git command used; F-2 deployment security HOLD remains
+OPEN; NOT merged, NOT deployed.
+
+**Remaining blockers / unexecuted / scope deviations (exact).**
+Release blockers: the F-2 HOLD (standing, OPEN — not closed by this
+task) and the 33-node persistent environment baseline (standing,
+unresolved — comparison reference). Unexecuted scenarios: none of the
+seven mandated Web scenarios is unexecuted — however S1/S2/S5/S6/S6b
+were executed over recorded (labeled) model responses because the LIVE
+model admitted no candidates (the Workstream B finding F-M-1 is the
+blocking condition for live-workflow demonstration; the workflow
+machinery itself is demonstrated end to end, and its live-evidence
+renders — S4/S7/P1 — are of record). Scope deviations: none beyond
+the disclosed budget completion passes (74 calls vs the initial 60
+ceiling, all disclosed) and the two disclosed UAT-process corrections
+(fidelity fix; dev-DB contamination + cleanup). GPU/accelerator
+coverage: not executable on real cases (no recorded GPU evidence —
+F-NB-2).
+
+**Next.** ChatGPT independent review of SEMANTIC-V2-REAL-PRODUCT-UAT
+over this commit of record. On approval: this UAT becomes APPROVED /
+SCOPED FROZEN; the F-M-1 model-recall finding + the F-UX-1 review-
+surface empty-state gap go to ChatGPT for scoping decisions (both are
+frozen-contract / prompt-qualification territory — NOT implementable
+under this task); the Workstream D SV2-G scope (G4 + the negative
+pins) is the evidence-driven input for the separately gated SV2-G
+phase; G-HR / G-CUT / G-AP remain separately gated; SV2-C, SV2-A2,
+SV2-E and all later SV2 phases remain future gated work; the F-2 HOLD
+remains OPEN.
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-B2-B-FU1 — Bounded corrective review of the
-B2-B implementation (F1–F3) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT
-REVIEW (feature branch `feature/vendor-refresh-web` over the B2-B
-endpoint of record `0b51e232d8fbe173b9ba9c56feb6b8aeec718716`; NOT
-merged, NOT deployed)**
+B2-B implementation (F1–F3) — APPROVED / SCOPED FROZEN per the ChatGPT
+independent review of record (the section below is the implementation
+snapshot of record, unchanged)**
 
 Bounded CORRECTIVE phase on the B2-B endpoint above, resolving the
 B2-B independent review of record (verdict: CHANGES REQUIRED; the B2-B

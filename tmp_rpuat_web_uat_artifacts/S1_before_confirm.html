@@ -1,0 +1,789 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research run 0bdf35d7-f38a-4102-baa7-4a303533296e — Product Intelligence</title>
+<style>
+  :root {
+    color-scheme: light;
+    /* Palette: navy primary, slate neutrals, restrained teal accent. */
+    --pi-navy-900: #0d2136;
+    --pi-navy-800: #14324e;
+    --pi-navy-700: #1d4568;
+    --pi-teal-700: #0f766e;
+    --pi-teal-800: #115e59;
+    --pi-ink-900: #101828;
+    --pi-ink-700: #344054;
+    --pi-ink-500: #667085;
+    --pi-line-200: #e4e7ec;
+    --pi-line-300: #d0d5dd;
+    --pi-surface-0: #ffffff;
+    --pi-surface-1: #f9fafb;
+    --pi-surface-2: #f2f4f7;
+    --pi-error-700: #b42318;
+    --pi-error-100: #fef3f2;
+    --pi-warn-800: #93370d;
+    --pi-warn-100: #fffaeb;
+    --pi-success-700: #067647;
+    --pi-success-100: #ecfdf3;
+    --pi-radius-md: 10px;
+    --pi-radius-sm: 6px;
+    --pi-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
+  }
+
+  /* The page content column defaults to the narrow reading width. A
+     wide report document may raise it by declaring --pi-page-max-width
+     on :root (see web/research_detail.html); the 44rem fallback keeps
+     every other page (e.g. the intake form) at the narrow column. */
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--pi-ink-900);
+    background: var(--pi-surface-2);
+    max-width: var(--pi-page-max-width, 44rem);
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  /* --- Accessible focus --------------------------------------------- */
+  :focus-visible {
+    outline: 2px solid var(--pi-teal-700);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .pi-skip-link {
+    position: absolute; left: -9999px; top: 0;
+    background: var(--pi-surface-0); color: var(--pi-navy-800);
+    padding: 0.5rem 0.9rem; border-radius: var(--pi-radius-sm);
+    font-weight: 600; text-decoration: none; z-index: 10;
+  }
+  .pi-skip-link:focus { left: 0.75rem; top: 0.75rem; }
+
+  /* --- Top bar (navy navigation) ------------------------------------- */
+  .pi-topbar {
+    background: var(--pi-navy-800);
+    border-radius: var(--pi-radius-md);
+    box-shadow: var(--pi-shadow-card);
+    margin-bottom: 1.5rem;
+  }
+  .pi-topbar-row {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 0.5rem 1rem; padding: 0.8rem 1.25rem;
+  }
+  .pi-brand {
+    color: #ffffff; text-decoration: none;
+    font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em;
+  }
+  .pi-brand:hover { text-decoration: underline; }
+  .pi-tagline { color: #c6d4e2; font-size: 0.8rem; }
+  .pi-nav { margin-left: auto; }
+  .pi-nav a {
+    color: #e6edf4; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    padding: 0.35rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--pi-radius-sm);
+  }
+  .pi-nav a:hover { background: rgba(255, 255, 255, 0.12); text-decoration: none; }
+  .pi-nav a:focus-visible { outline-color: #8fd3cb; }
+
+  /* --- Typography ------------------------------------------------------ */
+  h1 { color: var(--pi-navy-800); font-size: 1.45rem; font-weight: 700; margin: 0; }
+  h2 { color: var(--pi-navy-800); font-size: 1.1rem; font-weight: 650; margin: 2rem 0 0.75rem; }
+  h3 { color: var(--pi-navy-800); font-size: 0.98rem; font-weight: 650; margin: 1.25rem 0 0.5rem; }
+  h4 { color: var(--pi-ink-700); font-size: 0.9rem; font-weight: 650; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; }
+  a { color: var(--pi-teal-700); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .pi-eyebrow {
+    margin: 0 0 0.3rem;
+    font-size: 0.72rem; font-weight: 650;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--pi-teal-700);
+  }
+  .pi-lead { color: var(--pi-ink-700); margin: 0; font-size: 0.95rem; }
+
+  code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Segoe UI", monospace;
+    font-size: 0.86em;
+    background: var(--pi-surface-1);
+    border: 1px solid var(--pi-line-200);
+    border-radius: 4px;
+    padding: 0.05em 0.35em;
+    overflow-wrap: anywhere;
+  }
+
+  /* --- Cards ----------------------------------------------------------- */
+  .pi-card {
+    background: var(--pi-surface-0);
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-md);
+    box-shadow: var(--pi-shadow-card);
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .pi-card-head { margin-bottom: 1rem; }
+  .pi-card-head h1, .pi-card-head h2 { margin: 0 0 0.5rem; }
+
+  /* --- Forms ----------------------------------------------------------- */
+  label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.92rem; color: var(--pi-ink-700); }
+  input[type="text"], textarea {
+    box-sizing: border-box; font: inherit; width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--pi-line-300);
+    border-radius: var(--pi-radius-sm);
+    background: var(--pi-surface-0);
+    color: var(--pi-ink-900);
+  }
+  textarea { resize: vertical; }
+  input[type="text"]:focus-visible, textarea:focus-visible {
+    border-color: var(--pi-teal-700);
+    outline: 2px solid rgba(15, 118, 110, 0.3);
+  }
+  .pi-field { margin-bottom: 1.25rem; }
+  .pi-optional-tag {
+    font-weight: 400; font-size: 0.78rem; color: var(--pi-ink-500);
+  }
+  .help { color: var(--pi-ink-500); display: block; font-size: 0.85rem; margin-top: 0.35rem; }
+  .errors { color: var(--pi-error-700); list-style: none; margin: 0 0 0.75rem; padding: 0; font-size: 0.9rem; }
+  .errors li { margin: 0.25rem 0; }
+
+  /* Intake page: the MPN is the prominent primary input. */
+  .pi-intake-card input[type="text"] {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Segoe UI", monospace;
+    font-size: 1.05rem;
+    padding: 0.65rem 0.75rem;
+    border-width: 1.5px;
+  }
+  .pi-intake-note { color: var(--pi-ink-500); font-size: 0.82rem; margin: 1.1rem 0 0; }
+
+  /* --- Buttons ---------------------------------------------------------- */
+  button {
+    font: inherit; font-size: 0.9rem; font-weight: 600;
+    color: var(--pi-navy-800);
+    background: var(--pi-surface-0);
+    border: 1px solid var(--pi-line-300);
+    border-radius: var(--pi-radius-sm);
+    padding: 0.45rem 0.95rem;
+    cursor: pointer;
+  }
+  button:hover { background: var(--pi-surface-1); border-color: var(--pi-line-300); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .pi-btn-primary {
+    color: #ffffff; background: var(--pi-teal-700); border-color: var(--pi-teal-700);
+    padding: 0.6rem 1.25rem; font-size: 0.95rem;
+  }
+  .pi-btn-primary:hover { background: var(--pi-teal-800); border-color: var(--pi-teal-800); }
+  .pi-btn-sm { padding: 0.25rem 0.65rem; font-size: 0.82rem; }
+
+  /* --- Alerts and notices ---------------------------------------------- */
+  .pi-alert {
+    border: 1px solid var(--pi-line-300);
+    border-left-width: 4px;
+    border-radius: var(--pi-radius-sm);
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+  }
+  .pi-alert p { margin: 0.25rem 0; }
+  .pi-alert ul { margin: 0.25rem 0 0.25rem 1.1rem; padding: 0; }
+  .pi-alert-title { margin: 0 0 0.2rem; font-weight: 650; font-size: 0.9rem; }
+  .pi-alert-error {
+    color: var(--pi-error-700); background: var(--pi-error-100);
+    border-color: #f0c4bf; border-left-color: var(--pi-error-700);
+  }
+  .pi-alert-error .errors { color: inherit; margin: 0.25rem 0 0 1.1rem; }
+  .pi-alert-warn {
+    color: var(--pi-warn-800); background: var(--pi-warn-100);
+    border-color: #f3ddb4; border-left-color: var(--pi-warn-800);
+  }
+  .pi-alert-info {
+    color: var(--pi-navy-700); background: #f5f9fc;
+    border-color: #c9d9e6; border-left-color: var(--pi-navy-700);
+  }
+  .pi-alert-success {
+    color: var(--pi-success-700); background: var(--pi-success-100);
+    border-color: #c6ecd6; border-left-color: var(--pi-success-700);
+  }
+  .notice {
+    background: var(--pi-surface-1);
+    border: 1px solid var(--pi-line-200);
+    border-left: 4px solid var(--pi-line-300);
+    border-radius: var(--pi-radius-sm);
+    margin: 1rem 0;
+    padding: 0.7rem 1rem;
+    font-size: 0.92rem;
+  }
+  .notice.error {
+    color: var(--pi-error-700); background: var(--pi-error-100);
+    border-color: #f0c4bf; border-left-color: var(--pi-error-700);
+  }
+
+  /* --- Key/value lists --------------------------------------------------- */
+  dl { display: grid; gap: 0.5rem 1.5rem; grid-template-columns: max-content 1fr; margin: 0; }
+  dt { color: var(--pi-ink-500); font-size: 0.85rem; }
+  dd { margin: 0; overflow-wrap: anywhere; color: var(--pi-ink-900); }
+
+  .absent { color: var(--pi-ink-500); font-style: italic; }
+
+  /* --- Report header (PILOT-UX-WORKBENCH-A1) ----------------------------- */
+  .pi-report-title { overflow-wrap: anywhere; }
+  .pi-report-sub { color: var(--pi-ink-700); font-size: 0.95rem; margin: 0.35rem 0 0; overflow-wrap: anywhere; }
+  .pi-report-sub .absent { font-size: 0.95rem; }
+  .pi-status {
+    display: flex; align-items: center; gap: 0.45rem;
+    margin: 0.6rem 0 0; font-size: 0.92rem; color: var(--pi-ink-700);
+  }
+  .pi-status-dot {
+    width: 0.55rem; height: 0.55rem; border-radius: 50%;
+    background: var(--pi-ink-500); flex: none;
+  }
+  .pi-state-RUNNING .pi-status-dot,
+  .pi-state-PARTIALLY_COMPLETED .pi-status-dot { background: #b45309; }
+  .pi-state-COMPLETED .pi-status-dot { background: var(--pi-teal-700); }
+  .pi-state-FAILED .pi-status-dot { background: var(--pi-error-700); }
+  .pi-status strong { color: var(--pi-ink-900); font-weight: 650; }
+  .pi-report-head-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem; align-items: start;
+  }
+  .pi-head-meta {
+    border-left: 1px solid var(--pi-line-200);
+    padding-left: 1.5rem; min-width: 15rem;
+  }
+  .pi-head-meta dt {
+    font-size: 0.7rem; font-weight: 650;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .pi-head-meta dd { font-size: 0.88rem; color: var(--pi-ink-700); font-variant-numeric: tabular-nums; }
+  .pi-head-meta code { font-size: 0.8rem; }
+
+  /* --- Quote summary stat strip ------------------------------------------ */
+  .pi-summary {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem; margin: 1.1rem 0 0.5rem;
+  }
+  .pi-summary dt {
+    font-size: 0.72rem; font-weight: 650;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .pi-summary dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.15rem; font-weight: 650; color: var(--pi-navy-800);
+    font-variant-numeric: tabular-nums;
+  }
+  .pi-summary dd .absent { font-size: 0.95rem; font-weight: 500; }
+  .pi-field-label { font-size: 0.8rem; font-weight: 650; color: var(--pi-ink-500); }
+  .pi-market-line { color: var(--pi-ink-700); font-size: 0.92rem; margin: 0.75rem 0 0; }
+  .pi-fx-line {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.75rem; row-gap: 0.3rem;
+    color: var(--pi-ink-700); font-size: 0.84rem;
+    margin: 0.9rem 0 0; padding: 0.65rem 0.9rem;
+    background: var(--pi-surface-1);
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-sm);
+  }
+  .pi-fx-line dt {
+    font-size: 0.72rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .pi-fx-line dd { font-size: 0.84rem; margin: 0; font-variant-numeric: tabular-nums; }
+
+  /* --- Tables -------------------------------------------------------------- */
+  .evidence-entry {
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-sm);
+    margin: 0.75rem 0; padding: 0.75rem 1rem;
+    background: var(--pi-surface-0);
+  }
+  .evidence-entry p { margin: 0.25rem 0; }
+  .bucket-entry {
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-sm);
+    margin: 1rem 0; padding: 1rem 1.25rem;
+    background: var(--pi-surface-0);
+  }
+  .bucket-entry dl { display: grid; gap: 0.5rem 1.5rem; grid-template-columns: max-content 1fr; margin: 0.5rem 0; }
+  .bucket-entry h3 { margin-top: 0; }
+
+  .spec-table-wrapper { overflow-x: auto; }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: var(--pi-surface-0);
+  }
+  .spec-table th, .spec-table td {
+    border-bottom: 1px solid var(--pi-line-200);
+    padding: 0.55rem 0.75rem;
+    text-align: left; vertical-align: top;
+  }
+  .spec-table thead th {
+    background: var(--pi-surface-1);
+    border-bottom: 1px solid var(--pi-line-300);
+    font-size: 0.73rem; font-weight: 650;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--pi-ink-500);
+    white-space: nowrap;
+  }
+  .spec-table tbody tr:hover { background: #f8fafc; }
+  .spec-table small { color: var(--pi-ink-500); }
+  /* The 8-column quote table needs deliberate horizontal overflow on
+     narrow viewports instead of illegible compression. */
+  .pi-quote-wrapper .spec-table { min-width: 54rem; }
+  .pi-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* --- AI review cards / comparables -------------------------------------- */
+  .comparable-candidate {
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-sm);
+    margin: 0.5rem 0; padding: 0.5rem 0.75rem;
+    background: var(--pi-surface-0);
+  }
+  .comparable-candidate > summary { cursor: pointer; padding: 0.3rem 0.4rem; border-radius: 4px; }
+  .comparable-candidate > summary:hover { background: var(--pi-surface-1); }
+  .review-candidate.unavailable { opacity: 0.75; }
+  .evidence-refs { font-size: 0.8em; margin-top: 0.15rem; }
+  .evidence-ref { display: inline-block; margin-right: 0.5rem; }
+  .unverified { color: var(--pi-warn-800); }
+
+  /* --- Advanced Evidence & Audit disclosures -------------------------------- */
+  details.audit-details { margin: 1rem 0; }
+  details.audit-details > summary {
+    cursor: pointer; padding: 0.6rem 0.9rem;
+    background: var(--pi-surface-1);
+    border: 1px solid var(--pi-line-200);
+    border-radius: var(--pi-radius-sm);
+    color: var(--pi-navy-800);
+    font-size: 0.92rem;
+  }
+  details.audit-details > summary:hover { background: var(--pi-surface-2); }
+
+  /* --- Footer ----------------------------------------------------------------- */
+  .pi-footer {
+    border-top: 1px solid var(--pi-line-200);
+    color: var(--pi-ink-500); font-size: 0.82rem;
+    margin-top: 2rem; padding-top: 1rem;
+  }
+
+  /* --- Narrow viewports -------------------------------------------------------- */
+  @media (max-width: 64rem) {
+    .pi-report-head-grid { grid-template-columns: 1fr; }
+    .pi-head-meta {
+      border-left: 0; padding-left: 0;
+      border-top: 1px solid var(--pi-line-200);
+      padding-top: 1rem; min-width: 0;
+    }
+    .pi-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 42rem) {
+    body { padding: 1rem 0.75rem 2.5rem; }
+    .pi-card { padding: 1rem 1rem 1.25rem; }
+    .pi-summary { grid-template-columns: 1fr; gap: 0.75rem; }
+    .pi-summary dd { font-size: 1.05rem; }
+    .pi-topbar-row { padding: 0.7rem 1rem; }
+    .pi-nav { margin-left: 0; width: 100%; }
+  }
+</style>
+
+<style>
+  /* PILOT-UX B2-FU1 (desktop report width), preserved by
+     PILOT-UX-WORKBENCH-A1: the durable report is a wide page. Raise the
+     shared content column from the base 44rem default (which compressed
+     the multi-column quote summary table and forced horizontal scrolling
+     on desktop) to 70rem. The column stays capped: below 70rem the page
+     flows at full viewport width, and .spec-table-wrapper keeps
+     overflow-x: auto as the narrow-screen safety. No other page declares
+     this variable, so the intake form keeps the narrow 44rem column.
+     (PILOT-UX-WORKBENCH-A1-FU1: moved into <head> with the document
+     envelope; the declaration itself is unchanged.) */
+  :root { --pi-page-max-width: 70rem; }
+
+  /* PILOT-VENDOR-STATUS-UX-A: compact lookup-status notice for the quote
+     summary section (authorized connections only). A bordered notice,
+     not a table: it states the availability of the internal lookup from
+     this run's persisted evidence. */
+  .pi-vendor-status {
+    background: var(--pi-surface-1);
+    border: 1px solid var(--pi-line-200);
+    border-left: 4px solid var(--pi-line-300);
+    border-radius: var(--pi-radius-sm);
+    margin: 1rem 0 0.25rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+  }
+  .pi-vendor-status-title { margin: 0 0 0.2rem; }
+  .pi-vendor-status-line { margin: 0.15rem 0; color: var(--pi-ink-700); }
+  .pi-vendor-status--failed {
+    color: var(--pi-warn-800); background: var(--pi-warn-100);
+    border-color: #f3ddb4; border-left-color: var(--pi-warn-800);
+  }
+  .pi-vendor-status--failed .pi-vendor-status-line { color: inherit; }
+  .pi-vendor-status--partial {
+    color: var(--pi-warn-800); background: var(--pi-warn-100);
+    border-color: #f3ddb4; border-left-color: var(--pi-warn-800);
+  }
+  .pi-vendor-status--partial .pi-vendor-status-line { color: inherit; }
+  .pi-vendor-status--completed-no-quote {
+    color: var(--pi-warn-800); background: var(--pi-warn-100);
+    border-color: #f3ddb4; border-left-color: var(--pi-warn-800);
+  }
+  .pi-vendor-status--completed-no-quote .pi-vendor-status-line { color: inherit; }
+  .pi-vendor-status--completed {
+    border-left-color: var(--pi-success-700);
+  }
+</style>
+
+</head>
+<body>
+<a class="pi-skip-link" href="#pi-main">Skip to main content</a>
+
+<header class="pi-topbar">
+  <div class="pi-topbar-row">
+    <a class="pi-brand" href="/research/new">Product Intelligence</a>
+    <span class="pi-tagline">Procurement research workbench</span>
+    <nav class="pi-nav" aria-label="Primary">
+      <a href="/research/new">New research</a>
+    </nav>
+  </div>
+</header>
+
+<main id="pi-main">
+
+<section class="pi-card pi-report-head" aria-label="Research request">
+  <div class="pi-report-head-grid">
+    <div>
+      <p class="pi-eyebrow">Research request</p>
+      <h1 class="pi-report-title">
+        
+          MZ-QL23T800
+        
+      </h1>
+      
+        <p class="pi-report-sub">
+          <span class="pi-field-label">Description:</span>
+          Samsung PM9A3 NVMe U.2 3.84TB enterprise SSD
+        </p>
+      
+      <p class="pi-status pi-state-COMPLETED">
+        <span class="pi-status-dot" aria-hidden="true"></span>
+        <span class="pi-field-label">Status:</span>
+        <strong>COMPLETED</strong>
+      </p>
+    </div>
+    <div class="pi-head-meta">
+      <dl>
+        <dt>Request identifier</dt>
+        <dd><code>0bdf35d7-f38a-4102-baa7-4a303533296e</code></dd>
+        <dt>Created</dt>
+        <dd>2026-12-09 19:47:52 UTC</dd>
+        
+          <dt>Started</dt>
+          <dd>2026-12-09 19:47:52 UTC</dd>
+        
+        
+          <dt>Finished</dt>
+          <dd>2026-12-09 19:47:52 UTC</dd>
+        
+      </dl>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+<section class="pi-card pi-quote-section" aria-label="Quote and market summary">
+<h2>Quote & Market Summary</h2>
+
+
+  
+    
+    <div class="pi-vendor-status pi-vendor-status--not-recorded" role="status">
+      <p class="pi-vendor-status-title">
+        <span class="pi-field-label">Vendor API status:</span>
+        <strong>Not recorded</strong>
+      </p>
+      
+      <p class="pi-vendor-status-line">No vendor lookup was recorded for this research run, so no reason is stated.</p>
+      
+    </div>
+  
+
+  <dl class="pi-summary">
+    <dt>Quotes found</dt>
+    <dd>0</dd>
+    <dt>In stock</dt>
+    <dd>0</dd>
+    <dt>Lowest in-stock quote</dt>
+    <dd>
+      
+        <span class="absent">Unavailable</span>
+      
+    </dd>
+    <dt>Observed quote span (USD equivalent)</dt>
+    <dd>
+      
+        <span class="absent">Unavailable</span>
+      
+    </dd>
+  </dl>
+
+  
+
+  <h3>Comparable public market</h3>
+  <p class="pi-market-line">
+    <strong>0</strong>
+    comparable NEW listings.
+  </p>
+  
+  
+
+  
+    <p class="notice">No quote evidence is available.</p>
+  
+
+</section>
+
+
+
+
+<section class="pi-card pi-vendor-refresh" aria-label="Vendor refresh">
+  <h2>Vendor refresh</h2>
+
+  
+
+  
+    <p class="notice">No vendor refresh has been recorded for this run yet.</p>
+  
+
+  
+
+  <form method="post" action="/research/0bdf35d7-f38a-4102-baa7-4a303533296e/vendor-refresh" style="margin-top: 1rem;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="BC00XJbAmzWdkSKh3W31Jg9onDD5RSNv80iFDH9KpPGOW1vmpYIPmW1NcuX4KJOu">
+    <button type="submit" class="pi-btn-primary">Refresh Vendor Prices</button>
+  </form>
+</section>
+
+
+
+  <h2>AI-assisted evidence & review</h2>
+  
+    
+    <p>
+      The AI match below is a PROPOSAL from the semantic model over the
+      persisted evidence — not a deterministic identity verification.
+      Your confirmation records a human judgment over that evidence: a
+      verified confirmed same-product offer may then contribute to the
+      Reviewed Price (it never changes the Machine Price, and a
+      confirmed listing without persisted price evidence contributes
+      nothing); a confirmed suspected variant appears only in the
+      separate Variant Offers block.
+    </p>
+
+    
+      <h3>Same-product proposals awaiting review</h3>
+      
+        <div id="ai-candidate-02314f65-2caa-4d9c-82d0-fac3e9ff525b" class="evidence-entry review-candidate ">
+  
+    
+      <p class="notice">
+        <strong>AI match is a proposal, not a verified identity.</strong>
+        The model's advisory classification over the persisted evidence
+        is shown below. Confirming records YOUR human judgment over that
+        evidence
+        
+        — when the persisted evidence verifies, a confirmed same-product
+        offer may contribute to the Reviewed Price (never the Machine
+        Price; a confirmed listing without persisted price evidence
+        contributes nothing).
+        
+      </p>
+    
+    <dl>
+      <dt>Seller</dt>
+      <dd>Not identified</dd>
+      <dt>Price</dt>
+      <dd>USD 1055.85</dd>
+      <dt>Condition</dt>
+      <dd>UNKNOWN</dd>
+      <dt>Product title</dt>
+      <dd>Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4</dd>
+      <dt>Source</dt>
+      <dd>
+        
+          <a href="https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4" target="_blank" rel="noopener noreferrer">Open source</a>
+        
+      </dd>
+      <dt>MPN evidence</dt>
+      <dd><span class="absent">None</span></dd>
+      <dt>SKU evidence</dt>
+      <dd>501489</dd>
+      <dt>Evidence source</dt>
+      <dd>SKU_FIELD</dd>
+      <dt>Semantic confidence</dt>
+      <dd>HIGH</dd>
+      <dt>Semantic reason</dt>
+      <dd>MATCH_DESCRIPTION_AND_ATTRIBUTES</dd>
+      <dt>Matched attributes</dt>
+      <dd>BRAND, PRODUCT_FAMILY, CAPACITY, INTERFACE, FORM_FACTOR</dd>
+      <dt>Conflicting attributes</dt>
+      <dd><span class="absent">None</span></dd>
+      
+      <dt>Published description (raw evidence)</dt>
+      <dd>The 3.84TB  Samsung PM9A3 SSD 
+provides big data centers the enhanced speed and reliability they need. 
+It is a perfect solution to achieve high responsiveness in data centers 
+requiring accelerated performance. With its next-generation NVMe® 
+interface you&#x27;ll experience sequential read/write speeds of up to 
+6900/4100 MB/s and random read/write speeds of up to 1100K/200K IOPS 
+(input/output operations per second), giving you a superior level of 
+quality of service (QoS) for real-time big data analytics.The 
+Samsung PM9A3 is safeguarded to ensure consistency over the entire data 
+transfer path with its end-to-end data protection. Data corruption in 
+case of power failure is prevented with power loss protection.</dd>
+      
+      <dt>Provider / Model</dt>
+      <dd>amax / qwen3.8-27b</dd>
+      
+      <dt>Model proposal (advisory)</dt>
+      <dd>Same product</dd>
+      
+      <dt>Review state</dt>
+      <dd><strong>UNREVIEWED</strong></dd>
+    </dl>
+
+    
+
+    
+      
+      <form method="post" action="/research/0bdf35d7-f38a-4102-baa7-4a303533296e/review/02314f65-2caa-4d9c-82d0-fac3e9ff525b" style="display:inline;">
+        <input type="hidden" name="csrfmiddlewaretoken" value="BC00XJbAmzWdkSKh3W31Jg9onDD5RSNv80iFDH9KpPGOW1vmpYIPmW1NcuX4KJOu">
+        
+          <button type="submit" name="action" value="confirm">Confirm proposal</button>
+          <button type="submit" name="action" value="reject">Reject</button>
+        
+      </form>
+    
+
+    
+      
+    
+  
+</div>
+
+      
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+  
+
+
+
+
+
+
+<details class="audit-details">
+  <summary><strong>Advanced Evidence & Audit — Price intelligence</strong></summary>
+<h2>Price intelligence</h2>
+
+
+  <p><strong>Price aggregation status:</strong> UNKNOWN</p>
+  <p>No comparable price was established for this request.</p>
+
+  
+    <h3>Excluded listings</h3>
+    
+      <div class="evidence-entry">
+        <p><strong>Source:</strong>
+          
+            <a href="https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4" target="_blank" rel="noopener noreferrer">https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4</a>
+          
+        </p>
+        
+          <p><strong>Product title:</strong> Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4</p>
+        
+        
+        
+          <p><strong>3C rejection reason:</strong> NO_EXPLICIT_MPN_EVIDENCE</p>
+        
+        <p><strong>Exclusion reason:</strong> IDENTITY_NOT_ACCEPTED</p>
+        
+          <p><strong>Identity decision:</strong> REJECTED</p>
+          
+            <p><strong>Match type:</strong> UNKNOWN</p>
+          
+        
+        
+          <p><strong>Evidence source:</strong> SKU_FIELD</p>
+        
+        
+          <p><strong>Raw candidate MPN:</strong> 501489</p>
+        
+        
+          <p><strong>Compared candidate MPN:</strong> 501489</p>
+        
+        
+          <p><strong>Raw price text:</strong> 1055.85</p>
+        
+        
+          <p><strong>Raw currency text:</strong> USD</p>
+        
+        
+      </div>
+    
+  
+
+
+
+
+  <p class="notice">
+    Price result snapshot stored at 2026-12-09 19:47:52 UTC.
+  </p>
+
+</details>
+
+
+
+
+
+
+
+
+<h2>Comparable products</h2>
+
+
+  
+  
+    <form method="post" action="/research/0bdf35d7-f38a-4102-baa7-4a303533296e/comparables">
+      <input type="hidden" name="csrfmiddlewaretoken" value="BC00XJbAmzWdkSKh3W31Jg9onDD5RSNv80iFDH9KpPGOW1vmpYIPmW1NcuX4KJOu">
+      <button type="submit">Research Comparable Products</button>
+    </form>
+  
+
+
+<p><a href="/research/new">Create another research request</a></p>
+
+
+</main>
+
+<footer class="pi-footer">
+  Market price research uses observable public listing evidence. Results may be
+  verified, ambiguous, or unknown depending on available evidence.
+</footer>
+</body>
+</html>

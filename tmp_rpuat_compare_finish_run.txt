@@ -1,0 +1,4 @@
+[isolated db] C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_1bytnrjw\rpuat.sqlite3
+Semantic V2 fallback provider is not configured; the runtime fails closed
+replaced: [('RPUAT-069', 'UNCERTAIN', 'MEDIUM', 'RECORDED_UNCERTAIN'), ('RPUAT-071', 'UNCERTAIN', 'MEDIUM', 'RECORDED_UNCERTAIN'), ('RPUAT-072', 'UNCERTAIN', 'MEDIUM', 'RECORDED_UNCERTAIN'), ('RPUAT-073', 'UNCERTAIN', 'LOW', 'RECORDED_UNCERTAIN'), ('RPUAT-074', 'UNCERTAIN', 'LOW', 'RECORDED_UNCERTAIN')]
+total live calls now: 65

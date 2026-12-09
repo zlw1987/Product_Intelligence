@@ -1,0 +1,14 @@
+Failure-set reconciliation of record (PRODUCT-INTEL.SEMANTIC-V2-REAL-PRODUCT-UAT)
+
+Full suite ONE invocation: tmp_rpuat_full_run.txt + tmp_rpuat_full_junit.xml (end 2026-12-09T20:11:19Z, 1066.29s)
+junit attrs: tests=9468 (9405 items + 63 subtests) failures=33 errors=0 skipped=0
+console: 33 failed, 9372 passed, 14 warnings, 63 subtests passed in 1066.80s (0:17:46), exit 1
+
+Command: grep -E '^FAILED' tmp_rpuat_full_run.txt | sed 's/ - .*//' | sed 's/^FAILED //' | sort > tmp_rpuat_full_failed_sorted.txt
+Command: diff tmp_sv2b2bfu1_full_failed_sorted.txt (sorted) vs tmp_rpuat_full_failed_sorted.txt (sorted)
+Result: EMPTY diff — the 33 failed nodes are the 33-node historical persistent
+environment baseline NODE-FOR-NODE (24 CRLF raw-byte digest pins + 9 persistent
+preview fixtures): 0 missing, 0 new persistent. The historical 33 remain
+UNRESOLVED (comparison reference only — NOT claimed resolved by this UAT).
+The corrected FX test node (test_usd_equivalent_identical_live_vs_cache_hit)
+and the two added isolation pins PASSED in this full run.

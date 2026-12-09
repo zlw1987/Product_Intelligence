@@ -1,0 +1,10 @@
+[isolated db] C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_1bytnrjw\rpuat.sqlite3
+Semantic V2 fallback provider is not configured; the runtime fails closed
+RPUAT-012 -> UNCERTAIN LOW RECORDED_UNCERTAIN calls: 68
+RPUAT-030 -> UNCERTAIN MEDIUM RECORDED_UNCERTAIN calls: 69
+RPUAT-039 -> UNCERTAIN LOW RECORDED_UNCERTAIN calls: 70
+RPUAT-043 -> UNCERTAIN LOW RECORDED_UNCERTAIN calls: 71
+RPUAT-060 -> UNCERTAIN LOW RECORDED_UNCERTAIN calls: 72
+RPUAT-065 -> UNCERTAIN MEDIUM RECORDED_UNCERTAIN calls: 73
+RPUAT-067 -> UNCERTAIN LOW RECORDED_UNCERTAIN calls: 74
+total live calls now: 74

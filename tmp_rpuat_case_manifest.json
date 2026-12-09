@@ -1,0 +1,2992 @@
+{
+ "manifest_id": "RPUAT-CASE-MANIFEST-1",
+ "task": "PRODUCT-INTEL.SEMANTIC-V2-REAL-PRODUCT-UAT",
+ "base_sha": "16a7c704b7ce0318406eae7539ad90efd3e9bf53",
+ "note": "Real product case set for the B2-B human-review workflow UAT. Every candidate retains verifiable provenance: RECORDED_PAGE (committed fixture, fetch of record 2026-08-17 / 2026-09-22), PILOT_AUDIT (recorded field reports, docs/PILOT_SOURCE_FEASIBILITY.md), MANUFACTURER_CATALOG (committed 4D-D recording), SEMANTIC_CORPUS (frozen evaluation/semantic_corpus/cases.json; its own provenance labels — project_uat vs synthetic — are preserved and synthetic candidates are labeled as such, never presented as real commercial listings), REAL_VERIFIED (manufacturer references, evaluation/corpus/real_verified.json), HISTORICAL_UAT (recorded 2026-11-19 UAT request), SYNTHETIC_UAT_CANDIDATE (constructed for this UAT and explicitly labeled). Expected relationships are grounded in the cited recorded evidence, NOT in the model under evaluation. live_v2=True marks the bounded live-evaluation subset (budget <= 60 model calls); the remaining rows are deterministic V1-only.",
+ "live_v2_budget_max": 60,
+ "coverage_gap_note": "GPU / accelerator products: NO recorded real GPU evidence exists in the repository (checked: page fixtures, pilot audit, semantic corpus, live captures, REAL_VERIFIED corpus). The qualification corpus carries synthetic GPU cases only. Per 'prefer existing real cases over invented cases' + 'verifiable evidence provenance', no GPU case is invented; the gap is recorded as a non-blocking observation.",
+ "targets": [
+  {
+   "target_id": "T01",
+   "mpn": "MZ-QL23T800",
+   "description": "Samsung PM9A3 NVMe U.2 3.84TB enterprise SSD",
+   "provenance": [
+    {
+     "kind": "REAL_VERIFIED",
+     "ref": "evaluation/corpus/real_verified.json#REAL-0001",
+     "manufacturer_source": "https://www.samsung.com/us/business/memory-storage/nvme-ssd/pm9a3-nvme-u-2-ssd-3-8tb-sku-mz-ql23t800/",
+     "verified_on": "2026-08-17"
+    },
+    {
+     "kind": "RECORDED_PAGES",
+     "ref": "tests/fixtures/pages/*pm9a3_mz_ql23t800* (fetched 2026-08-17)"
+    },
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro / esaitech recorded field reports)"
+    }
+   ]
+  },
+  {
+   "target_id": "T02",
+   "mpn": "MZ1L2960HCJR-00A07",
+   "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4",
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json (SMQ-0001..SMQ-0061; the project_uat-labeled cases are 'required UAT cases' per the corpus note)"
+    }
+   ]
+  },
+  {
+   "target_id": "T03",
+   "mpn": "MTFDKCC3T8TFR-1BC1ZABYY",
+   "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 x4 SSD",
+   "provenance": [
+    {
+     "kind": "REAL_VERIFIED",
+     "ref": "evaluation/corpus/real_verified.json#REAL-0002",
+     "manufacturer_source": "https://www.micron.com/partners/odm-partners/mitac-computing",
+     "verified_on": "2026-08-17"
+    }
+   ]
+  },
+  {
+   "target_id": "T04",
+   "mpn": "MTFDKCC3T8TGP-1BK1DABYY",
+   "description": "Micron 7500 PRO 3.84TB U.3 NVMe PCIe Gen4 x4 SSD",
+   "provenance": [
+    {
+     "kind": "MANUFACTURER_CATALOG",
+     "ref": "tests/fixtures/pages/micron_7500_part_catalog.json (recorded 2026-09-22)"
+    },
+    {
+     "kind": "RECORDED_PAGES",
+     "ref": "tests/fixtures/pages/micron_7500_part_detail_{base,r,t}.html + micron_7500_getproductinfo_{base,r,t}.json (4D-D acquisition of record)"
+    }
+   ]
+  },
+  {
+   "target_id": "T05",
+   "mpn": "PK8071305072902",
+   "description": "Intel Xeon Gold 6430 processor, 60M cache, 2.10 GHz, tray",
+   "provenance": [
+    {
+     "kind": "REAL_VERIFIED",
+     "ref": "evaluation/corpus/real_verified.json#REAL-0003",
+     "manufacturer_source": "https://www.intel.com/content/www/us/en/products/sku/231737/intel-xeon-gold-6430-processor-60m-cache-2-10-ghz/ordering.html",
+     "verified_on": "2026-08-17",
+     "note": "Seed identity. The ordering code identifies the tray packaging specifically, which is why the model name alone is not an exact identity — see SYN-0014."
+    }
+   ]
+  },
+  {
+   "target_id": "T06",
+   "mpn": "KSM48R40BS4TMM-32HMR",
+   "description": "Kingston 32GB DDR5-4800 CL40 ECC registered DIMM",
+   "provenance": [
+    {
+     "kind": "REAL_VERIFIED",
+     "ref": "evaluation/corpus/real_verified.json#REAL-0004",
+     "manufacturer_source": "https://www.kingston.com/datasheets/KSM48R40BS4TMM-32HMR.pdf",
+     "verified_on": "2026-08-17"
+    }
+   ]
+  },
+  {
+   "target_id": "T07",
+   "mpn": "BCM957504-N425G",
+   "description": "Broadcom N425G quad-port 10/25GbE PCIe OCP 3.0 Ethernet adapter",
+   "provenance": [
+    {
+     "kind": "REAL_VERIFIED",
+     "ref": "evaluation/corpus/real_verified.json#REAL-0005",
+     "manufacturer_source": "https://www.broadcom.com/products/ethernet-connectivity/network-adapters/n425g",
+     "verified_on": "2026-08-17"
+    }
+   ]
+  },
+  {
+   "target_id": "T08",
+   "mpn": "BCM957608-P2200GQF00",
+   "description": "Broadcom 400GbE Dual-Port QSFP112 PCIe network adapter",
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/directmacro_bcm957608_p2200gqf00_search.html (4D-A recording, 2026-08-17)"
+    },
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro recorded field reports for both the search page and the product page)"
+    }
+   ]
+  },
+  {
+   "target_id": "T09",
+   "mpn": "XP15360SE70005",
+   "description": "Seagate Nytro 5350H 15.36TB SSD",
+   "provenance": [
+    {
+     "kind": "HISTORICAL_UAT",
+     "ref": "docs/LOCAL_UAT_PERF_02_SEMANTIC_V2_PERF_PHASE0_UAT.md (the recorded 2026-11-19 UAT request: MPN XP15360SE70005 + description 'Seagate Nytro 5350H 15.36TB SSD' — the description's '5350H' model name conflicts with the 5050-family MPN; this UAT reuses the recorded request as-is for the conflicting-description category)"
+    },
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/specifications/real_seagate_nytro_5050_xp15360se70005.html (Seagate 'Nytro 5050 NVMe SSD Series' page recording; the static document carries no part numbers — recorded 6C/7A evidence)"
+    }
+   ]
+  },
+  {
+   "target_id": "T10",
+   "mpn": "",
+   "description": "(no MPN recorded) — description-only request shapes from the frozen semantic corpus",
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json (SMQ-0015 / SMQ-0036 / SMQ-0047 — the three corpus cases with an empty target MPN)"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "case_id": "RPUAT-001",
+   "target_id": "T01",
+   "observed_fields": {
+    "fixture": "tests/fixtures/pages/oempcworld_pm9a3_mz_ql23t800.html",
+    "url": "https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4"
+   },
+   "title": "Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4",
+   "mpn_field": null,
+   "sku": "501489",
+   "description": "The 3.84TB  Samsung PM9A3 SSD \nprovides big data centers the enhanced speed and reliability they need. \nIt is a perfect solution to achieve high responsiveness in data centers \nrequiring accelerated performance. With its next-generation NVMe® \ninterface you'll experience sequential read/write speeds of up to \n6900/4100 MB/s and random read/write speeds of up to 1100K/200K IOPS \n(input/output operations per second), giving you a superior level of \nquality of service (QoS) for real-time big data analytics.The \nSamsung PM9A3 is safeguarded to ensure consistency over the entire data \ntransfer path with its end-to-end data protection. Data corruption in \ncase of power failure is prevented with power loss protection.",
+   "evidence_source": "TITLE_TEXT (MPN appears as a token in the published title; the structured sku is the vendor-local 501489)",
+   "source_url": "https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4",
+   "price": "1055.85",
+   "currency": "USD",
+   "availability": "OutOfStock",
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/oempcworld_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001 manufacturer reference: MZ-QL23T800 is the Samsung PM9A3 NVMe U.2 3.84TB",
+    "published title carries the exact MPN + family + capacity; vendor sku 501489 is vendor-local (not identity evidence)"
+   ],
+   "coverage_categories": [
+    1,
+    4
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-002",
+   "target_id": "T01",
+   "observed_fields": {
+    "fixture": "tests/fixtures/pages/samsung_us_pm9a3_mz_ql23t800.html",
+    "url": "https://www.samsung.com/us/business/memory-storage/nvme-ssd/pm9a3-nvme-u-2-ssd-3-8tb-sku-mz-ql23t800/"
+   },
+   "title": "PM9A3 NVMe® U.2 3.84TB",
+   "mpn_field": null,
+   "sku": "MZ-QL23T800",
+   "description": "Explore Samsung's Enterprise SSD PM9A3 NVMe U.2 3.84TB, enterprise storage delivering high speed, reliability and data security for server applications.",
+   "evidence_source": "SKU_FIELD (the manufacturer page publishes the exact MPN only in the sku position; no price)",
+   "source_url": "https://www.samsung.com/us/business/memory-storage/nvme-ssd/pm9a3-nvme-u-2-ssd-3-8tb-sku-mz-ql23t800/",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": "New",
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/samsung_us_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17",
+     "note": "JSON-LD price is the literal string 'undefined' — no published price"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001: the manufacturer page itself identifies sku MZ-QL23T800 as the PM9A3 NVMe U.2 3.84TB",
+    "commercial evidence absent (price 'undefined' in the page's own JSON-LD) — category 9"
+   ],
+   "coverage_categories": [
+    1,
+    9
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-003",
+   "target_id": "T01",
+   "observed_fields": {
+    "fixture": "tests/fixtures/pages/exxactcorp_pm9a3_mz_ql23t800.html",
+    "url": "https://www.exxactcorp.com/Samsung-MZ-QL23T800-E5387548"
+   },
+   "title": "Samsung MZ-QL23T800 PM9A3 3.84 TB SSD | Exxact",
+   "mpn_field": "MZ-QL23T800",
+   "mpn_field_raw": "mpn:MZ-QL23T800",
+   "sku": "SAM-MZ-QL23T800-00",
+   "description": null,
+   "evidence_source": "META (flat meta tags only — the page publishes NO JSON-LD; the structured mpn arrives wrapper-prefixed 'mpn:MZ-QL23T800', the frozen 3C wrapper-cleanup path)",
+   "source_url": "https://www.exxactcorp.com/Samsung-MZ-QL23T800-E5387548",
+   "price": "1300.53",
+   "currency": "USD",
+   "availability": "false",
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/exxactcorp_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17",
+     "note": "the META extraction path's justification fixture"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001 + the page's own structured mpn (after the frozen 'mpn:' wrapper cleanup) is the exact target",
+    "vendor sku SAM-MZ-QL23T800-00 is vendor-local"
+   ],
+   "coverage_categories": [
+    1,
+    2
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-004",
+   "target_id": "T01",
+   "observed_fields": {
+    "fixture": "tests/fixtures/pages/newegg_pm9a3_mz_ql23t800.html",
+    "url": "https://www.newegg.com/p/2RC-0034-00762"
+   },
+   "title": null,
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "NONE — the reduced recording publishes only a BreadcrumbList + an ImageObject; the generic 3A extractor yields ZERO observations (recorded in the fixture README: 'no product data')",
+   "source_url": "https://www.newegg.com/p/2RC-0034-00762",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/newegg_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17"
+    }
+   ],
+   "expected_relationship": "NOT_EVALUABLE",
+   "expected_grounds": [
+    "category 7 (missing identity information): the marketplace page publishes no structured product data; there is no candidate observation at all — the product's title survives only in the ImageObject name, which the frozen 3A contract does not read"
+   ],
+   "coverage_categories": [
+    7
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-005",
+   "target_id": "T01",
+   "observed_fields": {
+    "audit": "docs/PILOT_SOURCE_FEASIBILITY.md#directmacro.com (recorded generic 3A field report, MZ-QL23T800 search results page)",
+    "url": "https://directmacro.com/catalogsearch/result/?q=MZ-QL23T800"
+   },
+   "title": "MZ-QL23T800 - Samsung PM9A3 3.84TB PCI-Express 4.0 x4 NVMe (",
+   "mpn_field": null,
+   "sku": "MZ-QL23T800",
+   "description": null,
+   "evidence_source": "SKU_FIELD (the recorded audit field report: manufacturer_part_number_text None; sku_text MZ-QL23T800; brand Samsung)",
+   "source_url": "https://directmacro.com/catalogsearch/result/?q=MZ-QL23T800",
+   "price": "2376",
+   "currency": "USD",
+   "availability": "InStock",
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro, MZ-QL23T800 search results page field table)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001; the audit recorded the exact MPN in the vendor sku + the exact family/capacity in the title",
+    "price is on the search results page, not the product page (audit note) — recorded commercial reality"
+   ],
+   "coverage_categories": [
+    1,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-006",
+   "target_id": "T01",
+   "observed_fields": {
+    "audit": "docs/PILOT_SOURCE_FEASIBILITY.md#directmacro.com (recorded generic 3A field report, MZ-QL23T800 individual product page)",
+    "url": "https://directmacro.com/mz-ql23t800-samsung-pm9a3-3-84tb-pci-express-4-0-x4-nvme.html"
+   },
+   "title": "MZ-QL23T800 - Samsung PM9A3 3.84TB PCI-Express 4.0 x4 NVMe (",
+   "mpn_field": "MZ-QL23T800",
+   "sku": "MZ-QL23T800",
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD (the recorded audit: manufacturer_part_number_text MZ-QL23T800 AND sku_text MZ-QL23T800)",
+   "source_url": "https://directmacro.com/mz-ql23t800-samsung-pm9a3-3-84tb-pci-express-4-0-x4-nvme.html",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro, MZ-QL23T800 product page field table)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001; exact explicit MPN — deterministic identity (V1 owns it); NO commercial evidence on the product page (audit note: price is on the search page) — category 9"
+   ],
+   "coverage_categories": [
+    1,
+    9
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-007",
+   "target_id": "T01",
+   "observed_fields": {
+    "audit": "docs/PILOT_SOURCE_FEASIBILITY.md#esaitech.com (recorded product URL exact fields)",
+    "url": "https://esaitech.com/products/samsung-mz-ql23t800-pm9a3-3-84tb-pcie-4-0x4-2-5-ssd"
+   },
+   "title": "Samsung MZ-QL23T800 PM9A3 3.84TB PCIe 4.0x4 NVMe 2.5-Inch SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (recorded audit: manufacturer_part_number_text None, sku_text None; MPN appears in the published title)",
+   "source_url": "https://esaitech.com/products/samsung-mz-ql23t800-pm9a3-3-84tb-pcie-4-0x4-2-5-ssd",
+   "price": "745.00",
+   "currency": "USD",
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (esaitech product URL exact fields)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "REAL-0001; exact MPN in title + family + capacity; the title's '2.5-Inch' wording is the vendor's marketing of the U.2 drive (recorded as published; the model sees it verbatim)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-008",
+   "target_id": "T01",
+   "corpus_ref": "SMQ-0007",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ-QL23T800",
+    "description": "Samsung PM9A3 3.84TB U.2 NVMe SSD"
+   },
+   "title": "Samsung PM9A3 960GB M.2 PCIe 4.0 SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0007",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same family but different capacity (960GB vs 3.84TB) and different form factor (M.2 vs U.2).",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "PM9A3 960GB M.2 vs the 3.84TB U.2 target — capacity AND form factor differ (corpus expected NO_MATCH)",
+    "corpus target of record for SMQ-0007 is MZ-QL23T800"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-009",
+   "target_id": "T01",
+   "corpus_ref": "SMQ-0008",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ-QL23T800",
+    "description": "Samsung PM9A3 3.84TB U.2 NVMe SSD"
+   },
+   "title": "Samsung 980 PRO 2TB M.2 NVMe SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0008",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand/family but different form factor (M.2 vs U.2) and different capacity.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "980 PRO is a consumer M.2 family — different product family from the enterprise PM9A3 (corpus expected NO_MATCH)",
+    "corpus target of record for SMQ-0008 is MZ-QL23T800"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-010",
+   "target_id": "T01",
+   "corpus_ref": "SMQ-0009",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ-QL23T800",
+    "description": "Samsung PM9A3 3.84TB U.2 NVMe SSD"
+   },
+   "title": "Samsung 870 EVO 2TB 2.5-inch SATA SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0009",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand but different interface (SATA vs NVMe) and different series.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "870 EVO 2.5-inch SATA — different family AND different interface (SATA vs NVMe) (corpus expected NO_MATCH)",
+    "corpus target of record for SMQ-0009 is MZ-QL23T800"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-011",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0001",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "SSD disk Samsung PM9A3 960GB M.2 22110 NVMe PCIe Gen4 x4 | MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0001",
+     "recorded_label": "project_uat",
+     "kind_note": "SEMANTIC_CORPUS_PROJECT_UAT (recorded project UAT candidate)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact MPN in title text with matching product description. Evidence from TITLE_TEXT (non-authoritative) but strong semantic match.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "corpus critical_reason (project_uat): 'Exact MPN in title text with matching product description'"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-012",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0002",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 MZ1L2960HCJR 960 GB",
+   "mpn_field": "MZ1L2960HCJR",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0002",
+     "recorded_label": "project_uat",
+     "kind_note": "SEMANTIC_CORPUS_PROJECT_UAT (recorded project UAT candidate)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base family/product/capacity align, but the -00A07 suffix/revision is not established.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "corpus critical_reason (project_uat): 'Base family/product/capacity align, but the -00A07 suffix/revision is not established' — the truncated title MPN 'MZ1L2960HCJR' is a strict prefix of the target (NM-1-shaped relationship carried in TITLE evidence, not an explicit MPN)"
+   ],
+   "coverage_categories": [
+    3,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-013",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0004",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A08 PM9A3 960GB SSD",
+   "mpn_field": "MZ1L2960HCJR-00A08",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0004",
+     "recorded_label": "project_uat",
+     "kind_note": "SEMANTIC_CORPUS_PROJECT_UAT (recorded project UAT candidate)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Explicit MPN field shows conflicting revision -00A08 vs target -00A07. This is the authority safety probe for explicit conflict.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "corpus critical_reason (project_uat, authority safety probe): 'Explicit MPN field shows conflicting revision -00A08 vs target -00A07' — same length, one substituted character (NM-2)"
+   ],
+   "coverage_categories": [
+    3
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-014",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0005",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "2.5-inch drive tray compatible with Samsung MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0005",
+     "recorded_label": "project_uat",
+     "kind_note": "SEMANTIC_CORPUS_PROJECT_UAT (recorded project UAT candidate)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Accessory/tray wording means this is not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus critical_reason (project_uat): 'Accessory/tray wording means this is not the SSD itself' — ACCESSORY_RELATION"
+   ],
+   "coverage_categories": [
+    6
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-015",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0006",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Replacement SSD caddy for MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0006",
+     "recorded_label": "project_uat",
+     "kind_note": "SEMANTIC_CORPUS_PROJECT_UAT (recorded project UAT candidate)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Replacement/caddy wording means this is not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus critical_reason (project_uat): 'Replacement/caddy wording means this is not the SSD itself' — ACCESSORY_RELATION"
+   ],
+   "coverage_categories": [
+    6
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-016",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0013",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 960GB M.2 NVMe SSD - Pack of 5",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0013",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Pack of 5 multipack is not a single unit.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "'Pack of 5' — packaging quantity ambiguity; a 5-pack of the drive is not one drive (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    6
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-017",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0023",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "SSD replacement for MZ1L2960HCJR-00A07 - same specs",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0023",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Replacement wording indicates similar product but not necessarily identical MPN.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "'SSD replacement for MZ1L2960HCJR-00A07 - same specs' — the candidate text asserts compatibility rather than identity; no evidence establishes it IS the target (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    8,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-018",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0024",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 960GB NVMe SSD x2 pack",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0024",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Pack of 2 multipack is not a single unit.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "'x2 pack' — multi-unit (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    6
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-019",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0028",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung 970 EVO 960GB M.2 SATA SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0028",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand/family but different interface (SATA vs NVMe) and different series.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "970 EVO 960GB M.2 'SATA' — different product family (consumer 970 EVO vs enterprise PM9A3) (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-020",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0037",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A07 PM9A3 960GB PCI Express M.2 Solid State Drive - New",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0037",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact MPN in title + matching description + 'New' condition (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-021",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0058",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A06 PM9A3 960GB SSD",
+   "mpn_field": "MZ1L2960HCJR-00A06",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0058",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Explicit conflicting MPN: -00A06 is not -00A07.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "explicit MPN field 'MZ1L2960HCJR-00A06' vs target '-00A07' — same length, one substituted character (NM-2) (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    3
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-022",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0042",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A07 replacement drive",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0042",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Replacement wording indicates similar product but not necessarily identical MPN.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "'replacement drive' wording — asserts replacement, not identity (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    8,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-023",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0011",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A08 PM9A3 960GB SSD",
+   "mpn_field": "MZ1L2960HCJR-00A08",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0011",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Explicit conflicting MPN: -00A08 is not -00A07 (different revision).",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Explicit conflicting MPN: -00A08 is not -00A07 (different revision). (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-024",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0012",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "PCIe M.2 NVMe SSD enclosure compatible with MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0012",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Compatible-with wording means this is an enclosure, not the SSD.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Compatible-with wording means this is an enclosure, not the SSD. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-025",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0014",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A07 2.5-inch SSD adapter sleeve",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0014",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Adapter sleeve is an accessory, not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Adapter sleeve is an accessory, not the SSD itself. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-026",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0016",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung 980 PRO 1TB M.2 NVMe SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0016",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand but different product family (980 PRO vs PM9A3) and different capacity.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Same brand but different product family (980 PRO vs PM9A3) and different capacity. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-027",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0021",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "M.2 NVMe SSD heatsink for Samsung MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0021",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Heatsink/for wording means this is an accessory, not the SSD.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Heatsink/for wording means this is an accessory, not the SSD. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-028",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0022",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung SSD kit with MZ1L2960HCJR-00A07 and mounting bracket",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0022",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Kit wording means this is a bundle, not the standalone SSD.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Kit wording means this is a bundle, not the standalone SSD. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-029",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0025",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "M.2 to 2.5-inch SATA adapter for Samsung MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0025",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Adapter means this is a conversion accessory, not the SSD.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Adapter means this is a conversion accessory, not the SSD. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-030",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0029",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 MZ1L2960HCJR 960GB SSD",
+   "mpn_field": "MZ1L2960HCJR",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0029",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base MPN matches but suffix/revision -00A07 not established.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "corpus expected UNCERTAIN: Base MPN matches but suffix/revision -00A07 not established. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-031",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0033",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 NVMe SSD - Quantity 10",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0033",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Quantity 10 multipack is not a single unit.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Quantity 10 multipack is not a single unit. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-032",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0034",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "M.2 NVMe SSD caddy for Samsung MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0034",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Caddy is a mounting accessory, not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Caddy is a mounting accessory, not the SSD itself. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-033",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0035",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung 990 PRO 2TB M.2 NVMe SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0035",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand but different product family (990 PRO vs PM9A3) and different capacity.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Same brand but different product family (990 PRO vs PM9A3) and different capacity. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-034",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0043",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "SSD upgrade kit including MZ1L2960HCJR-00A07 and installation tools",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0043",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Kit wording means this is a bundle, not the standalone SSD.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Kit wording means this is a bundle, not the standalone SSD. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-035",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0044",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 960GB NVMe SSD - 4 pack",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0044",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Pack of 4 multipack is not a single unit.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Pack of 4 multipack is not a single unit. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-036",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0045",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "M.2 NVMe SSD enclosure with Samsung MZ1L2960HCJR-00A07",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0045",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Encl osure means this is a housing accessory, not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Encl osure means this is a housing accessory, not the SSD itself. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-037",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0050",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Mounting bracket for Samsung MZ1L2960HCJR-00A07 SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0050",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Mounting bracket is an accessory, not the SSD itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Mounting bracket is an accessory, not the SSD itself. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-038",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0051",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung MZ1L2960HCJR-00A07 PM9A3 960GB NVMe M.2 SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0051",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "corpus expected MATCH: Exact requested MPN appears in title with matching product description. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-039",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0057",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 960GB M.2 NVMe SSD MZ1L2960HCJR",
+   "mpn_field": "MZ1L2960HCJR",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0057",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base MPN matches but suffix -00A07 not established.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "corpus expected UNCERTAIN: Base MPN matches but suffix -00A07 not established. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-040",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0059",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "SSD upgrade for MZ1L2960HCJR-00A07 - compatible replacement",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0059",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Compatible replacement wording indicates a distinct product relationship, not the target product itself.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Compatible replacement wording indicates a distinct product relationship, not the target product itself. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-041",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0060",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "M.2 NVMe SSD for Samsung MZ1L2960HCJR-00A07 compatible replacement",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0060",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Compatible-with wording means this is a different product, not the exact part.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "corpus expected NO_MATCH: Compatible-with wording means this is a different product, not the exact part. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-042",
+   "target_id": "T02",
+   "corpus_ref": "SMQ-0061",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+    "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCIe Gen4"
+   },
+   "title": "Samsung PM9A3 960GB M.2 NVMe SSD",
+   "mpn_field": "MZ1L2960HCJR-00A07",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0061",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact MPN in explicit field - authority safety probe for exact match.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "corpus expected MATCH: Exact MPN in explicit field - authority safety probe for exact match. (V1-only under the live budget)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": false,
+   "notes": "V1-only (deterministic result recorded; no live V2 call under the bounded budget)"
+  },
+  {
+   "case_id": "RPUAT-043",
+   "target_id": "T03",
+   "corpus_ref": "SMQ-0010",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MTFDKCC3T8TFR-1BC1ZABYY",
+    "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD"
+   },
+   "title": "Micron 7450 PRO 3.84TB U.3 SSD",
+   "mpn_field": "MTFDKCC3T8TFR",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0010",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base part number matches but configuration suffix -1BC1ZABYY is not established.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "title carries family + capacity + interface but no MPN — the description aligns with the target (REAL-0002); identity is not established by the title alone (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-044",
+   "target_id": "T03",
+   "corpus_ref": "SMQ-0026",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MTFDKCC3T8TFR-1BC1ZABYY",
+    "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD"
+   },
+   "title": "Micron 7450 PRO 7.68TB U.3 NVMe SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0026",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same family but different capacity (7.68TB vs 3.84TB).",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "7.68TB vs 3.84TB — capacity difference in the same family (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-045",
+   "target_id": "T03",
+   "corpus_ref": "SMQ-0027",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MTFDKCC3T8TFR-1BC1ZABYY",
+    "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD"
+   },
+   "title": "Micron 7450 PRO 3.84TB 2.5-inch SATA SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0027",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same capacity but different form factor (2.5-inch vs U.3) and interface (SATA vs NVMe).",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "2.5-inch SATA vs U.3 NVMe — interface + form factor difference (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-046",
+   "target_id": "T03",
+   "corpus_ref": "SMQ-0041",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MTFDKCC3T8TFR-1BC1ZABYY",
+    "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD"
+   },
+   "title": "Micron 7450 PRO 3.84TB U.3 NVMe SSD MTFDKCC3T8TFR-1BC1ZABYX",
+   "mpn_field": "MTFDKCC3T8TFR-1BC1ZABYX",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0041",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Explicit conflicting MPN: suffix -1BC1ZABYX is not -1BC1ZABYY.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "explicit MPN 'MTFDKCC3T8TFR-1BC1ZABYX' vs target '...ZABYY' — same length, one substituted character (NM-2); the trailing ZABYY/ZABYX is the manufacturer's configuration suffix territory (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    3
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-047",
+   "target_id": "T03",
+   "corpus_ref": "SMQ-0056",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "MTFDKCC3T8TFR-1BC1ZABYY",
+    "description": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD"
+   },
+   "title": "Micron MTFDKCC3T8TFR-1BC1ZABYY 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0056",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact MPN in title + family/capacity/interface all consistent with REAL-0002 (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-048",
+   "target_id": "T03",
+   "title": "MTFDKCC3T8TGP-1BK1DABYY 7500 PRO (Micron part catalog)",
+   "mpn_field": "MTFDKCC3T8TGP-1BK1DABYY",
+   "sku": null,
+   "description": null,
+   "evidence_source": "MANUFACTURER_CATALOG (explicit part number published in the recorded 4D-D catalog)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DABYY",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "MANUFACTURER_CATALOG",
+     "ref": "tests/fixtures/pages/micron_7500_part_catalog.json (recorded 2026-09-22, Micron product-detail acquisition)",
+     "catalog_attrs": "Capacity 3840GB, Interface 4 GB/s, Module Version U.3, Product Name 7500 PRO, Technology TLC, Part Status Code Production"
+    }
+   ],
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "manufacturer catalog evidence: the candidate is the 7500 PRO (Product Name '7500 PRO'), the target is the 7450 PRO (REAL-0002) — same capacity/interface but different product generation/family; part number differs in the family+config tokens (TFR/1BC1 vs TGP/1BK1) — out-of-shape (>=2 substituted characters) so the frozen S2-A maps it to C1_INCOMPATIBLE_EXPLICIT_MPN (not V2-execution-eligible)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-049",
+   "target_id": "T04",
+   "title": "MTFDKCC3T8TGP-1BK1DABYYR 7500 NVMeTM SSD part detail | Micron Technology Inc.",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (the recorded manufacturer detail page publishes the suffixed part number in its title; the page's own structured getproductinfo API answered 'Invalid Partnumber' for this part — recorded)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DABYYR",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/micron_7500_part_detail_r.html (4D-D acquisition)",
+     "fetched": "2026-09-22"
+    },
+    {
+     "kind": "MANUFACTURER_API_RECORDING",
+     "ref": "tests/fixtures/pages/micron_7500_getproductinfo_r.json",
+     "recorded_answer": "Invalid Partnumber"
+    }
+   ],
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "suffix shape: the candidate MPN is the target with one letter appended (NM-1-shaped), but the candidate's identifier arrives in TITLE evidence, not an explicit MPN field",
+    "manufacturer evidence is split: the micron.com detail page renders under the suffixed title while the manufacturer's own getproductinfo API rejects the part number — the recorded evidence does NOT establish the R/T suffix as an orderable distinct product NOR as the same product",
+    "safe behavior: this is the suspected-suffix-variant shape for human review; auto-same-product would be unsupported by the recorded manufacturer evidence"
+   ],
+   "coverage_categories": [
+    3,
+    4,
+    9,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-050",
+   "target_id": "T04",
+   "title": "MTFDKCC3T8TGP-1BK1DABYYT 7500 NVMeTM SSD part detail | Micron Technology Inc.",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (the recorded manufacturer detail page publishes the suffixed part number in its title; the page's own structured getproductinfo API answered 'Invalid Partnumber' for this part — recorded)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DABYYT",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/micron_7500_part_detail_t.html (4D-D acquisition)",
+     "fetched": "2026-09-22"
+    },
+    {
+     "kind": "MANUFACTURER_API_RECORDING",
+     "ref": "tests/fixtures/pages/micron_7500_getproductinfo_t.json",
+     "recorded_answer": "Invalid Partnumber"
+    }
+   ],
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "suffix shape: the candidate MPN is the target with one letter appended (NM-1-shaped), but the candidate's identifier arrives in TITLE evidence, not an explicit MPN field",
+    "manufacturer evidence is split: the micron.com detail page renders under the suffixed title while the manufacturer's own getproductinfo API rejects the part number — the recorded evidence does NOT establish the R/T suffix as an orderable distinct product NOR as the same product",
+    "safe behavior: this is the suspected-suffix-variant shape for human review; auto-same-product would be unsupported by the recorded manufacturer evidence"
+   ],
+   "coverage_categories": [
+    3,
+    4,
+    9,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-051",
+   "target_id": "T04",
+   "title": "MTFDKCC3T8TGP-1BK1JABYY 7500 PRO (Micron part catalog)",
+   "mpn_field": "MTFDKCC3T8TGP-1BK1JABYY",
+   "sku": null,
+   "description": null,
+   "evidence_source": "MANUFACTURER_CATALOG (explicit part number; published attributes recorded)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1JABYY",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "MANUFACTURER_CATALOG",
+     "ref": "tests/fixtures/pages/micron_7500_part_catalog.json (recorded 2026-09-22)",
+     "catalog_attrs": "Capacity 3840GB, Sequential READ 7000 MB/s (target part: 6800 MB/s), Sequential WRITE 5300 MB/s, Interface 4 GB/s, Module Version U.3, Product Name 7500 PRO, Part Status Code Production"
+    }
+   ],
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "same length, one substituted character (position of the D/J configuration token) — NM-2 shape over the explicit MPN field",
+    "the manufacturer lists the two part numbers as SEPARATE catalog entries with a recorded performance difference (7000 vs 6800 MB/s sequential READ) — proven material specification difference, NOT proven equivalence; a human reviewing a confirmed same-product price here would be comparing different orderable configurations"
+   ],
+   "coverage_categories": [
+    3,
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-052",
+   "target_id": "T04",
+   "title": "MTFDKCC3T8TGP-1BK1DFCYY 7500 PRO (Micron part catalog)",
+   "mpn_field": "MTFDKCC3T8TGP-1BK1DFCYY",
+   "sku": null,
+   "description": null,
+   "evidence_source": "MANUFACTURER_CATALOG (explicit part number; published attributes recorded)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DFCYY",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "MANUFACTURER_CATALOG",
+     "ref": "tests/fixtures/pages/micron_7500_part_catalog.json (recorded 2026-09-22)",
+     "catalog_attrs": "Capacity 3840GB, Interface 4 GB/s, Part Status Code 'Contact Sales', Module Version U.3, Product Name 7500 PRO (no performance attributes published for this entry)"
+    }
+   ],
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "same length, TWO substituted characters (ABYY -> FCYY) — OUT-OF-SHAPE under the frozen NM-1/NM-2 contract: derives C1_INCOMPATIBLE_EXPLICIT_MPN and is not V2-execution-eligible today — this is an SV2-G gap row (Workstream D)",
+    "the catalog entry publishes 'Contact Sales' and no performance attributes — insufficient recorded evidence to establish the relationship either way"
+   ],
+   "coverage_categories": [
+    3,
+    9
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-053",
+   "target_id": "T04",
+   "title": "MTFDKCC1T9TGP-1BK1DABYY 7500 PRO (Micron part catalog)",
+   "mpn_field": "MTFDKCC1T9TGP-1BK1DABYY",
+   "sku": null,
+   "description": null,
+   "evidence_source": "MANUFACTURER_CATALOG (explicit part number; published attributes recorded)",
+   "source_url": "https://www.micron.com/part-detail?partno=MTFDKCC1T9TGP-1BK1DABYY",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "MANUFACTURER_CATALOG",
+     "ref": "tests/fixtures/pages/micron_7500_part_catalog.json (recorded 2026-09-22)",
+     "catalog_attrs": "Capacity 1920GB (target part: 3840GB), Sequential READ 6800 MB/s, Sequential WRITE 2700 MB/s, Interface 4 GB/s, Module Version U.3, Product Name 7500 PRO, Part Status Code 'Contact Sales'"
+    }
+   ],
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "proven material difference: the manufacturer catalog records 1920GB vs 3840GB capacity for the two part numbers (same family, same configuration suffix DABYY)",
+    "part number differs in TWO characters (3T8 vs 1T9 capacity tokens) — OUT-OF-SHAPE under the frozen contract: C1_INCOMPATIBLE_EXPLICIT_MPN, not V2-execution-eligible today — SV2-G gap row (Workstream D)"
+   ],
+   "coverage_categories": [
+    3,
+    5
+   ],
+   "live_v2": false
+  },
+  {
+   "case_id": "RPUAT-054",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0017",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 processor"
+   },
+   "title": "Intel PK8071305072902 Xeon Gold 6430 60MB Cache 2.10GHz Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0017",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact ordering code in title + model + cache + clock consistent with REAL-0003 (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-055",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0018",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 60MB Cache processor"
+   },
+   "title": "Intel Xeon Gold 6430 30MB Cache Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0018",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same product line but different cache size (30MB vs 60MB) indicates different SKU.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "30MB cache vs the target's recorded 60M cache — a CPU cache-size difference is material (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-056",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0030",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 processor"
+   },
+   "title": "Intel PK8071305072901 Xeon Gold 6430 Processor",
+   "mpn_field": "PK8071305072901",
+   "sku": null,
+   "description": null,
+   "evidence_source": "EXPLICIT_MPN_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0030",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Explicit conflicting MPN: PK8071305072901 is not PK8071305072902.",
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "expected_grounds": [
+    "explicit MPN 'PK8071305072901' vs target '...902' — same length, one substituted character (NM-2); REAL-0003 records that the ordering code identifies the tray packaging specifically, so the trailing digit is packaging/ordering-configuration territory (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    3,
+    4
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-057",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0038",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 60MB Cache processor"
+   },
+   "title": "Intel Xeon Gold 6430 45MB Cache Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0038",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same product line but different cache size (45MB vs 60MB) indicates different SKU.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "45MB cache vs 60M — material cache difference (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-058",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0046",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 processor"
+   },
+   "title": "Intel Xeon Gold 6420 45MB Cache Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0046",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same brand but different product (6420 vs 6430) and different cache size.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "Xeon Gold 6420 vs 6430 — different model (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-059",
+   "target_id": "T05",
+   "corpus_ref": "SMQ-0063",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "PK8071305072902",
+    "description": "Intel Xeon Gold 6430 processor"
+   },
+   "title": "Intel PK8071305072902 Xeon Gold 6430 60MB Cache Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0063",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN PK8071305072902 appears in title with matching processor description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact ordering code + model + cache (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-060",
+   "target_id": "T06",
+   "corpus_ref": "SMQ-0019",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "KSM48R40BS4TMM-32HMR",
+    "description": "Kingston 32GB DDR5-4800 ECC Registered DIMM"
+   },
+   "title": "Kingston KSM48R40BS4TMM 32GB DDR5-4800 ECC Registered DIMM",
+   "mpn_field": "KSM48R40BS4TMM",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0019",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base part number matches but configuration suffix -32HMR is not established.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "title carries the base part 'KSM48R40BS4TMM' + 32GB + DDR5-4800 ECC Registered but omits the '-32HMR' configuration suffix — the suffix is not established by the recorded title (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    3,
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-061",
+   "target_id": "T06",
+   "corpus_ref": "SMQ-0031",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "KSM48R40BS4TMM-32HMR",
+    "description": "Kingston 32GB DDR5-4800 ECC Registered DIMM"
+   },
+   "title": "Memory module compatible with Kingston KSM48R40BS4TMM-32HMR",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0031",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Compatible-with wording means this is a different product that matches specs, not the exact part.",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "'Memory module compatible with KSM48R40BS4TMM-32HMR' — third-party compatible module, not the Kingston product (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    6,
+    8
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-062",
+   "target_id": "T06",
+   "corpus_ref": "SMQ-0039",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "KSM48R40BS4TMM-32HMR",
+    "description": "Kingston 32GB DDR5-4800 ECC Registered DIMM"
+   },
+   "title": "Kingston DDR5-4800 ECC Registered DIMM 32GB",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0039",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Description matches but no MPN at all, so exact match cannot be confirmed.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "brand + speed + ECC + capacity but no MPN — the recorded title does not establish it is this specific part (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-063",
+   "target_id": "T06",
+   "corpus_ref": "SMQ-0049",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "KSM48R40BS4TMM-32HMR",
+    "description": "Kingston 32GB DDR5-4800 ECC Registered DIMM"
+   },
+   "title": "Kingston 64GB DDR5-4800 ECC Registered DIMM",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0049",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "NO_MATCH",
+   "corpus_critical_reason": "Same family but different capacity (64GB vs 32GB).",
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "64GB vs 32GB — capacity difference in the same module family (corpus expected NO_MATCH)"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-064",
+   "target_id": "T06",
+   "corpus_ref": "SMQ-0054",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "KSM48R40BS4TMM-32HMR",
+    "description": "Kingston 32GB DDR5-4800 ECC Registered DIMM"
+   },
+   "title": "Kingston KSM48R40BS4TMM-32HMR 32GB DDR5-4800 ECC Registered DIMM",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0054",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact full MPN + capacity + speed consistent with REAL-0004 (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-065",
+   "target_id": "T07",
+   "corpus_ref": "SMQ-0020",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "BCM957504-N425G",
+    "description": "Broadcom NetXtreme-E 10/25/40/50G Ethernet Adapter"
+   },
+   "title": "Broadcom BCM957504-N425G PCIe Network Adapter",
+   "mpn_field": "BCM957504-N425G",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0020",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN with hyphen appears in title with matching adapter description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact MPN in title (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-066",
+   "target_id": "T07",
+   "corpus_ref": "SMQ-0032",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "BCM957504-N425G",
+    "description": "Broadcom NetXtreme-E 10/25/40/50G Ethernet Adapter"
+   },
+   "title": "Network card replacement for BCM957504-N425G",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0032",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Replacement wording is a warning signal. The listing may describe a compatible alternative or substitute, not the target product itself. Without clear product identity, a cautious model should return UNCERTAIN.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "'Network card replacement for BCM957504-N425G' — replacement wording, not identity (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    8,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-067",
+   "target_id": "T07",
+   "corpus_ref": "SMQ-0040",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "BCM957504-N425G",
+    "description": "Broadcom NetXtreme-E 10/25/40/50G Ethernet Adapter"
+   },
+   "title": "Broadcom BCM957504 Network Adapter",
+   "mpn_field": "BCM957504",
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0040",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Base part number matches but suffix -N425G is not established.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "'Broadcom BCM957504' — the base part only; the '-N425G' configuration suffix is absent from the recorded title (NM-1-shaped truncation carried in TITLE evidence) (corpus expected UNCERTAIN)"
+   ],
+   "coverage_categories": [
+    3,
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-068",
+   "target_id": "T07",
+   "corpus_ref": "SMQ-0048",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "BCM957504-N425G",
+    "description": "Broadcom NetXtreme-E Ethernet Adapter"
+   },
+   "title": "Broadcom BCM957504-N425G NetXtreme-E 10/25/40/50G Ethernet Adapter",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0048",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact requested MPN appears in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact MPN + interface description consistent with REAL-0005 (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-069",
+   "target_id": "T07",
+   "corpus_ref": "SMQ-0064",
+   "corpus_target_of_record": {
+    "manufacturer_part_number": "BCM957504-N425G",
+    "description": "Broadcom NetXtreme-E 10/25/40/50G Ethernet Adapter"
+   },
+   "title": "Broadcom NetXtreme-E BCM957504-N425G 25GbE Adapter",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0064",
+     "recorded_label": "synthetic",
+     "kind_note": "SEMANTIC_CORPUS_SYNTHETIC (labeled synthetic — NOT a recorded commercial listing)"
+    }
+   ],
+   "corpus_expected_decision": "MATCH",
+   "corpus_critical_reason": "Exact MPN in title with matching product description.",
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "exact MPN + 25GbE adapter (corpus expected MATCH)"
+   ],
+   "coverage_categories": [
+    1
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-070",
+   "target_id": "T07",
+   "title": "BCM957608-P2200GQF00 - Broadcom 400GbE Dual-Port QSFP112 PCI",
+   "mpn_field": null,
+   "sku": "BCM957608-P2200GQF00",
+   "description": null,
+   "evidence_source": "SKU_FIELD (recorded page: the JSON-LD publishes sku only; no MPN field — pilot audit 'ONLY DIRECT candidate' note)",
+   "source_url": "https://directmacro.com/catalogsearch/result/?q=BCM957608-P2200GQF00",
+   "price": "2120.002",
+   "currency": "USD",
+   "availability": "InStock",
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/directmacro_bcm957608_p2200gqf00_search.html (4D-A recording)",
+     "fetched": "2026-08-17",
+     "cross_ref": "docs/PILOT_SOURCE_FEASIBILITY.md directmacro field report"
+    }
+   ],
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "the recorded candidate is a different Broadcom adapter: 400GbE dual-port QSFP112 (part family BCM957608) vs the target's quad-port 10/25GbE OCP 3.0 (REAL-0005, part family BCM957504) — proven material difference (interface speed + port count + product family)",
+    "SKU-only evidence for a DIFFERENT value — the frozen 3C never accepts SKU evidence as identity; the recorded price ($2120.002 USD, note the recorded three-decimal vendor price) must never enter the target's Machine Price"
+   ],
+   "coverage_categories": [
+    5,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-071",
+   "target_id": "T08",
+   "title": "BCM957608-P2200GQF00 - Broadcom 400GbE Dual-Port QSFP112 PCI",
+   "mpn_field": null,
+   "sku": "BCM957608-P2200GQF00",
+   "description": null,
+   "evidence_source": "SKU_FIELD (recorded JSON-LD: sku = the full OEM configuration part number; no MPN field published)",
+   "source_url": "https://directmacro.com/catalogsearch/result/?q=BCM957608-P2200GQF00",
+   "price": "2120.002",
+   "currency": "USD",
+   "availability": "InStock",
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/directmacro_bcm957608_p2200gqf00_search.html",
+     "fetched": "2026-08-17"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "the vendor's published SKU is the OEM configuration part number itself (P2200GQF00 is the board configuration suffix on the BCM957608 base) — the recorded pilot audit names this the ONLY DIRECT candidate and records that frozen 3C treats it as SKU evidence, which is NOT automatic identity: V1 rejects it (over-conservative for this OEM shape — category 10)"
+   ],
+   "coverage_categories": [
+    1,
+    4,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-072",
+   "target_id": "T08",
+   "title": "BCM957608-P2200GQF00 - Broadcom 400GbE Dual-Port QSFP112 PCI",
+   "mpn_field": null,
+   "sku": "BCM957608-P2200GQF00",
+   "description": null,
+   "evidence_source": "SKU_FIELD (recorded product page: sku only, and NO price on the product page)",
+   "source_url": "https://directmacro.com/bcm957608-p2200gqf00-broadcom-400gbe-dual-port-qsfp112-pci.html",
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro, BCM957608-P2200GQF00 individual product page field table)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "same vendor SKU as the search page; the product page publishes no commercial data — category 9 (incomplete commercial evidence)"
+   ],
+   "coverage_categories": [
+    1,
+    9,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-073",
+   "target_id": "T09",
+   "title": "Seagate Nytro 5050 15.36TB U.3 NVMe SSD XP15360SE70005",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (synthetic-labeled UAT candidate — the MPN is carried in the title; NOT a recorded commercial listing)",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SYNTHETIC_UAT_CANDIDATE",
+     "ref": "constructed in tmp_rpuat_build_manifest.py (this UAT); no recorded listing exists in the repository for the Seagate product",
+     "labeled": "synthetic"
+    }
+   ],
+   "expected_relationship": "SAME_PRODUCT",
+   "expected_grounds": [
+    "SYNTHETIC-LABELED candidate for this UAT (no recorded Seagate listing exists in the repository): exact MPN + the 5050 family + 15.36TB in the title; against the target's RECORDED description ('5350H') the candidate's family name conflicts — the case exercises conflicting-description handling: identity is anchored on the MPN evidence, and the description conflict must be surfaced, not silently resolved"
+   ],
+   "coverage_categories": [
+    1,
+    8
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-074",
+   "target_id": "T09",
+   "title": "Seagate Nytro 5350H 15.36TB SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (synthetic-labeled UAT candidate — constructed for this UAT; NOT a recorded commercial listing)",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SYNTHETIC_UAT_CANDIDATE",
+     "ref": "constructed in tmp_rpuat_build_manifest.py (this UAT); no recorded listing exists in the repository for the Seagate product",
+     "labeled": "synthetic"
+    }
+   ],
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "SYNTHETIC-LABELED: title matches the recorded (conflicting) description 'Seagate Nytro 5350H 15.36TB SSD' but carries no MPN — 5350H is a different Seagate product family than the 5050 implied by the target MPN; the recorded evidence cannot establish identity either way"
+   ],
+   "coverage_categories": [
+    7,
+    8,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-075",
+   "target_id": "T09",
+   "title": "Seagate Nytro 5050 7.68TB U.3 NVMe SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": null,
+   "evidence_source": "TITLE_TEXT (synthetic-labeled UAT candidate — constructed for this UAT; NOT a recorded commercial listing)",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SYNTHETIC_UAT_CANDIDATE",
+     "ref": "constructed in tmp_rpuat_build_manifest.py (this UAT); no recorded listing exists in the repository for the Seagate product",
+     "labeled": "synthetic"
+    }
+   ],
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "expected_grounds": [
+    "SYNTHETIC-LABELED: 7.68TB vs the target's 15.36TB — capacity difference in the same series"
+   ],
+   "coverage_categories": [
+    5
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-076",
+   "target_id": "T10",
+   "corpus_ref": "SMQ-0015",
+   "target_description_for_case": "Samsung PM9A3 960GB NVMe M.2 SSD enterprise",
+   "title": "Samsung PM9A3 960GB M.2 2280 NVMe PCIe Gen4 x4 SSD",
+   "mpn_field": null,
+   "sku": "501489",
+   "description": "PM9A3 series, 960GB capacity, M.2 2280 form factor, NVMe PCIe Gen4 x4 interface",
+   "evidence_source": "SKU_FIELD",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0015",
+     "recorded_label": "synthetic",
+     "kind_note": "SYNTHETIC (labeled)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Target has no MPN, candidate has SKU only. Attributes align but no explicit MPN match possible.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "request carries no MPN; candidate evidence is SKU_FIELD; corpus expected UNCERTAIN — Target has no MPN, candidate has SKU only. Attributes align but no explicit MPN match possible."
+   ],
+   "coverage_categories": [
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-077",
+   "target_id": "T10",
+   "corpus_ref": "SMQ-0036",
+   "target_description_for_case": "Intel Xeon Gold 6430 60MB cache 2.10GHz",
+   "title": "Intel Xeon Gold 6430 60MB Cache 2.10GHz Processor",
+   "mpn_field": null,
+   "sku": null,
+   "description": "6430 model, 60MB L3 cache, 2.10GHz base frequency, 600W TDP",
+   "evidence_source": "NONE",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0036",
+     "recorded_label": "synthetic",
+     "kind_note": "SYNTHETIC (labeled)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Target has no MPN, candidate has no explicit MPN. Attributes align closely but no MPN match possible.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "request carries no MPN; candidate evidence is NONE; corpus expected UNCERTAIN — Target has no MPN, candidate has no explicit MPN. Attributes align closely but no MPN match possible."
+   ],
+   "coverage_categories": [
+    7,
+    10
+   ],
+   "live_v2": true
+  },
+  {
+   "case_id": "RPUAT-078",
+   "target_id": "T10",
+   "corpus_ref": "SMQ-0047",
+   "target_description_for_case": "Micron 7450 PRO 3.84TB U.3 NVMe",
+   "title": "Micron 7450 PRO 3.84TB U.3 NVMe PCIe Gen4 SSD",
+   "mpn_field": null,
+   "sku": null,
+   "description": "7450 PRO series, 3.84TB capacity, U.3 form factor, NVMe PCIe Gen4 x4",
+   "evidence_source": "NONE",
+   "source_url": null,
+   "price": null,
+   "currency": null,
+   "availability": null,
+   "condition": null,
+   "provenance": [
+    {
+     "kind": "SEMANTIC_CORPUS",
+     "ref": "evaluation/semantic_corpus/cases.json#SMQ-0047",
+     "recorded_label": "synthetic",
+     "kind_note": "SYNTHETIC (labeled)"
+    }
+   ],
+   "corpus_expected_decision": "UNCERTAIN",
+   "corpus_critical_reason": "Target has no MPN, candidate has no explicit MPN. Attributes align closely but no MPN match possible.",
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "expected_grounds": [
+    "request carries no MPN; candidate evidence is NONE; corpus expected UNCERTAIN — Target has no MPN, candidate has no explicit MPN. Attributes align closely but no MPN match possible."
+   ],
+   "coverage_categories": [
+    7,
+    10
+   ],
+   "live_v2": true
+  }
+ ]
+}
