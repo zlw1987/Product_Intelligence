@@ -410,12 +410,110 @@ def _build_variant_offer(
         sales_unit_quantity=sales_unit_quantity,
         review_state=candidate.review_state,
         reviewed_at=candidate.reviewed_at,
-        retrieved_at=snapshot.created_at,
+        # The snapshot's PUBLICATION instant — the observation-level
+        # page retrieval provenance is not persisted in the price
+        # snapshot, so this is never presented as the webpage retrieval
+        # time (the display labels it as the snapshot's recorded
+        # instant).
+        snapshot_published_at=snapshot.created_at,
     )
+
+
+def _establish_consumer_snapshot_equivalence(
+    persisted_run: ResearchRun,
+    verified_snapshot: PriceIntelligenceSnapshot,
+    verified_price_result: "PriceAggregationResult",
+    consumer_snapshot: object,
+    consumer_price_result: object,
+) -> None:
+    """The COMPLETE EQUIVALENCE of one consumer's own freshly loaded
+    snapshot with the trusted boundary's verified load (B2-B-FU1 F1).
+
+    The three production consumers (live web report, authorized /
+    vendor replay, public / vendor-denied replay) each load the run's
+    price snapshot for their own display before the trusted partition
+    service loads it for the verification. The pure v2 calculation /
+    projection must run over the VERIFIED PERSISTED SNAPSHOT INPUTS —
+    so the consumer hands its own load in, and the service proves it
+    is the same verified persisted content, fail-closed, on every axis:
+
+    * the consumer's snapshot row is THIS run's row (run binding +
+      row identity — the same persisted row, not a foreign / stale
+      one);
+    * the row content is byte-identical (schema version, raw payload,
+      publication instant);
+    * the consumer's decoded result equals the verified decoded result
+      (decoded equality — not just the same request);
+    * the consumer's decoded result is bound to the run's canonical
+      request (request identity, the same check the verified load
+      passed).
+
+    Any disagreement is a stale / foreign / tampered consumer load:
+    the invocation fails closed (``V2ReviewPriceAuthorityError``) —
+    the partition is unavailable, never a mixed calculation over two
+    different decodes. When the equivalence holds, the consumer's load
+    IS the verified persisted snapshot input (the same content the
+    authorizations were minted against), and the partition carries the
+    verified result for the v2 calculation.
+    """
+    if not isinstance(consumer_snapshot, PriceIntelligenceSnapshot):
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's snapshot load must be the persisted "
+            "PriceIntelligenceSnapshot row it freshly loaded; the "
+            f"supplied object is {type(consumer_snapshot).__name__} "
+            "(fail closed)"
+        )
+    if not isinstance(consumer_price_result, PriceAggregationResult):
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's decoded result must be the PriceAggregationResult "
+            f"decoded from the persisted snapshot; the supplied object is "
+            f"{type(consumer_price_result).__name__} (fail closed)"
+        )
+    if consumer_snapshot.run_id != persisted_run.id:
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's snapshot row is bound to a different run than "
+            "the partition's run (foreign consumer load — fail closed)"
+        )
+    if consumer_snapshot.pk != verified_snapshot.pk:
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's snapshot row is not the run's verified "
+            "persisted snapshot row (stale or foreign consumer load — "
+            "fail closed)"
+        )
+    if (
+        consumer_snapshot.schema_version,
+        consumer_snapshot.payload,
+        consumer_snapshot.created_at,
+    ) != (
+        verified_snapshot.schema_version,
+        verified_snapshot.payload,
+        verified_snapshot.created_at,
+    ):
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's snapshot row content differs from the "
+            "verified persisted row (schema version / payload / "
+            "publication instant — a concurrent change or a foreign row; "
+            "fail closed)"
+        )
+    if consumer_price_result != verified_price_result:
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's decoded result is not equal to the verified "
+            "decoded result of the run's persisted snapshot (the "
+            "calculation inputs must be the verified persisted snapshot "
+            "inputs — fail closed)"
+        )
+    if consumer_price_result.request != persisted_run.to_research_request():
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's decoded result is not bound to the run's "
+            "canonical request (request identity — fail closed)"
+        )
 
 
 def derive_v2_review_price_partitions(
     run: ResearchRun,
+    *,
+    consumer_snapshot: "PriceIntelligenceSnapshot | None" = None,
+    consumer_price_result: "PriceAggregationResult | None" = None,
 ) -> V2ReviewPricePartitions:
     """The trusted partition of one run's CONFIRMED V2 candidates into
     the same-product authorization partition and the separate
@@ -432,6 +530,20 @@ def derive_v2_review_price_partitions(
     the shared ``verify_v2_confirmation_persisted_state`` (the same
     rule the confirm guard applies — a historical CONFIRMED value alone
     is insufficient).
+
+    B2-B-FU1 F1 (the calculation inputs are the verified persisted
+    snapshot inputs): the three production consumers each load the
+    run's price snapshot for their own display BEFORE invoking this
+    service. They hand that own load in as ``consumer_snapshot`` /
+    ``consumer_price_result`` (the pair — one without the other fails
+    closed), and the service establishes the COMPLETE EQUIVALENCE of
+    the consumer load with its own verified load (row identity, raw
+    payload, schema version, publication instant, decoded result
+    equality, request identity) — any disagreement fails the whole
+    invocation closed. The returned partition carries the service's
+    verified decoded result (``verified_price_result``): the pure v2
+    calculation / projection runs over the verified persisted snapshot
+    inputs, never over an unverified second decode.
 
     Dispatch (the persisted classification, re-derived — never the
     caller's or the candidate's self-claim):
@@ -460,6 +572,13 @@ def derive_v2_review_price_partitions(
         raise TypeError(
             "run must be a ResearchRun (the service's run identity), got "
             f"{type(run).__name__}"
+        )
+    if (consumer_snapshot is None) != (consumer_price_result is None):
+        raise V2ReviewPriceAuthorityError(
+            "the consumer's own snapshot load must be supplied as the "
+            "pair (the persisted snapshot row + its decoded result) or "
+            "not at all; partial consumer evidence is not interpretable "
+            "(fail closed)"
         )
     if run.pk is None:
         raise V2ReviewPriceAuthorityError(
@@ -498,6 +617,22 @@ def derive_v2_review_price_partitions(
             f"the trusted V2 price partition cannot load the run's "
             f"persisted snapshot (fail closed): {defect.detail}"
         ) from None
+
+    # B2-B-FU1 F1: the consumer's own freshly loaded snapshot (the
+    # three production consumers load it for their display before this
+    # service) is proven COMPLETELY EQUIVALENT to the verified load —
+    # row identity, raw payload, schema version, publication instant,
+    # decoded result equality, request identity. Any disagreement
+    # fails the whole invocation closed (never a mixed calculation
+    # over two different decodes).
+    if consumer_snapshot is not None and consumer_price_result is not None:
+        _establish_consumer_snapshot_equivalence(
+            persisted_run,
+            snapshot,
+            price_result,
+            consumer_snapshot,
+            consumer_price_result,
+        )
 
     authorizations: list[ReviewedPriceIndexAuthorization] = []
     variant_offers: list[V2VariantOffer] = []
@@ -646,6 +781,11 @@ def derive_v2_review_price_partitions(
         same_product_authorizations=tuple(authorizations),
         variant_offers=tuple(variant_offers),
         refusals=tuple(refusals),
+        # The verified persisted snapshot input (this service's own
+        # freshly loaded + verified decoded result — the same content
+        # the consumer's load was proven equivalent to, when supplied):
+        # the pure v2 calculation / projection runs over it.
+        verified_price_result=price_result,
     )
 
 

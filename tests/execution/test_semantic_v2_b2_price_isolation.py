@@ -146,6 +146,7 @@ def _cleanup():
 def _build_run(
     *,
     policy: str,
+    observation: ListingObservation = OBS_U1,
     v2_response: str | None = None,
     create_v2_candidate: bool = False,
     create_v1_candidate: bool = False,
@@ -161,7 +162,7 @@ def _build_run(
         )
     run.transition_to(ResearchRunState.RUNNING)
     assessments = (
-        assess_listing_identity(REQUEST, normalize_listing_observation(OBS_U1)),
+        assess_listing_identity(REQUEST, normalize_listing_observation(observation)),
     )
     price_result = aggregate_listing_prices(REQUEST, assessments)
     schema_version, payload = _encoded_payload(price_result)
@@ -184,7 +185,7 @@ def _build_run(
     if create_v2_candidate:
         candidate = create_v2_review_candidates(run)[0]
     elif create_v1_candidate:
-        obs = OBS_U1
+        obs = observation
         candidate = AiAssistedReviewCandidate.objects.create(
             run=run,
             assessment_index=0,
@@ -967,3 +968,292 @@ class TestB2BPartitionRefusals:
         assert unknown_run.review_engine_policy == "V9_UNKNOWN"
         with pytest.raises(V2ReviewPriceAuthorityError, match="V9_UNKNOWN"):
             derive_v2_review_price_partitions(unknown_run)
+
+# ===========================================================================
+# B2-B-FU1 F2 — the incomplete variant commercial evidence (real DB):
+# the normalizer legitimately supports a price without a currency and a
+# currency without a valid numeric price; the trusted variant projection
+# preserves the independently recorded channel (no fabricated pair) and
+# neither replay (and the live report — the web suite) crashes on it.
+# ===========================================================================
+
+
+def _variant_v2_response() -> str:
+    return _v2_response(
+        conflicting_attributes=[
+            {"dimension": "REVISION_OR_SUFFIX", "detail": "B suffix"}
+        ],
+        conflict_classes=["REVISION_OR_SUFFIX"],
+    )
+
+
+class TestVariantIncompleteCommercialEvidence:
+    def _build_confirmed_variant_run(self, observation) -> ResearchRun:
+        return _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observation=observation,
+            v2_response=_variant_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+
+    def test_a_confirmed_variant_with_a_price_and_no_currency_preserves_the_offer(
+        self,
+    ) -> None:
+        """The reproduced F2 shape (real persisted CONFIRMED
+        suspected-variant candidate): the published price is recorded
+        with NO currency. The variant offer preserves the recorded
+        amount and the explicit currency absence — no fabricated
+        currency, no normalized unit price — and neither replay
+        crashes; the variant still contributes nothing to same-product
+        pricing and the Machine Price snapshot stays byte-identical."""
+        obs = _observation(
+            product_title=OBS_U1.product_title, currency_text=None
+        )
+        run = self._build_confirmed_variant_run(obs)
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.v2_review_admission["advisory_class"]
+            == "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        original_payload = json.loads(
+            json.dumps(PriceIntelligenceSnapshot.objects.get(run=run).payload)
+        )
+        # The authorized (vendor-allowed) replay — no crash.
+        authorized = replay_compact_quote_projection(str(run.id))
+        assert len(authorized.variant_offers) == 1
+        offer = authorized.variant_offers[0]
+        assert offer.price_amount == Decimal("1500")
+        assert offer.price_currency is None
+        assert offer.label == "Suspected variant — pending verification"
+        assert offer.conflict_dimensions == ("REVISION_OR_SUFFIX",)
+        assert offer.review_state == "CONFIRMED"
+        # Zero same-product contribution (no confirmed / AI rows).
+        assert not [
+            r
+            for r in authorized.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        # The public (vendor-denied) replay — no crash, the same
+        # truthfully preserved offer (three-surface consistency).
+        public = replay_public_compact_quote_projection(run=run)
+        assert len(public.variant_offers) == 1
+        assert public.variant_offers[0].price_amount == Decimal("1500")
+        assert public.variant_offers[0].price_currency is None
+        assert not [
+            r
+            for r in public.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        # The Machine Price snapshot is untouched (read-only).
+        after_payload = json.loads(
+            json.dumps(PriceIntelligenceSnapshot.objects.get(run=run).payload)
+        )
+        assert after_payload == original_payload
+
+    def test_a_confirmed_variant_with_a_currency_and_no_valid_price_preserves_the_offer(
+        self,
+    ) -> None:
+        """The independently missing amount: the published currency is
+        recorded but the price text is not a valid numeric amount (the
+        normalizer records the currency and an explicit price absence
+        with its bounded normalization issue). The offer preserves the
+        recorded currency and the explicit amount absence — no
+        fabricated amount — and neither replay crashes; the variant
+        still contributes nothing to same-product pricing."""
+        obs = _observation(
+            product_title=OBS_U1.product_title, price_text="on request"
+        )
+        run = self._build_confirmed_variant_run(obs)
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert (
+            candidate.v2_review_admission["advisory_class"]
+            == "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        authorized = replay_compact_quote_projection(str(run.id))
+        assert len(authorized.variant_offers) == 1
+        offer = authorized.variant_offers[0]
+        assert offer.price_amount is None
+        assert offer.price_currency == "USD"
+        assert offer.label == "Suspected variant — pending verification"
+        assert not [
+            r
+            for r in authorized.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+        public = replay_public_compact_quote_projection(run=run)
+        assert len(public.variant_offers) == 1
+        assert public.variant_offers[0].price_amount is None
+        assert public.variant_offers[0].price_currency == "USD"
+        assert not [
+            r
+            for r in public.projection.rows
+            if r.source_type in ("HUMAN_CONFIRMED", "AI_ASSISTED_UNVERIFIED")
+        ]
+
+# ===========================================================================
+# B2-B-FU1 F1 — the calculation inputs are the verified persisted
+# snapshot inputs (the consumer's own load is proven COMPLETELY
+# EQUIVALENT by the trusted service — row identity, raw payload, decoded
+# result equality, request identity — or the invocation fails closed).
+# ===========================================================================
+
+
+class TestConsumerSnapshotEquivalence:
+    def _confirmed_same_product_run(self) -> ResearchRun:
+        return _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+
+    def test_the_consumer_load_is_proven_equivalent_and_carried(self) -> None:
+        """Positive: the consumer's own freshly loaded snapshot +
+        decoded result, handed to the trusted partition service, is
+        proven completely equivalent to the service's verified load and
+        the partition carries the verified result (the calculation
+        input)."""
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+
+        run = self._confirmed_same_product_run()
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        decoded = decode_price_aggregation_result(
+            snapshot.payload, schema_version=snapshot.schema_version
+        )
+        partitions = derive_v2_review_price_partitions(
+            run,
+            consumer_snapshot=snapshot,
+            consumer_price_result=decoded,
+        )
+        assert len(partitions.same_product_authorizations) == 1
+        assert partitions.verified_price_result is not None
+        assert partitions.verified_price_result == decoded
+
+    def test_a_partial_consumer_load_pair_is_refused(self) -> None:
+        """One side of the consumer pair without the other is not
+        interpretable — fail closed."""
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+        from product_intelligence.runs.semantic_v2_price_authority import (
+            V2ReviewPriceAuthorityError,
+        )
+
+        run = self._confirmed_same_product_run()
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        with pytest.raises(V2ReviewPriceAuthorityError, match="pair"):
+            derive_v2_review_price_partitions(
+                run, consumer_snapshot=snapshot
+            )
+        decoded = decode_price_aggregation_result(
+            snapshot.payload, schema_version=snapshot.schema_version
+        )
+        with pytest.raises(V2ReviewPriceAuthorityError, match="pair"):
+            derive_v2_review_price_partitions(
+                run, consumer_price_result=decoded
+            )
+
+    def test_a_foreign_consumer_row_is_refused(self) -> None:
+        """A consumer load over a DIFFERENT persisted snapshot row (a
+        foreign run's row) is refused — the row identity check fails
+        closed before any content comparison."""
+        from product_intelligence.runs import (
+            derive_v2_review_price_partitions,
+        )
+        from product_intelligence.runs.semantic_v2_price_authority import (
+            V2ReviewPriceAuthorityError,
+        )
+
+        run = self._confirmed_same_product_run()
+        foreign_run = _build_run(policy=REVIEW_ENGINE_POLICY_V2_PRIMARY)
+        foreign_snapshot = PriceIntelligenceSnapshot.objects.get(run=foreign_run)
+        with pytest.raises(V2ReviewPriceAuthorityError, match="different run"):
+            derive_v2_review_price_partitions(
+                run,
+                consumer_snapshot=foreign_snapshot,
+                consumer_price_result=decode_price_aggregation_result(
+                    foreign_snapshot.payload,
+                    schema_version=foreign_snapshot.schema_version,
+                ),
+            )
+
+    def test_a_stale_consumer_decode_is_refused_on_the_authorized_replay(
+        self,
+    ) -> None:
+        """The demonstrated F1 defect, closed: the authorized replay's
+        OWN decode is a stale / foreign one (same request, different
+        assessment price) while the trusted service's verified load is
+        the persisted row. The replay must fail closed (bounded
+        error) — never a mixed calculation over two different decodes,
+        never a verified row projected from the unverified input."""
+        from unittest.mock import patch
+
+        run = self._confirmed_same_product_run()
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        stale_observation = _observation(
+            product_title=OBS_U1.product_title, price_text="1900"
+        )
+        stale_assessments = (
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(stale_observation)
+            ),
+        )
+        stale_result = aggregate_listing_prices(REQUEST, stale_assessments)
+        # Same request (the view / replay request checks pass), different
+        # content (the decode equivalence must catch it).
+        assert stale_result.request == run.to_research_request()
+        assert stale_result != decode_price_aggregation_result(
+            snapshot.payload, schema_version=snapshot.schema_version
+        )
+        from product_intelligence.runs.semantic_v2_price_authority import (
+            V2ReviewPriceAuthorityError,
+        )
+
+        with patch(
+            "product_intelligence.execution.compact_quote_replay."
+            "decode_price_aggregation_result",
+            return_value=stale_result,
+        ):
+            with pytest.raises(V2ReviewPriceAuthorityError):
+                replay_compact_quote_projection(str(run.id))
+
+    def test_a_stale_consumer_decode_is_refused_on_the_public_replay(
+        self,
+    ) -> None:
+        """The same stale-consumer-load refusal on the public
+        (vendor-denied) replay surface — the two DENIED/ALLOWED
+        branches must not diverge."""
+        from unittest.mock import patch
+        from product_intelligence.research.compact_quote import (
+            CompactQuoteProjectionError,
+        )
+
+        run = self._confirmed_same_product_run()
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        stale_observation = _observation(
+            product_title=OBS_U1.product_title, price_text="1900"
+        )
+        stale_assessments = (
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(stale_observation)
+            ),
+        )
+        stale_result = aggregate_listing_prices(REQUEST, stale_assessments)
+        with patch(
+            "product_intelligence.execution.compact_quote_public_replay."
+            "decode_price_aggregation_result",
+            return_value=stale_result,
+        ):
+            with pytest.raises(CompactQuoteProjectionError):
+                replay_public_compact_quote_projection(run=run)

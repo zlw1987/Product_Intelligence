@@ -41,6 +41,7 @@ interfaces).
 """
 from __future__ import annotations
 import uuid
+from decimal import Decimal
 import pytest
 from product_intelligence.domain import ResearchRequest
 from product_intelligence.domain.enums import (
@@ -529,6 +530,177 @@ class TestPureBoundaryRefusals:
                 assessments=ASSESSMENTS,
             )
 # ---------------------------------------------------------------------------
+# The authorization-to-calculation binding (B2-B-FU1 F1): the pure
+# boundary reuses the existing B1/B2 complete evidence-binding and
+# classification rules over the EMBEDDED ledger content and the ACTUAL
+# calculation inputs — identical structural fields with a different
+# description / price, an inconsistent request description, an
+# incompatible ledger decision, and variant / non-admitted ledger
+# content are all refused; duplicate authorization indices are refused
+# in both the aggregation and the quote projection.
+# ---------------------------------------------------------------------------
+
+
+def _assessments_with(index: int, observation) -> tuple:
+    """The module's assessments with one position swapped for a
+    re-assessed observation (same structural fields, different content
+    — the stale / foreign calculation input)."""
+    swapped = assess_listing_identity(
+        REQUEST, normalize_listing_observation(observation)
+    )
+    return ASSESSMENTS[:index] + (swapped,) + ASSESSMENTS[index + 1 :]
+
+
+class TestAuthorizationCalculationBinding:
+    def test_a_different_request_description_is_refused(self) -> None:
+        # The artifact's persisted target description (and the ledger's
+        # recorded target description) bind the ORIGINAL request; a
+        # calculation request describing a different target is refused
+        # even though every structural candidate field agrees.
+        other_request = ResearchRequest(
+            "MZ-QL23T800", "a completely different target product"
+        )
+        with pytest.raises(ValueError, match="target description"):
+            validate_reviewed_price_authorization(
+                ART_U1,
+                request=other_request,
+                assessments=ASSESSMENTS,
+            )
+
+    def test_an_absent_request_description_is_refused_when_recorded(
+        self,
+    ) -> None:
+        # Joint absence is agreement; one-sided absence is not: a
+        # request with no recorded description cannot be the target of
+        # an artifact that carries a recorded one.
+        no_description_request = ResearchRequest("MZ-QL23T800", "")
+        with pytest.raises(ValueError, match="target description"):
+            validate_reviewed_price_authorization(
+                ART_U1,
+                request=no_description_request,
+                assessments=ASSESSMENTS,
+            )
+
+    def test_identical_structural_fields_with_a_different_price_is_refused(
+        self,
+    ) -> None:
+        # The complete commercial evidence binding (the existing B1/
+        # B2 rule, single-sourced): the embedded ledger recorded the
+        # U1 observation's published price (1500 USD); a calculation
+        # input with the IDENTICAL structural fields (source URL,
+        # title, MPN field, SKU, evidence source) but a different
+        # published price is a different observation and is refused.
+        obs_different_price = _observation(
+            "https://example.com/u1",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+            price_text="1900",
+        )
+        swapped = _assessments_with(1, obs_different_price)
+        with pytest.raises(ValueError, match="complete evidence binding"):
+            validate_reviewed_price_authorization(
+                ART_U1, request=PRICE_RESULT.request, assessments=swapped
+            )
+
+    def test_identical_structural_fields_with_a_different_candidate_description_is_refused(
+        self,
+    ) -> None:
+        # The complete product evidence binding (the A1 raw
+        # description channel): the embedded ledger recorded the U1
+        # observation (no published description); a calculation input
+        # with the identical structural fields but a different raw
+        # description is refused.
+        obs_different_description = _observation(
+            "https://example.com/u1",
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+            description_text="a different raw product description",
+        )
+        swapped = _assessments_with(1, obs_different_description)
+        with pytest.raises(ValueError, match="complete evidence binding"):
+            validate_reviewed_price_authorization(
+                ART_U1, request=PRICE_RESULT.request, assessments=swapped
+            )
+
+    def test_an_incompatible_ledger_decision_is_refused(self) -> None:
+        # The embedded ledger's recorded decision is re-derived through
+        # the existing B1 classification rules (the frozen decision
+        # table): a NO_MATCH record carrying the ALWAYS_HARD
+        # PRODUCT_FAMILY conflict re-derives to a bounded refusal —
+        # non-admitted ledger content never reaches same-product
+        # calculation.
+        from product_intelligence.research import ConflictClass
+
+        nomatch_record = _build_record(
+            OBS_U1,
+            assessment_index=1,
+            decision=V2SemanticDecision.NO_MATCH,
+            conflict_classes=frozenset({ConflictClass.PRODUCT_FAMILY}),
+        )
+        artifact = _artifact(1, nomatch_record)
+        with pytest.raises(ValueError, match="re-derives to"):
+            validate_reviewed_price_authorization(
+                artifact, request=PRICE_RESULT.request, assessments=ASSESSMENTS
+            )
+
+    def test_a_variant_class_ledger_is_refused(self) -> None:
+        # A MATCH record carrying the REVIEWABLE REVISION_OR_SUFFIX
+        # conflict re-derives to the VARIANT_SUSPECTED class: variant
+        # ledger content never reaches same-product calculation (the
+        # artifact's class field cannot override the re-derivation).
+        from product_intelligence.research import ConflictClass
+
+        variant_record = _build_record(
+            OBS_U1,
+            assessment_index=1,
+            conflict_classes=frozenset({ConflictClass.REVISION_OR_SUFFIX}),
+        )
+        artifact = _artifact(1, variant_record)
+        with pytest.raises(
+            ValueError, match="V2_ADVISORY_VARIANT_SUSPECTED"
+        ):
+            validate_reviewed_price_authorization(
+                artifact, request=PRICE_RESULT.request, assessments=ASSESSMENTS
+            )
+
+    def test_duplicate_authorization_indices_are_refused_in_the_aggregation(
+        self,
+    ) -> None:
+        # One assessment, one authorization: two artifacts at the same
+        # index (each individually valid) are refused — the listing
+        # must not count twice in the reviewed buckets.
+        twin = _artifact(1, RECORD_U1)  # fresh candidate / row ids
+        assert twin.candidate_id != ART_U1.candidate_id
+        with pytest.raises(ValueError, match="duplicate authorization"):
+            aggregate_reviewed_listing_prices_v2(
+                PRICE_RESULT.request, ASSESSMENTS, (ART_U1, twin)
+            )
+
+    def test_duplicate_authorization_indices_are_refused_in_the_quote_projection(
+        self,
+    ) -> None:
+        # The compact-quote/2 projection must not silently deduplicate:
+        # two artifacts at the same index would otherwise project two
+        # identical human-confirmed rows for one listing.
+        twin = _artifact(1, RECORD_U1)
+        with pytest.raises(CompactQuoteProjectionError, match="duplicate"):
+            project_human_confirmed_rows_v2(PRICE_RESULT, (ART_U1, twin))
+
+    def test_the_bound_artifact_still_passes_with_the_verified_inputs(
+        self,
+    ) -> None:
+        # Positive control (the strengthened boundary): the consistent
+        # artifact over its own recorded observation + the bound
+        # request still passes — the R3-AS-AMENDED property is
+        # preserved (internal consistency + input binding; database
+        # authenticity remains the minting lineage's, never the pure
+        # layer's).
+        assessment = validate_reviewed_price_authorization(
+            ART_U1, request=PRICE_RESULT.request, assessments=ASSESSMENTS
+        )
+        assert assessment is ASSESSMENTS[1]
+        rows = project_human_confirmed_rows_v2(PRICE_RESULT, (ART_U1,))
+        assert len(rows) == 1
+        assert rows[0].price_amount == Decimal("1500")
+# ---------------------------------------------------------------------------
 # The IDENTICAL frozen 4A arithmetic over the authorized index set
 # ---------------------------------------------------------------------------
 
@@ -894,7 +1066,7 @@ class TestVariantOfferAndSalesUnit:
             sales_unit_quantity=None,
             review_state="CONFIRMED",
             reviewed_at=None,
-            retrieved_at=None,
+            snapshot_published_at=None,
         )
         fields.update(overrides)
         return V2VariantOffer(**fields)
@@ -920,10 +1092,35 @@ class TestVariantOfferAndSalesUnit:
         with pytest.raises(ValueError, match="CONFIRMED"):
             self._offer(review_state="UNREVIEWED")
 
-    def test_a_half_recorded_price_is_refused(self) -> None:
+    def test_a_price_without_a_currency_is_preserved(self) -> None:
+        # B2-B-FU1 F2 (corrected contract — replaces the half-recorded
+        # refusal): the normalizer legitimately supports a price without
+        # a currency; the offer preserves the recorded amount and the
+        # explicit absence of the currency — no fabricated currency, no
+        # normalized unit price.
         from decimal import Decimal
-        with pytest.raises(ValueError, match="both present"):
-            self._offer(price_amount=Decimal("1500"), price_currency=None)
+        offer = self._offer(price_amount=Decimal("1500"))
+        assert offer.price_amount == Decimal("1500")
+        assert offer.price_currency is None
+
+    def test_a_currency_without_a_valid_price_is_preserved(self) -> None:
+        # The independently missing amount: the recorded currency is
+        # preserved with the explicit absence of the amount — no
+        # fabricated amount, no normalized unit price.
+        from decimal import Decimal
+        offer = self._offer(price_amount=None, price_currency="USD")
+        assert offer.price_amount is None
+        assert offer.price_currency == "USD"
+
+    def test_a_fabricated_currency_is_unrepresentable(self) -> None:
+        # An empty / non-string currency is not a recorded value: the
+        # display layer must never be handed a fabricated or
+        # degenerate currency.
+        from decimal import Decimal
+        with pytest.raises(ValueError, match="currency"):
+            self._offer(price_amount=Decimal("1500"), price_currency="")
+        with pytest.raises(TypeError, match="price_currency"):
+            self._offer(price_currency=3)
 
     def test_conflict_dimensions_must_be_the_recorded_non_empty_tuple(self) -> None:
         with pytest.raises(ValueError):
@@ -1017,7 +1214,7 @@ class TestPartitionInvariants:
                         sales_unit_quantity=None,
                         review_state="CONFIRMED",
                         reviewed_at=None,
-                        retrieved_at=None,
+                        snapshot_published_at=None,
                     ),
                 ),
                 refusals=(),

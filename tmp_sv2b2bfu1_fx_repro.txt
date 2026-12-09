@@ -1,0 +1,36 @@
+Vendor API lookup failed for MPN MZ-QL23T800 (class=HTTPError)
+=== Scenario A: asymmetric live vendor response ===
+[A] vendor lookups made: 2
+[A] supplement rows: live=1 hit=1
+[A] live usd_rows: ['$1,858.780000 USD']
+[A] hit  usd_rows: ['$6,388.71 USD', '$1,858.780000 USD']
+[A] live vendor rows: []
+[A] hit  vendor rows: [('VENDOR_API', '6388.71', 'USD')]
+[A] REPRODUCED: exactly the recorded failure lists ('$1,858.780000 USD' vs ['$6,388.71 USD', '$1,858.780000 USD']); the extra row is a VENDOR_API row at price 6388.71 USD from the run's persisted ResearchSupplementSnapshot (the live run's lookup FAILED -> no usable observation -> no vendor row).
+
+=== Scenario B: control, vendor env absent ===
+[B] vendor lookups made: 0
+[B] supplement rows: live=0 hit=0
+[B] live usd_rows: ['$1,858.780000 USD']
+[B] hit  usd_rows: ['$1,858.780000 USD']
+[B] live vendor rows: []
+[B] hit  vendor rows: []
+[B] CONTROL PASSES: with PI_VENDOR_LOOKUP_BASE_URL absent the pipeline makes zero vendor calls and the assertion holds.
+
+=== Scenario C: control, symmetric vendor response ===
+[C] vendor lookups made: 2
+[C] supplement rows: live=1 hit=1
+[C] live usd_rows: ['$6,388.71 USD', '$1,858.780000 USD']
+[C] hit  usd_rows: ['$6,388.71 USD', '$1,858.780000 USD']
+[C] live vendor rows: [('VENDOR_API', '6388.71', 'USD')]
+[C] hit  vendor rows: [('VENDOR_API', '6388.71', 'USD')]
+[C] CONTROL PASSES: with a symmetric vendor response BOTH runs carry the identical vendor row and the assertion holds — the failure requires ASYMMETRIC live responses, i.e. mutable external vendor data, not a code defect.
+
+F3 REPRO COMPLETE: root cause = the 8A-FX-A1 test executes the
+real pipeline with the ambient PI_VENDOR_LOOKUP_BASE_URL; the
+vendor adapter's dedicated OpenerDirector is outside the test's
+urllib.request.urlopen patch, so live mutable vendor data can
+enter one run's ResearchSupplementSnapshot and project a vendor
+row into the replayed compact quote. Pre-B2-B mechanism (the
+FX test, orchestration, vendor adapter, and FX modules are
+byte-identical between endpoints 82b67b0 and 0b51e23).

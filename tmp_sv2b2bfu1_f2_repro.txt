@@ -1,0 +1,77 @@
+Internal Server Error: /research/574655c9-a24d-4313-a9dc-fc5483f10446
+Traceback (most recent call last):
+  File "C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\dev\Product_Intelligence\product_intelligence\web\views.py", line 890, in research_detail
+    v2_partitions = derive_v2_review_price_partitions(
+        run,
+        consumer_snapshot=snapshot,
+        consumer_price_result=decoded_result,
+    )
+  File "C:\dev\Product_Intelligence\product_intelligence\runs\semantic_v2_price_authority.py", line 754, in derive_v2_review_price_partitions
+    _build_variant_offer(
+    ~~~~~~~~~~~~~~~~~~~~^
+        persisted_run, snapshot, candidate, admission, assessment
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_sv2b2bfu1_f2db_qzyi9c5_\old_runs_v2pa_prefixed.py", line 390, in _build_variant_offer
+    return V2VariantOffer(
+        label=SUSPECTED_VARIANT_OFFER_LABEL,
+    ...<21 lines>...
+        retrieved_at=snapshot.created_at,
+    )
+  File "<string>", line 24, in __init__
+  File "C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_sv2b2bfu1_f2db_qzyi9c5_\old_v2pa_prefixed.py", line 1346, in __post_init__
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+Internal Server Error: /research/f2e1fdba-c222-41ca-bd42-956c1e4cb29c
+Traceback (most recent call last):
+  File "C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\dev\Product_Intelligence\product_intelligence\web\views.py", line 890, in research_detail
+    v2_partitions = derive_v2_review_price_partitions(
+        run,
+        consumer_snapshot=snapshot,
+        consumer_price_result=decoded_result,
+    )
+  File "C:\dev\Product_Intelligence\product_intelligence\runs\semantic_v2_price_authority.py", line 754, in derive_v2_review_price_partitions
+    _build_variant_offer(
+    ~~~~~~~~~~~~~~~~~~~~^
+        persisted_run, snapshot, candidate, admission, assessment
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_sv2b2bfu1_f2db_qzyi9c5_\old_runs_v2pa_prefixed.py", line 390, in _build_variant_offer
+    return V2VariantOffer(
+        label=SUSPECTED_VARIANT_OFFER_LABEL,
+    ...<21 lines>...
+        retrieved_at=snapshot.created_at,
+    )
+  File "<string>", line 24, in __init__
+  File "C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_sv2b2bfu1_f2db_qzyi9c5_\old_v2pa_prefixed.py", line 1346, in __post_init__
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+=== price-without-currency: real persisted confirmed variant candidate (run 574655c9-a24d-4313-a9dc-fc5483f10446, candidate 172cf131-052c-49a6-b5db-79e9a6686735) ===
+  PRE-FIX authorized replay: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  PRE-FIX public replay: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  PRE-FIX live web report: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  POST-FIX: authorized replay offer (price_amount=Decimal('1500'), price_currency=None); public replay identical; live web report 200 rendering '1500 (currency not recorded)' truthfully (no fabricated pair, no crash).
+=== currency-without-valid-price: real persisted confirmed variant candidate (run f2e1fdba-c222-41ca-bd42-956c1e4cb29c, candidate 0fdae430-4c2f-4692-b4da-500df35ebb9f) ===
+  PRE-FIX authorized replay: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  PRE-FIX public replay: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  PRE-FIX live web report: CRASH ValueError: price_amount and price_currency must be both present or both absent (no half-recorded price evidence)
+  POST-FIX: authorized replay offer (price_amount=None, price_currency='USD'); public replay identical; live web report 200 rendering 'USD (amount not recorded)' truthfully (no fabricated pair, no crash).
+
+F2 REPRO COMPLETE: the pre-fix (B2-B endpoint) constructor crash is
+reproduced over real persisted confirmed suspected-variant candidates
+on all three surfaces; the corrected projection preserves the
+independently recorded commercial evidence truthfully.

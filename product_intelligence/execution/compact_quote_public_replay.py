@@ -300,11 +300,31 @@ def replay_public_compact_quote_projection(
             )
     else:
         # V2_PRIMARY — the trusted versioned boundary (B2-B).
-        partitions = derive_v2_review_price_partitions(run)
+        # B2-B-FU1 F1: the consumer hands its own freshly loaded
+        # snapshot in; the trusted service establishes the COMPLETE
+        # EQUIVALENCE of this load with its own verified load (row
+        # identity, raw payload, decoded result equality, request
+        # identity) and the v2 calculation runs over the verified
+        # persisted snapshot input (partitions.verified_price_result),
+        # never over an unverified second decode. The zero-knowledge
+        # contract is preserved: the denied branch still never reads
+        # the vendor supplement.
+        partitions = derive_v2_review_price_partitions(
+            run,
+            consumer_snapshot=price_snapshot,
+            consumer_price_result=price_result,
+        )
         variant_offers = partitions.variant_offers
+        verified_price = partitions.verified_price_result
+        if verified_price is None:
+            raise CompactQuoteProjectionError(
+                "the trusted V2 partition did not carry the verified "
+                "persisted snapshot input (the calculation must run "
+                "over the verified load — fail closed)"
+            )
         if partitions.same_product_authorizations:
             human_confirmed_rows = project_human_confirmed_rows_v2(
-                price_result,
+                verified_price,
                 partitions.same_product_authorizations,
                 fx_snapshot=fx_snapshot,
             )

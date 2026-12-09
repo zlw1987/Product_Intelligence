@@ -583,11 +583,16 @@ class VariantOfferPresentation:
     Display evidence ONLY: the published values exactly as persisted
     (never recomputed, never unit-normalized), the explicit label, the
     recorded conflict dimensions, the sales-unit state, the source
-    link (safe-URL rule), the retrieval provenance, and the human
-    review state. A variant offer never contributes to Machine Price,
-    the same-product Reviewed Price, any price range or count, the
-    Human Confirmed quote rows, or the Working Quote price authority —
-    the template renders it in its own separate labeled section.
+    link (safe-URL rule), the recorded price-snapshot instant (NOT the
+    webpage retrieval time — the observation-level retrieval provenance
+    is not persisted in the snapshot), and the human review state. A
+    variant offer never contributes to Machine Price, the same-product
+    Reviewed Price, any price range or count, the Human Confirmed quote
+    rows, or the Working Quote price authority — the template renders
+    it in its own separate labeled section. Incomplete commercial
+    evidence is shown truthfully: a half-recorded price channel carries
+    the recorded side with the missing side explicitly labeled, never a
+    fabricated pair.
     """
 
     candidate_id: str
@@ -608,7 +613,7 @@ class VariantOfferPresentation:
     sales_unit_display: str
     review_state: str
     reviewed_at: "str | None"
-    retrieved_at: "str | None"
+    snapshot_published_at: "str | None"
 
 
 def _format_variant_timestamp(value) -> "str | None":
@@ -623,6 +628,14 @@ def _format_variant_timestamp(value) -> "str | None":
     if value.tzinfo is None:
         value = value.replace(tzinfo=_tz.utc)
     return value.astimezone(_tz.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+#: The bounded truthful displays of INCOMPLETE variant commercial
+#: evidence (B2-B-FU1 F2): each half-recorded channel is shown exactly
+#: as persisted, with the missing side explicitly labeled — never a
+#: fabricated pair, never a normalized unit price.
+VARIANT_PRICE_NO_CURRENCY_SUFFIX = "(currency not recorded)"
+VARIANT_CURRENCY_NO_AMOUNT_SUFFIX = "(amount not recorded)"
 
 
 def build_variant_offer_presentations(
@@ -642,13 +655,27 @@ def build_variant_offer_presentations(
 
     presentations: list[VariantOfferPresentation] = []
     for offer in offers:
-        price = None
+        # The published price evidence, truthfully: the full pair as
+        # persisted; a half-recorded channel exactly as recorded with
+        # the missing side explicitly labeled (the normalizer
+        # legitimately supports a price without a currency and a
+        # currency without a valid numeric price — the display never
+        # fabricates the absent side and never derives a unit price);
+        # no recorded commercial evidence is displayed as absent.
         if (
             offer.price_amount is not None
             and offer.price_currency is not None
             and isinstance(offer.price_amount, _Decimal)
         ):
             price = f"{offer.price_currency} {offer.price_amount}"
+        elif offer.price_amount is not None and isinstance(
+            offer.price_amount, _Decimal
+        ):
+            price = f"{offer.price_amount} {VARIANT_PRICE_NO_CURRENCY_SUFFIX}"
+        elif offer.price_currency is not None:
+            price = f"{offer.price_currency} {VARIANT_CURRENCY_NO_AMOUNT_SUFFIX}"
+        else:
+            price = None
         presentations.append(
             VariantOfferPresentation(
                 candidate_id=offer.candidate_id,
@@ -673,7 +700,13 @@ def build_variant_offer_presentations(
                 sales_unit_display=offer.sales_unit_display,
                 review_state=offer.review_state,
                 reviewed_at=_format_variant_timestamp(offer.reviewed_at),
-                retrieved_at=_format_variant_timestamp(offer.retrieved_at),
+                # The snapshot's publication instant — the
+                # observation-level page retrieval provenance is not
+                # persisted in the price snapshot, so the display never
+                # labels this as the webpage retrieval time.
+                snapshot_published_at=_format_variant_timestamp(
+                    offer.snapshot_published_at
+                ),
             )
         )
     return presentations

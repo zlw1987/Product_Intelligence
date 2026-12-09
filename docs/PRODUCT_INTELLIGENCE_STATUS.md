@@ -4,12 +4,256 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-B2-B-FU1 — Bounded corrective review of the
+B2-B implementation (F1–F3) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT
+REVIEW (feature branch `feature/vendor-refresh-web` over the B2-B
+endpoint of record `0b51e232d8fbe173b9ba9c56feb6b8aeec718716`; NOT
+merged, NOT deployed)**
+
+Bounded CORRECTIVE phase on the B2-B endpoint above, resolving the
+B2-B independent review of record (verdict: CHANGES REQUIRED; the B2-B
+architecture, policy dispatch, shared persisted-state verifier,
+partition design and Web workflow are SUBSTANTIALLY ACCEPTED — not
+redesigned; expected collection baseline 9,381 — re-verified against
+the committed B2-B final manifest). **NO B2-B redesign; NO new
+architecture phase; NO unrelated refactoring; NO legacy V1 fallback.
+Runtime of record: Python 3.14.7, Django 5.2.17, pytest 9.1.1, isolated
+test DB.**
+
+**F1 — the authorization-to-calculation binding (closed).**
+`validate_reviewed_price_authorization()` checked only structural
+provenance; it now REUSES THE EXISTING B1/B2 COMPLETE EVIDENCE-BINDING
+AND CLASSIFICATION RULES (single-sourced in
+`research/semantic_v2_review_admission` — the same rules the confirm
+guard and the trusted partition apply) over the EMBEDDED ledger record
+and the ACTUAL calculation inputs: the frozen structural checks
+(unchanged) + the request DESCRIPTION binding (the artifact's persisted
+target description binds the supplied request — joint absence is
+agreement) + the record's five-axis / S2-A re-derivation / target /
+source / run / index bindings + the COMPLETE candidate product evidence
+(raw title, raw description, structured dimensions) and commercial
+evidence (price, currency, condition, availability, seller, offer URL,
+sales-unit channel) over the supplied assessment + the RE-DERIVED
+classification, which must be the admitted SAME_PRODUCT class. In
+consistent request descriptions, candidate descriptions, commercial
+evidence (identical structural fields with a different description or
+price), incompatible ledger decisions (NO_MATCH + ALWAYS_HARD), and
+variant / non-admitted ledger content (MATCH + REVIEWABLE re-deriving
+to VARIANT_SUSPECTED) are all refused fail-closed. DUPLICATE
+authorization indices are refused in the reviewed-price/2 aggregation
+(explicit pre-check) and the compact-quote/2 QUOTE PROJECTION (new —
+previously a silent `sorted()` dedup would project two rows for one
+listing). The three production consumers (live web report, authorized /
+vendor replay, public / vendor-denied replay) each hand their OWN
+freshly loaded snapshot (the row + the decoded result — the pair; one
+side alone is refused) into `derive_v2_review_price_partitions(run,
+*, consumer_snapshot, consumer_price_result)`; the trusted service
+establishes their COMPLETE EQUIVALENCE with its own verified load (run
+binding, row identity, schema version, raw payload, publication
+instant, DECODED RESULT EQUALITY, request identity) — any disagreement
+fails the whole invocation closed — and the returned partition carries
+the service's verified decoded result (`verified_price_result`): the
+v2 calculation runs over the VERIFIED PERSISTED SNAPSHOT INPUTS, never
+over an unverified second decode. The R3 distinction is PRESERVED:
+internal consistency + input binding is NOT proof of database
+authenticity — a fully consistent fabricated carrier bound to the
+supplied inputs still passes the pure checks and gains no production
+authority (the pinned property tests unchanged and passing). Negative
+tests: identical structural fields with different price / candidate
+description / request description, incompatible ledger decisions /
+classes, duplicate authorizations — 9 pure nodes + 5 execution nodes
+(equivalence proven and carried, partial pair, foreign row, stale
+consumer decode on BOTH replays) + 2 web nodes (verified-input
+positive; stale consumer decode fails the V2 price surface closed —
+200, no Reviewed Price, no 500) — ALL THREE PRODUCTION SURFACES
+covered. No legacy V1 fallback.
+
+**F2 — the incomplete variant commercial evidence (closed).** The
+existing normalizer legitimately supports a price WITHOUT a currency
+and a currency WITHOUT a valid numeric price (demonstrated over the
+normalizer: `price_text="1500"` / no currency → `price_amount=
+Decimal("1500")`, `currency_code=None`; `price_text="on request"` +
+`currency_text="USD"` → `price_amount=None`, `currency_code="USD"`
+with its bounded normalization issue). `V2VariantOffer` refused those
+shapes ("both present or both absent") while the producer passed them
+straight into the constructor — REPRODUCED over REAL persisted
+CONFIRMED suspected-variant candidates on all three surfaces
+(transcript `tmp_sv2b2bfu1_f2_repro.txt`; the pre-fix producer + class
+bytes extracted READ-ONLY from `0b51e23` via `git show` and patched in
+for the demo only): unbounded `ValueError` → 500 on the live report,
+error propagation on both replays. Correction (bounded — no fabricated
+value): the offer PRESERVES the independently recorded channels
+(`price_amount` Decimal-or-None; `price_currency` non-empty str-or-
+None — an empty / non-string currency is refused) — no fabricated
+currency, amount, or normalized unit price; the display renders the
+recorded channel with the missing side EXPLICITLY LABELED (`1500
+(currency not recorded)` / `USD (amount not recorded)`); missing /
+invalid commercial data no longer crashes the live report or either
+replay (real DB integration tests: price without currency, currency
+without a valid price — authorized + public replays + live web
+report); no variant contribution to same-product pricing (pinned);
+the snapshot's PUBLICATION time is no longer labeled as the webpage
+RETRIEVAL time — the field is renamed `retrieved_at` →
+`snapshot_published_at` and the template labels it `Price snapshot
+recorded` (the observation-level retrieval provenance is NOT persisted
+in the price snapshot). The replaced node (`test_a_half_recorded_price_
+is_refused`) is the AUTHORIZED REPLACEMENT of record — the corrected
+contract is stronger (both half shapes preserved + a fabricated
+currency refused).
+
+**F3 — the FX "regression" (root cause DEMONSTRATED; the frozen-
+contract defect STOP + REPORTED — NO speculative change).** The
+committed B2-B full-run JUnit (`tmp_sv2b2b_full_junit.xml` — preserved
+unchanged) records `tests/execution/test_fx_cache_authority.py::
+TestAuthorityInvariance::test_usd_equivalent_identical_live_vs_cache_
+hit` as a BUSINESS assertion failure (live `['$1,858.780000 USD']`
+vs cache hit `['$6,388.71 USD', '$1,858.780000 USD']`) — NOT a
+WinError subprocess failure. The B2-B record's attribution counting
+this node among the 13 load-sensitive WinError 50/6 Popen members
+("incl. the FX member proving no FX regression") was INACCURATE —
+corrected in the B2-B section below and in the B2-B evidence report
+(`tmp_sv2b2b_evidence.md` — the correction of record; the original
+XML / console unchanged). Root cause demonstrated DETERMINISTICALLY
+with ZERO external network (a local loopback vendor server answering a
+canned bounded section body — `tmp_sv2b2bfu1_fx_repro.py` /
+`tmp_sv2b2bfu1_fx_repro.txt`): the 8A-FX-A1 test executes the REAL
+pipeline (`execute_research_run`) WITHOUT neutralizing the
+workstation's ambient `PI_VENDOR_LOOKUP_BASE_URL`; the 4D-B vendor
+adapter performs its one network call through a dedicated cached
+`OpenerDirector` (`_get_vendor_opener`) that the test's `urllib.
+request.urlopen` patch does NOT cover — so live MUTABLE vendor data
+can enter one run's persisted `ResearchSupplementSnapshot` and project
+the extra `VENDOR_API` row (`'$6,388.71 USD'` — a USD pass-through at
+the persisted price's own two-decimal exponent, in the vendor-row
+position BEFORE the public rows); an ASYMMETRIC live response between
+the two runs (lookup #1 failed / lookup #2 succeeded — scenario A)
+reproduces the recorded failure BYTE-FOR-BYTE, with passing controls
+(scenario B — env absent — zero vendor calls; scenario C — symmetric
+server — both runs carry the identical row). The mechanism is
+PRE-B2-B: `git diff 82b67b0 0b51e23` over the FX test, the
+orchestration vendor / FX steps, the vendor adapter, and the FX modules
+is EMPTY, and the test PASSED in the B2-A-FU1 / B2-A-FU2 full runs —
+so the frozen-contract defect (the 8A-FX-A1 test's ambient-environment
+isolation gap; the workstation environment carries the production
+vendor endpoint — the recorded F-2 deployment security HOLD territory)
+is STOP + REPORTED per the review instruction — the test and its
+ORIGINAL ASSERTION are UNCHANGED. Isolation passing alone was NOT
+accepted as root cause (the deterministic repro above demonstrates the
+exact recorded lists; the FX test also PASSED in the ordered
+pre-execution-subset repro run, `tmp_sv2b2bfu1_fx_repro1.txt` — its
+failure is state-dependent on the live vendor server, not code-
+deterministic).
+
+**TEST-NODE DELTA (exact).** Collection **9,381 → 9,403 (+22 net; 23
+added / 1 removed — the 1 removed is the F2 authorized replacement
+above; 0 skipped / 0 xfailed / 0 deselected)** — 9 F1 pure binding
+nodes (`TestAuthorizationCalculationBinding`) + 3 F2 pure nodes
+(replacing 1) + 7 execution nodes (2 F2 real-DB + 5 F1 consumer-
+equivalence) + 4 web nodes (2 F2 real-DB + 2 F1 live-surface).
+Records: `tmp_sv2b2bfu1_col_cur_nodes.txt` (9,403) /
+`tmp_sv2b2bfu1_added_nodes.txt` (23) / `tmp_sv2b2bfu1_removed_nodes.
+txt` (1); the base 9,381 manifest is the B2-B final manifest of record
+(`tmp_sv2b2b_col_final_nodes.txt` — re-verified; the collection script
+is the B2-B `tmp_sv2b2b_collect_api.py`, reused read-only).
+
+**VALIDATION (exact).** Focused authority / variant / FX / Web /
+replay batch (9 files: the pure boundary + both b2 isolation suites +
+the FX cache authority + both replay authority suites + the compact
+quote public replay + the B2 confirmation + representation) **251
+passed**; the 14-file boundary + product batch **820 passed + 1
+failed** (the 1 failed = the documented load-sensitive WinError 6
+clean-interpreter Popen member — PASSES in isolated execution,
+demonstrated). FULL pytest suite ONE RUN over the final bytes, console
++ JUnit from the SAME invocation (`tmp_sv2b2bfu1_full_run.txt` +
+`tmp_sv2b2bfu1_full_junit.xml`, start 2026-12-09T00:54:07Z, 851.79 s;
+this environment's redirected capture drops pytest's final count line
+— a reconciliation line appended to the console of record, derived
+from the JUnit of the same invocation): 9,466 junit tests attr (9,403
+items + 63 subtests — the 63-subtest baseline PRESERVED) / 9,403
+testcase elements, **33 failed + 0 errors + 0 skipped**, console
+9,370 passed + 63 subtests passed, exit 1 — the 33 = the 33-node
+PERSISTENT baseline of the B2-A-FU1 era NODE-FOR-NODE (24 CRLF
+raw-byte digest pins + 9 persistent preview fixtures; `diff` vs
+`tmp_sv2b2afu1_full_failed_sorted.txt` empty modulo CRLF; 0 missing;
+0 new persistent) + 0 WinError members (the load-sensitive class did
+not surface under this run's workstation load — the per-run
+variability is the documented class). The FX test PASSED in this run
+(consistent with the demonstrated state-dependent root cause). ZERO
+failures among the 23 added / 1 replaced FU1 nodes; ZERO failures in
+any file changed by FU1. `manage.py check` 0 issues (0 silenced);
+`makemigrations --check --dry-run` No changes detected (no model
+change; no migration).
+
+**CHANGED FILES (exact).** Production: 6 files (product_intelligence/
+research/semantic_v2_price_authority.py — the strengthened pure
+validation reusing the B1/B2 rules, the duplicate-index refusal in the
+aggregation + quote projection, the F2 variant-offer field contract +
+rename, the additive `verified_price_result` partition field;
+product_intelligence/runs/semantic_v2_price_authority.py — the
+consumer-load equivalence + the verified result carried in the
+partition, the F2 producer rename; product_intelligence/web/views.py —
+the consumer pair handed in + the calculation over the verified input;
+product_intelligence/web/presentation.py — the F2 truthful
+incomplete-price display + the timestamp label; product_intelligence/
+execution/compact_quote_replay.py + product_intelligence/execution/
+compact_quote_public_replay.py — the consumer pairs + the verified
+input). Tests: 3 files (tests/research/test_semantic_v2_price_authority.
+py +12 net [9 F1 + 3 F2 replacing 1]; tests/execution/test_semantic_
+v2_b2_price_isolation.py +7; tests/web/test_semantic_v2_b2_price_
+isolation.py +4). Docs: this document + the PLAN AD-105 entry (+ the
+AD-104 status / spec-note corrections) + the B2-B evidence report
+attribution correction (`tmp_sv2b2b_evidence.md`). Evidence
+(committed): the FU1 set under unique `tmp_sv2b2bfu1_*` names —
+collection manifests (9,381 base re-verified / 9,403 current; 23
+added / 1 removed), the ONE full invocation's console + JUnit, the
+33-node failed manifest, the F3 deterministic repro script + transcript
++ the ordered subset transcript, the F2 pre-fix / post-fix repro
+script + transcript, and this section's evidence report
+(`tmp_sv2b2bfu1_evidence.md` — sensitive-data reviewed). No migration.
+
+**INVARIANCE (exact).** The accepted B2-B architecture UNCHANGED (no
+redesign — the trusted partition service, the ONE shared verification
+rule, the version-first three-surface dispatch, the Web workflow, the
+frozen 4A arithmetic, and the R3 carrier model preserved); V1_FIRST
+surfaces byte-identical in behavior (the controls pinned and passing);
+no V2_PRIMARY production activation (CURRENT_REVIEW_POLICY_VERSION
+stays V1_FIRST); no new price arithmetic (F1 adds binding / validation
+only; F2 adds truthful display labels only); no legacy V1 fallback; no
+new ledger row shape / codec adapter / authority table / capability
+framework; no model change / migration; no live model / provider calls
+from production code (the F3 repro is a diagnostic over a local
+loopback server with a canned body; the F2 pre-fix demo patches the
+read-only-extracted pre-fix bytes into a throwaway process); the
+reviewed-price/2 + compact-quote/2 contract strings UNCHANGED (the
+in-contract validation is strengthened; the additive partition field +
+the keyword-only consumer-load parameters are additive); v2-review-
+admission/1 UNCHANGED; no qualification-flag change (V2_AUTHORITY_
+QUALIFIED / V2_PERF_AUTHORITY_QUALIFIED stay False); P1–P8 / N1–N7 /
+PAG-V2 PRESERVED; the FX frozen-contract defect is REPORTED, not
+fixed (the test + its original assertion unchanged); no destructive Git
+command used; F-2 deployment security HOLD remains OPEN; NOT merged,
+NOT deployed.
+
+**Next.** ChatGPT independent review of SEMANTIC-V2-B2-B-FU1 over this
+commit of record. On approval: B2-B + FU1 become APPROVED / SCOPED
+FROZEN; G-HR, G-CUT and G-AP remain separately gated (the recorded
+G-CUT cutover dependency remains a required SV2-E closure item); the
+reported FX frozen-contract defect (the 8A-FX-A1 ambient vendor-
+environment isolation gap) awaits its own authorized correction; SV2-C,
+SV2-A2, SV2-E, SV2-G, and all later SV2 phases remain future gated
+work.
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-B2-B — Trusted price authority and
 human-review product integration (B2-B1..B2-B4 + the synchronous SV2-F
-presentation) — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
-(feature branch `feature/vendor-refresh-web` over the B2-A-FU2 endpoint
-of record `82b67b0904d8ecd11268ef44fa03bb304bc1c71c`; NOT merged, NOT
-deployed)**
+presentation) — IMPLEMENTED / INDEPENDENT REVIEW OF RECORD: CHANGES
+REQUIRED (F1–F3 — the bounded correction of record is the SEMANTIC-
+V2-B2-B-FU1 section above; the B2-B architecture, policy dispatch,
+shared persisted-state verifier, partition design and Web workflow are
+substantially accepted — not redesigned) (feature branch
+`feature/vendor-refresh-web` over the B2-A-FU2 endpoint of record
+`82b67b0904d8ecd11268ef44fa03bb304bc1c71c`; NOT merged, NOT deployed)**
 
 Bounded IMPLEMENTATION phase per the SEMANTIC-V2-B2-B task of record
 (chatGPT decisions of record: SV2-A1 / FU1, SV2-B1 / FU1 / FU2, and
@@ -211,18 +455,49 @@ invocation (`tmp_sv2b2b_full_run.txt` + `tmp_sv2b2b_full_junit.xml`,
 start 2026-12-07T19:36:41Z, 1085.97 s): 9,444 junit tests attr
 (9,381 items + 63 subtests — the 63-subtest baseline PRESERVED) /
 9,381 testcase elements, 46 failed + 0 errors + 0 skipped, console
-9,335 passed + 63 subtests passed, exit 1 — the 46 = the 33-node
-PERSISTENT baseline NODE-FOR-NODE (24 CRLF raw-byte digest pins + 9
-persistent preview fixtures; 0 missing; 0 new persistent) + 13
-members of the documented load-sensitive WinError 50/6 Popen class
-(each `OSError [WinError 50|6]` at subprocess.py:1380 `_get_handles`
-BEFORE any project code; per-run membership varies with workstation
-state — the documented class; ALL 13 PASS in isolated execution —
-demonstrated). The 33 historical environment failures remain
-UNRESOLVED — a comparison reference, not permission to skip. ZERO
-failures among the 75 added / replaced B2-B nodes; ZERO failures in
-any file changed by B2-B. `manage.py check` 0 issues (0 silenced);
-`makemigrations --check --dry-run` No changes detected.
+9,335 passed + 63 subtests passed, exit 1 — the 46, classified from
+the committed JUnit node-for-node (B2-B-FU1 F3 correction of the
+failure attribution recorded below; the original XML / console are
+preserved unchanged): 24 CRLF raw-byte digest pins + 8 persistent
+preview fixtures (in this run one of the 9 preview nodes,
+`TestSubprocessFailClosed::test_refusal_happens_before_any_database_
+access`, manifested as a WinError Popen member) + 13 members of the
+documented load-sensitive WinError 50/6 Popen class (each `OSError
+[WinError 50|6]` at subprocess.py:1380/1431 `_get_handles` BEFORE any
+project code; per-run membership varies with workstation state — the
+documented class; ALL 13 PASS in isolated execution — demonstrated)
++ 1 BUSINESS ASSERTION failure: `tests/execution/`
+`test_fx_cache_authority.py::TestAuthorityInvariance::
+test_usd_equivalent_identical_live_vs_cache_hit` (the committed JUnit
+records `AssertionError: assert ['$1,858.780000 USD'] == ['$6,388.71
+U...8.780000 USD']` — NOT a WinError subprocess failure; the earlier
+attribution of this node to the WinError class — "incl. the FX
+member proving no FX regression" — was INACCURATE and is corrected
+here). Root cause demonstrated by B2-B-FU1 (deterministic closed
+repro, zero external network, `tmp_sv2b2bfu1_fx_repro.py` /
+`tmp_sv2b2bfu1_fx_repro.txt`): the 8A-FX-A1 test executes the real
+pipeline (`execute_research_run`) without neutralizing the ambient
+`PI_VENDOR_LOOKUP_BASE_URL` workstation environment variable; the
+4D-B vendor adapter performs its one network call through a dedicated
+cached `OpenerDirector` that the test's `urllib.request.urlopen`
+patch does NOT cover, so live mutable vendor data entered one run's
+persisted `ResearchSupplementSnapshot` and projected the extra
+`VENDOR_API` row (`$6,388.71 USD` — a USD pass-through at the
+persisted price's own two-decimal exponent, in the vendor row
+position before the public rows); an asymmetric live response
+between the two runs (one lookup failed / one succeeded) is exactly
+what the recorded lists require. The mechanism is PRE-B2-B
+(`git diff 82b67b0 0b51e23` over the FX test, the orchestration
+vendor / FX steps, the vendor adapter, and the FX modules is EMPTY —
+the test passed in the B2-A-FU1 and B2-A-FU2 full runs); per the
+B2-B-FU1 review instruction the frozen-contract defect is STOPPED
+and REPORTED, not speculatively fixed (the test and its original
+assertion are unchanged). The 32 historical environment failures
+(24 pins + 8 preview) remain UNRESOLVED — a comparison reference, not
+permission to skip. ZERO failures among the 75 added / replaced B2-B
+nodes; ZERO failures in any file changed by B2-B. `manage.py check`
+0 issues (0 silenced); `makemigrations --check --dry-run` No changes
+detected.
 
 **INVARIANCE:** V1_FIRST historical reports / replays byte-identical
 in behavior (controls pinned, incl. the mixed-policy isolation); no
@@ -242,16 +517,20 @@ qualification completion on the basis of synthetic integration cases;
 no destructive Git command used; F-2 deployment security HOLD remains
 OPEN; NOT merged, NOT deployed.
 
-**Next.** ChatGPT independent implementation review of
-SEMANTIC-V2-B2-B over the commit of record. On approval: B2-B
-(including the synchronous SV2-F presentation) becomes APPROVED /
-SCOPED FROZEN; G-HR, G-CUT and G-AP remain separately gated (the
-recorded G-CUT cutover dependency — V1 semantic evaluation still
-executes before the V2_PRIMARY candidate-publication suppression, V1
-evaluation NOT replaced — remains a required SV2-E closure item);
-SV2-C (VERIFIED variant attestation), SV2-A2, SV2-E (V2_PRIMARY
-activation / cutover), SV2-G, and all later SV2 phases remain future
-gated work.
+**Next (of record — superseded).** The ChatGPT independent
+implementation review of SEMANTIC-V2-B2-B over the commit of record is
+DONE: verdict CHANGES REQUIRED (F1 — authorization-to-calculation
+binding; F2 — the incomplete variant commercial evidence; F3 — the FX
+failure attribution + root cause); the bounded correction of record is
+PRODUCT-INTEL.SEMANTIC-V2-B2-B-FU1 (the section above), PENDING ITS
+OWN INDEPENDENT REVIEW. On approval: B2-B + FU1 (including the
+synchronous SV2-F presentation) become APPROVED / SCOPED FROZEN; G-HR,
+G-CUT and G-AP remain separately gated (the recorded G-CUT cutover
+dependency — V1 semantic evaluation still executes before the
+V2_PRIMARY candidate-publication suppression, V1 evaluation NOT
+replaced — remains a required SV2-E closure item); SV2-C (VERIFIED
+variant attestation), SV2-A2, SV2-E (V2_PRIMARY activation / cutover),
+SV2-G, and all later SV2 phases remain future gated work.
 
 
 **PRODUCT-INTEL.SEMANTIC-V2-B2-A-FU2 — Existing-identity save boundary

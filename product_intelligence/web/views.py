@@ -879,7 +879,19 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
 
         if decoded_result is not None:
             try:
-                v2_partitions = derive_v2_review_price_partitions(run)
+                # B2-B-FU1 F1: the view hands its own freshly loaded
+                # snapshot in; the trusted service establishes the
+                # COMPLETE EQUIVALENCE of this load with its own
+                # verified load (row identity, raw payload, decoded
+                # result equality, request identity) — any
+                # disagreement fails the whole partition closed
+                # (bounded unavailable state below, never a mixed
+                # calculation over two different decodes).
+                v2_partitions = derive_v2_review_price_partitions(
+                    run,
+                    consumer_snapshot=snapshot,
+                    consumer_price_result=decoded_result,
+                )
             except V2ReviewPriceAuthorityError as exc:
                 # Bounded unavailable state (never a 500, never a
                 # fall-through into the legacy derivation): the
@@ -904,20 +916,37 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
             )
         # The versioned reviewed-price boundary (reviewed-price/2) over
         # the verified same-product authorizations — the frozen bucket
-        # arithmetic, the truthful exclusions.
+        # arithmetic, the truthful exclusions. B2-B-FU1 F1: the
+        # calculation runs over the partition's VERIFIED persisted
+        # snapshot input (the same load the authorizations were minted
+        # against — the view's own load was proven completely
+        # equivalent to it by the trusted service).
         if v2_partitions.same_product_authorizations:
-            try:
-                v2_reviewed_raw = aggregate_reviewed_listing_prices_v2(
-                    request=decoded_result.request,
-                    assessments=decoded_result.assessments,
-                    authorizations=v2_partitions.same_product_authorizations,
-                )
-            except (ValueError, TypeError) as exc:
+            verified_price = v2_partitions.verified_price_result
+            if verified_price is None:
+                # The trusted service always carries the verified load;
+                # a partition without it cannot drive the calculation
+                # (fail closed — bounded unavailable state).
                 logger.warning(
-                    "Reviewed price (v2) aggregation failed for run %s: %s",
-                    run.id, exc,
+                    "V2 partition carries no verified price result for "
+                    "run %s; reviewed price unavailable (fail closed)",
+                    run.id,
                 )
-                v2_reviewed_raw = None
+            else:
+                try:
+                    v2_reviewed_raw = aggregate_reviewed_listing_prices_v2(
+                        request=verified_price.request,
+                        assessments=verified_price.assessments,
+                        authorizations=(
+                            v2_partitions.same_product_authorizations
+                        ),
+                    )
+                except (ValueError, TypeError) as exc:
+                    logger.warning(
+                        "Reviewed price (v2) aggregation failed for run %s: %s",
+                        run.id, exc,
+                    )
+                    v2_reviewed_raw = None
         # The truthful price-contribution notes: a confirmed candidate
         # is NEVER claimed to have contributed a usable price it did
         # not (price-level exclusions carry their bounded reason).

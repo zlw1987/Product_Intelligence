@@ -1162,3 +1162,225 @@ class TestAllAdmittedStatesContributeAfterConfirmation:
             if r.source_type == "HUMAN_CONFIRMED"
         ]
         assert result.variant_offers == ()
+
+# ===========================================================================
+# B2-B-FU1 F2 — the incomplete variant commercial evidence (live report,
+# real DB): the normalizer legitimately supports a price without a
+# currency and a currency without a valid numeric price; the live report
+# does not crash on a confirmed suspected variant carrying either shape
+# and renders the recorded channel truthfully (no fabricated pair), with
+# the snapshot instant labeled as the snapshot's recorded instant —
+# never as the webpage retrieval time.
+# ===========================================================================
+
+
+def _variant_response() -> str:
+    return _v2_response(
+        conflicting_attributes=[
+            {"dimension": "REVISION_OR_SUFFIX", "detail": "B suffix"}
+        ],
+        conflict_classes=["REVISION_OR_SUFFIX"],
+    )
+
+
+class TestVariantIncompleteCommercialEvidence:
+    def _confirm_variant_and_report(
+        self, client, run, candidate
+    ):
+        response = client.post(
+            reverse(
+                "research-review",
+                kwargs={"run_id": run.id, "candidate_id": candidate.id},
+            ),
+            {"action": "confirm"},
+        )
+        assert response.status_code == 302
+        candidate.refresh_from_db()
+        assert (
+            candidate.review_state
+            == AiAssistedReviewCandidate.REVIEW_STATE_CONFIRMED
+        )
+        report = client.get(_detail_url(run))
+        assert report.status_code == 200
+        return report.content.decode("utf-8"), report.context
+
+    def test_a_confirmed_variant_with_a_price_and_no_currency_does_not_crash_the_report(
+        self, client
+    ) -> None:
+        """The reproduced F2 shape (real persisted CONFIRMED
+        suspected-variant candidate): the published price is recorded
+        with NO currency. The live report renders (200 — no crash),
+        the variant offer block shows the recorded amount with the
+        missing currency explicitly labeled (no fabricated currency,
+        no normalized unit price), the snapshot instant is labeled as
+        the snapshot's recorded instant (never 'Retrieved' as webpage
+        retrieval time), and the variant contributes nothing to
+        same-product pricing."""
+        obs = _observation(
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+            currency_text=None,
+        )
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(obs,),
+            v2_response=_variant_response(),
+            create_v2_candidate=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert candidate.v2_review_admission["advisory_class"] == (
+            "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        content, ctx = self._confirm_variant_and_report(
+            client, run, candidate
+        )
+        # The live report does not crash and renders the separate
+        # labeled Variant Offers block.
+        assert "Variant Offers" in content
+        variant_section = content.split('<section id="variant-offers">')[1].split(
+            "</section>"
+        )[0]
+        offers = ctx["variant_offers"]
+        assert len(offers) == 1
+        offer = offers[0]
+        # The independently recorded channels, truthfully: the amount
+        # is preserved, the missing currency is explicitly labeled —
+        # never fabricated.
+        assert offer.price == "1500 (currency not recorded)"
+        assert offer.currency is None
+        assert "1500 (currency not recorded)" in variant_section
+        # No fabricated / mislabeled timestamp: the snapshot's
+        # publication instant is carried under its accurate name, and
+        # the variant section never labels it as the webpage retrieval
+        # time ('Retrieved').
+        assert offer.snapshot_published_at is not None
+        assert "Price snapshot recorded" in variant_section
+        assert "<dt>Retrieved</dt>" not in variant_section
+        # Zero same-product contribution (the frozen invariant).
+        assert ctx["ai_working_quote_candidates"] == []
+        assert ctx["ai_evidence_only_candidates"] == []
+        assert ctx["confirmed_count"] == 0
+        assert "<h2>Reviewed price</h2>" not in content
+        assert "Human Confirmed" not in content
+
+    def test_a_confirmed_variant_with_a_currency_and_no_valid_price_does_not_crash_the_report(
+        self, client
+    ) -> None:
+        """The independently missing amount: the published currency is
+        recorded but the price text is not a valid numeric amount. The
+        live report renders (200 — no crash) and the variant offer
+        block shows the recorded currency with the missing amount
+        explicitly labeled (no fabricated amount)."""
+        obs = _observation(
+            product_title="MZ-QL23T800 Enterprise NVMe SSD 3.84TB",
+            price_text="on request",
+            currency_text="USD",
+        )
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(obs,),
+            v2_response=_variant_response(),
+            create_v2_candidate=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert candidate.v2_review_admission["advisory_class"] == (
+            "V2_ADVISORY_VARIANT_SUSPECTED"
+        )
+        content, ctx = self._confirm_variant_and_report(
+            client, run, candidate
+        )
+        assert "Variant Offers" in content
+        offers = ctx["variant_offers"]
+        assert len(offers) == 1
+        offer = offers[0]
+        assert offer.price == "USD (amount not recorded)"
+        assert offer.currency == "USD"
+        assert offer.snapshot_published_at is not None
+        assert "Price snapshot recorded" in content
+        # Zero same-product contribution (the frozen invariant).
+        assert ctx["confirmed_count"] == 0
+        assert "<h2>Reviewed price</h2>" not in content
+        assert "Human Confirmed" not in content
+
+# ===========================================================================
+# B2-B-FU1 F1 — the calculation inputs are the verified persisted
+# snapshot inputs (live report surface): the view hands its own freshly
+# loaded snapshot into the trusted partition service, which proves the
+# COMPLETE EQUIVALENCE (row identity, raw payload, decoded result
+# equality, request identity) or fails the whole V2 price surface
+# closed — a stale / foreign consumer decode never drives a mixed
+# calculation and never 500s the report.
+# ===========================================================================
+
+
+class TestLiveReportConsumerSnapshotEquivalence:
+    def test_the_report_uses_the_verified_snapshot_input(self, client) -> None:
+        """Positive: the live report over a confirmed SAME_PRODUCT V2
+        candidate renders the verified Reviewed Price (the partition's
+        verified persisted snapshot input — the view's own load is
+        proven completely equivalent to it)."""
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+        response = client.get(_detail_url(run))
+        assert response.status_code == 200
+        content = response.content.decode("utf-8")
+        assert "<h2>Reviewed price</h2>" in content
+        assert "contributing to the Reviewed Price" in content
+
+    def test_a_stale_consumer_decode_fails_the_v2_price_surface_closed(
+        self, client
+    ) -> None:
+        """The demonstrated F1 defect, closed on the live surface: the
+        view's OWN decode is a stale / foreign one (same request,
+        different assessment price) while the trusted service's
+        verified load is the persisted row. The report still renders
+        (200 — never a 500), but the V2 price surface fails closed:
+        no Reviewed Price section, no variant offer, no verified
+        price contribution — the calculation is never run over the
+        unverified input."""
+        from unittest.mock import patch
+
+        from product_intelligence.research import (
+            aggregate_listing_prices,
+            assess_listing_identity,
+            normalize_listing_observation,
+        )
+
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+            confirm=True,
+        )
+        snapshot = PriceIntelligenceSnapshot.objects.get(run=run)
+        stale_observation = _observation(
+            product_title=OBS_U1.product_title, price_text="1900"
+        )
+        stale_assessments = (
+            assess_listing_identity(
+                REQUEST, normalize_listing_observation(stale_observation)
+            ),
+        )
+        stale_result = aggregate_listing_prices(REQUEST, stale_assessments)
+        assert stale_result.request == run.to_research_request()
+        with patch(
+            "product_intelligence.web.views.decode_price_aggregation_result",
+            return_value=stale_result,
+        ):
+            response = client.get(_detail_url(run))
+        assert response.status_code == 200
+        content = response.content.decode("utf-8")
+        ctx = response.context
+        # The V2 price surface failed closed (the view's own load was
+        # proven non-equivalent to the verified persisted row).
+        assert "<h2>Reviewed price</h2>" not in content
+        assert ctx["variant_offers"] == []
+        assert ctx["confirmed_count"] == 0
+        # No verified price contribution is presented anywhere the V2
+        # surface owns (the compact quote summary is the replay
+        # boundary's own verified load — the view's stale decode never
+        # drives it).
+        assert "contributing to the Reviewed Price" not in content

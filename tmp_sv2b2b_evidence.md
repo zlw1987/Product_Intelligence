@@ -36,17 +36,46 @@ boundary scans over the two new modules (all pass; no scan widened).
   failures 46, errors 0, skipped 0.
 - Console: 9,335 passed + 46 failed + 63 subtests passed.
 - Reconciliation: 9,381 − 46 = 9,335 ✓; 9,335 + 46 + 63 = 9,444 ✓.
-- The 46 failed = the 33-node PERSISTENT baseline NODE-FOR-NODE
-  (24 CRLF raw-byte digest pins + 9 persistent preview fixtures; 0
-  missing; 0 new persistent) + 13 members of the documented
-  load-sensitive WinError 50/6 Popen class (each `OSError [WinError
-  50|6]` at subprocess.py:1380 `_get_handles` BEFORE any project code;
-  per-run membership varies with workstation state — the class
-  documented in the B1 / B2-A records). ALL 13 PASS in isolated
-  execution — demonstrated in two isolated invocations after
-  environment recovery (`tmp_sv2b2b_isolated12.txt`: 1 of 12 — the FX
-  member `test_usd_equivalent_identical_live_vs_cache_hit` passes,
-  proving no FX regression; `tmp_sv2b2b_isolated11.txt`: 11/11 pass).
+- The 46 failed, classified from this JUnit node-for-node (B2-B-FU1
+  F3 attribution correction — the XML / console below are preserved
+  unchanged): 24 CRLF raw-byte digest pins + 8 persistent preview
+  fixtures (in this run one of the 9 preview nodes, `TestSubprocess-
+  FailClosed::test_refusal_happens_before_any_database_access`,
+  manifested as a WinError Popen member) + 13 members of the
+  documented load-sensitive WinError 50/6 Popen class (each `OSError
+  [WinError 50|6]` at subprocess.py:1380/1431 `_get_handles` BEFORE
+  any project code; per-run membership varies with workstation state
+  — the class documented in the B1 / B2-A records; ALL 13 PASS in
+  isolated execution — demonstrated in two isolated invocations after
+  environment recovery, `tmp_sv2b2b_isolated11.txt` / `tmp_sv2b2b_
+  isolated12.txt`) + 1 BUSINESS ASSERTION failure: `tests/execution/
+  test_fx_cache_authority.py::TestAuthorityInvariance::test_usd_
+  equivalent_identical_live_vs_cache_hit` (`AssertionError: assert
+  ['$1,858.780000 USD'] == ['$6,388.71 U...8.780000 USD']` at
+  test line 313). CORRECTION OF RECORD: the earlier attribution that
+  counted this FX node among the 13 WinError members ("incl. the FX
+  member ... proving no FX regression") was INACCURATE — the JUnit
+  shows a business assertion failure, and the 13 WinError members are
+  exactly the 13 subprocess / import-boundary Popen tests (none of
+  them the FX test). Root cause demonstrated by B2-B-FU1 (deterministic
+  closed repro over a local loopback vendor server, zero external
+  network — `tmp_sv2b2bfu1_fx_repro.py` / `tmp_sv2b2bfu1_fx_repro.txt`):
+  the 8A-FX-A1 test executes the real pipeline without neutralizing
+  the ambient `PI_VENDOR_LOOKUP_BASE_URL`; the 4D-B vendor adapter's
+  dedicated cached `OpenerDirector` is outside the test's `urllib.
+  request.urlopen` patch, so live mutable vendor data projected the
+  extra `VENDOR_API` row (`$6,388.71 USD` — USD pass-through at the
+  persisted price's own two-decimal exponent, vendor position before
+  the public rows) into one run's replayed compact quote; the recorded
+  lists require an ASYMMETRIC live response (one lookup failed / one
+  succeeded — repro scenario A reproduces the recorded failure
+  byte-for-byte; controls B — env absent — and C — symmetric server —
+  pass). The mechanism is PRE-B2-B (the FX test, the orchestration
+  vendor / FX steps, the vendor adapter, and the FX modules are
+  byte-identical between endpoints 82b67b0 and 0b51e23; the test
+  passed in the B2-A-FU1 / B2-A-FU2 full runs) — reported per the
+  B2-B-FU1 instruction, not speculatively fixed (test + original
+  assertion unchanged).
 - ZERO failures among the 75 added / replaced B2-B nodes; ZERO
   failures in any file changed by B2-B.
 - The 33 historical environment failures remain UNRESOLVED — a

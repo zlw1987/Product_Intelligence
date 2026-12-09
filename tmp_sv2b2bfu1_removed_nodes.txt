@@ -1,0 +1,1 @@
+tests/research/test_semantic_v2_price_authority.py::TestVariantOfferAndSalesUnit::test_a_half_recorded_price_is_refused

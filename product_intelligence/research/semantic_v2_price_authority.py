@@ -33,20 +33,34 @@ It owns:
 R3 AS AMENDED BY B2-B (binding): the artifact is NOT an unforgeable
 capability. An unkeyed digest and a frozen dataclass do not establish
 database row existence, authenticity, or actual human confirmation. This
-module validates INTERNAL CONSISTENCY, PROVENANCE, and SUPPORTED CONTRACT
-SHAPE only (the digest anchor over the embedded payload; the strict decode
-of the embedded payload equal to the embedded typed record; the five-axis
-constant; the universal binding; the candidate provenance fields binding
-the supplied assessment; the SAME_PRODUCT class; the CONFIRMED state). It
-does NOT — and cannot — independently establish database authorization:
-the trusted persisted-state verification boundary (the runs-owned service
-in ``product_intelligence/runs/semantic_v2_price_authority.py``) is the
+module validates INTERNAL CONSISTENCY, PROVENANCE, the COMPLETE
+BINDING OF THE EMBEDDED CONTENT TO THE ACTUAL CALCULATION INPUTS, and
+SUPPORTED CONTRACT SHAPE (the digest anchor over the embedded payload;
+the strict decode of the embedded payload equal to the embedded typed
+record; the five-axis constant; the universal binding; the candidate
+provenance fields binding the supplied assessment; the SAME_PRODUCT
+class; the CONFIRMED state; the request description binding; and — the
+existing B1 / B2 rules, single-sourced in
+``semantic_v2_review_admission`` — the embedded ledger record's S2-A
+re-derivation, complete candidate product / commercial evidence binding
+over the supplied assessment, and the re-derived classification, which
+must be the admitted SAME_PRODUCT class). It does NOT — and cannot —
+independently establish database authorization: the trusted
+persisted-state verification boundary (the runs-owned service in
+``product_intelligence/runs/semantic_v2_price_authority.py``) is the
 sole minting site, and the production authority entry owns BOTH the
-trusted verification and the invocation of this pure projection over that
-verified state. A caller who fabricates an internally consistent artifact
-passes the pure in-memory checks; that is why the pure functions are never
-the business-authority entry point and never accept a bare index, a bare
-UUID, or any substitute for the artifact.
+trusted verification and the invocation of this pure projection over
+that verified state. A caller who fabricates an artifact that is
+internally consistent AND bound to the supplied calculation inputs
+passes the pure in-memory checks; that is why the pure functions are
+never the business-authority entry point and never accept a bare index,
+a bare UUID, or any substitute for the artifact. The internal
+consistency checks are NOT proof of database authenticity — a fully
+consistent fabricated carrier may pass them; it merely gains no
+production authority (the minting lineage is the authority, and it is
+owned by the trusted persisted-state boundary, which also verifies the
+complete equivalence of any consumer-supplied snapshot load with the
+persisted row it freshly loads).
 
 The V1 public APIs are unchanged: ``aggregate_reviewed_listing_prices`` /
 ``project_human_confirmed_rows`` keep their frozen FU3B invariants and
@@ -112,6 +126,10 @@ from product_intelligence.research.semantic_v2 import (
 )
 from product_intelligence.research.semantic_v2_review_admission import (
     V2AdvisoryClass,
+    V2ReviewAdmissionError,
+    _verify_complete_evidence_binding,
+    _verify_record_binding,
+    derive_v2_advisory_classification,
 )
 
 # ---------------------------------------------------------------------------
@@ -359,12 +377,28 @@ def validate_reviewed_price_authorization(
     request + assessments (contract ``reviewed-price/2``).
 
     This is the pure calculation boundary's defense in depth: it checks
-    the exact artifact type, the index range, the request binding, and
-    the candidate's six provenance fields against the assessment at that
-    index. It performs NO persisted-state verification of its own (no
-    model query, no ledger reload) — row existence, authenticity, and
-    actual human confirmation were established by the trusted minting
-    boundary and are NOT re-established here.
+    the exact artifact type, the index range, the request binding (MPN
+    AND description — the artifact's persisted target description must
+    bind the supplied request, joint absence is agreement), the
+    candidate's six provenance fields against the assessment at that
+    index, and — reusing the existing B1 / B2 complete evidence-binding
+    and classification rules (single-sourced in
+    ``semantic_v2_review_admission``) — the embedded ledger record
+    against the actual calculation input: the S2-A re-derivation, the
+    target / source / run / index bindings, the COMPLETE candidate
+    product evidence (raw title, raw description, structured
+    dimensions) and commercial evidence (price, currency, condition,
+    availability, seller, offer URL, sales-unit channel) over the
+    supplied assessment, and the re-derived classification, which must
+    be the admitted SAME_PRODUCT class (a record whose decision /
+    confidence / conflict classes re-derive to a variant class or any
+    bounded refusal is variant / non-admitted ledger content and is
+    refused). It performs NO persisted-state verification of its own
+    (no model query, no ledger reload) — row existence, database
+    authenticity, and actual human confirmation were established by the
+    trusted minting boundary and are NOT re-established here (R3: an
+    internally consistent fabricated carrier bound to the supplied
+    inputs still passes; it gains no production authority).
 
     Returns the bound assessment. Raises ``TypeError`` / ``ValueError``
     (fail closed) on any inconsistency.
@@ -407,6 +441,23 @@ def validate_reviewed_price_authorization(
             "the artifact's target MPN / the assessment's requested part "
             "number do not bind the supplied request (fail closed)"
         )
+    # The request DESCRIPTION binding (joint absence is agreement — the
+    # same semantics the B1/B2 record binding applies): the artifact
+    # carries the candidate's persisted target description, which the
+    # trusted minting boundary verified against the run's canonical
+    # request; the supplied calculation request must agree with it, and
+    # the embedded ledger's recorded target description is bound to it
+    # by the record binding below. A request describing a different
+    # target product is refused — the calculation inputs are not the
+    # authorized inputs.
+    if (artifact.target_description or None) != (request.description or None):
+        raise ValueError(
+            "the artifact's persisted target description does not bind "
+            "the supplied request description (the calculation request "
+            f"is not the authorized target — fail closed): artifact "
+            f"{artifact.target_description!r} vs request "
+            f"{request.description!r}"
+        )
     observation = assessment.normalized_listing.observation
     if (
         observation.source_url != artifact.source_url
@@ -420,6 +471,68 @@ def validate_reviewed_price_authorization(
             f"the artifact's persisted candidate provenance fields do not "
             f"bind the assessment at index {idx} (stale or inconsistent "
             "artifact — fail closed)"
+        )
+    # -- The existing B1/B2 complete evidence-binding rules, reused ---
+    # The embedded ledger record must bind the actual calculation input:
+    # the five-axis contract, the S2-A re-derivation agreement, the
+    # target (MPN + description) / source / run / index bindings, and
+    # the COMPLETE candidate product + commercial evidence over the
+    # supplied assessment (an identical structural field set with a
+    # different description or price is a different observation and is
+    # refused — the calculation may not run over evidence the ledger
+    # does not describe).
+    try:
+        _verify_record_binding(
+            assessment,
+            artifact.ledger_record,
+            artifact.run_id,
+            idx,
+            artifact.target_description or None,
+        )
+        _verify_complete_evidence_binding(assessment, artifact.ledger_record)
+    except V2ReviewAdmissionError as exc:
+        raise ValueError(
+            f"the embedded ledger record's complete evidence binding "
+            f"does not hold over the assessment at index {idx} (the "
+            "supplied calculation inputs are not the recorded candidate "
+            f"evidence — fail closed): {exc}"
+        ) from None
+    # -- The existing B1/B2 classification rule, reused ---------------
+    # The embedded ledger's recorded decision / confidence / conflict
+    # classes are RE-DERIVED through the frozen decision table and must
+    # yield the admitted SAME_PRODUCT classification: a variant class
+    # or any bounded refusal is variant / non-admitted ledger content
+    # and confers no same-product calculation authority.
+    try:
+        rederived = derive_v2_advisory_classification(
+            assessment,
+            artifact.ledger_record,
+            None,
+            run_id=artifact.run_id,
+            assessment_index=idx,
+            request_description=artifact.target_description or None,
+        )
+    except V2ReviewAdmissionError as exc:
+        raise ValueError(
+            f"the embedded ledger record's admission re-derivation "
+            f"failed closed over the assessment at index {idx}: {exc}"
+        ) from None
+    if rederived.advisory_class is not V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT:
+        if rederived.advisory_class is not None:
+            what = (
+                f"the variant class {rederived.advisory_class.value}"
+            )
+        else:
+            what = (
+                f"the bounded refusal {rederived.not_admitted_reason.value}"
+                if rederived.not_admitted_reason is not None
+                else "no admitted classification"
+            )
+        raise ValueError(
+            f"the embedded ledger record re-derives to {what}, not the "
+            "admitted SAME_PRODUCT classification; variant / "
+            "non-admitted ledger content never reaches same-product "
+            f"calculation (fail closed) — at index {idx}"
         )
     return assessment
 
@@ -942,8 +1055,11 @@ def aggregate_reviewed_listing_prices_v2(
 
     This boundary accepts NO bare ``frozenset[int]`` and NO substitute
     for the typed artifacts (the v2 authority shape): each artifact is
-    re-validated in memory (exact type, range, request binding, provenance
-    binding) before any arithmetic. It performs no persisted-state
+    re-validated in memory (exact type, range, request binding incl.
+    the target description, the complete B1/B2 evidence binding of the
+    embedded ledger record over the supplied assessment, the
+    re-derived SAME_PRODUCT classification, and the duplicate-index
+    refusal) before any arithmetic. It performs no persisted-state
     verification of its own — the trusted minting boundary owns that.
 
     The historical V1 function (``aggregate_reviewed_listing_prices``) is
@@ -968,6 +1084,7 @@ def aggregate_reviewed_listing_prices_v2(
         validate_reviewed_price_authorization(
             artifact, request=request, assessments=assessments
         )
+    _refuse_duplicate_authorization_indices(authorizations)
     authorized_indices = frozenset(a.assessment_index for a in authorizations)
 
     expected_mpn = request.manufacturer_part_number
@@ -1097,6 +1214,31 @@ def aggregate_reviewed_listing_prices_v2(
 # ---------------------------------------------------------------------------
 
 
+def _refuse_duplicate_authorization_indices(
+    authorizations: tuple[ReviewedPriceIndexAuthorization, ...],
+) -> None:
+    """One assessment, one authorization: duplicate authorization
+    indices in the supplied set are refused fail-closed (the same
+    confirmation may not be counted twice — a duplicate would project
+    a second row / a second bucket member for one listing).
+
+    Shared by the reviewed-price/2 aggregation and the compact-quote/2
+    projection (the quote projection must not deduplicate silently:
+    ``sorted()`` over the indices would otherwise project two rows for
+    the same assessment).
+    """
+    seen: set[int] = set()
+    for artifact in authorizations:
+        if artifact.assessment_index in seen:
+            raise ValueError(
+                "duplicate authorization indices: the same assessment "
+                f"index {artifact.assessment_index} carries more than "
+                "one authorization (one candidate row, one class, one "
+                "partition — fail closed)"
+            )
+        seen.add(artifact.assessment_index)
+
+
 def project_human_confirmed_rows_v2(
     price_result: object,
     authorizations: tuple[ReviewedPriceIndexAuthorization, ...],
@@ -1146,6 +1288,20 @@ def project_human_confirmed_rows_v2(
             raise CompactQuoteProjectionError(
                 f"the artifact failed the in-memory re-validation: {exc}"
             ) from None
+    # Duplicate authorization indices are refused before ANY row is
+    # projected: one assessment contributes at most one human-confirmed
+    # quote row (a silent ``sorted()`` dedup would otherwise project
+    # the same row twice).
+    seen_indices: set[int] = set()
+    for artifact in authorizations:
+        if artifact.assessment_index in seen_indices:
+            raise CompactQuoteProjectionError(
+                "duplicate authorization indices in the compact-quote/2 "
+                f"projection: assessment index {artifact.assessment_index} "
+                "carries more than one authorization (one assessment, one "
+                "row — fail closed)"
+            )
+        seen_indices.add(artifact.assessment_index)
 
     rows: list[CompactQuoteRow] = []
     for idx in sorted(a.assessment_index for a in authorizations):
@@ -1238,11 +1394,29 @@ class V2VariantOffer:
     Display evidence ONLY. The published price / currency / availability
     / condition are exactly as persisted in the run's snapshot (never
     recomputed, never unit-normalized — an unknown sales unit is
-    displayed as unknown, not as a single unit). The offer carries no
-    identity authority (the assessment stays REJECTED), never enters a
-    4A bucket, the Machine Price, the same-product Reviewed Price, the
-    Human Confirmed quote rows, or the Working Quote price authority,
-    and is never aggregated (no median / min / max over variants).
+    displayed as unknown, not as a single unit). The commercial evidence
+    is preserved as INDEPENDENTLY recorded: the normalizer legitimately
+    supports a price without a currency and a currency without a valid
+    numeric price (each half-recorded channel is persisted evidence, not
+    a defect), and this offer carries exactly what was persisted — the
+    recorded amount (Decimal or explicit None) and the recorded currency
+    (non-empty str or explicit None) — never a fabricated pair: a
+    missing currency is not invented for a recorded amount, a missing
+    amount is not invented for a recorded currency, and no normalized
+    unit price is derived in any case.
+
+    The offer carries no identity authority (the assessment stays
+    REJECTED), never enters a 4A bucket, the Machine Price, the
+    same-product Reviewed Price, the Human Confirmed quote rows, or the
+    Working Quote price authority, and is never aggregated (no median /
+    min / max over variants).
+
+    Timestamps: ``reviewed_at`` is the persisted human-review decision
+    time. ``snapshot_published_at`` is the run's price snapshot
+    publication time — the observation-level page retrieval provenance
+    is NOT persisted in the price snapshot, so this value must never be
+    presented as the webpage retrieval time; it is labeled in the
+    display as the snapshot's recorded instant.
 
     Human confirmation of a suspected variant means the reviewer
     considers the offer useful for comparison — it does NOT verify
@@ -1269,7 +1443,7 @@ class V2VariantOffer:
     sales_unit_quantity: int | None
     review_state: str
     reviewed_at: datetime | None
-    retrieved_at: datetime | None
+    snapshot_published_at: datetime | None
 
     def __post_init__(self) -> None:
         if self.label != SUSPECTED_VARIANT_OFFER_LABEL:
@@ -1342,11 +1516,20 @@ class V2VariantOffer:
                     "(a missing price is displayed as missing, never "
                     f"fabricated), got {type(self.price_amount).__name__}"
                 )
-        if (self.price_amount is None) != (self.price_currency is None):
-            raise ValueError(
-                "price_amount and price_currency must be both present or "
-                "both absent (no half-recorded price evidence)"
-            )
+        # The commercial evidence is INDEPENDENTLY recorded (the
+        # normalizer legitimately supports a price without a currency
+        # and a currency without a valid numeric price): each channel is
+        # validated on its own, and no half-recorded channel is
+        # completed by fabrication — the absent side stays explicit
+        # None (the display labels it truthfully).
+        if self.price_currency is not None:
+            if not isinstance(self.price_currency, str) or not self.price_currency:
+                raise ValueError(
+                    "price_currency must be the persisted non-empty "
+                    f"currency string or None (a missing currency is "
+                    f"displayed as missing, never fabricated), got "
+                    f"{self.price_currency!r}"
+                )
         if self.sales_unit_quantity is not None:
             if (
                 isinstance(self.sales_unit_quantity, bool)
@@ -1365,12 +1548,15 @@ class V2VariantOffer:
                 "reviewed_at must be the persisted datetime or None, got "
                 f"{type(self.reviewed_at).__name__}"
             )
-        if self.retrieved_at is not None and not isinstance(
-            self.retrieved_at, datetime
+        if self.snapshot_published_at is not None and not isinstance(
+            self.snapshot_published_at, datetime
         ):
             raise TypeError(
-                "retrieved_at must be the persisted datetime or None, got "
-                f"{type(self.retrieved_at).__name__}"
+                "snapshot_published_at must be the persisted snapshot "
+                "publication datetime or None (the observation-level "
+                "retrieval provenance is not persisted in the snapshot "
+                "and may never be labeled as webpage retrieval time), "
+                f"got {type(self.snapshot_published_at).__name__}"
             )
 
 
@@ -1446,6 +1632,21 @@ class V2ReviewPricePartitions:
     same_product_authorizations: tuple[ReviewedPriceIndexAuthorization, ...]
     variant_offers: tuple[V2VariantOffer, ...]
     refusals: tuple[V2PartitionRefusal, ...]
+    #: The run's OWN freshly loaded and verified decoded price result
+    #: (the trusted persisted-state boundary's load — request identity
+    #: verified, decoded at the recorded schema version). This is the
+    #: verified persisted snapshot input the pure v2 calculation /
+    #: projection must run over: the same object the authorizations
+    #: were verified against. Additive (default None) so pure
+    #: test-constructed partitions remain possible; a partition
+    #: returned by the trusted service always carries it, and the
+    #: service has additionally established the COMPLETE EQUIVALENCE
+    #: (row identity + payload + decoded result equality + request
+    #: identity) of any consumer-supplied snapshot load with this one
+    #: (the three production consumers hand in their own freshly
+    #: loaded snapshot — the calculation inputs are the verified
+    #: persisted snapshot inputs, never an unverified second decode).
+    verified_price_result: "PriceAggregationResult | None" = None
 
     def __post_init__(self) -> None:
         if self.contract_version != REVIEWED_PRICE_V2_CONTRACT:
@@ -1454,6 +1655,15 @@ class V2ReviewPricePartitions:
                 f"{REVIEWED_PRICE_V2_CONTRACT!r}, got {self.contract_version!r}"
             )
         _canonical_uuid_artifact(self.run_id, "run_id")
+        if self.verified_price_result is not None and not isinstance(
+            self.verified_price_result, PriceAggregationResult
+        ):
+            raise TypeError(
+                "verified_price_result must be the verified persisted "
+                "PriceAggregationResult (the trusted boundary's own "
+                f"decoded load) or None, got "
+                f"{type(self.verified_price_result).__name__}"
+            )
         if not isinstance(self.same_product_authorizations, tuple):
             raise TypeError("same_product_authorizations must be a tuple")
         if not isinstance(self.variant_offers, tuple):

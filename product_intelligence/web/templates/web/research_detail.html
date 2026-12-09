@@ -664,9 +664,9 @@
           <dd>{{ offer.evidence_source }}</dd>
           <dt>Human review</dt>
           <dd><strong>{{ offer.review_state }}</strong>{% if offer.reviewed_at %} at {{ offer.reviewed_at }}{% endif %}</dd>
-          {% if offer.retrieved_at %}
-          <dt>Retrieved</dt>
-          <dd>{{ offer.retrieved_at }}</dd>
+          {% if offer.snapshot_published_at %}
+          <dt>Price snapshot recorded</dt>
+          <dd>{{ offer.snapshot_published_at }}</dd>
           {% endif %}
         </dl>
         <a href="#ai-candidate-{{ offer.candidate_id }}">Review entry</a>
