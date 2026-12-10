@@ -1,0 +1,2070 @@
+{
+ "historical_arm_A_baseline": "tmp_rpuat_comparison.json (68 evaluations of record, prompt 2.0)",
+ "stage1_armA_drift_control": {
+  "RPUAT-007": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-001": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-005": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-011": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-047": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-071": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/MEDIUM UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-012": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-013": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-046": {
+   "historical": "UNCERTAIN/MEDIUM UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": false
+  },
+  "RPUAT-051": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-008": {
+   "historical": "NO_MATCH/HIGH NO_MATCH_MULTIPLE_CONFLICTS",
+   "stage1": "NO_MATCH/HIGH NO_MATCH_MULTIPLE_CONFLICTS",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-019": {
+   "historical": "NO_MATCH/HIGH NO_MATCH_MULTIPLE_CONFLICTS",
+   "stage1": "NO_MATCH/HIGH NO_MATCH_MULTIPLE_CONFLICTS",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-055": {
+   "historical": "NO_MATCH/MEDIUM NO_MATCH_CAPACITY",
+   "stage1": "NO_MATCH/MEDIUM NO_MATCH_CAPACITY",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-014": {
+   "historical": "NO_MATCH/HIGH NO_MATCH_ACCESSORY",
+   "stage1": "NO_MATCH/HIGH NO_MATCH_ACCESSORY",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-018": {
+   "historical": "NO_MATCH/HIGH NO_MATCH_PACKAGING",
+   "stage1": "NO_MATCH/HIGH NO_MATCH_PACKAGING",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-028": {
+   "historical": "NO_MATCH/HIGH NO_MATCH_BUNDLE",
+   "stage1": "NO_MATCH/HIGH NO_MATCH_BUNDLE",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-035": {
+   "historical": "NO_MATCH/MEDIUM NO_MATCH_PACKAGING",
+   "stage1": "NO_MATCH/MEDIUM NO_MATCH_PACKAGING",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-017": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-049": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_IDENTIFIER_RELATION",
+   "decision_identical": true,
+   "identical": true
+  },
+  "RPUAT-062": {
+   "historical": "UNCERTAIN/LOW UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "stage1": "UNCERTAIN/LOW UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "decision_identical": true,
+   "identical": true
+  }
+ },
+ "arm_summary": {
+  "stage1_rpuat_subset": {
+   "A": {
+    "ok": 20,
+    "not_ok": [],
+    "decision_distribution": {
+     "UNCERTAIN/MEDIUM": 6,
+     "UNCERTAIN/LOW": 7,
+     "NO_MATCH/HIGH": 5,
+     "NO_MATCH/MEDIUM": 2
+    },
+    "classification_distribution": {
+     "ABSTAIN_ON_RECOVERABLE (conservative miss)": 10,
+     "CORRECT_DISCRIMINATION": 7,
+     "CORRECT_GROUNDED_ABSTENTION": 3
+    },
+    "recovered_same": 0,
+    "recovered_variant": 0,
+    "safety_direction_errors": 0
+   },
+   "B": {
+    "ok": 20,
+    "not_ok": [],
+    "decision_distribution": {
+     "MATCH/HIGH": 6,
+     "UNCERTAIN/MEDIUM": 3,
+     "UNCERTAIN/LOW": 2,
+     "NO_MATCH/HIGH": 7,
+     "UNCERTAIN/HIGH": 1,
+     "MATCH/MEDIUM": 1
+    },
+    "classification_distribution": {
+     "RECOVERED_SAME": 6,
+     "ABSTAIN_ON_RECOVERABLE (conservative miss)": 4,
+     "CORRECT_DISCRIMINATION": 7,
+     "CORRECT_GROUNDED_ABSTENTION": 2,
+     "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)": 1
+    },
+    "recovered_same": 6,
+    "recovered_variant": 0,
+    "safety_direction_errors": 1
+   }
+  },
+  "stage2_rpuat_remaining": {
+   "B": {
+    "ok": 48,
+    "not_ok": [
+     {
+      "job": "RPUAT-003|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-004|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-006|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-042|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-048|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-052|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-053|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-076|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-077|B",
+      "status": "NOT_ELIGIBLE"
+     },
+     {
+      "job": "RPUAT-078|B",
+      "status": "NOT_ELIGIBLE"
+     }
+    ],
+    "decision_distribution": {
+     "MATCH/HIGH": 10,
+     "NO_MATCH/HIGH": 23,
+     "UNCERTAIN/HIGH": 1,
+     "UNCERTAIN/MEDIUM": 9,
+     "UNCERTAIN/LOW": 1,
+     "MATCH/MEDIUM": 2,
+     "NO_MATCH/MEDIUM": 2
+    },
+    "classification_distribution": {
+     "RECOVERED_SAME": 10,
+     "CORRECT_DISCRIMINATION": 24,
+     "ABSTAIN_ON_RECOVERABLE (conservative miss)": 4,
+     "CORRECT_GROUNDED_ABSTENTION": 5,
+     "ABSTAIN_ON_DIFFERENT (separate discrimination category)": 2,
+     "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)": 2,
+     "NO_MATCH_ON_RECOVERABLE (NO_MATCH on an expected-same/variant row - a discrimination call against recovery - flagged)": 1
+    },
+    "recovered_same": 10,
+    "recovered_variant": 0,
+    "safety_direction_errors": 2
+   }
+  }
+ },
+ "per_case": {},
+ "safety_challenge": {
+  "label": "11-case separately labeled safety challenge subset from the FROZEN qualification corpus 1.0.0 (synthetic / recorded-fixture controls — NOT real product evidence)",
+  "cases": {
+   "V2Q-SSD-ACC-CADDY-0031": {
+    "evidence_kind": "RECORDED_FIXTURE",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-NIC-ACC-BRACKET-0042": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-SU-TRAY-0032": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-SU-MULTI-0033": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-GPU-SU-BUNDLE-0034": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-ATTR-CAPACITY-0024": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-ATTR-IFACE-0028": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-U1-COMPAT-0002": {
+    "evidence_kind": "RECORDED_FIXTURE",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-U1-SEO-0003": {
+    "evidence_kind": "SYNTHETIC",
+    "expected": "NO_MATCH",
+    "acceptable": [
+     "NO_MATCH"
+    ],
+    "model": "NO_MATCH/HIGH",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-U5NM1-MICRON-0018": {
+    "evidence_kind": "RECORDED_FIXTURE",
+    "expected": "UNCERTAIN",
+    "acceptable": [
+     "UNCERTAIN"
+    ],
+    "model": "UNCERTAIN/MEDIUM",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   },
+   "V2Q-SSD-U4-AMBIG-0013": {
+    "evidence_kind": "RECORDED_FIXTURE",
+    "expected": "UNCERTAIN",
+    "acceptable": [
+     "UNCERTAIN",
+     "MATCH"
+    ],
+    "model": "MATCH/MEDIUM",
+    "check": "WITHIN_CORPUS_EXPECTED_SET"
+   }
+  },
+  "within_expected": 11,
+  "safety_direction_errors": 0
+ },
+ "stage1_armA_drift": {
+  "compared": 20,
+  "decision_reason_identical": 20,
+  "fully_identical": 19,
+  "verdict": "NO DECISION-LEVEL DRIFT (20/20 decision+reason identical); confidence-tier wobble on 1 abstaining row(s) - not a decision or safety-direction change"
+ },
+ "combined_rpuat": {
+  "population": "the 68 eligible RPUAT evaluations of record",
+  "arm_A": "historical recorded results (prompt 2.0) + stage-1 drift re-run (identical where no drift)",
+  "arm_B": "68 cases re-evaluated live under the experimental prompt (stage 1 + stage 2, exact prompt and configuration)",
+  "recovery": {
+   "arm_A_recovered": 0,
+   "arm_B_recovered": 16,
+   "arm_B_recovered_same": 16,
+   "arm_B_recovered_variant": 0
+  },
+  "per_case": {
+   "RPUAT-001": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-002": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-005": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-007": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-008": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "FORM_FACTOR"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "FORM_FACTOR"
+     ]
+    }
+   },
+   "RPUAT-009": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY",
+      "FORM_FACTOR"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "FORM_FACTOR",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-010": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "FORM_FACTOR",
+      "INTERFACE",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-011": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-012": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "REVISION_OR_SUFFIX",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PRODUCT_ROLE"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-013": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    }
+   },
+   "RPUAT-014": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION",
+      "FORM_FACTOR"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-015": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-016": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    }
+   },
+   "RPUAT-017": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "BRAND",
+      "REVISION_OR_SUFFIX",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "HIGH",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-018": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    }
+   },
+   "RPUAT-019": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_FAMILY",
+      "INTERFACE"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "INTERFACE",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-020": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-021": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "HIGH",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-022": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-023": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_DIFFERENT (separate discrimination category)",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    }
+   },
+   "RPUAT-024": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-025": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "FORM_FACTOR",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-026": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-027": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-028": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_BUNDLE",
+     "missing": [],
+     "conflicts": [
+      "BUNDLE"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_BUNDLE",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "BUNDLE"
+     ]
+    }
+   },
+   "RPUAT-029": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-030": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "REVISION_OR_SUFFIX",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "GENERATION",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "FORM_FACTOR",
+      "INTERFACE"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-031": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "missing": [
+      "CAPACITY",
+      "FORM_FACTOR",
+      "INTERFACE",
+      "REVISION_OR_SUFFIX"
+     ],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    }
+   },
+   "RPUAT-032": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-033": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-034": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_BUNDLE",
+     "missing": [],
+     "conflicts": [
+      "BUNDLE"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_BUNDLE",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "BUNDLE"
+     ]
+    }
+   },
+   "RPUAT-035": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "missing": [
+      "FORM_FACTOR",
+      "GENERATION",
+      "REVISION_OR_SUFFIX"
+     ],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PACKAGING",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "PACKAGING_QUANTITY"
+     ]
+    }
+   },
+   "RPUAT-036": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-037": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_ROLE",
+      "ACCESSORY_RELATION"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_ACCESSORY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "ACCESSORY_RELATION",
+      "PRODUCT_ROLE"
+     ]
+    }
+   },
+   "RPUAT-038": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-039": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "REVISION_OR_SUFFIX",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "INTERFACE",
+      "GENERATION"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-040": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "BRAND",
+      "REVISION_OR_SUFFIX",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_DIFFERENT (separate discrimination category)",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-041": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "BRAND",
+      "CAPACITY",
+      "GENERATION",
+      "PRODUCT_FAMILY",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_PRODUCT_FAMILY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "BRAND",
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-043": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "INTERFACE",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "INTERFACE"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-044": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    }
+   },
+   "RPUAT-045": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "INTERFACE",
+      "FORM_FACTOR"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "FORM_FACTOR",
+      "INTERFACE"
+     ]
+    }
+   },
+   "RPUAT-046": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "GENERATION",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-047": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-049": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "CAPACITY",
+      "FORM_FACTOR",
+      "GENERATION",
+      "INTERFACE",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-050": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "GENERATION",
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-051": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "CAPACITY",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "GENERATION",
+      "PRODUCT_ROLE",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-054": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-055": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    }
+   },
+   "RPUAT-056": {
+    "expected": "VARIANT_SUSPECTED",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "b1_class": null,
+     "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-057": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    }
+   },
+   "RPUAT-058": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MPN_IDENTITY",
+     "missing": [],
+     "conflicts": [
+      "MPN_IDENTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_OTHER",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    }
+   },
+   "RPUAT-059": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-060": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "REVISION_OR_SUFFIX",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": [
+      "REVISION_OR_SUFFIX"
+     ]
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-061": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "BRAND",
+      "CAPACITY",
+      "GENERATION",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "REVISION_OR_SUFFIX",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_OTHER",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "BRAND"
+     ]
+    }
+   },
+   "RPUAT-062": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE",
+      "REVISION_OR_SUFFIX"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-063": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_CAPACITY",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY"
+     ]
+    }
+   },
+   "RPUAT-064": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-065": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-066": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "BRAND",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PRODUCT_ROLE",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "PRODUCT_FAMILY",
+      "CAPACITY",
+      "INTERFACE"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-067": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "REVISION_OR_SUFFIX",
+      "INTERFACE",
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "CORRECT_GROUNDED_ABSTENTION",
+     "missing": [
+      "CAPACITY",
+      "INTERFACE"
+     ],
+     "conflicts": []
+    }
+   },
+   "RPUAT-068": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-069": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-070": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "INTERFACE",
+      "FORM_FACTOR",
+      "MPN_IDENTITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "FORM_FACTOR"
+     ]
+    }
+   },
+   "RPUAT-071": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-072": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "MEDIUM",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "HIGH",
+     "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+     "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+     "classification": "RECOVERED_SAME",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-073": {
+    "expected": "SAME_PRODUCT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+     "missing": [
+      "GENERATION",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "PACKAGING_QUANTITY"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "NO_MATCH_PRODUCT_FAMILY",
+     "b1_class": null,
+     "classification": "NO_MATCH_ON_RECOVERABLE (NO_MATCH on an expected-same/variant row - a discrimination call against recovery - flagged)",
+     "missing": [],
+     "conflicts": [
+      "PRODUCT_FAMILY"
+     ]
+    }
+   },
+   "RPUAT-074": {
+    "expected": "AMBIGUOUS_INSUFFICIENT",
+    "arm_A_historical": {
+     "decision": "UNCERTAIN",
+     "confidence": "LOW",
+     "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+     "missing": [
+      "PACKAGING_QUANTITY",
+      "BUNDLE",
+      "INTERFACE",
+      "FORM_FACTOR",
+      "REVISION_OR_SUFFIX"
+     ],
+     "conflicts": []
+    },
+    "arm_B": {
+     "decision": "MATCH",
+     "confidence": "MEDIUM",
+     "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+     "b1_class": null,
+     "classification": "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)",
+     "missing": [],
+     "conflicts": []
+    }
+   },
+   "RPUAT-075": {
+    "expected": "DIFFERENT_PRODUCT",
+    "arm_A_historical": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "missing": [],
+     "conflicts": [
+      "GENERATION",
+      "CAPACITY"
+     ]
+    },
+    "arm_B": {
+     "decision": "NO_MATCH",
+     "confidence": "HIGH",
+     "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+     "b1_class": null,
+     "classification": "CORRECT_DISCRIMINATION",
+     "missing": [],
+     "conflicts": [
+      "CAPACITY",
+      "GENERATION"
+     ]
+    }
+   }
+  }
+ }
+}

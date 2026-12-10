@@ -1,0 +1,2649 @@
+{
+ "records": {
+  "RPUAT-007|A": {
+   "case_id": "candidate-5cc1600e-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "9f048469e12aef5f6b425fbee881db89122cfff7ec9dab0f6ef00deee48b1521",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2702,
+     "completion_tokens": 4357,
+     "latency_ms": 37856.3
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe appears in target description; candidate title adds PCIe 4.0x4 NVMe\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 appears in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB appears in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe appears in target description; candidate title adds PCIe 4.0x4 NVMe"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-007"
+  },
+  "RPUAT-001|A": {
+   "case_id": "candidate-dfeee590-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "b35b4ccee89f32e0d525de05a590d39ed09fd8e90e0a7a2c2d16bfd4526a8141",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2929,
+     "completion_tokens": 6264,
+     "latency_ms": 54185.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3; title includes MZ-QL23T800\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"FORM_FACTOR\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3; title includes MZ-QL23T800"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "FORM_FACTOR",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-001"
+  },
+  "RPUAT-001|B": {
+   "case_id": "candidate-dfeee590-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "ad5a308bd4b1eb1deb9622177d6577635030f9585bbd2b6095e5ff2f1d3215af",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6596,
+     "completion_tokens": 17333,
+     "latency_ms": 205709.1
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 in title and specification\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in title and specification\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe PCIe 4.0 x4 in title; NVMe in specification\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD for data centers in specification\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung in structured field and title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in title and specification"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in title and specification"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe 4.0 x4 in title; NVMe in specification"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD for data centers in specification"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in structured field and title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-001"
+  },
+  "RPUAT-005|A": {
+   "case_id": "candidate-c732e6d4-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "f02fc55be30cc3a74c312801e26b89efa9fa5b907faa54240e26445837c0c9ec",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2683,
+     "completion_tokens": 5756,
+     "latency_ms": 51453.6
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in target; PCI-Express 4.0 x4 NVMe in candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in target; PCI-Express 4.0 x4 NVMe in candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-005"
+  },
+  "RPUAT-005|B": {
+   "case_id": "candidate-c732e6d4-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "de6ecef659c961bda6a1e2e7ed4ea6627bf2dfd314e2a4de6cee79d0dc9f4b99",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6350,
+     "completion_tokens": 3447,
+     "latency_ms": 30202.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Target description and candidate title both state PM9A3\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Target description and candidate title both state 3.84TB\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Target description states NVMe; candidate title states NVMe and PCI-Express 4.0 x4\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Target description and candidate title both state Samsung\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Target description and candidate title both state PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "Target description and candidate title both state 3.84TB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "Target description states NVMe; candidate title states NVMe and PCI-Express 4.0 x4"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Target description and candidate title both state Samsung"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-005"
+  },
+  "RPUAT-007|B": {
+   "case_id": "candidate-5cc1600e-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "18341f5c2792a992a58bfdecaea73aa0ad51193600658fe5b1bc4b585600a70d",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6369,
+     "completion_tokens": 3173,
+     "latency_ms": 27780.1
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\"decision\":\"MATCH\",\"confidence\":\"HIGH\",\"reason_code\":\"MATCH_EXACT_PRODUCT_CONTEXT\",\"matched_attributes\":[{\"dimension\":\"PRODUCT_FAMILY\",\"detail\":\"PM9A3 in both target description and candidate title\"},{\"dimension\":\"CAPACITY\",\"detail\":\"3.84TB in both target description and candidate title\"},{\"dimension\":\"INTERFACE\",\"detail\":\"NVMe in both; candidate adds PCIe 4.0x4\"},{\"dimension\":\"BRAND\",\"detail\":\"Samsung in both target description and candidate title\"}],\"conflicting_attributes\":[],\"missing_critical_attributes\":[],\"conflict_classes\":[]}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in both target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in both target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in both; candidate adds PCIe 4.0x4"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in both target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-007"
+  },
+  "RPUAT-011|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "1b15d5ef7caa15d8a6a89c78a329ed0c19d3645014de8a3b9622f4b47dc1e5ff",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2683,
+     "completion_tokens": 3522,
+     "latency_ms": 30405.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe PCIe Gen4 x4\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"M.2 22110\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD disk\"\n    },\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"title contains MZ1L2960HCJR-00A07\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe Gen4 x4"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "M.2 22110"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD disk"
+    },
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "title contains MZ1L2960HCJR-00A07"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-011"
+  },
+  "RPUAT-011|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "317a524a15c97737f40a4d469f9399b5d671f40949b86262d1bae297e6643970",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6350,
+     "completion_tokens": 2123,
+     "latency_ms": 18717.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"PM9A3 in target description and candidate title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"960GB in target description and candidate title\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe PCIe Gen4 in both; candidate adds x4 (consistent)\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"M.2 in both; candidate adds 22110 (consistent M.2 size)\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Samsung in target description and candidate title\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD in target description and candidate title\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe Gen4 in both; candidate adds x4 (consistent)"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "M.2 in both; candidate adds 22110 (consistent M.2 size)"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-011"
+  },
+  "RPUAT-047|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "4376188c034426632886e343525f47ca5fde9dda1ee6fd7d3cbba41ed9ab66ed",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2680,
+     "completion_tokens": 2666,
+     "latency_ms": 23099.8
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"7450 PRO appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe PCIe Gen4 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"candidate title contains exact requested MPN MTFDKCC3T8TFR-1BC1ZABYY\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Micron appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "7450 PRO appears in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB appears in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe Gen4 appears in target description and candidate title"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "U.3 appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD appears in target description and candidate title"
+    },
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "candidate title contains exact requested MPN MTFDKCC3T8TFR-1BC1ZABYY"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-047"
+  },
+  "RPUAT-047|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "00dd4c3cb83665bd928984447914332afb20295df901aa70cfa83d4d3d628539",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6347,
+     "completion_tokens": 1826,
+     "latency_ms": 16082.1
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"7450 PRO in both target description and candidate title\"},\n    {\"dimension\": \"GENERATION\", \"detail\": \"Gen4 in both target description and candidate title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB in both target description and candidate title\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe PCIe in both target description and candidate title\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 in both target description and candidate title\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD in both target description and candidate title\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Micron in both target description and candidate title\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "7450 PRO in both target description and candidate title"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "Gen4 in both target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in both target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe in both target description and candidate title"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "U.3 in both target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in both target description and candidate title"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in both target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-047"
+  },
+  "RPUAT-071|A": {
+   "case_id": "candidate-6ddb8fb5-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "ba07cca22cc1cf9626d3b268f059e2f18e78a51348004c86b4b1152b2a4beb33",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2723,
+     "completion_tokens": 2526,
+     "latency_ms": 22002.0
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Title and target description both say Broadcom\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Title and target description both say 400GbE Dual-Port QSFP112\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target description says network adapter; title says PCI\"\n    },\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"Candidate SKU and title contain exact target MPN BCM957608-P2200GQF00\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Title and target description both say Broadcom"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "Title and target description both say 400GbE Dual-Port QSFP112"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Target description says network adapter; title says PCI"
+    },
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "Candidate SKU and title contain exact target MPN BCM957608-P2200GQF00"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-071"
+  },
+  "RPUAT-071|B": {
+   "case_id": "candidate-6ddb8fb5-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "9ef95de4ae75935d53b92d0df266e7d8eb9984a1bc9bd1c8f1571029edb276e0",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6390,
+     "completion_tokens": 3027,
+     "latency_ms": 26521.7
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"BRAND\", \"detail\": \"Title: 'Broadcom' matches target description\"},\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Title: '400GbE Dual-Port QSFP112 PCI' aligns with target network adapter\"},\n    {\"dimension\": \"GENERATION\", \"detail\": \"Title: '400GbE' matches target\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Title: 'QSFP112' matches target\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"Title: 'PCI' (PCIe) matches target\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title presents 400GbE Dual-Port QSFP112 PCI card, consistent with network adapter role\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Title: 'Broadcom' matches target description"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Title: '400GbE Dual-Port QSFP112 PCI' aligns with target network adapter"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "Title: '400GbE' matches target"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "Title: 'QSFP112' matches target"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "Title: 'PCI' (PCIe) matches target"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Title presents 400GbE Dual-Port QSFP112 PCI card, consistent with network adapter role"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-071"
+  },
+  "RPUAT-012|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "77e92224fa3e332fa93c46da2d99ff9fd4afcfdbeb687068164ea9a83f6c0840",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2643,
+     "completion_tokens": 2737,
+     "latency_ms": 23714.1
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960 GB appears in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"REVISION_OR_SUFFIX\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 appears in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960 GB appears in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "REVISION_OR_SUFFIX",
+    "INTERFACE",
+    "FORM_FACTOR",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-012"
+  },
+  "RPUAT-012|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "4c1007a4a4953f4b56f91d53ec6ab36e2346267e993574b5e4b18ce009f44fe6",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6310,
+     "completion_tokens": 9623,
+     "latency_ms": 83676.7
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Target PM9A3; candidate title PM9A3\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"Target 960GB; candidate title 960 GB\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Target Samsung; candidate title Samsung\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"INTERFACE\",\n    \"FORM_FACTOR\",\n    \"PRODUCT_ROLE\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Target PM9A3; candidate title PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "Target 960GB; candidate title 960 GB"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Target Samsung; candidate title Samsung"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "INTERFACE",
+    "FORM_FACTOR",
+    "PRODUCT_ROLE"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-012"
+  },
+  "RPUAT-013|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "ab1671a0712bc29c2bc27e57fbdd350c7f80c34be45d0fee695063301ba2d8c1",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2689,
+     "completion_tokens": 3383,
+     "latency_ms": 29242.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB appears in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"Target MPN MZ1L2960HCJR-00A07 vs candidate MPN MZ1L2960HCJR-00A08\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"REVISION_OR_SUFFIX\"\n  ]\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 appears in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB appears in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "Target MPN MZ1L2960HCJR-00A07 vs candidate MPN MZ1L2960HCJR-00A08"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "REVISION_OR_SUFFIX"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-013"
+  },
+  "RPUAT-013|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "c30accae7578637cf2171890ceeb1ad5bd6f5bacc363918a0201ebb070c3122b",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6356,
+     "completion_tokens": 10909,
+     "latency_ms": 107287.3
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"candidate MPN MZ1L2960HCJR-00A08 differs from requested MZ1L2960HCJR-00A07\"\n    }\n  ],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\",\n    \"BUNDLE\"\n  ],\n  \"conflict_classes\": [\n    \"REVISION_OR_SUFFIX\"\n  ]\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "candidate MPN MZ1L2960HCJR-00A08 differs from requested MZ1L2960HCJR-00A07"
+    }
+   ],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY",
+    "BUNDLE"
+   ],
+   "conflict_classes": [
+    "REVISION_OR_SUFFIX"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-013"
+  },
+  "RPUAT-046|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "a236afe79ca901a6c497746c2ff588f5653a89354faa3edc7d9a3c20e2fa68dc",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2705,
+     "completion_tokens": 4291,
+     "latency_ms": 67507.8
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"7450 PRO in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"candidate MPN MTFDKCC3T8TFR-1BC1ZABYX differs from target MTFDKCC3T8TFR-1BC1ZABYY by final character\"\n    }\n  ],\n  \"missing_critical_attributes\": [\n    \"GENERATION\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": [\n    \"REVISION_OR_SUFFIX\"\n  ]\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "7450 PRO in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in target description and candidate title"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "U.3 in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "candidate MPN MTFDKCC3T8TFR-1BC1ZABYX differs from target MTFDKCC3T8TFR-1BC1ZABYY by final character"
+    }
+   ],
+   "missing_critical_attributes": [
+    "GENERATION",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [
+    "REVISION_OR_SUFFIX"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-046"
+  },
+  "RPUAT-046|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "c44358a1132e11447b669e9df69a313143e0047ee60321ca35596707aa50d346",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6372,
+     "completion_tokens": 3690,
+     "latency_ms": 53770.3
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Micron 7450 PRO in target description and candidate title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB in target description and candidate title\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 in target description and candidate title\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe in both; target adds PCIe Gen4 not pinned on candidate\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\"PACKAGING_QUANTITY\"],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Micron 7450 PRO in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in target description and candidate title"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "U.3 in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in both; target adds PCIe Gen4 not pinned on candidate"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-046"
+  },
+  "RPUAT-051|A": {
+   "case_id": "candidate-83baeef3-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "e5a8d16604dea1548789958910c25cfaa9eb8460961758867193fdc0d2c84f46",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2711,
+     "completion_tokens": 2707,
+     "latency_ms": 40560.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Target description and candidate title both reference 7500 PRO\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Target description references Micron; candidate title references Micron part catalog\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"REVISION_OR_SUFFIX\",\n    \"CAPACITY\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Target description and candidate title both reference 7500 PRO"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Target description references Micron; candidate title references Micron part catalog"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "REVISION_OR_SUFFIX",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-051"
+  },
+  "RPUAT-051|B": {
+   "case_id": "candidate-83baeef3-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "1ab00a231cd6ed6c581ca731b08cb7806602d2a14fe4d4915fcf2afb28545b30",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6378,
+     "completion_tokens": 6089,
+     "latency_ms": 95761.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"7500 PRO in target description and candidate title\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Micron in target description and candidate title/URL\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\"PACKAGING_QUANTITY\"],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "7500 PRO in target description and candidate title"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in target description and candidate title/URL"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-051"
+  },
+  "RPUAT-008|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "f1dc31e66c4bb4eb1764536d1ded78e50b9a2b401840f56b2b006b2960ddfb4e",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2628,
+     "completion_tokens": 678,
+     "latency_ms": 6092.3
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Samsung PM9A3\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target 3.84TB vs candidate 960GB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"target U.2 vs candidate M.2\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Samsung PM9A3"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "CAPACITY",
+     "detail": "target 3.84TB vs candidate 960GB"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "target U.2 vs candidate M.2"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "CAPACITY",
+    "FORM_FACTOR"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-008"
+  },
+  "RPUAT-008|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "c0d9c2257818f072575c8a2f889848439bfd2035a4fd2a515915612f10052c45",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6295,
+     "completion_tokens": 1392,
+     "latency_ms": 12379.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Both identify PM9A3\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"Target 3.84TB vs candidate 960GB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"Target U.2 vs candidate M.2\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Both identify PM9A3"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "CAPACITY",
+     "detail": "Target 3.84TB vs candidate 960GB"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "Target U.2 vs candidate M.2"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "CAPACITY",
+    "FORM_FACTOR"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-008"
+  },
+  "RPUAT-019|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "c2d84836c5697fa3e42611caa68203764797752f4cce2a2fd7e231e90aea2d6a",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2640,
+     "completion_tokens": 903,
+     "latency_ms": 8058.7
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"M.2\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"target PM9A3 vs candidate 970 EVO\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"target NVMe PCIe Gen4 vs candidate SATA\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_FAMILY\",\n    \"INTERFACE\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "M.2"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "target PM9A3 vs candidate 970 EVO"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "target NVMe PCIe Gen4 vs candidate SATA"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "INTERFACE",
+    "PRODUCT_FAMILY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-019"
+  },
+  "RPUAT-019|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "00575626e8df1e7eb9fc8b61c78c7aaaa646abb31e44b35985727c912339cf7c",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6307,
+     "completion_tokens": 869,
+     "latency_ms": 7818.6
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"M.2\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Target PM9A3 vs candidate 970 EVO\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Target NVMe PCIe Gen4 vs candidate SATA\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_FAMILY\",\n    \"INTERFACE\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "M.2"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Target PM9A3 vs candidate 970 EVO"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "Target NVMe PCIe Gen4 vs candidate SATA"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "INTERFACE",
+    "PRODUCT_FAMILY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-019"
+  },
+  "RPUAT-055|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "9651269b67f4c140e6996cdf2c15b0bc6fecf497ba2d0ea9138b93ad3e6fd5c2",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2630,
+     "completion_tokens": 1551,
+     "latency_ms": 13519.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Intel Xeon Gold 6430 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Intel\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"processor\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target description states 60MB cache; candidate title states 30MB cache\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "MEDIUM",
+   "reason_code": "NO_MATCH_CAPACITY",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Intel Xeon Gold 6430 appears in target description and candidate title"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Intel"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "processor"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "CAPACITY",
+     "detail": "target description states 60MB cache; candidate title states 30MB cache"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "CAPACITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-055"
+  },
+  "RPUAT-055|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "b41d323b281a1593b0bdc6eee60201e402bdcb857345f32e32fe8bae8e8fb7cd",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6297,
+     "completion_tokens": 1692,
+     "latency_ms": 14924.6
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Both sides publish 'Intel Xeon Gold'\"},\n    {\"dimension\": \"GENERATION\", \"detail\": \"Both sides publish '6430'\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Both sides publish 'processor'\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Target description conveys '60MB Cache'; candidate title publishes '30MB Cache' — direct numerical contradiction on the same hard identity dimension\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"CAPACITY\"]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_CAPACITY",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Both sides publish 'Intel Xeon Gold'"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "Both sides publish '6430'"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Both sides publish 'processor'"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "CAPACITY",
+     "detail": "Target description conveys '60MB Cache'; candidate title publishes '30MB Cache' — direct numerical contradiction on the same hard identity dimension"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "CAPACITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-055"
+  },
+  "RPUAT-014|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "4fb3a67516b49b450b675589e703d53f076fdb06dcc813a3520590d794e8fe42",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2668,
+     "completion_tokens": 902,
+     "latency_ms": 7974.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target is an SSD; candidate title is a 2.5-inch drive tray\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"Candidate is described as compatible with Samsung MZ1L2960HCJR-00A07\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"Target is M.2; candidate is a 2.5-inch drive tray\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"ACCESSORY_RELATION\",\n    \"PRODUCT_ROLE\",\n    \"FORM_FACTOR\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_ACCESSORY",
+   "matched_attributes": [],
+   "conflicting_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Target is an SSD; candidate title is a 2.5-inch drive tray"
+    },
+    {
+     "dimension": "ACCESSORY_RELATION",
+     "detail": "Candidate is described as compatible with Samsung MZ1L2960HCJR-00A07"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "Target is M.2; candidate is a 2.5-inch drive tray"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "ACCESSORY_RELATION",
+    "FORM_FACTOR",
+    "PRODUCT_ROLE"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-014"
+  },
+  "RPUAT-014|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "0ad8a7a02eaffce6032c043a95089de8513df0849b2c29a9f060e7c5f3e14266",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6335,
+     "completion_tokens": 987,
+     "latency_ms": 8776.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target is a Samsung SSD; candidate title is a 2.5-inch drive tray compatible with the target MPN.\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"Candidate is published as a drive tray accessory, not the requested SSD.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_ROLE\",\n    \"ACCESSORY_RELATION\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_ACCESSORY",
+   "matched_attributes": [],
+   "conflicting_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Target is a Samsung SSD; candidate title is a 2.5-inch drive tray compatible with the target MPN."
+    },
+    {
+     "dimension": "ACCESSORY_RELATION",
+     "detail": "Candidate is published as a drive tray accessory, not the requested SSD."
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "ACCESSORY_RELATION",
+    "PRODUCT_ROLE"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-014"
+  },
+  "RPUAT-018|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "b4dbce7063c96e3d56859c335e9c7fc4011d4498f5a3111568b5a16e08da2e57",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2639,
+     "completion_tokens": 2796,
+     "latency_ms": 24292.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PACKAGING_QUANTITY\",\n      \"detail\": \"candidate title says x2 pack; target is a single requested SSD\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PACKAGING_QUANTITY\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_PACKAGING",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PACKAGING_QUANTITY",
+     "detail": "candidate title says x2 pack; target is a single requested SSD"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-018"
+  },
+  "RPUAT-018|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "8befd5d4ecfbc56f9accddc7f5f72029b61062f52a5edf517828d343b909c066",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6306,
+     "completion_tokens": 1165,
+     "latency_ms": 10372.0
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PACKAGING_QUANTITY\",\n      \"detail\": \"Candidate title publishes 'x2 pack'; target commercial unit is single unit\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PACKAGING_QUANTITY\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_PACKAGING",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PACKAGING_QUANTITY",
+     "detail": "Candidate title publishes 'x2 pack'; target commercial unit is single unit"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-018"
+  },
+  "RPUAT-028|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "580359e005a31c173de9cc67ac94adad934d411133dacd2e6dfb0582d685f09a",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2660,
+     "completion_tokens": 1718,
+     "latency_ms": 14961.7
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_BUNDLE\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"BUNDLE\",\n      \"detail\": \"candidate title says 'kit with MZ1L2960HCJR-00A07 and mounting bracket'\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"BUNDLE\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_BUNDLE",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "BUNDLE",
+     "detail": "candidate title says 'kit with MZ1L2960HCJR-00A07 and mounting bracket'"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "BUNDLE"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-028"
+  },
+  "RPUAT-028|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "9559bf9c510e2f2d91f41f452f707459305cdd8575ea2c5874240cc07007bcee",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6327,
+     "completion_tokens": 2076,
+     "latency_ms": 18264.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_BUNDLE\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"title: Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"title: SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"BUNDLE\",\n      \"detail\": \"title: 'Samsung SSD kit with MZ1L2960HCJR-00A07 and mounting bracket'\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"BUNDLE\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_BUNDLE",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "title: Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "title: SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "BUNDLE",
+     "detail": "title: 'Samsung SSD kit with MZ1L2960HCJR-00A07 and mounting bracket'"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "BUNDLE"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-028"
+  },
+  "RPUAT-035|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "666e2d10e476630f0abebd38170e38e5e19d8dfb9936379035adde6fb2e93eb1",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2640,
+     "completion_tokens": 2488,
+     "latency_ms": 21578.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PACKAGING_QUANTITY\",\n      \"detail\": \"candidate title says 4 pack; target is a single requested product/MPN\"\n    }\n  ],\n  \"missing_critical_attributes\": [\n    \"FORM_FACTOR\",\n    \"GENERATION\",\n    \"REVISION_OR_SUFFIX\"\n  ],\n  \"conflict_classes\": [\n    \"PACKAGING_QUANTITY\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "MEDIUM",
+   "reason_code": "NO_MATCH_PACKAGING",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PACKAGING_QUANTITY",
+     "detail": "candidate title says 4 pack; target is a single requested product/MPN"
+    }
+   ],
+   "missing_critical_attributes": [
+    "FORM_FACTOR",
+    "GENERATION",
+    "REVISION_OR_SUFFIX"
+   ],
+   "conflict_classes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-035"
+  },
+  "RPUAT-035|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "02461dd248c8747b3240f7f0d61eb74f33d19fa22be73865ab6da5e5e3e99464",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6307,
+     "completion_tokens": 728,
+     "latency_ms": 6686.0
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\"dimension\": \"BRAND\", \"detail\": \"Samsung\"},\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"PM9A3\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"960GB\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"PACKAGING_QUANTITY\", \"detail\": \"candidate title publishes '4 pack' while target commercial unit is single unit\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"PACKAGING_QUANTITY\"]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_PACKAGING",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PACKAGING_QUANTITY",
+     "detail": "candidate title publishes '4 pack' while target commercial unit is single unit"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-035"
+  },
+  "RPUAT-017|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "518a1f320be603ec1de940b9e3033c22138fab015629a14a511baaf6297f08be",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2666,
+     "completion_tokens": 2618,
+     "latency_ms": 22816.0
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target description and candidate title both refer to an SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PRODUCT_FAMILY\",\n    \"GENERATION\",\n    \"CAPACITY\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\",\n    \"BRAND\",\n    \"REVISION_OR_SUFFIX\",\n    \"PACKAGING_QUANTITY\",\n    \"BUNDLE\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Target description and candidate title both refer to an SSD"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PRODUCT_FAMILY",
+    "GENERATION",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR",
+    "BRAND",
+    "REVISION_OR_SUFFIX",
+    "PACKAGING_QUANTITY",
+    "BUNDLE"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-017"
+  },
+  "RPUAT-017|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "1a30545071a83b24e4fe60fc8d1d45e09d1b6f9aa973267a2418cf979e94a817",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6333,
+     "completion_tokens": 4842,
+     "latency_ms": 42123.7
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD on both sides (target: 'Samsung SSD PM9A3'; candidate title: 'SSD replacement')\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PRODUCT_FAMILY\",\n    \"CAPACITY\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "HIGH",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD on both sides (target: 'Samsung SSD PM9A3'; candidate title: 'SSD replacement')"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PRODUCT_FAMILY",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-017"
+  },
+  "RPUAT-049|A": {
+   "case_id": "candidate-410e91b9-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "7988cbef04b907807ced550a0eb98e486c1c6db1346929725b87f095460362fe",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2681,
+     "completion_tokens": 4550,
+     "latency_ms": 39403.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"candidate title MPN MTFDKCC3T8TGP-1BK1DABYYR has trailing R vs target MTFDKCC3T8TGP-1BK1DABYY\"\n    }\n  ],\n  \"missing_critical_attributes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\",\n    \"GENERATION\",\n    \"INTERFACE\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": [\n    \"REVISION_OR_SUFFIX\"\n  ]\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "REVISION_OR_SUFFIX",
+     "detail": "candidate title MPN MTFDKCC3T8TGP-1BK1DABYYR has trailing R vs target MTFDKCC3T8TGP-1BK1DABYY"
+    }
+   ],
+   "missing_critical_attributes": [
+    "CAPACITY",
+    "FORM_FACTOR",
+    "GENERATION",
+    "INTERFACE",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [
+    "REVISION_OR_SUFFIX"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-049"
+  },
+  "RPUAT-049|B": {
+   "case_id": "candidate-410e91b9-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "26732c8e71ec29edaf97045271f568cb61f75ce1417eaf96e8d1d3e952f19820",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6348,
+     "completion_tokens": 6502,
+     "latency_ms": 56694.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PRODUCT_FAMILY\",\n    \"GENERATION\",\n    \"CAPACITY\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PRODUCT_FAMILY",
+    "GENERATION",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-049"
+  },
+  "RPUAT-062|A": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "A",
+   "arm_label": "CONTROL — frozen production prompt 2.0",
+   "prompt_version": "2.0",
+   "system_prompt_sha256": "c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84",
+   "prompt_sha256": "68e1408a08b04b94d068be766ac3714f056d3b1a27d6f012d6800ef449562695",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 2637,
+     "completion_tokens": 1679,
+     "latency_ms": 23190.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Kingston in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"32GB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"DDR5-4800 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"DIMM in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"ECC Registered DIMM in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"REVISION_OR_SUFFIX\",\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Kingston in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "32GB in target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "DDR5-4800 in target description and candidate title"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "DIMM in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "ECC Registered DIMM in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "REVISION_OR_SUFFIX",
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-062"
+  },
+  "RPUAT-062|B": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "B",
+   "arm_label": "EXPERIMENT — separately versioned Prompt 2.1 (APPROVED / FROZEN at Q3-B5-P1; candidate experimental revision; NOT registered as qualified)",
+   "prompt_version": "2.1",
+   "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "prompt_sha256": "f19cd2203ccf85e589ccc89dc8bf57e165dfb4136909d0d1787084c86d4cda4b",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6304,
+     "completion_tokens": 2161,
+     "latency_ms": 33786.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Kingston in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"ECC Registered DIMM\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"DDR5\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"32GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"DDR5-4800\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"DIMM\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"memory module / DIMM\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "MEDIUM",
+   "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Kingston in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "ECC Registered DIMM"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "DDR5"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "32GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "DDR5-4800"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "DIMM"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "memory module / DIMM"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "GROUNDED_EVIDENCE_BAR_NOT_MET (U4 g1)",
+   "b1_g1": false,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)",
+   "rpuat_case_id": "RPUAT-062"
+  }
+ },
+ "runtime_config": {
+  "provider": "amax",
+  "model": "qwen3.8-27b",
+  "temperature": 0.0,
+  "max_tokens": 32768,
+  "request_timeout_seconds": 300.0,
+  "max_attempts": 3,
+  "fallback": "NONE (the pinned primary only; the fallback route is not configured and is never used)",
+  "transport": "OpenAISemanticTransport via the approved get_openai_transport_for_provider (server environment)",
+  "vendor_env_present_before_removal": {
+   "PI_VENDOR_LOOKUP_BASE_URL": true,
+   "PI_VENDOR_PRICE_ALLOWED_CIDRS": true
+  },
+  "ambient_pi_sqlite_path_present": true
+ },
+ "started_at": "2026-12-09T22:21:37.641724Z",
+ "finished_at": "2026-12-09T22:45:43.699727Z",
+ "live_calls_this_invocation": 39
+}

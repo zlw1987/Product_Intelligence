@@ -1,0 +1,3513 @@
+{
+ "correction_of_record": true,
+ "supersedes": "the 'markers' / 'markers_before' / 'markers_after' blocks of tmp_rpuat_web_uat_artifacts/results.json (that file is PRESERVED unchanged — all 14 markers recorded false for all 10 scenarios, which is inconsistent with the saved HTML bytes of record; the corrected table below is the re-evaluation over those same bytes)",
+ "method": "stdlib html.parser: visible text (script/style/head excluded) + actual h1-h4 heading boundaries; sections checked by heading, notices by visible text with count + owning section",
+ "honesty_note": "the RECORDED_RESPONSE_CONSTRUCTED scenarios (S1-S6b) demonstrate the human-review WORKFLOW machinery under contract-coherent recorded model responses; they are NOT live-model admissions — the live model admitted zero candidates on the recorded evidence (Workstream B of record)",
+ "scenarios": [
+  {
+   "scenario": "P1_nomatch_ledger",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\P1_nomatch_ledger.html",
+   "file_sha256": "6a8e0c6fd4704a10990ec17dc3b3a0d63e68bf92d8a76c768d21e82c75068b23",
+   "evidence_mode": "LIVE_MODEL_DECISION",
+   "mode_note": "the rendered run carries the LIVE model's recorded NO_MATCH/HIGH decision (RPUAT-008); no candidate was constructed",
+   "document_title": "Research run 067e358b-bff0-45fd-83b4-0f55f1fb9b22 — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": false,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": true
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://recorded-in-repo/see-provenance Product title: Samsung PM9A3 960GB M.2 PCIe 4.0 SSD 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence source: NONE Price result snapshot stored at 2026-",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "card_proposal_notice": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": false
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "price_intelligence_section": true
+    },
+    "negative_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "rejected_block": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "P1_uncertain_ledger",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\P1_uncertain_ledger.html",
+   "file_sha256": "58280ae8daf7252aee4982ec6becc3b512c714822276d83d87e8fd42bfff0034",
+   "evidence_mode": "LIVE_MODEL_DECISION",
+   "mode_note": "the rendered run carries the LIVE model's recorded UNCERTAIN/MEDIUM abstention (RPUAT-011, PACKAGING_QUANTITY listed); no candidate was constructed",
+   "document_title": "Research run 012375c3-c836-43d0-9eeb-57f6d18eec55 — Product Intelligence",
+   "headings": [
+    "MZ1L2960HCJR-00A07",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": false,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": true
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://recorded-in-repo/see-provenance Product title: SSD disk Samsung PM9A3 960GB M.2 22110 NVMe PCIe Gen4 x4 | MZ1L2960HCJR-00A07 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence source: T",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "card_proposal_notice": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": false
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "price_intelligence_section": true
+    },
+    "negative_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "rejected_block": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S7_no_usable_price",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\S7_no_usable_same_product_price.html",
+   "file_sha256": "501560ade036181a182e5befda94f4bf06fe9b8d84164228af7fee71008c8fe8",
+   "evidence_mode": "LIVE_MODEL_DECISION",
+   "mode_note": "live-evidence run (RPUAT-002, the recorded samsung.com page whose own JSON-LD publishes price 'undefined'); the live model's recorded decision carried no admission — no candidate was constructed",
+   "document_title": "Research run 71cf59a8-0059-48f1-9c8b-13086cd65a4f — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": false,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": true
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.samsung.com/us/business/memory-storage/nvme-ssd/pm9a3-nvme-u-2-ssd-3-8tb-sku-mz-ql23t800/ Product title: PM9A3 NVMe® U.2 3.84TB 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence so",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "card_proposal_notice": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": false
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "price_intelligence_section": true
+    },
+    "negative_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "rejected_block": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S1_same_product_confirm",
+   "page": "before",
+   "file": "tmp_rpuat_web_uat_artifacts\\S1_before_confirm.html",
+   "file_sha256": "472224d3db762ffdda2e6eb51a0327e23b40c20db7ec2756be15ece85bf0035b",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "constructed with a contract-coherent RECORDED MATCH response over the recorded oempcworld evidence — NOT a live-model admission (the live evaluation of this evidence, RPUAT-001, abstained UNCERTAIN)",
+   "document_title": "Research run 0bdf35d7-f38a-4102-baa7-4a303533296e — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Same-product proposals awaiting review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": true,
+     "heading": "Same-product proposals awaiting review",
+     "section_text": " AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when the persisted evidence verifies, a confirmed same-product offer may contribute to the Reviewed Price (never the Machine Price; a confirmed listing without persisted price evidence contributes nothing). Sel",
+     "count": 1
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4 Product title: Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evid",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Same-product proposals awaiting review",
+     "snippet": "sals awaiting review AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "proposal_framing": true,
+     "card_proposal_notice": true,
+     "price_intelligence_section": true
+    },
+    "negative_controls": {
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "rejected_block": true,
+     "not_price_eligible_condition": true,
+     "no_price_groups": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S1_same_product_confirm",
+   "page": "after",
+   "file": "tmp_rpuat_web_uat_artifacts\\S1_after_confirm.html",
+   "file_sha256": "44aa83d7d8158cb668f7163e71716b6eca940d4f3297fba90dad2f43c2f09bf7",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "confirmation of the RECORDED-response candidate — workflow machinery, not a live-model admission",
+   "document_title": "Research run 0bdf35d7-f38a-4102-baa7-4a303533296e — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Confirmed same-product offers",
+    "Price intelligence",
+    "Excluded listings",
+    "Reviewed price",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": true,
+     "heading": "Confirmed same-product offers",
+     "section_text": " Confirmed offers below carry their actual price-contributing eligibility in the note on each card — confirmation is a review-state fact, not a claim that every confirmed listing contributed a usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when",
+     "count": 1
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4 Product title: Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evid",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": true,
+     "heading": "Reviewed price",
+     "section_text": " No price groups are available: the 1 human-confirmed candidate is not price-eligible for a reviewed price. Comparable products",
+     "count": 1
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": "usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": " Review state CONFIRMED Confirmed — not price-eligible for the Reviewed Price: condition not stated. Undo confirmation "
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": true,
+     "count": 1,
+     "section": "Reviewed price",
+     "snippet": "vidence & Audit — Reviewed price Reviewed price No price groups are available: the 1 human-confirmed candidate is not price-eligible for a review"
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_confirmed_section": true,
+     "proposal_framing": true,
+     "price_intelligence_section": true,
+     "reviewed_price_section": true,
+     "no_price_groups": true,
+     "not_price_eligible_condition": true
+    },
+    "negative_controls": {
+     "same_product_awaiting_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "rejected_block": true,
+     "sales_unit_unknown_label": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S2_variant_confirm",
+   "page": "before",
+   "file": "tmp_rpuat_web_uat_artifacts\\S2_before_confirm.html",
+   "file_sha256": "fee358eb68706fe733b89e7133d996fe1dccf6af6a5b40c7546f7799b1f7aa6d",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "constructed RECORDED MATCH + REVISION_OR_SUFFIX over the recorded Micron JABYY catalog sibling — not a live-model admission (the live evaluation RPUAT-051 abstained UNCERTAIN)",
+   "document_title": "Research run a15701ed-f509-48df-93fe-a12ba833496e — Product Intelligence",
+   "headings": [
+    "MTFDKCC3T8TGP-1BK1DABYY",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Suspected variants awaiting review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": true,
+     "heading": "Suspected variants awaiting review",
+     "section_text": " A suspected variant is the model's proposal that the offer is a comparable (not identical) product. Confirming records that you consider it useful for comparison — it never verifies cosmetic equivalence or same-product identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment ov",
+     "count": 1
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1JABYY 3C rejection reason: MPN_MISMATCH Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence source: EXPLICIT_MPN_FIELD Raw candidate MPN: MTFDKCC3T8TGP-1BK1JABYY Compared candidate",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Suspected variants awaiting review",
+     "snippet": "uct identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": true,
+     "count": 1,
+     "section": "Suspected variants awaiting review",
+     "snippet": " Seller Not identified Price Not available Condition UNKNOWN Product title None Source "
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": true,
+     "count": 1,
+     "section": "Suspected variants awaiting review",
+     "snippet": " then appears in the separate Variant Offers block (never same-product price, never a quote row, never unit-normalized). Seller N"
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "variant_awaiting_section": true,
+     "proposal_framing": true
+    },
+    "negative_controls": {
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S2_variant_confirm",
+   "page": "after",
+   "file": "tmp_rpuat_web_uat_artifacts\\S2_after_confirm.html",
+   "file_sha256": "5db921144ed0c2d0e88f4a8be4926c9352391363bcda43d977a7ed2a2fed7dcd",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "confirmation of the RECORDED-response variant — the variant offers block is display-only; zero price contribution by construction",
+   "document_title": "Research run a15701ed-f509-48df-93fe-a12ba833496e — Product Intelligence",
+   "headings": [
+    "MTFDKCC3T8TGP-1BK1DABYY",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Confirmed variant offers",
+    "Variant Offers",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": true,
+     "heading": "Confirmed variant offers",
+     "section_text": " These are comparison evidence only — see the separate Variant Offers section. They never enter same-product statistics. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence only — the offer then appears in the separate Variant Offers block (never same-product price",
+     "count": 1
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": true,
+     "heading": "Variant Offers",
+     "section_text": " Labeled Suspected variant — pending verification: a human reviewer considered each offer below useful for comparison. This does NOT verify cosmetic equivalence or same-product identity. Variant offers are excluded from Machine Price, the same-product Reviewed Price, same-product ranges and counts, human-confirmed quote rows, and Working Quote price authority — published values exactly as recorded",
+     "count": 1
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1JABYY 3C rejection reason: MPN_MISMATCH Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence source: EXPLICIT_MPN_FIELD Raw candidate MPN: MTFDKCC3T8TGP-1BK1JABYY Compared candidate",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed variant offers",
+     "snippet": "t statistics. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed variant offers",
+     "snippet": " Seller Not identified Price Not available Condition UNKNOWN Product title None Source "
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": true,
+     "count": 1,
+     "section": "Variant Offers",
+     "snippet": "ndition Not stated Sales unit Sales unit unknown — not normalized MPN field MTFDKCC3T8TGP-1BK1JABYY SKU N"
+    },
+    "suspected_variant_label": {
+     "present": true,
+     "count": 2,
+     "section": "Variant Offers",
+     "snippet": " Variant Offers Labeled Suspected variant — pending verification: a human reviewer considered each offer below useful for comparison. "
+    },
+    "price_snapshot_recorded_label": {
+     "present": true,
+     "count": 1,
+     "section": "Variant Offers",
+     "snippet": " CONFIRMED at 2026-12-09 19:47 UTC Price snapshot recorded 2026-12-09 19:47 UTC Review entry "
+    },
+    "variant_never_price_block": {
+     "present": true,
+     "count": 2,
+     "section": "Confirmed variant offers",
+     "snippet": " then appears in the separate Variant Offers block (never same-product price, never a quote row, never unit-normalized). Seller N"
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": true
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": true
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": true
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": true
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": true
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true,
+     "suspected_variant_label": true,
+     "price_snapshot_recorded_label": true,
+     "sales_unit_unknown_label": true,
+     "variant_never_price_block": true
+    },
+    "negative_controls": {
+     "variant_awaiting_section": true,
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "rejected_block": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S3_reject",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\S3_rejected.html",
+   "file_sha256": "dd0c6461c6fbb072350e603c0fb033fc7ab0a353a3267d2204055efdba7c1fcf",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "rejection of a RECORDED-response candidate — not a live-model admission",
+   "document_title": "Research run 9787f8b9-c77f-4fa2-b16d-723947f26d6f — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": true,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4 Product title: Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evid",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "rs block. Rejected proposals (1) Rejected by the reviewer — no price contribution of any kind. "
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "ion of any kind. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": " Rejected proposals (1) Rejected by the reviewer — no price contribution of any kind. AI match is a proposal, not a verif"
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": true
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "rejected_block": true,
+     "rejected_no_contribution": true
+    },
+    "negative_controls": {
+     "same_product_awaiting_section": true,
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "variant_offers_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S4_unreviewed",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\S4_unreviewed.html",
+   "file_sha256": "706ac73acd94dfe3477878572ab0adc792aeff15c3da4dee2ebfee422224ed9f",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "CORRECTION OF RECORD (B1): this is a CONSTRUCTED scenario — the candidate exists only under the recorded MATCH response. The LIVE evaluation of the same recorded evidence (RPUAT-001) abstained UNCERTAIN and admitted nothing, so no live-model unreviewed candidate exists on this evidence. Prior descriptions presenting S4 as a live-model surface state are inaccurate.",
+   "document_title": "Research run d4e4ef52-8c99-48f7-a446-c7542aaeca6d — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Same-product proposals awaiting review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": true,
+     "heading": "Same-product proposals awaiting review",
+     "section_text": " AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when the persisted evidence verifies, a confirmed same-product offer may contribute to the Reviewed Price (never the Machine Price; a confirmed listing without persisted price evidence contributes nothing). Sel",
+     "count": 1
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://oempcworld.com/products/samsung-pm9a3-3-84tb-mz-ql23t800-nvme-pcie-4-0-x4 Product title: Samsung PM9A3 3.84TB MZ-QL23T800 NVMe PCIe 4.0 x4 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evid",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Same-product proposals awaiting review",
+     "snippet": "sals awaiting review AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "proposal_framing": true,
+     "card_proposal_notice": true
+    },
+    "negative_controls": {
+     "same_product_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_confirmed_section": true,
+     "rejected_block": true,
+     "variant_offers_section": true,
+     "no_price_groups": true,
+     "not_price_eligible_condition": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S5_confirmed_incomplete_commercial",
+   "page": "page",
+   "file": "tmp_rpuat_web_uat_artifacts\\S5_confirmed_no_price.html",
+   "file_sha256": "5ff8d5821e5ef203bb907db86dbd03467f0e75919517737e5174d4f2b51576b5",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "RECORDED-response candidate over the recorded samsung.com page (price 'undefined' in its own JSON-LD) — truthful exclusion; not a live-model admission. NOTE (correction of record): the committed script of record additionally defines an S5b shape (the recorded exxactcorp price-without-currency page) that the recorded run log (10 scenarios) does not execute — the S5b rendered evidence is NOT in the saved artifacts of record; it is named here only to reconcile the script/artifact discrepancy, not claimed as executed.",
+   "document_title": "Research run 6e396578-4e6c-45b7-8406-6e97b42c34ba — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Confirmed same-product offers",
+    "Price intelligence",
+    "Excluded listings",
+    "Reviewed price",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": true,
+     "heading": "Confirmed same-product offers",
+     "section_text": " Confirmed offers below carry their actual price-contributing eligibility in the note on each card — confirmation is a review-state fact, not a claim that every confirmed listing contributed a usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when",
+     "count": 1
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.samsung.com/us/business/memory-storage/nvme-ssd/pm9a3-nvme-u-2-ssd-3-8tb-sku-mz-ql23t800/ Product title: PM9A3 NVMe® U.2 3.84TB 3C rejection reason: NO_EXPLICIT_MPN_EVIDENCE Exclusion reason: IDENTITY_NOT_ACCEPTED Identity decision: REJECTED Match type: UNKNOWN Evidence so",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": true,
+     "heading": "Reviewed price",
+     "section_text": " No price groups are available: the 1 human-confirmed candidate is not price-eligible for a reviewed price. Comparable products",
+     "count": 1
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": "usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": " Confirmed — not price-eligible for the Reviewed Price: no persisted price evidence. Undo confirmation "
+    },
+    "price_not_available": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": " Seller Not identified Price Not available Condition NEW Product title PM9A3 NVMe® U.2 3.84TB "
+    },
+    "no_price_groups": {
+     "present": true,
+     "count": 1,
+     "section": "Reviewed price",
+     "snippet": "vidence & Audit — Reviewed price Reviewed price No price groups are available: the 1 human-confirmed candidate is not price-eligible for a review"
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_confirmed_section": true,
+     "price_not_available": true,
+     "no_persisted_price_evidence": true,
+     "reviewed_price_section": true,
+     "no_price_groups": true
+    },
+    "negative_controls": {
+     "same_product_awaiting_section": true,
+     "rejected_block": true,
+     "variant_offers_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S6_mixed_report",
+   "page": "before",
+   "file": "tmp_rpuat_web_uat_artifacts\\S6_mixed_before.html",
+   "file_sha256": "b339d571c5e7c9bc4efe85262fb4691da104cf877d5fe10aa23e8f7b3f1fb200",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "mixed report: V1-EXACT machine-accepted offer (recorded exxactcorp page) + RECORDED-response V2 candidate — the candidate is not a live-model admission",
+   "document_title": "Research run 39086414-7842-4941-a8fd-5c53405770bd — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Same-product proposals awaiting review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": true,
+     "heading": "Same-product proposals awaiting review",
+     "section_text": " AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when the persisted evidence verifies, a confirmed same-product offer may contribute to the Reviewed Price (never the Machine Price; a confirmed listing without persisted price evidence contributes nothing). Sel",
+     "count": 1
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.exxactcorp.com/Samsung-MZ-QL23T800-E5387548 Product title: Samsung MZ-QL23T800 PM9A3 3.84 TB SSD - PCIe NVMe 4.0 x4 - 2.5 - Internal - 1 DWPD - 256-bit AES | Exxact Exclusion reason: NO_COMPARABLE_CURRENCY Identity decision: ACCEPTED Match type: EXACT Evidence source: EXPL",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Same-product proposals awaiting review",
+     "snippet": "sals awaiting review AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_awaiting_section": true,
+     "proposal_framing": true,
+     "price_intelligence_section": true
+    },
+    "negative_controls": {
+     "same_product_confirmed_section": true,
+     "variant_offers_section": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S6_mixed_report",
+   "page": "after",
+   "file": "tmp_rpuat_web_uat_artifacts\\S6_mixed_after.html",
+   "file_sha256": "f846b6f3c6d4a16dc2ada209ff87ba71a8b12e362af7880aebf8a7f1b2a13988",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "confirmation of the RECORDED-response candidate in the mixed report",
+   "document_title": "Research run 39086414-7842-4941-a8fd-5c53405770bd — Product Intelligence",
+   "headings": [
+    "MZ-QL23T800",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Confirmed same-product offers",
+    "Price intelligence",
+    "Excluded listings",
+    "Reviewed price",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": true,
+     "heading": "Confirmed same-product offers",
+     "section_text": " Confirmed offers below carry their actual price-contributing eligibility in the note on each card — confirmation is a review-state fact, not a claim that every confirmed listing contributed a usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence — when",
+     "count": 1
+    },
+    "variant_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.exxactcorp.com/Samsung-MZ-QL23T800-E5387548 Product title: Samsung MZ-QL23T800 PM9A3 3.84 TB SSD - PCIe NVMe 4.0 x4 - 2.5 - Internal - 1 DWPD - 256-bit AES | Exxact Exclusion reason: NO_COMPARABLE_CURRENCY Identity decision: ACCEPTED Match type: EXACT Evidence source: EXPL",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": true,
+     "heading": "Reviewed price",
+     "section_text": " No price groups are available: the 1 human-confirmed candidate is not price-eligible for a reviewed price. Comparable products",
+     "count": 1
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": "usable price. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": true,
+     "count": 1,
+     "section": "Confirmed same-product offers",
+     "snippet": " Review state CONFIRMED Confirmed — not price-eligible for the Reviewed Price: condition not stated. Undo confirmation "
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_price_groups": {
+     "present": true,
+     "count": 1,
+     "section": "Reviewed price",
+     "snippet": "vidence & Audit — Reviewed price Reviewed price No price groups are available: the 1 human-confirmed candidate is not price-eligible for a review"
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "same_product_confirmed_section": true,
+     "price_intelligence_section": true,
+     "reviewed_price_section": true,
+     "no_price_groups": true,
+     "not_price_eligible_condition": true
+    },
+    "negative_controls": {
+     "same_product_awaiting_section": true,
+     "variant_offers_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S6b_mixed_report_with_variant",
+   "page": "before",
+   "file": "tmp_rpuat_web_uat_artifacts\\S6b_mixed_variant_before.html",
+   "file_sha256": "cbda9f05617e79bbc7f39a8cbbf78bcd69cc2a72d1d72e89a9a1f525527562b4",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "base V1-EXACT (no machine price — the catalog publishes no price) + two RECORDED-response variant candidates",
+   "document_title": "Research run cff1e161-0f7e-4920-b7a8-3f0f36f88c08 — Product Intelligence",
+   "headings": [
+    "MTFDKCC3T8TGP-1BK1DABYY",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Suspected variants awaiting review",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": true,
+     "heading": "Suspected variants awaiting review",
+     "section_text": " A suspected variant is the model's proposal that the offer is a comparable (not identical) product. Confirming records that you consider it useful for comparison — it never verifies cosmetic equivalence or same-product identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment ov",
+     "count": 1
+    },
+    "variant_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DABYY Exclusion reason: NO_NUMERIC_PRICE Identity decision: ACCEPTED Match type: EXACT Evidence source: EXPLICIT_MPN_FIELD Raw candidate MPN: MTFDKCC3T8TGP-1BK1DABYY Compared candidate MPN: MTFDKCC3T8TGP-1BK1DABYY Source: htt",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 2,
+     "section": "Suspected variants awaiting review",
+     "snippet": "uct identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": true,
+     "count": 2,
+     "section": "Suspected variants awaiting review",
+     "snippet": " Seller Not identified Price Not available Condition UNKNOWN Product title None Source "
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "suspected_variant_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_snapshot_recorded_label": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "variant_never_price_block": {
+     "present": true,
+     "count": 2,
+     "section": "Suspected variants awaiting review",
+     "snippet": " then appears in the separate Variant Offers block (never same-product price, never a quote row, never unit-normalized). Seller N"
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": false
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": false
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": false
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": false
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "variant_awaiting_section": true,
+     "proposal_framing": true
+    },
+    "negative_controls": {
+     "variant_confirmed_section": true,
+     "same_product_confirmed_section": true,
+     "variant_offers_section": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  },
+  {
+   "scenario": "S6b_mixed_report_with_variant",
+   "page": "after",
+   "file": "tmp_rpuat_web_uat_artifacts\\S6b_mixed_variant_after.html",
+   "file_sha256": "d5f4710b07c37d06b6ce4784a629a0c35786e5d1ed7402c92092b26ef336901a",
+   "evidence_mode": "RECORDED_RESPONSE_CONSTRUCTED",
+   "mode_note": "one RECORDED-response variant confirmed + one left unreviewed — variants contribute nothing to any price surface",
+   "document_title": "Research run cff1e161-0f7e-4920-b7a8-3f0f36f88c08 — Product Intelligence",
+   "headings": [
+    "MTFDKCC3T8TGP-1BK1DABYY",
+    "Quote & Market Summary",
+    "Comparable public market",
+    "Vendor refresh",
+    "AI-assisted evidence & review",
+    "Suspected variants awaiting review",
+    "Confirmed variant offers",
+    "Variant Offers",
+    "Price intelligence",
+    "Excluded listings",
+    "Comparable products"
+   ],
+   "semantic_evaluation_presentation": {
+    "ai_section_present": true,
+    "review_cards_present": 0,
+    "rejected_present": false,
+    "semantic_evaluation_presentation_missing": false
+   },
+   "corrected_markers": {
+    "ai_review_section": {
+     "present": true,
+     "heading": "AI-assisted evidence & review",
+     "section_text": " The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic identity verification. Your confirmation records a human judgment over that evidence: a verified confirmed same-product offer may then contribute to the Reviewed Price (it never changes the Machine Price, and a confirmed listing without persisted price evidence contributes nothing); a confir",
+     "count": 1
+    },
+    "same_product_awaiting_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "same_product_confirmed_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_awaiting_section": {
+     "present": true,
+     "heading": "Suspected variants awaiting review",
+     "section_text": " A suspected variant is the model's proposal that the offer is a comparable (not identical) product. Confirming records that you consider it useful for comparison — it never verifies cosmetic equivalence or same-product identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment ov",
+     "count": 1
+    },
+    "variant_confirmed_section": {
+     "present": true,
+     "heading": "Confirmed variant offers",
+     "section_text": " These are comparison evidence only — see the separate Variant Offers section. They never enter same-product statistics. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence is shown below. Confirming records YOUR human judgment over that evidence only — the offer then appears in the separate Variant Offers block (never same-product price",
+     "count": 1
+    },
+    "review_evidence_unavailable_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "variant_offers_section": {
+     "present": true,
+     "heading": "Variant Offers",
+     "section_text": " Labeled Suspected variant — pending verification: a human reviewer considered each offer below useful for comparison. This does NOT verify cosmetic equivalence or same-product identity. Variant offers are excluded from Machine Price, the same-product Reviewed Price, same-product ranges and counts, human-confirmed quote rows, and Working Quote price authority — published values exactly as recorded",
+     "count": 1
+    },
+    "price_intelligence_section": {
+     "present": true,
+     "heading": "Price intelligence",
+     "section_text": " Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: https://www.micron.com/part-detail?partno=MTFDKCC3T8TGP-1BK1DABYY Exclusion reason: NO_NUMERIC_PRICE Identity decision: ACCEPTED Match type: EXACT Evidence source: EXPLICIT_MPN_FIELD Raw candidate MPN: MTFDKCC3T8TGP-1BK1DABYY Compared candidate MPN: MTFDKCC3T8TGP-1BK1DABYY Source: htt",
+     "count": 1
+    },
+    "reviewed_price_section": {
+     "present": false,
+     "heading": null,
+     "section_text": null,
+     "count": 0
+    },
+    "rejected_block": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "proposal_framing": {
+     "present": true,
+     "count": 1,
+     "section": "AI-assisted evidence & review",
+     "snippet": "s AI-assisted evidence & review The AI match below is a PROPOSAL from the semantic model over the persisted evidence — not a deterministic"
+    },
+    "card_proposal_notice": {
+     "present": true,
+     "count": 2,
+     "section": "Suspected variants awaiting review",
+     "snippet": "uct identity. AI match is a proposal, not a verified identity. The model's advisory classification over the persisted evidence "
+    },
+    "not_price_eligible_condition": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "no_persisted_price_evidence": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "price_not_available": {
+     "present": true,
+     "count": 2,
+     "section": "Suspected variants awaiting review",
+     "snippet": " Seller Not identified Price Not available Condition UNKNOWN Product title MTFDKCC3T8TGP-1BK1DABYY"
+    },
+    "no_price_groups": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "rejected_no_contribution": {
+     "present": false,
+     "count": 0,
+     "section": null,
+     "snippet": null
+    },
+    "sales_unit_unknown_label": {
+     "present": true,
+     "count": 1,
+     "section": "Variant Offers",
+     "snippet": "ndition Not stated Sales unit Sales unit unknown — not normalized MPN field MTFDKCC3T8TGP-1BK1JABYY SKU N"
+    },
+    "suspected_variant_label": {
+     "present": true,
+     "count": 2,
+     "section": "Variant Offers",
+     "snippet": " Variant Offers Labeled Suspected variant — pending verification: a human reviewer considered each offer below useful for comparison. "
+    },
+    "price_snapshot_recorded_label": {
+     "present": true,
+     "count": 1,
+     "section": "Variant Offers",
+     "snippet": " CONFIRMED at 2026-12-09 19:48 UTC Price snapshot recorded 2026-12-09 19:48 UTC Review entry "
+    },
+    "variant_never_price_block": {
+     "present": true,
+     "count": 3,
+     "section": "Suspected variants awaiting review",
+     "snippet": " then appears in the separate Variant Offers block (never same-product price, never a quote row, never unit-normalized). Seller N"
+    },
+    "aggregation_unknown": {
+     "present": true,
+     "count": 1,
+     "section": "Price intelligence",
+     "snippet": " Price intelligence Price aggregation status: UNKNOWN No comparable price was established for this request. Excluded listings Source: h"
+    }
+   },
+   "original_recorded_markers": {
+    "proposal_framing": false,
+    "same_product_awaiting": false,
+    "same_product_confirmed": false,
+    "variant_awaiting": false,
+    "variant_confirmed": false,
+    "rejected_block": false,
+    "unavailable_block": false,
+    "variant_offers_block": false,
+    "reviewed_price_label": false,
+    "machine_price_label": false,
+    "sales_unit_unknown_label": false,
+    "suspected_variant_label": false,
+    "price_snapshot_recorded_label": false,
+    "ai_review_heading": false
+   },
+   "original_vs_corrected": {
+    "proposal_framing": {
+     "original": false,
+     "corrected": true
+    },
+    "same_product_awaiting": {
+     "original": false,
+     "corrected": false
+    },
+    "same_product_confirmed": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_awaiting": {
+     "original": false,
+     "corrected": true
+    },
+    "variant_confirmed": {
+     "original": false,
+     "corrected": true
+    },
+    "rejected_block": {
+     "original": false,
+     "corrected": false
+    },
+    "unavailable_block": {
+     "original": false,
+     "corrected": false
+    },
+    "variant_offers_block": {
+     "original": false,
+     "corrected": true
+    },
+    "reviewed_price_label": {
+     "original": false,
+     "corrected": false
+    },
+    "machine_price_label": {
+     "original": false,
+     "corrected": true
+    },
+    "sales_unit_unknown_label": {
+     "original": false,
+     "corrected": true
+    },
+    "suspected_variant_label": {
+     "original": false,
+     "corrected": true
+    },
+    "price_snapshot_recorded_label": {
+     "original": false,
+     "corrected": true
+    },
+    "ai_review_heading": {
+     "original": false,
+     "corrected": true
+    }
+   },
+   "controls": {
+    "positive_controls": {
+     "ai_review_section": true,
+     "variant_confirmed_section": true,
+     "variant_awaiting_section": true,
+     "variant_offers_section": true,
+     "suspected_variant_label": true,
+     "sales_unit_unknown_label": true,
+     "price_snapshot_recorded_label": true
+    },
+    "negative_controls": {
+     "same_product_confirmed_section": true,
+     "same_product_awaiting_section": true,
+     "reviewed_price_section": true
+    },
+    "all_controls_pass": true
+   }
+  }
+ ],
+ "all_controls_pass": true
+}

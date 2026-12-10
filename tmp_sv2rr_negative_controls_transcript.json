@@ -1,0 +1,21 @@
+{
+ "transcript": [
+  "N1 repository db.sqlite3: REFUSED as required \u2014 refusal: the supplied evaluation database is inside the repository tree (repository / development database paths are never authorized); refusing before open",
+  "N2 non-existent path: REFUSED as required \u2014 refusal: the supplied evaluation database does not exist at the supplied path; continuation of an earlier evaluation requires an explicitly supplied, verified UAT-owned database",
+  "N3 non-SQLite file in UAT-prefixed dir: REFUSED as required \u2014 refusal: the supplied evaluation database does not carry a SQLite header; it is not a verified database file",
+  "N4 arbitrary existing database (no UAT-owned prefix): REFUSED as required \u2014 refusal: the supplied evaluation database's directory does not carry a recorded UAT-owned prefix ('tmp_rpuat_evaldb_', 'tmp_sv2rr_evaldb_'); unverified existing databases are refused",
+  "N5 fresh owned db: PASS \u2014 ambient PI_SQLITE_PATH (present=True) NOT inherited (installed path is the owned tmp_sv2rr_evaldb_negctl_acwdl_79); vendor endpoint env removed (present=True, cidrs=True); ownership marker written; outside the repository tree",
+  "N6 continuation with matching owner token: PASS \u2014 C:\\Users\\LEVIN-Z\\AppData\\Local\\Temp\\tmp_sv2rr_evaldb_negctl_acwdl_79\\eval.sqlite3",
+  "N7 continuation with foreign owner token: REFUSED as required \u2014 refusal: the supplied evaluation database lacks the ownership marker for the supplied owner token; established ownership evidence is missing",
+  "N8 repository db.sqlite3 unchanged: PASS \u2014 sha256 94b718370dbdb017\u2026 (read-only verification; no incident cleanup performed)",
+  "D1 django binding positive (fresh owned db + write): PASS (child) \u2014 CHILD-PASS D1: guarded fresh db; migrate + write + PRAGMA all on the guarded file; repository db untouched",
+  "D2 ambient-env drift (settings==env is NOT authorization): REFUSED as required (child) \u2014 refusal raised",
+  "D3 post-setup settings mutation (original RPUAT defect): REFUSED as required (child) \u2014 refusal raised",
+  "D4 production vendor endpoint present: REFUSED as required (child) \u2014 refusal raised",
+  "D5 model route environment absent: REFUSED as required (child) \u2014 refusal raised",
+  "",
+  "NEGATIVE CONTROLS DONE: 13 behaved as required, 0 FAILED (python -OO (assert stripped))"
+ ],
+ "pass": 13,
+ "fail": 0
+}

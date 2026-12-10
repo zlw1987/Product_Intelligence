@@ -1,0 +1,9 @@
+FULL RUN of record (tmp_sv2rr_full_junit.xml + tmp_sv2rr_full_run.txt,
+SAME invocation, exit 1): 33 failed nodes
+vs the 33-node PERSISTENT historical baseline of record
+(tmp_rpuat_full_failed_sorted.txt - the RPUAT full run of record)
+normalization: junit dot-form 'module.Class::test' -> historical
+'module.py::Class::test' (mechanical; both sets otherwise verbatim)
+missing_hist=0 new=0
+
+VERDICT: NODE-FOR-NODE IDENTICAL (empty diff of record; 0 missing, 0 new persistent; the historical 33 remain UNRESOLVED - comparison reference only)

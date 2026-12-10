@@ -18,15 +18,30 @@ One bounded diagnostic script calling EXISTING production interfaces only:
                       the point of this UAT — no mocked responses are
                       substituted when reporting live results)
 
-Isolation:
-  * throwaway file SQLite (migrated), never the repository db.sqlite3;
-  * PI_VENDOR_LOOKUP_BASE_URL is REMOVED for the whole process (the vendor
-    commercial endpoint is out of scope for this UAT — F-2 HOLD territory);
+Isolation (corrected by RECALL-RECOVERY Workstream A of record — the
+original assert-based block, which inherited an arbitrary ambient
+PI_SQLITE_PATH, is preserved under tmp_sv2rr_scripts_preserved/):
+  * unique, explicitly owned temporary evaluation directory + database
+    created via tmp_sv2rr_db_guard BEFORE Django initialization; an
+    ambient PI_SQLITE_PATH is NEVER inherited; repository / development /
+    production / unverified-existing database paths are refused before
+    open, migrate or write (explicit runtime raises — not assert, which
+    python -O strips);
+  * continuation of the earlier UAT evaluation is permitted only via the
+    explicitly supplied, ownership-verified RPUAT_EVAL_DB;
+  * the production vendor endpoint (PI_VENDOR_LOOKUP_BASE_URL /
+    PI_VENDOR_PRICE_ALLOWED_CIDRS) is removed for the whole process
+    (F-2 HOLD territory — the vendor commercial endpoint is out of scope
+    for this UAT);
+  * after django.setup() the ACTUAL Django binding is verified (settings
+    backend sqlite3, configured NAME, opened-connection NAME, and the
+    live PRAGMA database_list file) — equality with PI_SQLITE_PATH alone
+    is not proof of isolation (the RPUAT defect of record);
   * the public web search provider is NOT invoked (candidates come from
     recorded evidence; equivalence of V1/V2 inputs is the recorded
     observation, not a live search);
-  * bounded live budget (manifest.live_v2_budget_max); calls beyond it are
-    recorded as NOT_EVALUATED_BUDGET, never silently dropped.
+  * bounded live budget (manifest.live_v2_budget_max); calls beyond it
+    are recorded as NOT_EVALUATED_BUDGET, never silently dropped.
 
 Every (target, candidate) pair gets its OWN run so the persisted ledger +
 snapshot + (in Workstream C) the review workflow bind to one candidate at a
@@ -44,39 +59,53 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-# ---- isolation (BEFORE django import) ------------------------------------
+# ---- isolation (BEFORE django import) — RECALL-RECOVERY Workstream A ----
 # The project's documented DB-location mechanism (config/settings.py reads
-# PI_SQLITE_PATH at import time — the same mechanism the recorded
-# PHASE0 UAT used). Mutating settings.DATABASES after django.setup() does
-# NOT take effect (Django's ConnectionHandler caches the settings at first
-# import — demonstrated; it silently kept using the repository dev file).
-os.environ.pop("PI_VENDOR_LOOKUP_BASE_URL", None)
-_db_dir = os.environ.get("PI_SQLITE_PATH")
-if not _db_dir:
-    _dir = tempfile.mkdtemp(prefix="tmp_rpuat_evaldb_")
-    _db_dir = os.path.join(_dir, "rpuat.sqlite3")
-os.environ["PI_SQLITE_PATH"] = _db_dir
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+# PI_SQLITE_PATH at import time). The pre-correction defect (of record):
+# mutating settings.DATABASES after django.setup() is silently ineffective
+# (Django 5.2 ConnectionHandler caching), and checking settings equality
+# against an INHERITED ambient PI_SQLITE_PATH does not prove that path is
+# an authorized disposable database. The guard below (a) never inherits
+# the ambient PI_SQLITE_PATH, (b) creates a unique owned temp db (or
+# verifies an explicitly supplied UAT-owned continuation db) BEFORE any
+# Django import, (c) removes the production vendor endpoint, and (d) after
+# django.setup() verifies the actual binding (backend + configured NAME +
+# opened-connection NAME + live PRAGMA database_list) with explicit
+# runtime raises (not assert).
+from tmp_sv2rr_db_guard import (  # noqa: E402
+    fresh_evaluation_db,
+    install_guarded_environment,
+    verify_django_db_binding,
+    verify_uat_owned_db,
+)
+
+_cont_db = os.environ.get("RPUAT_EVAL_DB")
+if _cont_db:
+    _db_path = verify_uat_owned_db(_cont_db)
+    print(f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}",
+          flush=True)
+else:
+    _db_path = fresh_evaluation_db("rpuat", prefix="tmp_rpuat_evaldb_")
+    print(f"[isolation] fresh owned evaluation db: {_db_path}", flush=True)
+_ambient = install_guarded_environment(_db_path)
+print(
+    "[isolation] ambient env removed before any import: vendor_lookup="
+    f"{_ambient['PI_VENDOR_LOOKUP_BASE_URL']} vendor_cidrs="
+    f"{_ambient['PI_VENDOR_PRICE_ALLOWED_CIDRS']} PI_SQLITE_PATH="
+    f"{_ambient['PI_SQLITE_PATH']} (booleans only; values never echoed; "
+    "an ambient PI_SQLITE_PATH is never inherited)",
+    flush=True,
+)
 
 import django  # noqa: E402
 
 django.setup()
-from django.conf import settings  # noqa: E402
-
-assert os.path.abspath(str(settings.DATABASES["default"]["NAME"])) == os.path.abspath(
-    os.environ["PI_SQLITE_PATH"]
-), ("isolation defect: the database is not the throwaway file: "
-    f"{settings.DATABASES['default']['NAME']}")
-from django.db import connection  # noqa: E402
-
-connection.ensure_connection()
-assert os.path.abspath(connection.settings_dict["NAME"]) == os.path.abspath(
-    os.environ["PI_SQLITE_PATH"]
-), f"isolation defect: connection opened {connection.settings_dict['NAME']}"
+verify_django_db_binding(_db_path)
 from django.core.management import call_command  # noqa: E402
 
 call_command("migrate", run_syncdb=True, verbosity=0)
-print(f"[isolated db] {os.environ['PI_SQLITE_PATH']}", flush=True)
+print(f"[isolated db] {_db_path} (binding verified: backend + PRAGMA "
+      "database_list)", flush=True)
 from product_intelligence.domain import ResearchRequest  # noqa: E402
 from product_intelligence.domain.enums import ResearchRunState  # noqa: E402
 from product_intelligence.execution.semantic_decision_persistence import (  # noqa: E402

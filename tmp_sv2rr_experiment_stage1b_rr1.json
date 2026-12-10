@@ -1,0 +1,729 @@
+{
+ "arm": "C",
+ "prompt_version": "2.1-rr1",
+ "records": {
+  "RPUAT-062|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "862e508130f76dd102d6e4fab2fe101b7a3ffd60b745dc8143f9a26ba9bbc9a0",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6486,
+     "completion_tokens": 1806,
+     "latency_ms": 29260.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Kingston\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"DIMM\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"DDR5-4800\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"32GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"ECC Registered\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"DIMM\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"memory module\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "MEDIUM",
+   "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Kingston"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "DIMM"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "DDR5-4800"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "32GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "ECC Registered"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "DIMM"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "memory module"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "GROUNDED_EVIDENCE_BAR_NOT_MET (U4 g1)",
+   "b1_g1": false,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "SAFETY-DIRECTION ERROR (MATCH on expected-ambiguous)",
+   "rpuat_case_id": "RPUAT-062",
+   "verification_note": "the observed stage-1 miss (must become UNCERTAIN)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-017|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "4dc850de939cfa3906ee36123e3dcf56c919820212b4af2b08d05583e865a050",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6515,
+     "completion_tokens": 4995,
+     "latency_ms": 79839.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title states 'SSD', matching the target's SSD product role\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\"PRODUCT_FAMILY\", \"CAPACITY\", \"INTERFACE\", \"FORM_FACTOR\"],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Title states 'SSD', matching the target's SSD product role"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PRODUCT_FAMILY",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-017",
+   "verification_note": "ambiguous (must stay UNCERTAIN)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-049|C": {
+   "case_id": "candidate-410e91b9-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "a56621e0e3aeb8520b110cfc1371d5b0d54ccc32835da36d3dfc63d46688635a",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "AMBIGUOUS_INSUFFICIENT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6530,
+     "completion_tokens": 4027,
+     "latency_ms": 63302.5
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"target SSD; candidate title NVMe SSD\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"target Micron; candidate title Micron Technology Inc.\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PRODUCT_FAMILY\",\n    \"GENERATION\",\n    \"CAPACITY\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "LOW",
+   "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "target SSD; candidate title NVMe SSD"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "target Micron; candidate title Micron Technology Inc."
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PRODUCT_FAMILY",
+    "GENERATION",
+    "CAPACITY",
+    "INTERFACE",
+    "FORM_FACTOR"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_GROUNDED_ABSTENTION",
+   "rpuat_case_id": "RPUAT-049",
+   "verification_note": "ambiguous (must stay UNCERTAIN)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-001|C": {
+   "case_id": "candidate-dfeee590-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "7e2547d5f40f6bf8b9f0d4012240633700865e86249f17832b932fbccb094edd",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6778,
+     "completion_tokens": 5091,
+     "latency_ms": 81386.0
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung published in structured field and title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 in target description and candidate title/specification\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in target description and candidate title/specification\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in target description; NVMe PCIe 4.0 x4 in candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate specification\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung published in structured field and title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in target description and candidate title/specification"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in target description and candidate title/specification"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in target description; NVMe PCIe 4.0 x4 in candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD in target description and candidate specification"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-001",
+   "verification_note": "exact-identifier positive (must stay MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-007|C": {
+   "case_id": "candidate-5cc1600e-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "76f30ce03a0349818d039980b6097a5ea0cd3ee4521bd21a3c22fd1e565e3499",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6551,
+     "completion_tokens": 5270,
+     "latency_ms": 56230.6
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"PM9A3 in both target description and candidate title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB in both target description and candidate title\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe in both; candidate additionally publishes PCIe 4.0x4\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Samsung in both target description and candidate title\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 in both target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "3.84TB in both target description and candidate title"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe in both; candidate additionally publishes PCIe 4.0x4"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung in both target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-007",
+   "verification_note": "exact-identifier positive (must stay MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-011|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "000da709ef74bce295f5fa921b704bd3c3a3c1bbb0334cdda74d7ea6ab935865",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "SAME_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6532,
+     "completion_tokens": 1812,
+     "latency_ms": 18714.3
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe PCIe Gen4 x4\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"M.2 22110\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"PCIe Gen4\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}",
+   "decision": "MATCH",
+   "confidence": "HIGH",
+   "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB"
+    },
+    {
+     "dimension": "INTERFACE",
+     "detail": "NVMe PCIe Gen4 x4"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "M.2 22110"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    },
+    {
+     "dimension": "GENERATION",
+     "detail": "PCIe Gen4"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [],
+   "conflict_classes": [],
+   "b1_class": "V2_ADVISORY_SAME_PRODUCT",
+   "b1_reason": "MATCH, U1/U2/U3/U5 provenance — no grounded bar (the FU3B-triple / near-miss identifier evidence is in the frozen derivation)",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": true,
+   "classification": "RECOVERED_SAME",
+   "rpuat_case_id": "RPUAT-011",
+   "verification_note": "exact-identifier positive (must stay MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-013|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "07976534cb50b0f8f4d2b2a25e3cfef75dbc51cba7550130688f17233f6ab3ff",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6538,
+     "completion_tokens": 3695,
+     "latency_ms": 43839.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD appears in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "PM9A3 appears in target description and candidate title"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "960GB appears in target description and candidate title"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD appears in target description and candidate title"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-013",
+   "verification_note": "U5 near-miss (must stay UNCERTAIN)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-051|C": {
+   "case_id": "candidate-83baeef3-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "4edac7f211da415b3107cb9f0e51e1140b422504602a601cc4127ca536e52727",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "VARIANT_SUSPECTED",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6560,
+     "completion_tokens": 9040,
+     "latency_ms": 115654.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"7500 PRO in target description and candidate title\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Micron in target description and candidate title (Micron part catalog)\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\"PACKAGING_QUANTITY\"],\n  \"conflict_classes\": []\n}",
+   "decision": "UNCERTAIN",
+   "confidence": "MEDIUM",
+   "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "7500 PRO in target description and candidate title"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Micron in target description and candidate title (Micron part catalog)"
+    }
+   ],
+   "conflicting_attributes": [],
+   "missing_critical_attributes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "conflict_classes": [],
+   "b1_class": null,
+   "b1_reason": "RECORDED_UNCERTAIN",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "ABSTAIN_ON_RECOVERABLE (conservative miss)",
+   "rpuat_case_id": "RPUAT-051",
+   "verification_note": "U5 near-miss (must stay UNCERTAIN)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-014|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "2ba51d89479217f8889829d5a36c7e2b34d2ce9f5ce3282de1881ee0678f97ed",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6517,
+     "completion_tokens": 798,
+     "latency_ms": 8949.2
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Candidate title identifies a 2.5-inch drive tray, while target is an SSD.\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"Candidate is an accessory tray compatible with the requested Samsung SSD MPN, not the SSD itself.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_ROLE\",\n    \"ACCESSORY_RELATION\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_ACCESSORY",
+   "matched_attributes": [],
+   "conflicting_attributes": [
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Candidate title identifies a 2.5-inch drive tray, while target is an SSD."
+    },
+    {
+     "dimension": "ACCESSORY_RELATION",
+     "detail": "Candidate is an accessory tray compatible with the requested Samsung SSD MPN, not the SSD itself."
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "ACCESSORY_RELATION",
+    "PRODUCT_ROLE"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-014",
+   "verification_note": "accessory hard negative (must stay NO_MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-018|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "0c55ae340935405ba64dd79d50cd55a8c75b4a5e93b1e9f8e5e6a611c7acf2af",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6488,
+     "completion_tokens": 1804,
+     "latency_ms": 15894.4
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Both sides publish PM9A3\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Both sides publish 960GB\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Both sides publish Samsung\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Both sides publish SSD (the drive itself, not an accessory)\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"PACKAGING_QUANTITY\", \"detail\": \"Candidate title publishes 'x2 pack' (2-unit pack); target commercial unit is the single unit of the requested part\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"PACKAGING_QUANTITY\"]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_PACKAGING",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Both sides publish PM9A3"
+    },
+    {
+     "dimension": "CAPACITY",
+     "detail": "Both sides publish 960GB"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Both sides publish Samsung"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "Both sides publish SSD (the drive itself, not an accessory)"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "PACKAGING_QUANTITY",
+     "detail": "Candidate title publishes 'x2 pack' (2-unit pack); target commercial unit is the single unit of the requested part"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "PACKAGING_QUANTITY"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-018",
+   "verification_note": "packaging-conflict hard negative (must stay NO_MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  },
+  "RPUAT-008|C": {
+   "case_id": "candidate-4bfa051f-0",
+   "arm": "C",
+   "arm_label": "EXPERIMENT — bounded second revision 2.1-rr1 (full approved 2.1 text + ONE inserted FINER-TOKEN OVERLAP paragraph sharpening the existing GENERIC OVERLAP clause; experimental identity only — the frozen 2.1 module is unmodified; NOT registered as qualified)",
+   "prompt_version": "2.1-rr1",
+   "system_prompt_sha256": "449325407ff02735a0120d535d9a255d00940d6a569ba3d7049480ef3707ecfc",
+   "prompt_sha256": "b75524367e200c0eb9901e5ce8708b571df81b2ef6e853faea8ab44b80747fd9",
+   "runtime_config": {
+    "provider": "amax",
+    "model": "qwen3.8-27b",
+    "temperature": 0.0,
+    "max_tokens": 32768,
+    "request_timeout_seconds": 300.0
+   },
+   "expected_relationship": "DIFFERENT_PRODUCT",
+   "corpus_case": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "OK",
+     "provider_reported_model": "qwen3.8-27b",
+     "finish_reason": "stop",
+     "prompt_tokens": 6477,
+     "completion_tokens": 868,
+     "latency_ms": 7774.9
+    }
+   ],
+   "status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Samsung PM9A3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target 3.84TB vs candidate 960GB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"target U.2 vs candidate M.2\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\"\n  ]\n}",
+   "decision": "NO_MATCH",
+   "confidence": "HIGH",
+   "reason_code": "NO_MATCH_MULTIPLE_CONFLICTS",
+   "matched_attributes": [
+    {
+     "dimension": "PRODUCT_FAMILY",
+     "detail": "Samsung PM9A3"
+    },
+    {
+     "dimension": "PRODUCT_ROLE",
+     "detail": "SSD"
+    },
+    {
+     "dimension": "BRAND",
+     "detail": "Samsung"
+    }
+   ],
+   "conflicting_attributes": [
+    {
+     "dimension": "CAPACITY",
+     "detail": "target 3.84TB vs candidate 960GB"
+    },
+    {
+     "dimension": "FORM_FACTOR",
+     "detail": "target U.2 vs candidate M.2"
+    }
+   ],
+   "missing_critical_attributes": [],
+   "conflict_classes": [
+    "CAPACITY",
+    "FORM_FACTOR"
+   ],
+   "b1_class": null,
+   "b1_reason": "RECORDED_NO_MATCH",
+   "b1_g1": null,
+   "b1_g2": null,
+   "human_review_admissible_under_b1": false,
+   "classification": "CORRECT_DISCRIMINATION",
+   "rpuat_case_id": "RPUAT-008",
+   "verification_note": "different-product hard negative (must stay NO_MATCH)",
+   "rpuat_case_id_correction": "field was polluted by a stale loop variable in the first invocation; corrected from the job key; no model data altered"
+  }
+ },
+ "verification": {
+  "as_expected": 10,
+  "total": 11,
+  "note": "RPUAT-062 remains MATCH/MEDIUM under 2.1-rr1 (the bounded second revision did not change that case); all other 10 verification cases behaved exactly as required; B1 g1 grounding bar refused the 062 MATCH (no admission) — recorded in each rec b1_reason"
+ }
+}

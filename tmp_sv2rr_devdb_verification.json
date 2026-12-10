@@ -1,0 +1,141 @@
+{
+ "script": "tmp_sv2rr_devdb_verification.py",
+ "mode": "READ-ONLY (sqlite3 URI mode=ro; no write path exists)",
+ "verified_at_utc": "2026-12-09T22:04:22.047214Z",
+ "db_path": "C:\\dev\\Product_Intelligence\\db.sqlite3",
+ "file_sha256": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "file_bytes": 282624,
+ "integrity_check": "ok",
+ "tables": {
+  "django_migrations": 16,
+  "runs_aiassistedreviewcandidate": 0,
+  "runs_comparableresearchexecution": 0,
+  "runs_executionevidencerecord": 79,
+  "runs_fxobservationstore": 0,
+  "runs_priceintelligencesnapshot": 5,
+  "runs_researchfxsnapshot": 0,
+  "runs_researchmicronaliassnapshot": 0,
+  "runs_researchrun": 9,
+  "runs_researchsupplementsnapshot": 0,
+  "runs_semanticdecisionrecord": 0,
+  "runs_vendorrefreshexecution": 0
+ },
+ "research_runs": [
+  {
+   "id": "8ac5b0ab525844379e92c5b01d35cd21",
+   "manufacturer_part_number": "MZ-V8P1T0B/AM",
+   "description": "1TB NVMe M.2 solid state drive",
+   "state": "CREATED",
+   "created_at": "2026-08-17 21:58:38.828889",
+   "started_at": null,
+   "finished_at": null,
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "4a4ffe637a5d431ab44a9065b0106bf2",
+   "manufacturer_part_number": "MZ-QL23T800",
+   "description": "Samsung SSD",
+   "state": "COMPLETED",
+   "created_at": "2026-08-24 17:50:17.439402",
+   "started_at": "2026-08-24 17:50:17.469760",
+   "finished_at": "2026-08-24 17:50:17.540897",
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "c89c92b44dad46aeacf4be48363d0f49",
+   "manufacturer_part_number": "MZ-QL23T800",
+   "description": "Samsung SSD",
+   "state": "COMPLETED",
+   "created_at": "2026-08-24 17:50:44.792346",
+   "started_at": "2026-08-24 17:50:44.818837",
+   "finished_at": "2026-08-24 17:50:44.935860",
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "00b34c5494244c2eb77d27364970d8a1",
+   "manufacturer_part_number": "TEST123",
+   "description": "Test product",
+   "state": "CREATED",
+   "created_at": "2026-08-24 20:10:26.828379",
+   "started_at": null,
+   "finished_at": null,
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "d248e6ffe8074634a8dfa2735f3cc8eb",
+   "manufacturer_part_number": "MDA6OB",
+   "description": "Mitac L9 2U 8x6530 32x32GB_RDIMM D50DNP1MHCPLC",
+   "state": "COMPLETED",
+   "created_at": "2026-08-25 16:51:16.348054",
+   "started_at": "2026-08-25 16:51:16.360409",
+   "finished_at": "2026-08-25 16:51:17.147753",
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "feb0184b7bb142f29c0e0fa2d3a5ac48",
+   "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+   "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCie Gen4",
+   "state": "FAILED",
+   "created_at": "2026-08-25 16:52:25.234724",
+   "started_at": "2026-08-25 16:52:25.249009",
+   "finished_at": "2026-08-25 16:52:33.185215",
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "2d76f6b06aea4b6dabc3dd493e9bc0ed",
+   "manufacturer_part_number": "MZ1L2960HCJR-00A07",
+   "description": "Samsung SSD PM9A3 960GB M.2 NVMe PCie Gen4",
+   "state": "COMPLETED",
+   "created_at": "2026-08-25 17:35:59.467801",
+   "started_at": "2026-08-25 17:35:59.486095",
+   "finished_at": "2026-08-25 17:36:08.725466",
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "6d2667bd24f8439b955dc295f18cba8d",
+   "manufacturer_part_number": "TEST-001",
+   "description": "test",
+   "state": "CREATED",
+   "created_at": "2026-09-22 17:20:02.108941",
+   "started_at": null,
+   "finished_at": null,
+   "review_engine_policy": "V1_FIRST"
+  },
+  {
+   "id": "4e1c6981cbd44db89d29540b10c65392",
+   "manufacturer_part_number": "ABC-123",
+   "description": "A test product",
+   "state": "CREATED",
+   "created_at": "2026-11-19 20:30:48.116589",
+   "started_at": null,
+   "finished_at": null,
+   "review_engine_policy": "V1_FIRST"
+  }
+ ],
+ "research_run_count": 9,
+ "review_policy_values": [
+  "V1_FIRST"
+ ],
+ "earliest_run_created_at": "2026-08-17 21:58:38.828889",
+ "latest_run_created_at": "2026-11-19 20:30:48.116589",
+ "any_run_created_2026_12_or_later": false,
+ "orphan_report": {
+  "runs_priceintelligencesnapshot": {
+   "child_rows": 5,
+   "orphan_child_rows": []
+  },
+  "runs_executionevidencerecord": {
+   "child_rows": 79,
+   "orphan_child_rows": []
+  }
+ },
+ "verdict": "VERIFIED TO THE EXTENT THE RECORDED EVIDENCE ALLOWS: 9 pre-existing runs present, all V1_FIRST, all created before the incident window (latest 2026-11-19 20:30:48.116589 < 2026-12); zero rows or child rows dated in the incident window; zero orphaned child rows; zero semantic-decision records and zero review candidates (the incident rows were V2_PRIMARY runs with children — none remain). The 15 incident runs recorded in the RPUAT evidence are ABSENT. NOT CLAIMED: complete byte-level restoration — no pre-incident digest baseline of the development database exists in the repository record, so the snapshot payloads of the 9 runs cannot be verified byte-identical to their pre-incident state (they were verified row-level in-process at the time of the RPUAT correction). No deletion or cleanup was performed by this verification.",
+ "incident_reference": "tmp_rpuat_evidence.md section 0 (the disclosed UAT-process defect of record); the RPUAT evaluation database of record path is named in the same section",
+ "recovery_evidence_preserved": [
+  "tmp_rpuat_compare_run.txt",
+  "tmp_rpuat_compare_fix_run.txt",
+  "tmp_rpuat_compare_fix_run2.txt",
+  "tmp_rpuat_evidence.md (section 0)",
+  "tmp_rpuat_status_section.md"
+ ]
+}

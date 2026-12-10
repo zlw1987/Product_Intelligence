@@ -1,0 +1,22 @@
+{
+ "purpose": "ORIGINAL BYTES of the three REAL-PRODUCT-UAT diagnostic scripts, preserved before the RECALL-RECOVERY Workstream A mandated safety correction (in-place edits of the isolation blocks). The originals document exactly how the RPUAT of record was run (including the disclosed UAT-process defect); the corrected scripts are the live files at the repository root.",
+ "correction_of_record": "Workstream A of PRODUCT-INTEL.SEMANTIC-V2-RECALL-RECOVERY: the isolation block (ambient PI_SQLITE_PATH inheritance + assert-based checks) is replaced by tmp_sv2rr_db_guard (explicit runtime refusals; fresh owned temp db; ownership-verified continuation; vendor endpoint removal; Django binding verification incl. backend + PRAGMA database_list).",
+ "preserved_at_utc": "2026-12-10",
+ "files": [
+  {
+   "file": "tmp_rpuat_compare.py",
+   "sha256": "23c5399855add3561eb6c4aee76a59c4704477a7b211d870e4fe54a9059e639c",
+   "bytes": 21452
+  },
+  {
+   "file": "tmp_rpuat_compare_finish.py",
+   "sha256": "1f7491371f495cb6436376bedce1b155cdf2f6e912b3e9d44adb93be45e4777a",
+   "bytes": 2986
+  },
+  {
+   "file": "tmp_rpuat_web_uat.py",
+   "sha256": "885d7b9060132d1e5d0a16bef5520fe00b593962908848fa16921c629a49e8e5",
+   "bytes": 36960
+  }
+ ]
+}

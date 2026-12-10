@@ -3,6 +3,14 @@ budget-exhausted eligible cases (RPUAT-069/071/072/073/074). Total live
 calls for the UAT become 65 (the original 60 + this bounded 5). No new
 cases are added; only the NOT_EVALUATED_BUDGET rows are replaced by
 actual evaluations.
+
+RECALL-RECOVERY Workstream A correction of record: the hardcoded ambient
+evaluation-db path (a pre-guard continuation WITHOUT ownership
+verification) is replaced by the explicit RPUAT_EVAL_DB supply + the
+guard's ownership verification (outside the repository, under the OS
+temp directory, recorded UAT-owned prefix, SQLite header) BEFORE any
+Django import; a missing or unverified database is refused fail-closed.
+The original bytes are preserved under tmp_sv2rr_scripts_preserved/.
 """
 from __future__ import annotations
 
@@ -12,16 +20,39 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
-os.environ.pop("PI_VENDOR_LOOKUP_BASE_URL", None)
-# Reuse the Workstream B evaluation DB so every run of the UAT lives in
-# ONE isolated database (the path of record from the comparison run).
-WORKB_DB = r"C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_1bytnrjw\rpuat.sqlite3"
-os.environ["PI_SQLITE_PATH"] = WORKB_DB
+
+from tmp_sv2rr_db_guard import (  # noqa: E402
+    install_guarded_environment,
+    verify_uat_owned_db,
+)
+
+# Continuation of the Workstream B evaluation DB is permitted ONLY via an
+# explicitly supplied, ownership-verified path (the recorded UAT-owned
+# evaluation db of tmp_rpuat_evidence.md; never an arbitrary existing
+# database, never inherited from the ambient environment).
+WORKB_DB = os.environ.get("RPUAT_EVAL_DB")
+if not WORKB_DB:
+    raise SystemExit(
+        "usage: RPUAT_EVAL_DB=<verified UAT-owned eval db> python "
+        "tmp_rpuat_compare_finish.py (a hardcoded / unverified continuation "
+        "path is refused — RECALL-RECOVERY Workstream A)"
+    )
+_db_path = verify_uat_owned_db(WORKB_DB)
+_ambient = install_guarded_environment(_db_path)
+print(f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}"
+      f" (ambient removed: vendor_lookup="
+      f"{_ambient['PI_VENDOR_LOOKUP_BASE_URL']} PI_SQLITE_PATH="
+      f"{_ambient['PI_SQLITE_PATH']})", flush=True)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 import importlib.util
 
 spec = importlib.util.spec_from_file_location("cmp", os.path.join(ROOT, "tmp_rpuat_compare.py"))
 cmp = importlib.util.module_from_spec(spec)
+# NOTE: executing cmp re-runs ITS guarded isolation block. The cmp module
+# sees RPUAT_EVAL_DB already verified + installed in the environment and
+# continues the SAME verified db (its guard verifies it a second time —
+# the double verification is deliberate: each process entry point
+# independently refuses unsafe configurations).
 spec.loader.exec_module(cmp)
 
 DONE = {"RPUAT-069", "RPUAT-071", "RPUAT-072", "RPUAT-073", "RPUAT-074"}

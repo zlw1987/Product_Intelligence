@@ -1,0 +1,1476 @@
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+..............F......................................................... [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+..................................F..FFF.F...F.......................... [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+..........F..................FFFF....................................... [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+..................................................... [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+...............................................FFFFF.F.F.F....FFF....... [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+.........F.............................................................. [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+............................................................................................................ [ 82%]
+........................................................................ [ 82%]
+................................................................... [ 83%]
+........................................................................ [ 84%]
+..................................................F..FF...F......F.FF... [ 85%]
+....FF.................................................................. [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+..................................................................... [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+...........................................                              [100%]
+================================== FAILURES ===================================
+_ TestHistoricalPreservation.test_semantic_family_artifact_is_byte_identical[qualification_policy_draft_1.json] _
+
+self = <tests.evaluation.bundle_authority.test_q3c_c1_corpus_integrity.TestHistoricalPreservation object at 0x0000015F7EF33E30>
+rel = 'evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json'
+
+    @pytest.mark.parametrize(
+        "rel", sorted(SEMANTIC_ARTIFACT_FILE_PINS), ids=lambda r: r.rsplit("/", 1)[-1]
+    )
+    def test_semantic_family_artifact_is_byte_identical(self, rel):
+        file = REPO_ROOT / rel
+        assert file.is_file(), f"the committed artifact {rel} is missing"
+        actual = _sha256_bytes(file.read_bytes())
+>       assert actual == self.SEMANTIC_ARTIFACT_FILE_PINS[rel], (
+            f"{rel} moved (working-tree digest {actual}); the family "
+            "leaves every historical corpus / manifest / policy byte-identical"
+        )
+E       AssertionError: evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json moved (working-tree digest b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2); the family leaves every historical corpus / manifest / policy byte-identical
+E       assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E         
+E         - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E         + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\evaluation\bundle_authority\test_q3c_c1_corpus_integrity.py:2698: AssertionError
+_ TestHistoricalPreservation.test_semantic_family_artifact_is_byte_identical[qualification_policy_draft_1.json] _
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestHistoricalPreservation object at 0x0000015F7F2AE690>
+rel = 'evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json'
+
+    @pytest.mark.parametrize(
+        "rel", sorted(_C1_HISTORICAL.SEMANTIC_ARTIFACT_FILE_PINS),
+        ids=lambda r: r.rsplit("/", 1)[-1],
+    )
+    def test_semantic_family_artifact_is_byte_identical(self, rel):
+>       assert _sha256_file(rel) == (
+            _C1_HISTORICAL.SEMANTIC_ARTIFACT_FILE_PINS[rel]
+        ), f"{rel} moved; the family leaves the semantic corpus " \
+          "byte-identical"
+E       AssertionError: evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json moved; the family leaves the semantic corpus byte-identical
+E       assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E         
+E         - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E         + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1779: AssertionError
+_ TestHistoricalPreservation.test_c1_family_package_is_byte_frozen[__init__.py] _
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestHistoricalPreservation object at 0x0000015F7F390E50>
+rel = 'product_intelligence/evaluation/bundle_authority/__init__.py'
+
+    @pytest.mark.parametrize(
+        "rel", sorted(C1_PACKAGE_PINS), ids=lambda r: r.rsplit("/", 1)[-1]
+    )
+    def test_c1_family_package_is_byte_frozen(self, rel):
+        # Recorded in-place correction (pin re-recorded under the
+        # C1-FU3 endpoint's own governance): corpus.py is the C1-FU3
+        # CORRECTED validator of record (design section 9.11 file
+        # (1) - the adjudicated corrections, not a silent move); cli.
+        # py / __init__.py remain the C1 / C2 byte-frozen files (the
+        # corrective phase touches NO CLI / package-surface code).
+>       assert _sha256_file(rel) == C1_PACKAGE_PINS[rel], (
+            f"{rel} moved; the family package is sealed-by-digest at "
+            "the C1-FU3 endpoint of record (the C1-FU3 corrections "
+            "are the re-pinned state of corpus.py)"
+        )
+E       AssertionError: product_intelligence/evaluation/bundle_authority/__init__.py moved; the family package is sealed-by-digest at the C1-FU3 endpoint of record (the C1-FU3 corrections are the re-pinned state of corpus.py)
+E       assert '8100c33ce1f1...f0fafd7a9e47e' == '47dde174a8b8...98fb0537e0728'
+E         
+E         - 47dde174a8b81d415f12d95684784273f079b5ee68a7446778698fb0537e0728
+E         + 8100c33ce1f1e82ae4b89d745d8250ae59f0ea1f7b2bcfdc688f0fafd7a9e47e
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1803: AssertionError
+__ TestHistoricalPreservation.test_c1_family_package_is_byte_frozen[cli.py] ___
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestHistoricalPreservation object at 0x0000015F7F391050>
+rel = 'product_intelligence/evaluation/bundle_authority/cli.py'
+
+    @pytest.mark.parametrize(
+        "rel", sorted(C1_PACKAGE_PINS), ids=lambda r: r.rsplit("/", 1)[-1]
+    )
+    def test_c1_family_package_is_byte_frozen(self, rel):
+        # Recorded in-place correction (pin re-recorded under the
+        # C1-FU3 endpoint's own governance): corpus.py is the C1-FU3
+        # CORRECTED validator of record (design section 9.11 file
+        # (1) - the adjudicated corrections, not a silent move); cli.
+        # py / __init__.py remain the C1 / C2 byte-frozen files (the
+        # corrective phase touches NO CLI / package-surface code).
+>       assert _sha256_file(rel) == C1_PACKAGE_PINS[rel], (
+            f"{rel} moved; the family package is sealed-by-digest at "
+            "the C1-FU3 endpoint of record (the C1-FU3 corrections "
+            "are the re-pinned state of corpus.py)"
+        )
+E       AssertionError: product_intelligence/evaluation/bundle_authority/cli.py moved; the family package is sealed-by-digest at the C1-FU3 endpoint of record (the C1-FU3 corrections are the re-pinned state of corpus.py)
+E       assert 'bf85a77fd035...dd276ae2931cd' == '19fdb751af5a...a09360b851156'
+E         
+E         - 19fdb751af5a85c36ada81039b7df8ff76982d3697cf1b2ffa3a09360b851156
+E         + bf85a77fd035854e9f8a2fa8cdf5bdd4ef868d1fa2f142ba309dd276ae2931cd
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1803: AssertionError
+_ TestHistoricalPreservation.test_c1_family_package_is_byte_frozen[corpus.py] _
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestHistoricalPreservation object at 0x0000015F7F22B7A0>
+rel = 'product_intelligence/evaluation/bundle_authority/corpus.py'
+
+    @pytest.mark.parametrize(
+        "rel", sorted(C1_PACKAGE_PINS), ids=lambda r: r.rsplit("/", 1)[-1]
+    )
+    def test_c1_family_package_is_byte_frozen(self, rel):
+        # Recorded in-place correction (pin re-recorded under the
+        # C1-FU3 endpoint's own governance): corpus.py is the C1-FU3
+        # CORRECTED validator of record (design section 9.11 file
+        # (1) - the adjudicated corrections, not a silent move); cli.
+        # py / __init__.py remain the C1 / C2 byte-frozen files (the
+        # corrective phase touches NO CLI / package-surface code).
+>       assert _sha256_file(rel) == C1_PACKAGE_PINS[rel], (
+            f"{rel} moved; the family package is sealed-by-digest at "
+            "the C1-FU3 endpoint of record (the C1-FU3 corrections "
+            "are the re-pinned state of corpus.py)"
+        )
+E       AssertionError: product_intelligence/evaluation/bundle_authority/corpus.py moved; the family package is sealed-by-digest at the C1-FU3 endpoint of record (the C1-FU3 corrections are the re-pinned state of corpus.py)
+E       assert 'a558c98c3bca...507686fd59f3b' == '7eee013bd246...d9f9d46cbd56f'
+E         
+E         - 7eee013bd246c81bc661eb54a4e4cd2dcb03de79232fd339474d9f9d46cbd56f
+E         + a558c98c3bca4720a9fbb17e8b4c7293730dd9be6cf4cc8afe2507686fd59f3b
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1803: AssertionError
+_ TestHistoricalPreservation.test_family_governance_artifacts_are_byte_pinned _
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestHistoricalPreservation object at 0x0000015F7F36C670>
+
+    def test_family_governance_artifacts_are_byte_pinned(self):
+        # Recorded in-place correction (pins re-recorded under the
+        # governance rule): the challenge log + the reviewer handoff
+        # are the CORRECTED governance state of record - at the
+        # Q3-C-C2-R1-FU1 endpoint the pre-seal correction record +
+        # the section 4.1 re-verification worklist (the earlier
+        # re-pin: the adjudication record + the corrected rows'
+        # worklist - design section 9.11 file (5)); the family README
+        # + the DRAFT policy remain the C2 byte-frozen artifacts.
+        for rel, expected in sorted(FAMILY_ARTIFACT_PINS.items()):
+>           assert _sha256_file(rel) == expected, (
+                f"{rel} moved; the family governance record is "
+                "sealed-by-digest at the Q3-C-C2-R1-FU1 pre-seal "
+                "correction endpoint of record"
+            )
+E           AssertionError: evaluation\fu4_bundle_authority_qualification\README.md moved; the family governance record is sealed-by-digest at the Q3-C-C2-R1-FU1 pre-seal correction endpoint of record
+E           assert 'ebec137b611f...8cb51e1a0014b' == '4b3082a1c853...e47477b0d952d'
+E             
+E             - 4b3082a1c853550a59a90bd39e829ac2e39609970e59f082444e47477b0d952d
+E             + ebec137b611f66c81a51ed9597f2d860eb2b4b8480cfda8249f8cb51e1a0014b
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1836: AssertionError
+__________ TestPolicyDraft.test_semantic_family_policy_is_unchanged ___________
+
+self = <tests.evaluation.bundle_authority.test_q3c_c2_label_governance.TestPolicyDraft object at 0x0000015F7F33D0F0>
+
+    def test_semantic_family_policy_is_unchanged(self):
+        """The existing semantic-family DRAFT policy (corpus 1.0.0-
+        scoped) is UNCHANGED, UNCOPIED, UNEXTENDED (the F-4 lineage)."""
+        rel = (
+            "evaluation/semantic_v2_qualification/policy/"
+            "qualification_policy_draft_1.json"
+        )
+>       assert _sha256_file(rel) == (
+            _C1_HISTORICAL.SEMANTIC_ARTIFACT_FILE_PINS[rel]
+        )
+E       AssertionError: assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E         
+E         - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E         + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\evaluation\bundle_authority\test_q3c_c2_label_governance.py:1903: AssertionError
+_____ TestCorpus120ReSeal.test_historical_corpus_artifacts_byte_identical _____
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestCorpus120ReSeal object at 0x0000015F7F959F50>
+
+    def test_historical_corpus_artifacts_byte_identical(self) -> None:
+        # Item 26: the committed 1.0.0 / 1.1.0 artifacts + the DRAFT
+        # policy are byte-identical to the recorded digests (no change
+        # to any historical corpus version).
+        for name, expected in HISTORICAL_ARTIFACT_FILE_DIGESTS.items():
+>           assert _file_digest(f"evaluation/semantic_v2_qualification/{name}") == (
+                expected
+            ), name
+E           AssertionError: policy/qualification_policy_draft_1.json
+E           assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E             
+E             - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E             + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:651: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/corpus.py-4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x0000015F7F946AD0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/corpus.py'
+expected_digest = '4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/corpus.py differs from its R2-endpoint content (commit 202a3efa, digest 4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '076136a6cebb...8799a0225ac25' == '4c0851a82b2f...4e496ee4fb4e4'
+E         
+E         - 4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4
+E         + 076136a6cebba3d435cb663e74c7ada81d4d7ec78c959d008648799a0225ac25
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/fixtures.py-ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x0000015F7F9615B0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/fixtures.py'
+expected_digest = 'ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/fixtures.py differs from its R2-endpoint content (commit 202a3efa, digest ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '04c677cd4555...9c5c7c2a7b916' == 'ac8777dc27cd...94482cb0c783f'
+E         
+E         - ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f
+E         + 04c677cd4555ab6872b09fd91536c5701ff0db37861740398049c5c7c2a7b916
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/gates.py-a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x0000015F7F9616E0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/gates.py'
+expected_digest = 'a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/gates.py differs from its R2-endpoint content (commit 202a3efa, digest a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert 'c1c5ef35f6af...e029cae9f81ec' == 'a441ada2a275...ea6d83c582e3f'
+E         
+E         - a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f
+E         + c1c5ef35f6af5840e489e10a902a191cb3751a016a8924e362ce029cae9f81ec
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/report.py-45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x0000015F7F94D6D0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/report.py'
+expected_digest = '45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/report.py differs from its R2-endpoint content (commit 202a3efa, digest 45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '2b56dff9a198...42299e460cbc9' == '45626ae166cf...8a7294f6a8619'
+E         
+E         - 45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619
+E         + 2b56dff9a198268b0bb8e8f075571db88fb006c1f674700939842299e460cbc9
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/capture.py-4da8b79a33ffc86363fb01af1b6b5ff0533191374da53a46ecf5b137e00f73fd] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02C92210>
+relative_path = 'product_intelligence/evaluation/semantic_v2/capture.py'
+expected_digest = '4da8b79a33ffc86363fb01af1b6b5ff0533191374da53a46ecf5b137e00f73fd'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/capture.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert 'f8065b45cda7...1609751ef81a3' == '4da8b79a33ff...5b137e00f73fd'
+E         
+E         - 4da8b79a33ffc86363fb01af1b6b5ff0533191374da53a46ecf5b137e00f73fd
+E         + f8065b45cda759892de1d94402172e35d3a02e8ee829925915d1609751ef81a3
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/direct_capture.py-58b790879efb13f167bf20ae56c96807a47dca9deda10e433d4aece5015e616d] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02C925D0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/direct_capture.py'
+expected_digest = '58b790879efb13f167bf20ae56c96807a47dca9deda10e433d4aece5015e616d'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/direct_capture.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert '153401697d5d...df12fd64d8e86' == '58b790879efb...aece5015e616d'
+E         
+E         - 58b790879efb13f167bf20ae56c96807a47dca9deda10e433d4aece5015e616d
+E         + 153401697d5deb09c2e65c2e7abba62d2644477c2a0e460db51df12fd64d8e86
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/policy.py-af951180594a4e10cba64db22be114e4bd4b03bb204179c689bef20617e387f4] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02CE55B0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/policy.py'
+expected_digest = 'af951180594a4e10cba64db22be114e4bd4b03bb204179c689bef20617e387f4'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/policy.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert '5f035e35b0c3...7d522392a5e4f' == 'af951180594a...ef20617e387f4'
+E         
+E         - af951180594a4e10cba64db22be114e4bd4b03bb204179c689bef20617e387f4
+E         + 5f035e35b0c30bda3abeb3b2bf6b808867713f2456f9b4f0c297d522392a5e4f
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/sales_unit_extraction.py-0dd6016503292a926d86f3dbafa97e59a713a4386df2a648882e4942cc6737b6] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02CE5F30>
+relative_path = 'product_intelligence/research/sales_unit_extraction.py'
+expected_digest = '0dd6016503292a926d86f3dbafa97e59a713a4386df2a648882e4942cc6737b6'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/research/sales_unit_extraction.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert 'af1a6b94fae3...4ea7dc090647d' == '0dd601650329...e4942cc6737b6'
+E         
+E         - 0dd6016503292a926d86f3dbafa97e59a713a4386df2a648882e4942cc6737b6
+E         + af1a6b94fae3fc32a9f9f5f235dfbfe4fe9b08dc52d47e18f3a4ea7dc090647d
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_authority_fu3.py-4ea529452e50a62b63778c97e37856f5660a0c5426654d7918725b3d59e24c0f] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02C76210>
+relative_path = 'product_intelligence/research/semantic_authority_fu3.py'
+expected_digest = '4ea529452e50a62b63778c97e37856f5660a0c5426654d7918725b3d59e24c0f'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/research/semantic_authority_fu3.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert '6ddb1d97518c...99cc5f27b13a3' == '4ea529452e50...25b3d59e24c0f'
+E         
+E         - 4ea529452e50a62b63778c97e37856f5660a0c5426654d7918725b3d59e24c0f
+E         + 6ddb1d97518cc502b6a8d8ea510b310848f93c70e7b1658c47599cc5f27b13a3
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_decision_replay.py-481f58aecf08893f0aab683a620bf25a41960e529f40ae197be06be1e272f803] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02C8DF20>
+relative_path = 'product_intelligence/research/semantic_decision_replay.py'
+expected_digest = '481f58aecf08893f0aab683a620bf25a41960e529f40ae197be06be1e272f803'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/research/semantic_decision_replay.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert 'dfc1b7de441b...f7dd373b9634e' == '481f58aecf08...06be1e272f803'
+E         
+E         - 481f58aecf08893f0aab683a620bf25a41960e529f40ae197be06be1e272f803
+E         + dfc1b7de441b26983b60d1ecb862261fb42d2020528638a45fef7dd373b9634e
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_v2.py-ae9f63a86967ed38798d744dabf928ae4f42f3ac9746fe10015f3f9c5affa288] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02D30650>
+relative_path = 'product_intelligence/research/semantic_v2.py'
+expected_digest = 'ae9f63a86967ed38798d744dabf928ae4f42f3ac9746fe10015f3f9c5affa288'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/research/semantic_v2.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert '17f34464d8f7...130a1b51dccbb' == 'ae9f63a86967...f3f9c5affa288'
+E         
+E         - ae9f63a86967ed38798d744dabf928ae4f42f3ac9746fe10015f3f9c5affa288
+E         + 17f34464d8f7cb240b054aff02309c0eebcad127dfc1a92aef8130a1b51dccbb
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/semantic/runtime_v2.py-3fdf76ba3d169231d7271f4bc17166b38a02c6215b604409abeccb60454578a8] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02C20320>
+relative_path = 'product_intelligence/semantic/runtime_v2.py'
+expected_digest = '3fdf76ba3d169231d7271f4bc17166b38a02c6215b604409abeccb60454578a8'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(FROZEN_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_frozen_module_is_byte_identical_to_the_starting_sha(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; it is a BYTE-FROZEN input of the "
+            "FU4 contract phase (design section 8) — the FU4 amendment "
+            "lives behind its own token and module, never in place"
+        )
+E       AssertionError: product_intelligence/semantic/runtime_v2.py changed; it is a BYTE-FROZEN input of the FU4 contract phase (design section 8) — the FU4 amendment lives behind its own token and module, never in place
+E       assert '4cf16ab51a10...55e4d7c09317b' == '3fdf76ba3d16...ccb60454578a8'
+E         
+E         - 3fdf76ba3d169231d7271f4bc17166b38a02c6215b604409abeccb60454578a8
+E         + 4cf16ab51a10d558921eb2ab86ed1d6adb35ffb77211053131f55e4d7c09317b
+
+tests\research\test_semantic_authority_v2_fu4.py:950: AssertionError
+_ TestA1FrozenFilePins.test_corpus_and_policy_artifacts_are_repinned[evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json-6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02CFB110>
+relative_path = 'evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json'
+expected_digest = '6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(CORPUS_ARTIFACT_PINS.items()),
+    )
+    def test_corpus_and_policy_artifacts_are_repinned(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; the committed corpus artifacts "
+            "(1.0.0 / 1.1.0) and the DRAFT policy are byte-frozen under "
+            "their own bindings (no reseal in the contract phase)"
+        )
+E       AssertionError: evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json changed; the committed corpus artifacts (1.0.0 / 1.1.0) and the DRAFT policy are byte-frozen under their own bindings (no reseal in the contract phase)
+E       assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E         
+E         - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E         + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\research\test_semantic_authority_v2_fu4.py:963: AssertionError
+_ TestA1FrozenFilePins.test_frozen_historical_suite_files_are_unchanged[tests/research/test_sales_unit_extraction.py-d91011523b1cdce2078785968caf5029fd3caa47afdae1eb97871ecbaab48e56] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02D64100>
+relative_path = 'tests/research/test_sales_unit_extraction.py'
+expected_digest = 'd91011523b1cdce2078785968caf5029fd3caa47afdae1eb97871ecbaab48e56'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest", sorted(SUITE_FILE_PINS.items())
+    )
+    def test_frozen_historical_suite_files_are_unchanged(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+        """A3 (suite-level): the full 111 / 7-node P2 / P2-FU1
+        extraction suites pass UNCHANGED — this pin proves this phase
+        edited no node of them; the suites themselves are re-run by
+        validation."""
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; the historical extraction suites "
+            "are preservation-proof inputs of the FU4 phase"
+        )
+E       AssertionError: tests/research/test_sales_unit_extraction.py changed; the historical extraction suites are preservation-proof inputs of the FU4 phase
+E       assert 'c31f521f40c4...c9aa6787507e7' == 'd91011523b1c...71ecbaab48e56'
+E         
+E         - d91011523b1cdce2078785968caf5029fd3caa47afdae1eb97871ecbaab48e56
+E         + c31f521f40c4002cba5f2cf6eeab6b113fe8980c5676deccf90c9aa6787507e7
+
+tests\research\test_semantic_authority_v2_fu4.py:979: AssertionError
+_ TestA1FrozenFilePins.test_frozen_historical_suite_files_are_unchanged[tests/research/test_sales_unit_extraction_recorded_pages.py-dcbb83804b6e2d57bd9dbd1e62ccf1f0e2cd2e0f9173b7158cb596ada456739d] _
+
+self = <tests.research.test_semantic_authority_v2_fu4.TestA1FrozenFilePins object at 0x0000015F02D641B0>
+relative_path = 'tests/research/test_sales_unit_extraction_recorded_pages.py'
+expected_digest = 'dcbb83804b6e2d57bd9dbd1e62ccf1f0e2cd2e0f9173b7158cb596ada456739d'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest", sorted(SUITE_FILE_PINS.items())
+    )
+    def test_frozen_historical_suite_files_are_unchanged(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+        """A3 (suite-level): the full 111 / 7-node P2 / P2-FU1
+        extraction suites pass UNCHANGED — this pin proves this phase
+        edited no node of them; the suites themselves are re-run by
+        validation."""
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} changed; the historical extraction suites "
+            "are preservation-proof inputs of the FU4 phase"
+        )
+E       AssertionError: tests/research/test_sales_unit_extraction_recorded_pages.py changed; the historical extraction suites are preservation-proof inputs of the FU4 phase
+E       assert 'abd8ff57a8d7...a7eb04298a726' == 'dcbb83804b6e...596ada456739d'
+E         
+E         - dcbb83804b6e2d57bd9dbd1e62ccf1f0e2cd2e0f9173b7158cb596ada456739d
+E         + abd8ff57a8d7a838c3848f05beed041d517333758138e08bd19a7eb04298a726
+
+tests\research\test_semantic_authority_v2_fu4.py:979: AssertionError
+_ TestA1RegistrationState.test_the_amended_codec_is_content_pinned_at_the_r1_endpoint _
+
+self = <tests.research.test_semantic_decision_v2_fu4.TestA1RegistrationState object at 0x0000015F02F049E0>
+
+    def test_the_amended_codec_is_content_pinned_at_the_r1_endpoint(
+        self,
+    ) -> None:
+        """FU1 restoration (Q3-B5-P5-R1-FU1): the codec's file-content
+        integrity contract.
+    
+        At R1's starting SHA (de3dd95) the FU4 suite's A1 pin table
+        held the parameterized row
+        ``test_frozen_module_is_byte_identical_to_the_starting_sha[
+        product_intelligence/research/semantic_decision_codec.py-
+        ef31ef38…]``, which SHA-256-pinned the codec's working-tree
+        content to its pre-R1 frozen digest
+        ``ef31ef38ca5159c01cbfab9056ae20365c1dd58a8c6fb33b8f45f9f80a03b769``
+        (design section 1.1). R1 removed that row (design section 1.7,
+        recorded): the codec is NOT a frozen input of R1 — it is the
+        one production module R1 amended (the DEC-9 claim-based
+        disambiguation of the codec dispatch + the registry's third
+        entry), so its expected digest differs from the pre-R1 frozen
+        digest by design: this pin records the codec's content as
+        committed at the R1 endpoint (60f548d), the exact file the
+        registration shipped.
+    
+        The removal left the codec without any file-content pin — the
+        replacement R1 nodes assert registry identity and behavior
+        (the three-binding union, the registration order, the
+        claim-gate refusals), never the file's bytes. This node
+        restores that exact safety contract at the R1 endpoint: it
+        reads the actual codec file, calculates its SHA-256, and
+        compares it against a literal digest (never computed from the
+        file under test). Any further edit to the codec now fails
+        this node and requires an explicit, recorded re-pin — the
+        same discipline the removed A1 row enforced for the frozen
+        codec.
+    
+        Recorded re-pin (SEMANTIC-V2-PERF-PHASE0-FU2 F1, authorized by
+        the independent review of the FU1 diff): Phase 0 amended the
+        codec at its explicit registry extension point (the fourth
+        adapter entry), so the ACTIVE pin moved from the historical
+        R1-endpoint audit constant (CODEC_R1_ENDPOINT_DIGEST, commit
+        60f548d — preserved above for audit) to the Phase 0
+        successor literal (CODEC_PHASE0_ENDPOINT_DIGEST, the committed
+        LF content at 447fb58 / 24857f6). The pin target is the
+        COMMITTED content, so on a CRLF-normalized worktree this node
+        belongs to the documented raw-byte workstation class and is
+        verified from a clean LF checkout.
+        """
+        assert CODEC_PHASE0_ENDPOINT_DIGEST != CODEC_R1_ENDPOINT_DIGEST, (
+            "the recorded Phase 0 re-pin must differ from the "
+            "historical R1 audit constant — a no-op re-pin is not a "
+            "re-pin event"
+        )
+>       assert hashlib.sha256(CODEC_PATH.read_bytes()).hexdigest() == (
+            CODEC_PHASE0_ENDPOINT_DIGEST
+        ), (
+            "semantic_decision_codec.py differs from its Phase 0 "
+            "endpoint content (commit 447fb58 / 24857f6, digest "
+            f"{CODEC_PHASE0_ENDPOINT_DIGEST}); the codec was amended "
+            "by Phase 0 at its explicit registry extension point "
+            "(the fourth adapter entry) and its file content is "
+            "pinned here at the Phase 0 endpoint (historical R1 "
+            f"audit constant {CODEC_R1_ENDPOINT_DIGEST}, commit "
+            "60f548d) — any further change requires an explicit, "
+            "recorded re-pin"
+        )
+E       AssertionError: semantic_decision_codec.py differs from its Phase 0 endpoint content (commit 447fb58 / 24857f6, digest 106fea7b0e697afaf8c7e9affa317637721df2283abc16ee23ab435876aba161); the codec was amended by Phase 0 at its explicit registry extension point (the fourth adapter entry) and its file content is pinned here at the Phase 0 endpoint (historical R1 audit constant c0cef216d72e528ba8b17daa7adbb941f9ac328b42f02eb8dc4f00fdaa68bd3d, commit 60f548d) — any further change requires an explicit, recorded re-pin
+E       assert '99cf5965529b...22894a7fbf4cf' == '106fea7b0e69...b435876aba161'
+E         
+E         - 106fea7b0e697afaf8c7e9affa317637721df2283abc16ee23ab435876aba161
+E         + 99cf5965529b547b3d6505f200180159f2058c7ca4d81cdb8c522894a7fbf4cf
+
+tests\research\test_semantic_decision_v2_fu4.py:949: AssertionError
+_______ TestPreviewPlanning.test_existing_database_at_target_is_refused _______
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewPlanning object at 0x0000015F03634E10>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_91094324181e4d45b9ca7618c62ed0f5')
+
+    def test_existing_database_at_target_is_refused(self, pf, authorized_preview_subdir) -> None:
+        # FU2: the designated preview directory must be inside the
+        # authorized repository-local root; the fixture adapts to that.
+        preview = authorized_preview_subdir
+        token = "ab12cd34ef56"
+>       planned = pf.plan_preview_database(
+            preview, base_dir=REPO, now=_fixed_now(), token=token
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_91094324181e4d45b9ca7618c62ed0f5')
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'ab12cd34ef56'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+____ TestPreviewPlanning.test_paths_are_canonicalized_before_verification _____
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewPlanning object at 0x0000015F0362C950>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_29cf25e09d2240eea73f260f1e850355')
+
+    def test_paths_are_canonicalized_before_verification(self, pf, authorized_preview_subdir) -> None:
+        # Traversal that resolves to the repository root is refused on its
+        # canonical form, whatever the redundant spelling.
+        sneaky_root = REPO / "tmp_preview" / ".."
+        with pytest.raises(pf.PreviewConfigurationError, match="repository root"):
+            pf.plan_preview_database(
+                str(sneaky_root), base_dir=REPO, now=_fixed_now(), token="t" * 12
+            )
+        # A harmless traversal resolves to the canonical directory and the
+        # planned target is canonical (no ".." segments, absolute). FU2:
+        # the authorized location is a subdirectory of the repository-
+        # local preview root, reached through a redundant ".." spelling.
+        target_dir = authorized_preview_subdir / "real"
+        target_dir.mkdir()
+        spelled = authorized_preview_subdir / "alias" / ".." / "real"
+>       planned = pf.plan_preview_database(
+            str(spelled), base_dir=REPO, now=_fixed_now(), token="t" * 12
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = 'C:\\dev\\Product_Intelligence\\tmp_preview\\pytest_29cf25e09d2240eea73f260f1e850355\\alias\\..\\real'
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'tttttttttttt'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+_ TestPreviewPlanning.test_planned_target_is_strictly_inside_the_preview_directory _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewPlanning object at 0x0000015F034FFF00>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_eae9368de5d34c5ea0ef337d82c9c963')
+
+    def test_planned_target_is_strictly_inside_the_preview_directory(self, pf, authorized_preview_subdir) -> None:
+        # FU2: the preview directory is inside the authorized root.
+        nested = authorized_preview_subdir / "one" / "two"
+        nested.mkdir(parents=True)
+>       planned = pf.plan_preview_database(
+            str(nested), base_dir=REPO, now=_fixed_now(), token="ab12cd34ef56"
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = 'C:\\dev\\Product_Intelligence\\tmp_preview\\pytest_eae9368de5d34c5ea0ef337d82c9c963\\one\\two'
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'ab12cd34ef56'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+_ TestSubprocessFailClosed.test_successful_run_creates_only_a_new_unique_file _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestSubprocessFailClosed object at 0x0000015F03635310>
+sentinel_file = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3137/test_successful_run_creates_on0/realdata/db.sqlite3')
+
+    def test_successful_run_creates_only_a_new_unique_file(self, sentinel_file) -> None:
+        # FU2: the designated preview directory must be inside the
+        # authorized repository-local root (REPO/tmp_preview), not an
+        # arbitrary tmp directory. A unique, self-cleaning subdirectory is
+        # used so the test never touches pre-existing operator files.
+        preview = REPO / "tmp_preview" / f"preview_run_{uuid.uuid4().hex[:12]}"
+        preview.mkdir(parents=True)
+        try:
+            old = preview / "preview_20200101T000000_deadbeef0001.sqlite3"
+            old.write_bytes(SENTINEL)  # a previous run's database
+            r = self._run(
+                {
+                    "PI_PREVIEW_DB_DIR": str(preview),
+                    "PI_SQLITE_PATH": str(sentinel_file),  # hostile: must be ignored
+                },
+                sentinel_file,
+            )
+>           assert r.returncode == 0, r.stderr
+E           AssertionError: preview_fixtures: REFUSED \ufffd refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+E             preview_fixtures: no database file was created, deleted, migrated, or modified.
+E             
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['C:\\Users\\LEVIN-Z\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'scripts/preview_... data / backup / service location)\npreview_fixtures: no database file was created, deleted, migrated, or modified.\n").returncode
+
+tests\scripts\test_preview_fixtures_safety.py:298: AssertionError
+_ TestPreviewContainmentRoot.test_allowed_paths_within_the_canonical_preview_root _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewContainmentRoot object at 0x0000015F03635810>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_4132b9fccb6a4f8f8f1d37a90bcd9c94')
+
+    def test_allowed_paths_within_the_canonical_preview_root(self, pf, authorized_preview_subdir) -> None:
+        # A subdirectory of the canonical root is an authorized location;
+        # the planned target stays strictly inside it with the unique name
+        # and the planner itself creates nothing.
+>       planned = pf.plan_preview_database(
+            str(authorized_preview_subdir),
+            base_dir=REPO,
+            now=_fixed_now(),
+            token="ab12cd34ef56",
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:439: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = 'C:\\dev\\Product_Intelligence\\tmp_preview\\pytest_4132b9fccb6a4f8f8f1d37a90bcd9c94'
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'ab12cd34ef56'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+_ TestPreviewContainmentRoot.test_preview_directory_that_is_a_file_is_refused _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewContainmentRoot object at 0x0000015F03620D60>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_47f2616b6cef458599cd7147ef465c17')
+
+    def test_preview_directory_that_is_a_file_is_refused(self, pf, authorized_preview_subdir) -> None:
+        f = authorized_preview_subdir / "not_a_directory"
+        f.write_bytes(b"blocked")
+>       with pytest.raises(pf.PreviewConfigurationError, match="not a directory"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not a directory'
+E         Actual message: "refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)"
+
+tests\scripts\test_preview_fixtures_safety.py:477: AssertionError
+___ TestPreviewContainmentRoot.test_preview_urls_manifest_never_overwritten ___
+
+self = <tests.scripts.test_preview_fixtures_safety.TestPreviewContainmentRoot object at 0x0000015F0362CB90>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_bbc077108d324c389b616c3904dd90b1')
+
+    def test_preview_urls_manifest_never_overwritten(self, pf, authorized_preview_subdir) -> None:
+        # A pre-existing preview_urls.json in the designated directory is
+        # an unrelated pre-existing file: the run is refused before any
+        # write and the manifest's bytes survive unchanged.
+        manifest = authorized_preview_subdir / "preview_urls.json"
+        manifest.write_bytes(SENTINEL)
+>       with pytest.raises(pf.PreviewConfigurationError, match="preview_urls.json"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'preview_urls.json'
+E         Actual message: "refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)"
+
+tests\scripts\test_preview_fixtures_safety.py:489: AssertionError
+_ TestExclusiveCreation.test_build_never_migrates_a_database_that_appeared_after_planning _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestExclusiveCreation object at 0x0000015F03642750>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000015F099A4830>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_bc430217e107496d89dd6f1a73adbf3f')
+
+    def test_build_never_migrates_a_database_that_appeared_after_planning(
+        self, pf, monkeypatch, authorized_preview_subdir
+    ) -> None:
+>       planned = pf.plan_preview_database(
+            str(authorized_preview_subdir),
+            base_dir=REPO,
+            now=_fixed_now(),
+            token="ab12cd34ef56",
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:672: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = 'C:\\dev\\Product_Intelligence\\tmp_preview\\pytest_bc430217e107496d89dd6f1a73adbf3f'
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'ab12cd34ef56'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+_ TestExclusiveCreation.test_build_never_migrates_when_the_database_appears_between_check_and_open _
+
+self = <tests.scripts.test_preview_fixtures_safety.TestExclusiveCreation object at 0x0000015F03642950>
+pf = <module 'preview_fixtures_under_test' from 'C:\\dev\\Product_Intelligence\\scripts\\preview_fixtures.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000015F099A4D70>
+authorized_preview_subdir = WindowsPath('C:/dev/Product_Intelligence/tmp_preview/pytest_6297bfe67d7542d880d508398899ba13')
+
+    def test_build_never_migrates_when_the_database_appears_between_check_and_open(
+        self, pf, monkeypatch, authorized_preview_subdir
+    ) -> None:
+>       planned = pf.plan_preview_database(
+            str(authorized_preview_subdir),
+            base_dir=REPO,
+            now=_fixed_now(),
+            token="cd34ef56ab12",
+        )
+
+tests\scripts\test_preview_fixtures_safety.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+preview_dir = 'C:\\dev\\Product_Intelligence\\tmp_preview\\pytest_6297bfe67d7542d880d508398899ba13'
+base_dir = WindowsPath('C:/dev/Product_Intelligence')
+now = datetime.datetime(2026, 10, 23, 12, 0, tzinfo=datetime.timezone.utc)
+token = 'cd34ef56ab12'
+
+    def plan_preview_database(
+        preview_dir: "str | Path | None",
+        *,
+        base_dir: "str | Path",
+        now: datetime,
+        token: str,
+    ) -> Path:
+        """Plan and validate the fresh preview database path. PURE: no I/O,
+        no Django, no database access — it either returns a path guaranteed
+        to be a new file strictly inside the designated preview directory,
+        or raises PreviewConfigurationError.
+    
+        Guarantees (checked in order, all fail closed):
+    
+        1. ``preview_dir`` is explicitly configured (non-empty).
+        2. The canonical (realpath) preview directory is not the repository
+           root — the location of the default ``db.sqlite3`` developer
+           database, which is not an authorized disposable target.
+        3. No canonical path component is one of the real Product
+           Intelligence production directory names (the AMAX application /
+           data / backup / service directories, any case, any depth), and
+           none is a production / staging / deployment-like name.
+        4. The canonical preview directory IS the repository-local
+           disposable preview root (``<base_dir>/tmp_preview``) or strictly
+           INSIDE it — explicit containment, checked on canonical paths
+           (never by string prefix). Anything else is refused.
+        5. The preview directory, if it exists, is a directory (a file is an
+           unsafe configuration).
+        6. The planned file (fresh unique name) canonicalizes to a path
+           strictly INSIDE the canonical preview directory (no traversal or
+           symlink escape).
+        7. The planned file is not the repository ``db.sqlite3``.
+        8. The planned file does not already exist (and is not a dangling
+           symlink). This script never deletes or reuses a database.
+        9. The preview URL manifest (``preview_urls.json`` inside the
+           preview directory) does not already exist (and is not a
+           symlink). This script never overwrites a pre-existing file.
+        """
+        if preview_dir is None or not str(preview_dir).strip():
+            raise PreviewConfigurationError(
+                "missing preview configuration: set "
+                f"{PREVIEW_DB_DIR_ENV} to an explicit, disposable preview "
+                "directory before running this script"
+            )
+        resolved_dir = Path(os.path.realpath(str(preview_dir)))
+        resolved_base = Path(os.path.realpath(str(base_dir)))
+    
+        if resolved_dir == resolved_base:
+            raise PreviewConfigurationError(
+                "refusing the repository root as the preview directory: it is "
+                "the default db.sqlite3 location, not an authorized disposable "
+                "preview target"
+            )
+        for part in resolved_dir.parts:
+            if part.lower() in PRODUCTION_PREVIEW_DIR_COMPONENTS:
+>               raise PreviewConfigurationError(
+                    f"refusing the Product Intelligence production directory "
+                    f"component {part!r} in the preview path (AMAX production "
+                    "application / data / backup / service location)"
+                )
+E               preview_fixtures_under_test.PreviewConfigurationError: refusing the Product Intelligence production directory component 'Product_Intelligence' in the preview path (AMAX production application / data / backup / service location)
+
+scripts\preview_fixtures.py:262: PreviewConfigurationError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests\execution\test_4d_d_fu1_real_adapter.py:97
+  C:\dev\Product_Intelligence\tests\execution\test_4d_d_fu1_real_adapter.py:97: PytestUnknownMarkWarning: Unknown pytest.mark.django_db - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    pytestmark = pytest.mark.django_db
+
+tests\execution\test_4d_d_orchestration.py:87
+  C:\dev\Product_Intelligence\tests\execution\test_4d_d_orchestration.py:87: PytestUnknownMarkWarning: Unknown pytest.mark.django_db - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    pytestmark = pytest.mark.django_db
+
+tests\research\test_historical_replay_blocker1_fu3.py:168
+  C:\dev\Product_Intelligence\tests\research\test_historical_replay_blocker1_fu3.py:168: PytestUnknownMarkWarning: Unknown pytest.mark.django_db - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    pytestmark = pytest.mark.django_db
+
+tests\web\test_zero_price_presentation.py:680
+  C:\dev\Product_Intelligence\tests\web\test_zero_price_presentation.py:680: PytestUnknownMarkWarning: Unknown pytest.mark.django_db - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.django_db
+
+tests/domain/test_domain_boundaries.py::test_domain_package_has_source_files_to_check
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_package_has_source_files_to_check
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_package_has_source_files_to_check
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_package_has_source_files_to_check
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestPolicyDraft::test_policy_is_draft_only
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_0_0_under_the_2_1_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_1_0_under_the_2_0_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+  C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\_pytest\fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/evaluation/bundle_authority/test_q3c_c1_corpus_integrity.py::TestHistoricalPreservation::test_semantic_family_artifact_is_byte_identical[qualification_policy_draft_1.json]
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestHistoricalPreservation::test_semantic_family_artifact_is_byte_identical[qualification_policy_draft_1.json]
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestHistoricalPreservation::test_c1_family_package_is_byte_frozen[__init__.py]
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestHistoricalPreservation::test_c1_family_package_is_byte_frozen[cli.py]
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestHistoricalPreservation::test_c1_family_package_is_byte_frozen[corpus.py]
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestHistoricalPreservation::test_family_governance_artifacts_are_byte_pinned
+FAILED tests/evaluation/bundle_authority/test_q3c_c2_label_governance.py::TestPolicyDraft::test_semantic_family_policy_is_unchanged
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestCorpus120ReSeal::test_historical_corpus_artifacts_byte_identical
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/corpus.py-4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/fixtures.py-ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/gates.py-a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/report.py-45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/capture.py-4da8b79a33ffc86363fb01af1b6b5ff0533191374da53a46ecf5b137e00f73fd]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/direct_capture.py-58b790879efb13f167bf20ae56c96807a47dca9deda10e433d4aece5015e616d]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/evaluation/semantic_v2/policy.py-af951180594a4e10cba64db22be114e4bd4b03bb204179c689bef20617e387f4]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/sales_unit_extraction.py-0dd6016503292a926d86f3dbafa97e59a713a4386df2a648882e4942cc6737b6]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_authority_fu3.py-4ea529452e50a62b63778c97e37856f5660a0c5426654d7918725b3d59e24c0f]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_decision_replay.py-481f58aecf08893f0aab683a620bf25a41960e529f40ae197be06be1e272f803]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/research/semantic_v2.py-ae9f63a86967ed38798d744dabf928ae4f42f3ac9746fe10015f3f9c5affa288]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_module_is_byte_identical_to_the_starting_sha[product_intelligence/semantic/runtime_v2.py-3fdf76ba3d169231d7271f4bc17166b38a02c6215b604409abeccb60454578a8]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_corpus_and_policy_artifacts_are_repinned[evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json-6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_historical_suite_files_are_unchanged[tests/research/test_sales_unit_extraction.py-d91011523b1cdce2078785968caf5029fd3caa47afdae1eb97871ecbaab48e56]
+FAILED tests/research/test_semantic_authority_v2_fu4.py::TestA1FrozenFilePins::test_frozen_historical_suite_files_are_unchanged[tests/research/test_sales_unit_extraction_recorded_pages.py-dcbb83804b6e2d57bd9dbd1e62ccf1f0e2cd2e0f9173b7158cb596ada456739d]
+FAILED tests/research/test_semantic_decision_v2_fu4.py::TestA1RegistrationState::test_the_amended_codec_is_content_pinned_at_the_r1_endpoint
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewPlanning::test_existing_database_at_target_is_refused
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewPlanning::test_paths_are_canonicalized_before_verification
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewPlanning::test_planned_target_is_strictly_inside_the_preview_directory
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestSubprocessFailClosed::test_successful_run_creates_only_a_new_unique_file
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewContainmentRoot::test_allowed_paths_within_the_canonical_preview_root
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewContainmentRoot::test_preview_directory_that_is_a_file_is_refused
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestPreviewContainmentRoot::test_preview_urls_manifest_never_overwritten
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestExclusiveCreation::test_build_never_migrates_a_database_that_appeared_after_planning
+FAILED tests/scripts/test_preview_fixtures_safety.py::TestExclusiveCreation::test_build_never_migrates_when_the_database_appears_between_check_and_open

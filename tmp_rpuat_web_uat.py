@@ -61,25 +61,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+# RECALL-RECOVERY Workstream A correction of record: the pre-guard block
+# (assert that RPUAT_EVAL_DB exists + assert-based settings equality) is
+# replaced by the explicit ownership verification + Django binding
+# verification in tmp_sv2rr_db_guard (refusals raise, they are not
+# assert — python -O strips assert; the original bytes are preserved
+# under tmp_sv2rr_scripts_preserved/).
+from tmp_sv2rr_db_guard import (  # noqa: E402
+    install_guarded_environment,
+    verify_django_db_binding,
+    verify_uat_owned_db,
+)
+
 EVAL_DB = os.environ.get("RPUAT_EVAL_DB")
-assert EVAL_DB and os.path.exists(EVAL_DB), \
-    "usage: RPUAT_EVAL_DB=<eval-db.sqlite3> python tmp_rpuat_web_uat.py"
-os.environ["PI_SQLITE_PATH"] = EVAL_DB
-os.environ.pop("PI_VENDOR_LOOKUP_BASE_URL", None)  # vendor out of scope (F-2)
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+if not EVAL_DB:
+    raise SystemExit(
+        "usage: RPUAT_EVAL_DB=<verified UAT-owned eval db> python "
+        "tmp_rpuat_web_uat.py (the web UAT continues ONLY the Workstream "
+        "B evaluation db — explicitly supplied and ownership-verified; "
+        "an absent or unverified database is refused fail-closed)"
+    )
+_db_path = verify_uat_owned_db(EVAL_DB)
+_ambient = install_guarded_environment(_db_path)
+print(
+    f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}"
+    f" (ambient removed before import: vendor_lookup="
+    f"{_ambient['PI_VENDOR_LOOKUP_BASE_URL']} vendor_cidrs="
+    f"{_ambient['PI_VENDOR_PRICE_ALLOWED_CIDRS']} PI_SQLITE_PATH="
+    f"{_ambient['PI_SQLITE_PATH']})", flush=True)
 
 import django  # noqa: E402
 
 django.setup()
-from django.conf import settings  # noqa: E402
-
-assert os.path.abspath(str(settings.DATABASES["default"]["NAME"])) == \
-    os.path.abspath(EVAL_DB), "isolation defect: wrong database"
-from django.db import connection  # noqa: E402
-
-connection.ensure_connection()
-assert os.path.abspath(connection.settings_dict["NAME"]) == \
-    os.path.abspath(EVAL_DB), "isolation defect: connection on wrong db"
+verify_django_db_binding(_db_path)
+print("[isolation] Django binding verified (backend + configured NAME + "
+      "opened-connection NAME + PRAGMA database_list)", flush=True)
 
 from django.test import Client  # noqa: E402
 from django.urls import reverse  # noqa: E402
