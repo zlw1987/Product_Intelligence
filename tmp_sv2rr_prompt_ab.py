@@ -69,12 +69,36 @@ DISCIPLINE:
     it; a semantic disagreement with the expected label is NEVER a
     retry reason;
   * incremental JSON persistence (a crash loses nothing completed);
-    stage-1 outputs are reused in stage 2 ONLY when the exact prompt
-    (version + system digest) and runtime configuration match;
+  * stage outputs are reused for a future execution ONLY when the
+    STRENGTHENED exact-identity contract of record holds (Workstream B
+    of Q3-C-QUALIFICATION-READINESS): arm + prompt version, system-
+    prompt digest, the ACTUAL current case input / user-prompt digest
+    (the case is constructed before the reuse decision), provider +
+    model, the complete relevant runtime configuration (incl. request
+    timeout + retry bound), the output-contract identity (file digests
+    of the frozen response schema / parser / validator + the arm's
+    contract module), and the expected-evidence identity. A historical
+    record that cannot satisfy the contract is NEVER modified to
+    manufacture provenance — it is marked non-reusable and preserved
+    (superseded records move to doc["superseded_non_reusable_records"]);
+  * a global LIVE-CALL BUDGET at the transport invocation boundary
+    (fail-closed): the ceiling comes from SV2RR_LIVE_CALL_CEILING
+    (absent / invalid / <= 0 -> 0 -> NO live calls authorized for that
+    invocation); every ACTUAL transport invocation consumes one unit —
+    including retries and continuation invocations (the carried
+    invocations already persisted in the stage documents count against
+    the global ceiling); when exhausted, the record is written with
+    status LIVE_CALL_BUDGET_EXHAUSTED and NO transport call is made;
   * this entry performs NO Django database I/O of its own and NO
     production ledger persistence; the production vendor endpoint
     environment is removed before any external I/O (the Workstream A
     guard).
+
+Stage output locations (the committed historical artifacts are the
+defaults; an explicit environment override writes a FUTURE run's
+outputs elsewhere and NEVER overwrites the evidence of record):
+  SV2RR_STAGE1_OUT / SV2RR_STAGE1B_OUT / SV2RR_STAGE2_OUT /
+  SV2RR_TRANSCRIPT_OUT.
 
 Usage:
   python tmp_sv2rr_prompt_ab.py stage1            # 20 cases x arms A,B
@@ -107,6 +131,19 @@ from tmp_sv2rr_db_guard import (  # noqa: E402
     EvaluationDbSafetyError,
     preflight_live_route,
 )
+
+# ---------------------------------------------------------------------------
+# Workstream B (Q3-C-QUALIFICATION-READINESS): the strengthened exact-
+# identity reuse contract + the mechanical fail-closed live-call budget
+# at the transport invocation boundary (pure stdlib module — no Django,
+# no transport). The accepted historical stage records (110 live calls)
+# carry the pre-strengthening provenance shape: they are preserved as
+# historical evidence and are NOT reusable for future execution.
+# ---------------------------------------------------------------------------
+_rb_spec = importlib.util.spec_from_file_location(
+    "tmp_sv2q3c_reuse_budget", str(ROOT / "tmp_sv2q3c_reuse_budget.py"))
+_rb = importlib.util.module_from_spec(_rb_spec)
+_rb_spec.loader.exec_module(_rb)
 
 _vendor_present = {
     "PI_VENDOR_LOOKUP_BASE_URL": "PI_VENDOR_LOOKUP_BASE_URL" in os.environ,
@@ -226,10 +263,15 @@ SAFETY_CHALLENGE = [
 SAFETY_CORPUS_PATH = str(
     ROOT / "evaluation" / "semantic_v2_qualification" / "corpus_v1.json")
 
-OUT_STAGE1 = ROOT / "tmp_sv2rr_experiment_stage1.json"
-OUT_STAGE2 = ROOT / "tmp_sv2rr_experiment_stage2.json"
+OUT_STAGE1 = Path(os.environ.get(
+    "SV2RR_STAGE1_OUT", str(ROOT / "tmp_sv2rr_experiment_stage1.json")))
+OUT_STAGE2 = Path(os.environ.get(
+    "SV2RR_STAGE2_OUT", str(ROOT / "tmp_sv2rr_experiment_stage2.json")))
+OUT_STAGE1B = Path(os.environ.get(
+    "SV2RR_STAGE1B_OUT", str(ROOT / "tmp_sv2rr_experiment_stage1b_rr1.json")))
 OUT_VERSIONS = ROOT / "tmp_sv2rr_experiment_prompt_versions.json"
-OUT_TRANSCRIPT = ROOT / "tmp_sv2rr_experiment_transcript.txt"
+OUT_TRANSCRIPT = Path(os.environ.get(
+    "SV2RR_TRANSCRIPT_OUT", str(ROOT / "tmp_sv2rr_experiment_transcript.txt")))
 
 
 def _ts() -> str:
@@ -301,6 +343,46 @@ def _arm_prompt_digest(arm: str, case_id: str, user_prompt: str) -> str:
         "system_prompt": a["system_prompt"],
         "user_prompt": user_prompt,
     })
+
+
+#: The arm's contract module (system prompt + user-prompt builder) —
+#: part of the output-contract identity of record.
+ARM_CONTRACT_FILES = {
+    "A": "product_intelligence/semantic/contract_v2.py",
+    "B": "product_intelligence/semantic/contract_v2_1.py",
+    # the registered second revision (arm C, experimental identity)
+    # renders through the frozen 2.1 user-prompt renderer
+    "C": "product_intelligence/semantic/contract_v2_1.py",
+}
+
+
+def _current_identity(arm: str, v2case, expected_evidence: dict) -> dict:
+    """The strengthened reuse identity of the ACTUAL CURRENT case
+    (constructed BEFORE any reuse decision — Workstream B1 of record):
+    arm + prompt version, system-prompt digest, the actual case input /
+    user-prompt digest, provider + model + complete relevant runtime
+    configuration, output-contract identity, expected-evidence
+    identity."""
+    a = ARMS[arm]
+    prompt = a["builder"](v2case)
+    return {
+        "arm": arm,
+        "prompt_version": a["prompt_version"],
+        "system_prompt_sha256": canonical_sha256({"text": a["system_prompt"]}),
+        "prompt_sha256": _arm_prompt_digest(arm, v2case.case_id,
+                                            prompt.user_prompt),
+        "runtime_config": {
+            "provider": RUNTIME_CONFIG["provider"],
+            "model": RUNTIME_CONFIG["model"],
+            "temperature": RUNTIME_CONFIG["temperature"],
+            "max_attempts": MAX_ATTEMPTS,
+            "max_tokens": RUNTIME_CONFIG["max_tokens"],
+            "request_timeout_seconds": RUNTIME_CONFIG["request_timeout_seconds"],
+        },
+        "output_contract": _rb.output_contract_identity(
+            ROOT, ARM_CONTRACT_FILES[arm]),
+        "expected_evidence": expected_evidence,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -463,7 +545,7 @@ def corpus_safety_check(arm_record: dict) -> str:
 # ---------------------------------------------------------------------------
 
 def run_call(transport, arm: str, v2case, context, expected_relationship,
-             corpus_case=None) -> dict:
+             corpus_case=None, *, budget: "_rb.LiveCallBudget", expected_evidence: dict) -> dict:
     a = ARMS[arm]
     prompt = a["builder"](v2case)
     rec = {
@@ -479,9 +561,13 @@ def run_call(transport, arm: str, v2case, context, expected_relationship,
             "provider": RUNTIME_CONFIG["provider"],
             "model": RUNTIME_CONFIG["model"],
             "temperature": RUNTIME_CONFIG["temperature"],
+            "max_attempts": MAX_ATTEMPTS,
             "max_tokens": RUNTIME_CONFIG["max_tokens"],
             "request_timeout_seconds": RUNTIME_CONFIG["request_timeout_seconds"],
         },
+        "output_contract": _rb.output_contract_identity(
+            ROOT, ARM_CONTRACT_FILES[arm]),
+        "expected_evidence": expected_evidence,
         "expected_relationship": expected_relationship,
         "corpus_case": None,
         "attempts": [],
@@ -501,6 +587,22 @@ def run_call(transport, arm: str, v2case, context, expected_relationship,
     attempts = 0
     while True:
         attempts += 1
+        # THE TRANSPORT INVOCATION BOUNDARY (Workstream B2 of record):
+        # every actual invocation — including retries — consumes one
+        # unit of the global budget BEFORE the call is made; when the
+        # budget is exhausted NO transport call happens.
+        try:
+            budget.acquire()
+        except _rb.BudgetExhausted:
+            rec["attempts"].append({
+                "attempt": attempts,
+                "status": "LIVE_CALL_BUDGET_EXHAUSTED",
+                "note": ("global transport-invocation budget exhausted; "
+                         "no transport call made"),
+            })
+            rec["status"] = "LIVE_CALL_BUDGET_EXHAUSTED"
+            rec["decision"] = None
+            break
         t0 = time.perf_counter()
         outcome = transport.complete(
             system_prompt=prompt.system_prompt,
@@ -609,27 +711,17 @@ def _save_stage(path: Path, doc: dict) -> None:
                     encoding="utf-8")
 
 
-def _resumable(existing: dict | None, arm: str) -> bool:
-    """Reuse a prior record ONLY when the exact prompt + runtime
-    configuration match (mandated reuse rule)."""
-    if not existing or existing.get("arm") != arm:
-        return False
-    a = ARMS[arm]
-    return (existing.get("prompt_version") == a["prompt_version"]
-            and existing.get("system_prompt_sha256")
-            == canonical_sha256({"text": a["system_prompt"]})
-            and existing.get("runtime_config", {}).get("temperature")
-            == RUNTIME_CONFIG["temperature"]
-            and existing.get("runtime_config", {}).get("max_tokens")
-            == RUNTIME_CONFIG["max_tokens"]
-            and existing.get("runtime_config", {}).get("model")
-            == RUNTIME_CONFIG["model"]
-            and existing.get("status") in (
-                "OK", "MALFORMED_JSON", "SCHEMA_INVALID",
-                "MODEL_IDENTITY_MISMATCH", "EMPTY_RESPONSE",
-                "HTTP_ERROR", "INVALID_PROVIDER_RESPONSE",
-                "RESPONSE_DECODE_ERROR", "TIMEOUT", "DNS_ERROR",
-                "TLS_ERROR", "CONNECTION_ERROR"))
+def _supersede(doc: dict, job_id: str, existing, reason: str) -> None:
+    """Preserve a superseded historical record (never rewritten in
+    place — the missing-provenance records are preserved as historical
+    evidence, Workstream B1 of record)."""
+    if existing is not None:
+        doc.setdefault("superseded_non_reusable_records", []).append({
+            "job_id": job_id,
+            "superseded_at": _ts(),
+            "reason": reason,
+            "record": existing,
+        })
 
 
 def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
@@ -651,6 +743,21 @@ def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
         doc["runtime_config"] = RUNTIME_CONFIG
         doc["started_at"] = _ts()
     doc["finished_at"] = None
+
+    # THE GLOBAL LIVE-CALL BUDGET (fail-closed; Workstream B2 of
+    # record): the ceiling is explicit in the environment (absent -> 0
+    # -> NO live calls authorized), and the carried invocations
+    # already persisted in the family's stage documents count against
+    # it (continuations cannot exceed the global ceiling).
+    budget_ceiling = _rb.ceiling_from_env()
+    other_stage_docs = [_load_stage(p) for p in (OUT_STAGE1, OUT_STAGE1B,
+                                                 OUT_STAGE2) if p != out_path]
+    budget_carried = _rb.carried_invocations(other_stage_docs)
+    budget = _rb.LiveCallBudget(budget_ceiling, carried=budget_carried)
+    _log(f"live-call budget: ceiling={budget_ceiling} "
+         f"carried={budget_carried} (global transport-invocation "
+         "accounting — retries and continuations included; absent / "
+         "invalid ceiling authorizes NO live calls)")
 
     targets = {t["target_id"]: t for t in CMP.MANIFEST["targets"]}
     jobs = []  # (job_id, kind, arm, payload)
@@ -675,15 +782,23 @@ def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
     calls = 0
     for i, (job_id, kind, arm, payload) in enumerate(jobs, start=1):
         existing = doc["records"].get(job_id)
-        if _resumable(existing, arm):
-            _log(f"[{i}/{len(jobs)}] {job_id} REUSED (exact prompt + "
-                 f"config match; status={existing.get('status')})")
-            continue
         try:
+            # THE ACTUAL CASE IS CONSTRUCTED BEFORE THE REUSE DECISION
+            # (Workstream B1 of record): the reuse identity is the
+            # current case's own prompt digest / runtime / contract /
+            # expected-evidence axes.
             if kind == "rpuat":
                 case, target = payload
                 built, note = build_rpuat_case(case, target)
+                expected_evidence = {
+                    "kind": "rpuat",
+                    "rpuat_case_id": case["case_id"],
+                    "expected_relationship": case["expected_relationship"],
+                }
                 if built is None:
+                    _supersede(doc, job_id, existing,
+                               reason="case no longer builds over the "
+                                      "current input (NOT_ELIGIBLE)")
                     doc["records"][job_id] = {
                         "case_id": case["case_id"], "arm": arm,
                         "status": "NOT_ELIGIBLE",
@@ -696,23 +811,68 @@ def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
                 v2case = built["v2case"]
                 context = built["context"]
                 expected = case["expected_relationship"]
+                corpus_case = None
             else:
                 v2case, corpus_case = build_corpus_case(corpus_bundle,
                                                         payload)
                 context = v2case_substate_context(v2case)
                 expected = None
+                expected_evidence = {
+                    "kind": "corpus",
+                    "corpus_digest": corpus_bundle.document.get(
+                        "corpus_digest"),
+                    "corpus_case_id": corpus_case.case_id,
+                    "acceptable_decisions": list(
+                        corpus_case.expected["acceptable_decisions"]),
+                    "corpus_expected_decision": corpus_case.expected[
+                        "decision"],
+                }
+
+            identity = _current_identity(arm, v2case, expected_evidence)
+            reusable, reason = _rb.reuse_decision(existing, identity)
+            if reusable:
+                _log(f"[{i}/{len(jobs)}] {job_id} REUSED ({reason}; "
+                     f"status={existing.get('status')})")
+                continue
+            if existing is not None:
+                _log(f"[{i}/{len(jobs)}] {job_id} REUSE REFUSED: {reason}")
+            if budget.exhausted:
+                display_case_id = (payload[0]["case_id"] if kind == "rpuat"
+                                   else job_id.split("|")[0])
+                _supersede(doc, job_id, existing,
+                           reason="global live-call budget exhausted — "
+                                  "no live call authorized for this run")
+                doc["records"][job_id] = {
+                    "case_id": display_case_id, "arm": arm,
+                    "status": "LIVE_CALL_BUDGET_EXHAUSTED",
+                    "note": ("global transport-invocation budget "
+                             f"exhausted (ceiling {budget.ceiling}, "
+                             f"carried {budget_carried}); no transport "
+                             "call made"),
+                    "expected_relationship": expected,
+                }
+                _log(f"[{i}/{len(jobs)}] {job_id} "
+                     "LIVE_CALL_BUDGET_EXHAUSTED (no call made)")
+                continue
             rec = run_call(transport, arm, v2case, context, expected,
-                           corpus_case=corpus_case if kind == "corpus"
-                           else None)
+                           corpus_case=corpus_case,
+                           budget=budget,
+                           expected_evidence=expected_evidence)
             if kind == "rpuat":
                 rec["rpuat_case_id"] = payload[0]["case_id"]
+            if existing is not None:
+                _supersede(doc, job_id, existing,
+                           reason="re-executed under the strengthened "
+                                  "reuse contract (historical record "
+                                  "preserved)")
             doc["records"][job_id] = rec
             calls += 1
             _log(f"[{i}/{len(jobs)}] {job_id} arm={arm} "
                  f"status={rec['status']} decision={rec.get('decision')}/"
                  f"{rec.get('confidence')} b1={rec.get('b1_class') or '-'} "
                  f"classification={rec.get('classification')} "
-                 f"(live calls this stage: {calls})")
+                 f"(live calls this stage: {calls}; budget total: "
+                 f"{budget.total}/{budget.ceiling})")
         except Exception:  # noqa: BLE001 - bounded record, continue
             doc["records"][job_id] = {
                 "case_id": job_id.split("|")[0], "arm": arm,
@@ -723,8 +883,16 @@ def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
         _save_stage(out_path, doc)  # incremental persistence
     doc["finished_at"] = _ts()
     doc["live_calls_this_invocation"] = calls
+    doc["live_transport_invocations_total"] = budget.total
+    doc["live_call_budget"] = {
+        "ceiling": budget.ceiling,
+        "carried_from_family_stage_documents": budget_carried,
+        "consumed_this_invocation": budget.total - budget_carried,
+    }
     _save_stage(out_path, doc)
-    _log(f"=== stage {stage} done: {calls} live calls this invocation; "
+    _log(f"=== stage {stage} done: {calls} case runs this invocation "
+         f"({budget.total - budget_carried} transport invocations; "
+         f"global total {budget.total}/{budget.ceiling}); "
          f"records total {len(doc['records'])} -> {out_path.name} ===")
 
 

@@ -40,11 +40,17 @@ tmp_sv2rr_experiment_stage1.json):
   * RPUAT-014 / RPUAT-018 / RPUAT-008 — accessory / packaging /
     different hard negatives: must stay NO_MATCH.
 
-Output: tmp_sv2rr_experiment_stage1b_rr1.json (11 arm-C records;
-reused by stage 2 only on exact prompt + configuration match).
+Output: tmp_sv2rr_experiment_stage1b_rr1.json (11 arm-C records; the
+historical records carry the pre-strengthening provenance shape and are
+preserved as historical evidence — NOT reusable for future execution
+under the strengthened contract of Q3-C-QUALIFICATION-READINESS
+Workstream B; future runs additionally respect the global fail-closed
+live-call budget SV2RR_LIVE_CALL_CEILING at the transport invocation
+boundary).
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -143,7 +149,12 @@ def main() -> int:
         target = AB.CMP.TARGETS[case["target_id"]]
         jobs.append((f"{cid}|C", "rpuat", "C", (case, target, note)))
 
-    out_path = ROOT / "tmp_sv2rr_experiment_stage1b_rr1.json"
+    # the committed historical artifact is the default; an explicit
+    # environment override writes a FUTURE run's outputs elsewhere
+    # (the evidence of record is never overwritten)
+    out_path = Path(os.environ.get(
+        "SV2RR_STAGE1B_OUT",
+        str(ROOT / "tmp_sv2rr_experiment_stage1b_rr1.json")))
     transport = AB.get_openai_transport_for_provider(
         AB.RUNTIME_CONFIG["provider"],
         request_timeout_seconds=AB.REQUEST_TIMEOUT_SECONDS)
@@ -152,41 +163,112 @@ def main() -> int:
         prior = json.loads(out_path.read_text(encoding="utf-8"))
         if prior.get("prompt_version") == "2.1-rr1":
             doc = prior
+    # the global fail-closed live-call budget (Workstream B2 of record):
+    # the ceiling is explicit in the environment (absent -> 0 -> NO
+    # live calls authorized); the family's persisted stage documents
+    # count against it (continuations cannot exceed the global ceiling)
+    _rb = AB._rb
+    budget_ceiling = _rb.ceiling_from_env()
+    budget_carried = _rb.carried_invocations(
+        [AB._load_stage(p) for p in (AB.OUT_STAGE1, AB.OUT_STAGE2)
+         if p != out_path])
+    budget = _rb.LiveCallBudget(budget_ceiling, carried=budget_carried)
+    print(f"[budget] ceiling={budget_ceiling} carried={budget_carried} "
+          f"(global transport-invocation accounting; absent ceiling "
+          f"authorizes NO live calls)", flush=True)
     calls = 0
     for i, (job_id, kind, arm, payload) in enumerate(jobs, start=1):
         case, target, note = payload
         cid = job_id.split("|")[0]
         existing = doc["records"].get(job_id)
-        if AB._resumable(existing, arm):
-            print(f"[{i}/{len(jobs)}] {job_id} REUSED "
-                  f"(status={existing.get('status')})", flush=True)
-            continue
-        built, build_note = AB.build_rpuat_case(case, target)
-        if built is None:
+        try:
+            # the actual case is constructed BEFORE the reuse decision
+            built, build_note = AB.build_rpuat_case(case, target)
+            expected_evidence = {
+                "kind": "rpuat",
+                "rpuat_case_id": cid,
+                "expected_relationship": case["expected_relationship"],
+            }
+            if built is None:
+                AB._supersede(doc, job_id, existing,
+                              reason="case no longer builds over the "
+                                     "current input (NOT_ELIGIBLE)")
+                doc["records"][job_id] = {"case_id": cid, "arm": arm,
+                                          "status": "NOT_ELIGIBLE",
+                                          "note": build_note}
+                print(f"[{i}/{len(jobs)}] {job_id} NOT_ELIGIBLE: "
+                      f"{build_note}", flush=True)
+                continue
+            identity = AB._current_identity(arm, built["v2case"],
+                                            expected_evidence)
+            reusable, reason = _rb.reuse_decision(existing, identity)
+            if reusable:
+                print(f"[{i}/{len(jobs)}] {job_id} REUSED ({reason}; "
+                      f"status={existing.get('status')})", flush=True)
+                continue
+            if existing is not None:
+                print(f"[{i}/{len(jobs)}] {job_id} REUSE REFUSED: "
+                      f"{reason}", flush=True)
+            if budget.exhausted:
+                AB._supersede(doc, job_id, existing,
+                              reason="global live-call budget exhausted "
+                                     "— no live call authorized for "
+                                     "this run")
+                doc["records"][job_id] = {
+                    "case_id": cid, "arm": arm,
+                    "status": "LIVE_CALL_BUDGET_EXHAUSTED",
+                    "note": ("global transport-invocation budget "
+                             f"exhausted (ceiling {budget.ceiling}, "
+                             f"carried {budget_carried}); no transport "
+                             "call made"),
+                    "verification_note": note,
+                }
+                print(f"[{i}/{len(jobs)}] {job_id} "
+                      "LIVE_CALL_BUDGET_EXHAUSTED (no call made)",
+                      flush=True)
+                continue
+            rec = AB.run_call(
+                transport, arm, built["v2case"], built["context"],
+                case["expected_relationship"], corpus_case=None,
+                budget=budget, expected_evidence=expected_evidence)
+            rec["rpuat_case_id"] = cid
+            rec["verification_note"] = note
+            if existing is not None:
+                AB._supersede(doc, job_id, existing,
+                              reason="re-executed under the strengthened "
+                                     "reuse contract (historical record "
+                                     "preserved)")
+            doc["records"][job_id] = rec
+            calls += 1
+            verdict = ("OK" if rec.get("decision") == EXPECTED[cid]
+                       else f"NOT-EXPECTED (expected {EXPECTED[cid]})")
+            print(f"[{i}/{len(jobs)}] {job_id} status={rec['status']} "
+                  f"decision={rec.get('decision')}/" +
+                  f"{rec.get('confidence')} "
+                  f"b1={rec.get('b1_class') or '-'} -> {verdict} "
+                  f"(live calls: {calls}; budget total: "
+                  f"{budget.total}/{budget.ceiling})", flush=True)
+        except Exception as e:  # noqa: BLE001 - bounded record, continue
             doc["records"][job_id] = {"case_id": cid, "arm": arm,
-                                      "status": "NOT_ELIGIBLE",
-                                      "note": build_note}
-            print(f"[{i}/{len(jobs)}] {job_id} NOT_ELIGIBLE: {build_note}")
-            continue
-        rec = AB.run_call(
-            transport, arm, built["v2case"], built["context"],
-            case["expected_relationship"], corpus_case=None)
-        rec["rpuat_case_id"] = cid
-        rec["verification_note"] = note
-        doc["records"][job_id] = rec
-        calls += 1
-        verdict = ("OK" if rec.get("decision") == EXPECTED[cid]
-                   else f"NOT-EXPECTED (expected {EXPECTED[cid]})")
-        print(f"[{i}/{len(jobs)}] {job_id} status={rec['status']} "
-              f"decision={rec.get('decision')}/{rec.get('confidence')} "
-              f"b1={rec.get('b1_class') or '-'} -> {verdict} "
-              f"(live calls: {calls})", flush=True)
+                                      "status": "EXCEPTION",
+                                      "error": f"{type(e).__name__}: {e}",
+                                      "verification_note": note}
+            print(f"[{i}/{len(jobs)}] {job_id} EXCEPTION (recorded)",
+                  flush=True)
         out_path.write_text(
             json.dumps(doc, indent=1, ensure_ascii=False), encoding="utf-8")
+    doc["live_transport_invocations_total"] = budget.total
+    doc["live_call_budget"] = {
+        "ceiling": budget.ceiling,
+        "carried_from_family_stage_documents": budget_carried,
+        "consumed_this_invocation": budget.total - budget_carried,
+    }
+    out_path.write_text(
+        json.dumps(doc, indent=1, ensure_ascii=False), encoding="utf-8")
     n_ok = sum(1 for r in doc["records"].values()
                if r.get("decision") == EXPECTED.get(r.get("rpuat_case_id")))
     print(f"\nverification: {n_ok}/{len(VERIFICATION_JOBS)} as expected; "
-          f"{calls} live calls; recorded {out_path.name}")
+          f"{calls} case runs; recorded {out_path.name}")
     return 0 if n_ok == len(VERIFICATION_JOBS) else 1
 
 

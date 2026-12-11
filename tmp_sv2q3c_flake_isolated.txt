@@ -1,0 +1,24 @@
+.                                                                        [100%]
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 5 warnings in 0.89s

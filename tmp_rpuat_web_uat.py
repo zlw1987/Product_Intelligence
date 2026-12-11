@@ -73,15 +73,31 @@ from tmp_sv2rr_db_guard import (  # noqa: E402
     verify_uat_owned_db,
 )
 
+# Q3-C-QUALIFICATION-READINESS A1 correction of record: continuation
+# requires the ownership marker verified under an EXPLICIT owner token
+# (the markerless bypass is closed). The pre-guard historical RPUAT
+# database of record (tmp_rpuat_evidence.md) has no marker and is
+# retired from writable continuation — it is read-only historical
+# evidence. The 7-scenario web UAT of record was already executed and
+# recorded on it; no further writable continuation is authorized by
+# this script.
 EVAL_DB = os.environ.get("RPUAT_EVAL_DB")
+EVAL_DB_TOKEN = os.environ.get("RPUAT_EVAL_DB_OWNER_TOKEN")
 if not EVAL_DB:
     raise SystemExit(
-        "usage: RPUAT_EVAL_DB=<verified UAT-owned eval db> python "
-        "tmp_rpuat_web_uat.py (the web UAT continues ONLY the Workstream "
-        "B evaluation db — explicitly supplied and ownership-verified; "
-        "an absent or unverified database is refused fail-closed)"
+        "usage: RPUAT_EVAL_DB=<marker-verified UAT-owned eval db> "
+        "RPUAT_EVAL_DB_OWNER_TOKEN=<the marker's owner token> python "
+        "tmp_rpuat_web_uat.py (continuation requires verified ownership "
+        "evidence — a directory prefix + SQLite header alone is refused; "
+        "the pre-guard historical database is evidence only)"
     )
-_db_path = verify_uat_owned_db(EVAL_DB)
+if not EVAL_DB_TOKEN:
+    raise SystemExit(
+        "usage: RPUAT_EVAL_DB must be supplied together with "
+        "RPUAT_EVAL_DB_OWNER_TOKEN (the markerless continuation bypass "
+        "of record is closed — Q3-C-QUALIFICATION-READINESS A1)"
+    )
+_db_path = verify_uat_owned_db(EVAL_DB, owner_token=EVAL_DB_TOKEN)
 _ambient = install_guarded_environment(_db_path)
 print(
     f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}"

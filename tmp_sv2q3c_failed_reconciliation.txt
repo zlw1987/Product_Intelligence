@@ -1,0 +1,28 @@
+FULL-SUIT FAILED-NODE RECONCILIATION OF RECORD
+(one full pytest invocation: console tmp_sv2q3c_full_run.txt + JUnit tmp_sv2q3c_full_junit.xml)
+
+junit testcase elements: 9446 (9,446 collected items) | failed: 34
+historical 33-node PERSISTENT baseline (tmp_sv2rr_full_failed_sorted.txt): 33
+
+common (historical baseline members failing in this run): 33
+NEW (failing in this run, NOT in the historical baseline): 1
+  + tests.domain.test_domain_boundaries::test_domain_imports_without_django_network_or_llm_dependencies
+GONE (historical baseline members NOT failing in this run): 0
+
+The ONE new member is the documented load-sensitive WinError 6/50
+subprocess-boundary flake class of this Windows / Python 3.14 workstation
+(a fixed eleven-node allowlist member, unrelated to this task's files):
+  tests/domain/test_domain_boundaries.py::test_domain_imports_without_django
+  _network_or_llm_dependencies — OSError [WinError 6] The handle is invalid
+  at subprocess Popen._make_inheritable BEFORE any project code runs (the
+  JUnit failure text of record). Re-run in isolation without modifying the
+  test: 1 passed, exit 0 in 0.89s (tmp_sv2q3c_flake_isolated.txt). The
+  per-run variability is the documented class (the B2-B-FU1 / C1-FU4 records);
+  the failed full run is NOT called green and the allowlist was NOT expanded.
+
+The 33 historical PERSISTENT baseline nodes remain UNRESOLVED — comparison
+reference only; NOT claimed resolved (0 of the 33 are fixed by this task).
+
+ZERO failures among the 34 added nodes of this task (18 guard nodes incl.
+the 11 additive negative controls + 23 reuse / budget nodes) and ZERO
+failures in any file changed by this task.

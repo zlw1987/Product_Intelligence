@@ -1,0 +1,43 @@
+{
+ "purpose": "RECALL-RECOVERY-VERSION bytes of the task-scoped guard, continuation scripts, negative controls, experiment entries, and guard test file, preserved BEFORE the Q3-C-QUALIFICATION-READINESS mandated diagnostic-safety corrections (A1-A5, B1-B2). The PRE-RECALL-RECOVERY originals of the three RPUAT scripts remain preserved under tmp_sv2rr_scripts_preserved/ (unchanged). This manifest is the evidence chain of record for the second in-place correction pass.",
+ "preserved_at_utc": "2026-12-10",
+ "files": [
+  {
+   "file": "tmp_sv2rr_db_guard.py",
+   "sha256": "4c3aabdeabfcde8b2df8283c80ad55229f123d1d4c599881be9e97bfa58db2c5",
+   "bytes": 19233
+  },
+  {
+   "file": "tmp_rpuat_compare.py",
+   "sha256": "9b73cba63717242c5167bc3ad3f53b3177ebf512eadac280de51d3bb340cc24f",
+   "bytes": 23031
+  },
+  {
+   "file": "tmp_rpuat_compare_finish.py",
+   "sha256": "ac3a078a7e7dfaca6e43d5378aa2844e05e62e65166d3a4965acbe4ef1f06c1d",
+   "bytes": 4488
+  },
+  {
+   "file": "tmp_rpuat_web_uat.py",
+   "sha256": "e67a11b5d1f64d561aefecc0116d99c3467dfc33742259a61c098548afea1c4a",
+   "bytes": 37695
+  },
+  {
+   "file": "tmp_sv2rr_negative_controls.py",
+   "sha256": "011b3a800e362c6240fe45a7f677ee52bb32dda11247af73b592bd666a88a53a",
+   "bytes": 15675
+  },
+  {
+   "file": "tmp_sv2rr_prompt_ab.py",
+   "sha256": "c02a78d5058f29b5e125049c763d5ccae9ef8731c0b0db3951fd41a3c6b606a9",
+   "bytes": 44327
+  },
+  {
+   "file": "tmp_sv2rr_prompt_ab_rr1.py",
+   "sha256": "8e56b46bdd0ca16729ad44b4e11c03146fb25de9c94308eb7583beafa12166bc",
+   "bytes": 8795
+  }
+ ],
+ "note_test_file": "The RECALL-RECOVERY guard test file (tests/test_tmp_sv2rr_eval_db_guard.py) is GIT-TRACKED at the starting commit (c9faf77bea196ec82076c67a85c7e9ea1d53e6ef) \u2014 its pre-correction bytes are recoverable from git history and are NOT duplicated here (an untracked duplicate would collide with the tracked path under pytest collection).",
+ "note_test_file_sha256_at_starting_commit": "fd4150c77deb8e1b77583d73b34c744d200f470580752b5fce5e5c2214d44b8d"
+}

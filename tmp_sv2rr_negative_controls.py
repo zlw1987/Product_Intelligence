@@ -28,6 +28,39 @@ Scenario index:
       REFUSED (ownership evidence inconsistent)
   N8  the repository development database bytes are UNCHANGED after all
       of the above (SHA-256) -> PASS
+  G1  (A1) a valid SQLite file in a CORRECTLY PREFIXED temp dir WITHOUT
+      an ownership marker, supplied with no token -> REFUSED (the
+      markerless bypass of record is closed)
+  G2  (A1) the same file supplied with a WRONG owner token -> REFUSED
+      (wrong ownership marker)
+  G3  (A1) tmp_rpuat_compare_finish.py execution -> REFUSED fail-closed
+      (writable continuation of the pre-guard historical database is
+      RETIRED — the bounded +5 pass already executed + recorded)
+  G4  (A1) tmp_rpuat_compare.py continuation WITHOUT the token env ->
+      REFUSED (usage, before any import)
+  G5  (A1) tmp_rpuat_compare.py continuation WITH a token over a
+      markerless prefixed db -> REFUSED (ownership marker missing)
+  G6  (A1) tmp_rpuat_web_uat.py continuation WITHOUT the token env ->
+      REFUSED (usage, before any import)
+  G7  (A1) tmp_rpuat_web_uat.py continuation WITH a token over a
+      markerless prefixed db -> REFUSED (ownership marker missing)
+  G8  (A1) continuation via a SYMLINK path to a verified db -> REFUSED
+      (no indirection)
+  G9  (A1) continuation via a path with a ``..`` traversal component ->
+      REFUSED
+  G10 (A4) install_guarded_environment over an ARBITRARY absolute path
+      with no process-local ownership evidence -> REFUSED
+  G11 (A1) a database file BACKDATED to predate its ownership marker ->
+      REFUSED (bounded file-replacement detection)
+  G12 (A2) check_pragma_main_file over "" / ":memory:" / a foreign file
+      -> REFUSED; over the authorized file -> PASS
+  G13 (A4) fresh_evaluation_db with an escaping db_name or a
+      non-recorded prefix -> REFUSED
+  G14 (A3, child process) a STALE connection wrapper pointing at an
+      unauthorized database -> REFUSED before ensure_connection; the
+      proof line shows no connection was opened by the guard
+  G15 (A2, child process) the live SQLite main attachment is IN-MEMORY
+      -> REFUSED
   D1  (child process, clean interpreter) guarded env + django.setup() +
       verify_django_db_binding + migrate + a write: the write lands in
       the guarded file only; the repository db is unchanged -> PASS
@@ -37,8 +70,10 @@ Scenario index:
       ambient env var is NOT proof of authorization) -> REFUSED
   D3  (child process) the ORIGINAL RPUAT defect: settings.DATABASES
       mutated AFTER django.setup() (the ineffective ConnectionHandler
-      caching case); the live PRAGMA database_list check REFUSES the
-      drifted actual connection target -> REFUSED
+      caching case); the verification REFUSES — at the expected-path
+      ownership check (the mutated target has no ownership evidence in
+      this process; before any settings / wrapper / PRAGMA check) ->
+      REFUSED
   D4  (child process) the production vendor endpoint env present in the
       evaluation process -> preflight REFUSES before any external I/O
   D5  (child process) the configured model route environment absent ->
@@ -59,6 +94,7 @@ sys.path.insert(0, str(ROOT))
 
 from tmp_sv2rr_db_guard import (  # noqa: E402
     EvaluationDbSafetyError,
+    check_pragma_main_file,
     fresh_evaluation_db,
     install_guarded_environment,
     preflight_live_route,
@@ -200,6 +236,165 @@ else:
     FAIL += 1
 
 # ---------------------------------------------------------------------------
+# G scenarios — the Q3-C-QUALIFICATION-READINESS A1/A2/A3/A4 negative
+# controls of record (all must REFUSE, except the named PASS controls)
+# ---------------------------------------------------------------------------
+
+# a CORRECTLY PREFIXED temp dir with a valid SQLite file and NO marker
+pfx_dir = Path(tempfile.mkdtemp(prefix="tmp_sv2rr_evaldb_nomark_"))
+pfx_file = pfx_dir / "eval.sqlite3"
+con = sqlite3.connect(str(pfx_file))
+con.execute("CREATE TABLE t (x INTEGER)")
+con.commit()
+con.close()
+expect_refusal("G1 prefixed dir, valid SQLite, NO marker, no token",
+               verify_uat_owned_db, pfx_file)
+expect_refusal("G2 prefixed dir, valid SQLite, NO marker, WRONG token",
+               verify_uat_owned_db, pfx_file, owner_token="g2intruder")
+
+# G3 — the finish script is RETIRED (writable continuation of the
+# pre-guard historical database): even with a verified-looking supply it
+# must refuse fail-closed.
+g3_env = dict(os.environ)
+g3_env["RPUAT_EVAL_DB"] = str(pfx_file)
+g3_env["RPUAT_EVAL_DB_OWNER_TOKEN"] = "g3token"
+proc = subprocess.run([sys.executable, str(ROOT / "tmp_rpuat_compare_finish.py")],
+                      capture_output=True, text=True, cwd=str(ROOT),
+                      env=g3_env, timeout=120)
+g3out = (proc.stdout or "") + (proc.stderr or "")
+if proc.returncode != 0 and "RETIRED" in g3out:
+    note("G3 finish script retired: REFUSED as required (exit "
+         f"{proc.returncode}; 'RETIRED' in output)")
+    PASS += 1
+else:
+    note(f"G3 finish script: CONTROL FAILED — exit={proc.returncode}")
+    FAIL += 1
+
+# G4 — compare continuation WITHOUT the token env (usage refusal before
+# any import; no Django, fast)
+g4_env = {k: v for k, v in os.environ.items()
+          if k not in ("RPUAT_EVAL_DB", "RPUAT_EVAL_DB_OWNER_TOKEN")}
+g4_env["RPUAT_EVAL_DB"] = str(pfx_file)
+proc = subprocess.run([sys.executable, str(ROOT / "tmp_rpuat_compare.py")],
+                      capture_output=True, text=True, cwd=str(ROOT),
+                      env=g4_env, timeout=120)
+g4out = (proc.stdout or "") + (proc.stderr or "")
+if proc.returncode != 0 and "RPUAT_EVAL_DB_OWNER_TOKEN" in g4out:
+    note("G4 compare continuation without token: REFUSED as required "
+         f"(exit {proc.returncode}; token requirement in output)")
+    PASS += 1
+else:
+    note(f"G4 compare continuation without token: CONTROL FAILED — exit={proc.returncode}")
+    note("  stdout: " + (proc.stdout or "")[-800:].replace("\n", "\n  "))
+    note("  stderr: " + (proc.stderr or "")[-800:].replace("\n", "\n  "))
+    FAIL += 1
+
+# G5 — compare continuation WITH a token over the MARKERLESS prefixed db
+# (the markerless bypass is closed: a token without a matching marker is
+# refused before any Django import)
+g5_env = dict(g4_env)
+g5_env["RPUAT_EVAL_DB_OWNER_TOKEN"] = "g5token"
+proc = subprocess.run([sys.executable, str(ROOT / "tmp_rpuat_compare.py")],
+                      capture_output=True, text=True, cwd=str(ROOT),
+                      env=g5_env, timeout=120)
+g5out = (proc.stdout or "") + (proc.stderr or "")
+if proc.returncode != 0 and "EvaluationDbSafetyError" in g5out:
+    note("G5 compare continuation with token over markerless db: REFUSED "
+         "as required (ownership marker missing)")
+    PASS += 1
+else:
+    note(f"G5: CONTROL FAILED — exit={proc.returncode}")
+    note("  stderr: " + (proc.stderr or "")[-800:].replace("\n", "\n  "))
+    FAIL += 1
+
+# G6 — web UAT continuation WITHOUT the token env
+g6_env = {k: v for k, v in os.environ.items()
+          if k not in ("RPUAT_EVAL_DB", "RPUAT_EVAL_DB_OWNER_TOKEN")}
+g6_env["RPUAT_EVAL_DB"] = str(pfx_file)
+proc = subprocess.run([sys.executable, str(ROOT / "tmp_rpuat_web_uat.py")],
+                      capture_output=True, text=True, cwd=str(ROOT),
+                      env=g6_env, timeout=120)
+g6out = (proc.stdout or "") + (proc.stderr or "")
+if proc.returncode != 0 and "RPUAT_EVAL_DB_OWNER_TOKEN" in g6out:
+    note("G6 web UAT continuation without token: REFUSED as required")
+    PASS += 1
+else:
+    note(f"G6: CONTROL FAILED — exit={proc.returncode}")
+    FAIL += 1
+
+# G7 — web UAT continuation WITH a token over the MARKERLESS prefixed db
+g7_env = dict(g6_env)
+g7_env["RPUAT_EVAL_DB_OWNER_TOKEN"] = "g7token"
+proc = subprocess.run([sys.executable, str(ROOT / "tmp_rpuat_web_uat.py")],
+                      capture_output=True, text=True, cwd=str(ROOT),
+                      env=g7_env, timeout=120)
+g7out = (proc.stdout or "") + (proc.stderr or "")
+if proc.returncode != 0 and "EvaluationDbSafetyError" in g7out:
+    note("G7 web UAT continuation with token over markerless db: REFUSED "
+         "as required (ownership marker missing)")
+    PASS += 1
+else:
+    note(f"G7: CONTROL FAILED — exit={proc.returncode}")
+    FAIL += 1
+
+# G8 — continuation via a SYMLINK to a verified db
+try:
+    link = pfx_dir / "link.sqlite3"
+    os.symlink(str(fresh), str(link))
+    expect_refusal("G8 symlinked continuation path",
+                   verify_uat_owned_db, link, owner_token="negctl")
+    link.unlink()
+except OSError as e:
+    note(f"G8 symlink creation unavailable on this host "
+         f"({type(e).__name__}); control SKIPPED (recorded)")
+
+# G9 — continuation via a path with a ``..`` traversal component
+expect_refusal("G9 traversal component in continuation path",
+               verify_uat_owned_db,
+               fresh.parent / ".." / fresh.parent.name / fresh.name,
+               owner_token="negctl")
+
+# G10 — install over an ARBITRARY absolute path (no process evidence)
+expect_refusal("G10 install_guarded_environment arbitrary path",
+               install_guarded_environment, pfx_file)
+
+# G11 — backdated database file (bounded file-replacement detection)
+db_rep = fresh_evaluation_db("g11rep", prefix="tmp_sv2rr_evaldb_")
+con = sqlite3.connect(str(db_rep))
+con.execute("CREATE TABLE t (x INTEGER)")
+con.commit()
+con.close()
+import time as _time
+_old = _time.time() - 3600
+os.utime(db_rep, (_old, _old))
+expect_refusal("G11 database file predates its ownership marker",
+               verify_uat_owned_db, db_rep, owner_token="g11rep")
+db_rep.unlink(missing_ok=True)
+for _e in db_rep.parent.iterdir():
+    _e.unlink(missing_ok=True)
+db_rep.parent.rmdir()
+
+# G12 — check_pragma_main_file: empty / in-memory / foreign -> refuse;
+# the authorized file -> pass
+expect_refusal("G12a PRAGMA main file empty", check_pragma_main_file, "", fresh)
+expect_refusal("G12b PRAGMA main file :memory:", check_pragma_main_file,
+               ":memory:", fresh)
+expect_refusal("G12c PRAGMA main file foreign", check_pragma_main_file,
+               str(pfx_file), fresh)
+expect_pass("G12d PRAGMA main file the authorized file",
+            check_pragma_main_file, str(fresh), fresh)
+
+# G13 — fresh db name escape / non-recorded prefix
+expect_refusal("G13a fresh db_name with traversal", fresh_evaluation_db,
+               "g13a", db_name="../escape.sqlite3")
+expect_refusal("G13b fresh prefix not recorded", fresh_evaluation_db,
+               "g13b", prefix="tmp_arbitrary_")
+
+# cleanup the markerless prefixed dir
+pfx_file.unlink(missing_ok=True)
+pfx_dir.rmdir()
+
+# ---------------------------------------------------------------------------
 # Child-process scenarios (clean interpreter; -O inherited from this run)
 # ---------------------------------------------------------------------------
 
@@ -250,8 +445,12 @@ def run_child(label: str, code: str, expect: str,
         if ok:
             errline = [ln for ln in (proc.stderr or "").splitlines()
                        if "EvaluationDbSafetyError" in ln]
+            proof = [ln for ln in (proc.stdout or "").splitlines()
+                     if "WRAPPER_CHECK_PROOF" in ln]
             note(f"{label}: REFUSED as required (child) — "
                  f"{(errline[-1] if errline else 'refusal raised')}")
+            if proof:
+                note(f"  proof: {proof[-1].strip()}")
             PASS += 1
         else:
             note(f"{label}: CONTROL FAILED (child) — expected refusal; "
@@ -312,7 +511,9 @@ run_child("D2 ambient-env drift (settings==env is NOT authorization)",
 # D3 — the ORIGINAL RPUAT defect: the connection is ALREADY OPEN on db A,
 # then settings.DATABASES is mutated after django.setup() (the ineffective
 # ConnectionHandler caching case). The old assert (settings == env) would
-# pass; the guard's opened-connection / PRAGMA checks must refuse.
+# pass; the guard must refuse — at the expected-path ownership check (the
+# mutated target has no ownership evidence in this process), BEFORE any
+# settings / wrapper / PRAGMA check, and before the guard opens anything.
 d3 = CHILD_PREAMBLE + """
 from pathlib import Path
 db_a = fresh_evaluation_db("negctl_d3", prefix="tmp_sv2rr_evaldb_")
@@ -341,6 +542,61 @@ print("CHILD-FAIL: post-setup mutation was not caught")
 """
 run_child("D3 post-setup settings mutation (original RPUAT defect)",
           d3, "refusal")
+
+# G14 — a STALE connection wrapper pointing at an unauthorized database:
+# refused BEFORE ensure_connection; the proof line shows no connection
+# was opened by the guard (A3).
+g14 = CHILD_PREAMBLE + """
+from pathlib import Path
+db_a = fresh_evaluation_db("negctl_g14", prefix="tmp_sv2rr_evaldb_")
+install_guarded_environment(db_a)
+import django
+django.setup()
+from django.db import connection
+# the stale-wrapper defect shape: the wrapper's OWN settings_dict is
+# pointed at an unauthorized file (settings.DATABASES still names A;
+# nothing is open yet)
+import tempfile as _tf, sqlite3 as _s3
+arb_dir = Path(_tf.mkdtemp(prefix="tmp_sv2rr_evaldb_arb_"))
+db_b = arb_dir / "eval.sqlite3"
+c = _s3.connect(str(db_b)); c.execute("CREATE TABLE t (x INTEGER)"); c.commit(); c.close()
+# reassign the wrapper's OWN settings dict (a stale wrapper created
+# from an earlier configuration) — settings.DATABASES still names A
+connection.settings_dict = dict(connection.settings_dict, NAME=str(db_b))
+try:
+    verify_django_db_binding(db_a)
+except EvaluationDbSafetyError as e:
+    print(f"EvaluationDbSafetyError: {e}")
+    print(f"WRAPPER_CHECK_PROOF: guard_opened_connection={connection.connection is not None}")
+    raise SystemExit(3)
+print("CHILD-FAIL: stale wrapper was not caught")
+"""
+run_child("G14 stale connection wrapper (refused before ensure_connection)",
+          g14, "refusal")
+
+# G15 — the live SQLite main attachment is IN-MEMORY (the A2 defect
+# shape): refused by the PRAGMA main-file check.
+g15 = CHILD_PREAMBLE + """
+from pathlib import Path
+db_a = fresh_evaluation_db("negctl_g15", prefix="tmp_sv2rr_evaldb_")
+install_guarded_environment(db_a)
+import django
+django.setup()
+from django.db import connection
+connection.ensure_connection()
+import sqlite3 as _s3
+live = connection.connection
+live.close()
+connection.connection = _s3.connect(":memory:")
+try:
+    verify_django_db_binding(db_a)
+except EvaluationDbSafetyError as e:
+    print(f"EvaluationDbSafetyError: {e}")
+    raise SystemExit(3)
+print("CHILD-FAIL: in-memory main was not caught")
+"""
+run_child("G15 live main in-memory (refused by the PRAGMA check)",
+          g15, "refusal")
 
 # D4 — the production vendor endpoint present in the evaluation process
 d4 = CHILD_PREAMBLE + """
@@ -372,7 +628,7 @@ note(f"")
 mode = {0: "normal", 1: "-O (assert stripped)", 2: "-OO (assert stripped)"}[sys.flags.optimize]
 note(f"NEGATIVE CONTROLS DONE: {PASS} behaved as required, {FAIL} FAILED "
      f"(python {mode})")
-out = ROOT / "tmp_sv2rr_negative_controls_transcript.json"
+out = ROOT / "tmp_sv2q3c_guard_negative_controls_transcript.json"
 out.write_text(json.dumps({"transcript": TRANSCRIPT,
                            "pass": PASS, "fail": FAIL}, indent=1),
                encoding="utf-8")

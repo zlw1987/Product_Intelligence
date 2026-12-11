@@ -1,0 +1,961 @@
+{
+ "summary": {
+  "generated_at": "2026-12-11T19:26:18.815696Z",
+  "live_model_calls": 0,
+  "recovered_recorded_commercial_cases": [
+   "RPUAT-001",
+   "RPUAT-002",
+   "RPUAT-005",
+   "RPUAT-007",
+   "RPUAT-071",
+   "RPUAT-072"
+  ],
+  "cases_contributing_to_reviewed_price": [],
+  "honest_result": "NONE of the six recovered recorded-commercial cases contributes to Reviewed Price as recorded — every confirmed case is excluded by the frozen 4A price rules (exact reasons per case in the commercial block) or carries no persisted price at all; all are QUOTE-ONLY where a price is recorded. The labeled workflow fixture demonstrates the existing Reviewed-Price contribution behavior for complete commercial evidence.",
+  "fixture": [
+   "FIXTURE-001-SHAPE"
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "RPUAT-001",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:17.916109Z",
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/oempcworld_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage1 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "1e341a7d-d099-433f-9559-dac447d7ede6",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "94ba17d186bdaaa05bc103bc1cadf8dc5466164f7ded195d891781ee9841a667",
+    "snapshot_sha256_after": "94ba17d186bdaaa05bc103bc1cadf8dc5466164f7ded195d891781ee9841a667",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-001.html",
+    "html_bytes": 28459,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": true,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": false,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "REAL-0001 manufacturer reference: MZ-QL23T800 is the Samsung PM9A3 NVMe U.2 3.84TB",
+     "published title carries the exact MPN + family + capacity; vendor sku 501489 is vendor-local (not identity evidence)"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "PM9A3 in title and specification"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "3.84TB in title and specification"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "NVMe PCIe 4.0 x4 in title; NVMe in specification"
+     },
+     {
+      "dimension": "PRODUCT_ROLE",
+      "detail": "SSD for data centers in specification"
+     },
+     {
+      "dimension": "BRAND",
+      "detail": "Samsung in structured field and title"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.UNKNOWN_CONDITION",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ],
+    "public_denied": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "RPUAT-002",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:18.175076Z",
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/samsung_us_pm9a3_mz_ql23t800.html",
+     "fetched": "2026-08-17",
+     "note": "JSON-LD price is the literal string 'undefined' — no published price"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage2 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "6594b4bb-3c0b-4a8d-84b7-ea5599c47ea4",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "c9541f6c8b8105563b965c410ca1bf917e6a5acfd0075a42e9af2d49bb335bdc",
+    "snapshot_sha256_after": "c9541f6c8b8105563b965c410ca1bf917e6a5acfd0075a42e9af2d49bb335bdc",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-002.html",
+    "html_bytes": 25984,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": false,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": true,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "REAL-0001: the manufacturer page itself identifies sku MZ-QL23T800 as the PM9A3 NVMe U.2 3.84TB",
+     "commercial evidence absent (price 'undefined' in the page's own JSON-LD) — category 9"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "Title/spec: PM9A3 matches requested PM9A3"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "Title/spec: 3.84TB matches requested 3.84TB"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "Title/spec: NVMe matches requested NVMe"
+     },
+     {
+      "dimension": "FORM_FACTOR",
+      "detail": "Title/spec: U.2 matches requested U.2"
+     },
+     {
+      "dimension": "PRODUCT_ROLE",
+      "detail": "Spec: Enterprise SSD for server applications matches requested enterprise SSD"
+     },
+     {
+      "dimension": "BRAND",
+      "detail": "Structured field: Samsung matches requested Samsung"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.NO_NUMERIC_PRICE",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [],
+    "public_denied": [],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "RPUAT-005",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:18.271767Z",
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro, MZ-QL23T800 search results page field table)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage1 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "e170bc53-796d-43ee-8d1d-4e15df6eb106",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "d7a85264ca3321ca0c89541d54cd61c2672b96f6537e2816fe126f2842fc02cd",
+    "snapshot_sha256_after": "d7a85264ca3321ca0c89541d54cd61c2672b96f6537e2816fe126f2842fc02cd",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-005.html",
+    "html_bytes": 27559,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": true,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": false,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "REAL-0001; the audit recorded the exact MPN in the vendor sku + the exact family/capacity in the title",
+     "price is on the search results page, not the product page (audit note) — recorded commercial reality"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "Target description and candidate title both state PM9A3"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "Target description and candidate title both state 3.84TB"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "Target description states NVMe; candidate title states NVMe and PCI-Express 4.0 x4"
+     },
+     {
+      "dimension": "BRAND",
+      "detail": "Target description and candidate title both state Samsung"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.UNKNOWN_CONDITION",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "2376",
+      "price_currency": "USD",
+      "usd_equivalent": "$2,376 USD"
+     }
+    ],
+    "public_denied": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "2376",
+      "price_currency": "USD",
+      "usd_equivalent": "$2,376 USD"
+     }
+    ],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "RPUAT-007",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:18.364311Z",
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (esaitech product URL exact fields)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage1 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "899e0b23-f9a7-4062-8d4a-7761aded2e3c",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U1_TITLE_MPN",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "6cc3225196b49e05c687e76789a68f37429f28251bcee47fc464448b351822f9",
+    "snapshot_sha256_after": "6cc3225196b49e05c687e76789a68f37429f28251bcee47fc464448b351822f9",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-007.html",
+    "html_bytes": 27689,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": true,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": false,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U1_TITLE_MPN",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "REAL-0001; exact MPN in title + family + capacity; the title's '2.5-Inch' wording is the vendor's marketing of the U.2 drive (recorded as published; the model sees it verbatim)"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "PM9A3 in both target description and candidate title"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "3.84TB in both target description and candidate title"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "NVMe in both; candidate adds PCIe 4.0x4"
+     },
+     {
+      "dimension": "BRAND",
+      "detail": "Samsung in both target description and candidate title"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.UNKNOWN_CONDITION",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "745.00",
+      "price_currency": "USD",
+      "usd_equivalent": "$745.00 USD"
+     }
+    ],
+    "public_denied": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "745.00",
+      "price_currency": "USD",
+      "usd_equivalent": "$745.00 USD"
+     }
+    ],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "RPUAT-071",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:18.461146Z",
+   "provenance": [
+    {
+     "kind": "RECORDED_PAGE",
+     "ref": "tests/fixtures/pages/directmacro_bcm957608_p2200gqf00_search.html",
+     "fetched": "2026-08-17"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage1 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "6166ef59-4a34-4d1b-98e2-56853b93b0b1",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "d7df77fbe89ced547192ed35cba929c5e99c5ecf44b4330f671e39c129601c23",
+    "snapshot_sha256_after": "d7df77fbe89ced547192ed35cba929c5e99c5ecf44b4330f671e39c129601c23",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-071.html",
+    "html_bytes": 27695,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": true,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": false,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "the vendor's published SKU is the OEM configuration part number itself (P2200GQF00 is the board configuration suffix on the BCM957608 base) — the recorded pilot audit names this the ONLY DIRECT candidate and records that frozen 3C treats it as SKU evidence, which is NOT automatic identity: V1 rejects it (over-conservative for this OEM shape — category 10)"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "BRAND",
+      "detail": "Title: 'Broadcom' matches target description"
+     },
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "Title: '400GbE Dual-Port QSFP112 PCI' aligns with target network adapter"
+     },
+     {
+      "dimension": "GENERATION",
+      "detail": "Title: '400GbE' matches target"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "Title: 'QSFP112' matches target"
+     },
+     {
+      "dimension": "FORM_FACTOR",
+      "detail": "Title: 'PCI' (PCIe) matches target"
+     },
+     {
+      "dimension": "PRODUCT_ROLE",
+      "detail": "Title presents 400GbE Dual-Port QSFP112 PCI card, consistent with network adapter role"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.UNKNOWN_CONDITION",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "2120.002",
+      "price_currency": "USD",
+      "usd_equivalent": "$2,120.002 USD"
+     }
+    ],
+    "public_denied": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "2120.002",
+      "price_currency": "USD",
+      "usd_equivalent": "$2,120.002 USD"
+     }
+    ],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "RPUAT-072",
+   "label": "RECORDED_COMMERCIAL_CASE",
+   "constructed_at": "2026-12-11T19:26:18.567831Z",
+   "provenance": [
+    {
+     "kind": "PILOT_AUDIT",
+     "ref": "docs/PILOT_SOURCE_FEASIBILITY.md (directmacro, BCM957608-P2200GQF00 individual product page field table)",
+     "fetched": "2026-09 (pilot audit)"
+    }
+   ],
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage2 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "31c255e0-8208-4256-a4ad-0bd4eb8d33a0",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "06891de114dbac316451a28c6722e24c1b8ebfc016ba8d9a65133f21c14f2e5c",
+    "snapshot_sha256_after": "06891de114dbac316451a28c6722e24c1b8ebfc016ba8d9a65133f21c14f2e5c",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\RPUAT-072.html",
+    "html_bytes": 25588,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": false,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": false,
+     "not_price_eligible_note": true,
+     "no_persisted_price_note": true,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": [
+     "same vendor SKU as the search page; the product page publishes no commercial data — category 9 (incomplete commercial evidence)"
+    ],
+    "recorded_matched_attributes": [
+     {
+      "dimension": "BRAND",
+      "detail": "title 'Broadcom' matches requested 'Broadcom'"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "title '400GbE' matches requested '400GbE'"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "title 'QSFP112' matches requested 'QSFP112'"
+     },
+     {
+      "dimension": "FORM_FACTOR",
+      "detail": "title 'PCI' is a consistent truncation of requested 'PCIe'; no published contradiction"
+     },
+     {
+      "dimension": "PRODUCT_ROLE",
+      "detail": "'400GbE Dual-Port QSFP112 PCI' aligns with requested 'network adapter'"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [],
+     "exclusions": [
+      {
+       "reason": "PriceAggregationExclusionReason.NO_NUMERIC_PRICE",
+       "origin": "ReviewedListingOrigin.HUMAN_CONFIRMED"
+      }
+     ]
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [],
+    "public_denied": [],
+    "consistent": true
+   }
+  },
+  {
+   "case_id": "FIXTURE-001-SHAPE",
+   "label": "CONTRACT-COHERENT WORKFLOW FIXTURE: the recorded RPUAT-001 identity evidence + recorded commercial channels, with the condition channel filled 'New' (the only field the recorded page did not publish); it is NOT one of the six recovered cases and represents no real listing",
+   "constructed_at": "2026-12-11T19:26:18.658129Z",
+   "provenance": "SYNTHETIC_WORKFLOW_FIXTURE",
+   "recorded_model_outcome": {
+    "source": "ACCEPTED RECALL-RECOVERY experiment, stage1 (development evidence — NOT a qualification capture)",
+    "decision": "MATCH",
+    "confidence": "HIGH",
+    "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+    "b1_advisory_class": "V2_ADVISORY_SAME_PRODUCT"
+   },
+   "run_id": "0b763fbd-cab1-4f69-9d6f-836eb287686a",
+   "v1_state": {
+    "v1_decision": "EvidenceDecision.REJECTED",
+    "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+    "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+    "v2_semantic_eligible": true
+   },
+   "candidate": {
+    "state_before_confirm": "UNREVIEWED",
+    "review_state": "UNREVIEWED"
+   },
+   "confirm": {
+    "confirmed": true,
+    "state_after_confirm": "CONFIRMED"
+   },
+   "machine_price_invariance": {
+    "snapshot_sha256_before": "aa020bea743acff0de5c40b8cc6a8c08d14a3b20e511937d64c0e7c3c87d392b",
+    "snapshot_sha256_after": "aa020bea743acff0de5c40b8cc6a8c08d14a3b20e511937d64c0e7c3c87d392b",
+    "invariant": true
+   },
+   "report": {
+    "status": 200,
+    "html": "tmp_sv2q3c_commercial_utility_pages\\FIXTURE-001-SHAPE.html",
+    "html_bytes": 29282,
+    "markers": {
+     "same_product_confirmed": true,
+     "reviewed_price_heading": true,
+     "reviewed_comparable_group": true,
+     "price_intelligence_heading": true,
+     "condition_not_stated_note": false,
+     "not_price_eligible_note": false,
+     "no_persisted_price_note": false,
+     "price_not_available_note": false,
+     "sales_unit_unknown_label": false,
+     "ai_review_heading": true
+    }
+   },
+   "identity_evidence": {
+    "v1_state": {
+     "v1_decision": "EvidenceDecision.REJECTED",
+     "s2a_state": "IdentityStateV2.DETERMINISTIC_UNCERTAIN",
+     "s2a_substate": "UncertainSubstateV2.U2_SKU_ONLY",
+     "v2_semantic_eligible": true
+    },
+    "recorded_grounds": "fixture: the recorded RPUAT-001 title/sku identity shape (see label)",
+    "recorded_matched_attributes": [
+     {
+      "dimension": "PRODUCT_FAMILY",
+      "detail": "PM9A3 in title and specification"
+     },
+     {
+      "dimension": "CAPACITY",
+      "detail": "3.84TB in title and specification"
+     },
+     {
+      "dimension": "INTERFACE",
+      "detail": "NVMe PCIe 4.0 x4 in title; NVMe in specification"
+     },
+     {
+      "dimension": "PRODUCT_ROLE",
+      "detail": "SSD for data centers in specification"
+     },
+     {
+      "dimension": "BRAND",
+      "detail": "Samsung in structured field and title"
+     }
+    ]
+   },
+   "commercial": {
+    "partition": {
+     "same_product_authorization_indices": [
+      0
+     ],
+     "variant_offer_count": 0,
+     "refusals": []
+    },
+    "reviewed_price_v2": {
+     "buckets": [
+      {
+       "currency": "USD",
+       "condition": "NormalizedCondition.NEW",
+       "count": 1,
+       "low": "1055.85",
+       "median": "1055.85",
+       "high": "1055.85",
+       "human_confirmed_count": 1,
+       "deterministic_count": 0
+      }
+     ],
+     "exclusions": []
+    },
+    "machine_price_v1": {
+     "status": "VerificationStatus.UNKNOWN",
+     "bucket_count": 0,
+     "exclusions": [
+      "PriceAggregationExclusionReason.IDENTITY_NOT_ACCEPTED"
+     ]
+    }
+   },
+   "sales_unit": {
+    "persisted_record": true,
+    "recorded_channel_state": "PackagingEvidenceStateV2.UNAVAILABLE",
+    "fu3_sales_unit_authority": "SalesUnitAuthorityV2.UNPROVEN"
+   },
+   "replays": {
+    "authorized": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ],
+    "public_denied": [
+     {
+      "source_type": "HUMAN_CONFIRMED",
+      "price_amount": "1055.85",
+      "price_currency": "USD",
+      "usd_equivalent": "$1,055.85 USD"
+     }
+    ],
+    "consistent": true
+   }
+  }
+ ]
+}

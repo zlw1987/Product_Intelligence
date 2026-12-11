@@ -1,0 +1,23 @@
+== Prompt / route / contract identity verification (offline; of record) ==
+2.0 version: 2.0
+2.0 canonical digest:   c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84
+2.0 recorded digest:   c0cc98bdd6d357e81d4692218f18d354351fc2833267b3062b7cd74b18445a84
+2.0 MATCH: True
+
+2.1 version: 2.1
+2.1 canonical digest:   e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc
+2.1 recorded digest:   e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc
+2.1 MATCH: True
+
+2.0 binding (production): ('V2', '2.0', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU2')
+2.1 binding (FU3):        ('V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU3')
+2.1 binding (FU4):        ('V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU4')
+route: provider = amax | model = qwen3.8-27b
+temperature pin: 0.0 | max_tokens pin: 32768
+V2_AUTHORITY_QUALIFIED (runtime pin):    False
+V2_AUTHORITY_QUALIFIED (research pin):   False
+
+== Output-contract files (real bytes) ==
+product_intelligence/research/semantic_v2.py: sha256 17f34464d8f7cb240b054aff02309c0eebcad127dfc1a92aef8130a1b51dccbb (95663 bytes)
+product_intelligence/semantic/contract_v2.py: sha256 d1a69692f57ece6bab8362e77c7067a9642f214d2b115403c1638fe537aa7492 (27685 bytes)
+product_intelligence/semantic/contract_v2_1.py: sha256 d9e564ef1824b55e31a2096082feff2e5d7d7df42154b4845785f4d846617ea4 (44756 bytes)

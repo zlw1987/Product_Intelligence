@@ -200,3 +200,398 @@ def test_relative_guarded_path_is_refused(guard) -> None:
     before any open."""
     with pytest.raises(guard.EvaluationDbSafetyError, match="absolute"):
         guard.install_guarded_environment("relative/eval.sqlite3")
+
+
+# ---------------------------------------------------------------------------
+# Q3-C-QUALIFICATION-READINESS Workstream A — the strengthened negative
+# controls of record (A1 markerless-bypass closure, A2 in-memory / empty
+# PRAGMA main refusal, A4 install-boundary / fresh-name escape). The
+# executable transcript of these controls (normal / -O / -OO) is
+# tmp_sv2q3c_guard_negative_controls_transcript.json; the pre-existing
+# seven nodes above are preserved unchanged.
+# ---------------------------------------------------------------------------
+
+
+def test_markerless_continuation_is_refused(guard) -> None:
+    """A1: an existing SQLite DB in a correctly prefixed temp dir but
+    WITHOUT ownership evidence (no marker, no token) is refused — a
+    directory prefix + SQLite header alone never authorize
+    continuation."""
+    d = Path(tempfile.mkdtemp(prefix="tmp_sv2rr_evaldb_nomark_"))
+    f = d / "eval.sqlite3"
+    con = sqlite3.connect(str(f))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    try:
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="ownership evidence"
+        ):
+            guard.verify_uat_owned_db(f)
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="ownership marker"
+        ):
+            guard.verify_uat_owned_db(f, owner_token="someone")
+    finally:
+        f.unlink(missing_ok=True)
+        d.rmdir()
+
+
+def test_symlink_and_traversal_continuation_are_refused(guard) -> None:
+    """A1: indirection (symlink / reparse point at any component) and
+    raw ``..`` traversal in the supplied continuation path invalidate
+    the bounded ownership guarantee and are refused."""
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    con = sqlite3.connect(str(fresh))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    link = fresh.parent / "link.sqlite3"
+    try:
+        os.symlink(str(fresh), str(link))
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="symlink"
+        ):
+            guard.verify_uat_owned_db(link, owner_token="pytest")
+    except OSError:
+        pytest.skip("symlink creation unavailable on this host")
+    finally:
+        link.unlink(missing_ok=True)
+    with pytest.raises(
+        guard.EvaluationDbSafetyError, match="traversal"
+    ):
+        guard.verify_uat_owned_db(
+            fresh.parent / ".." / fresh.parent.name / fresh.name,
+            owner_token="pytest")
+    fresh.unlink(missing_ok=True)
+    for e in fresh.parent.iterdir():
+        e.unlink(missing_ok=True)
+    fresh.parent.rmdir()
+
+
+def test_backdated_database_file_is_refused(guard) -> None:
+    """A1 (bounded file-replacement detection): a database file that
+    predates its ownership marker was not established by the guard —
+    refused."""
+    import time
+
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    con = sqlite3.connect(str(fresh))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    old = time.time() - 3600
+    os.utime(fresh, (old, old))
+    try:
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="predates"
+        ):
+            guard.verify_uat_owned_db(fresh, owner_token="pytest")
+    finally:
+        fresh.unlink(missing_ok=True)
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+def test_empty_and_inmemory_pragma_main_are_refused(guard) -> None:
+    """A2: an EMPTY or ``:memory:`` live PRAGMA main file (in-memory /
+    unbound connection) is refused — only the authorized file-backed
+    SQLite database may be bound."""
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    try:
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="in-memory or unbound"
+        ):
+            guard.check_pragma_main_file("", fresh)
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="in-memory or unbound"
+        ):
+            guard.check_pragma_main_file(":memory:", fresh)
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="drifted"
+        ):
+            guard.check_pragma_main_file(str(fresh) + "x", fresh)
+        # the authorized file passes
+        guard.check_pragma_main_file(str(fresh), fresh)
+    finally:
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+def test_fresh_db_name_cannot_escape_the_owned_directory(guard) -> None:
+    """A4: a fresh database file name cannot escape the owned temp
+    directory (no separators / traversal), and the fresh directory
+    prefix must be one of the recorded UAT-owned prefixes."""
+    with pytest.raises(
+        guard.EvaluationDbSafetyError, match="single path component"
+    ):
+        guard.fresh_evaluation_db("pytest", db_name="../escape.sqlite3")
+    with pytest.raises(
+        guard.EvaluationDbSafetyError, match="single path component"
+    ):
+        guard.fresh_evaluation_db("pytest", db_name="sub\\inner.sqlite3")
+    with pytest.raises(
+        guard.EvaluationDbSafetyError, match="UAT-owned prefixes"
+    ):
+        guard.fresh_evaluation_db("pytest", prefix="tmp_arbitrary_")
+
+
+def test_install_refuses_arbitrary_path_without_process_evidence(
+    guard,
+) -> None:
+    """A4: an arbitrary absolute path cannot bypass the ownership
+    boundary through environment installation — the path must have
+    been established or verified IN THIS PROCESS first."""
+    d = Path(tempfile.mkdtemp(prefix="tmp_sv2rr_evaldb_arb_"))
+    f = d / "eval.sqlite3"
+    con = sqlite3.connect(str(f))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    try:
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="no ownership evidence"
+        ):
+            guard.install_guarded_environment(f)
+    finally:
+        f.unlink(missing_ok=True)
+        d.rmdir()
+
+
+def test_valid_fresh_flow_still_succeeds(guard) -> None:
+    """A5 positive control: normal valid fresh-database operation
+    (fresh -> install -> marker-verified continuation -> PRAGMA match)
+    still succeeds end to end."""
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    con = sqlite3.connect(str(fresh))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    try:
+        ambient = guard.install_guarded_environment(fresh)
+        assert ambient["PI_SQLITE_PATH"] is False  # no ambient to remove
+        assert os.environ["PI_SQLITE_PATH"] == str(fresh)
+        verified = guard.verify_uat_owned_db(fresh, owner_token="pytest")
+        assert verified == fresh
+        guard.check_pragma_main_file(str(fresh), fresh)
+    finally:
+        old = os.environ.get("PI_SQLITE_PATH")
+        os.environ.pop("PI_SQLITE_PATH", None)
+        if old is not None:
+            os.environ["PI_SQLITE_PATH"] = old
+        fresh.unlink(missing_ok=True)
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+COMPARISON_SCRIPT = REPO_ROOT / "tmp_rpuat_compare.py"
+FINISH_SCRIPT = REPO_ROOT / "tmp_rpuat_compare_finish.py"
+WEB_UAT_SCRIPT = REPO_ROOT / "tmp_rpuat_web_uat.py"
+
+
+def test_finish_script_writable_continuation_is_retired() -> None:
+    """A1 (Option 1 of record): the pre-guard historical RPUAT database
+    is retired from writable continuation — the finish script is a
+    fail-closed ``sys.exit`` with the RETIRED contract: no Django
+    import, no database open, no evaluation path of any kind (pinned by
+    AST; the executable refusal of record is negative control G3).
+    """
+    import ast
+
+    tree = ast.parse(FINISH_SCRIPT.read_text(encoding="utf-8"))
+    exits = [n for n in ast.walk(tree)
+             if isinstance(n, ast.Call) and (
+                 (isinstance(n.func, ast.Attribute) and n.func.attr == "exit")
+                 or (isinstance(n.func, ast.Name) and n.func.id in
+                     ("SystemExit", "quit")))]
+    assert exits, "the retired finish script must fail closed via sys.exit"
+    msg = ""
+    for e in exits:
+        if e.args and isinstance(e.args[0], ast.Constant):
+            msg = str(e.args[0].value)
+    assert "RETIRED" in msg, msg[:200]
+    # no Django / database / evaluation surface anywhere in the module
+    imports = [n for n in ast.walk(tree)
+               if isinstance(n, (ast.Import, ast.ImportFrom))]
+    for imp in imports:
+        names = ([a.name for a in imp.names]
+                 if isinstance(imp, ast.Import)
+                 else [imp.module or ""])
+        for name in names:
+            assert not name.startswith(("django", "product_intelligence",
+                                        "tmp_sv2rr_db_guard")), \
+                f"retired script must not import {name}"
+
+
+def test_continuation_scripts_cannot_use_the_markerless_bypass() -> None:
+    """A1: the actual continuation scripts (compare + web UAT) cannot
+    use the markerless bypass — pinned by AST: every
+    ``verify_uat_owned_db`` call carries the ``owner_token`` keyword,
+    and the token-missing branch fails closed with a usage refusal
+    (the executable refusals of record are negative controls
+    G4 / G5 / G6 / G7).
+    """
+    import ast
+
+    for script in (COMPARISON_SCRIPT, WEB_UAT_SCRIPT):
+        tree = ast.parse(script.read_text(encoding="utf-8"))
+        verifies = [n for n in ast.walk(tree)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                    and n.func.id == "verify_uat_owned_db"]
+        assert verifies, f"{script.name} lost its ownership verification"
+        for call in verifies:
+            kw = {k.arg for k in call.keywords}
+            assert "owner_token" in kw, (
+                f"{script.name}: verify_uat_owned_db without owner_token "
+                "is the markerless bypass of record")
+        # the token-missing branch must fail closed before any import
+        raises = [n for n in ast.walk(tree) if isinstance(n, ast.Raise)]
+        usage_msgs = []
+        for r in raises:
+            if (isinstance(r.exc, ast.Call)
+                    and isinstance(r.exc.func, ast.Name)
+                    and r.exc.func.id == "SystemExit"):
+                for a in r.exc.args:
+                    if isinstance(a, ast.Constant):
+                        usage_msgs.append(str(a.value))
+        assert any("RPUAT_EVAL_DB_OWNER_TOKEN" in m for m in usage_msgs), (
+            f"{script.name}: no fail-closed usage refusal naming the "
+            "mandatory RPUAT_EVAL_DB_OWNER_TOKEN")
+
+
+def test_stale_connection_wrapper_refused_before_open(guard) -> None:
+    """A3: a stale connection wrapper pointing at an unauthorized
+    database is rejected BEFORE ``ensure_connection`` opens anything.
+
+    The default Django connection is stubbed (the suite's own in-memory
+    test database is untouched): the stub records every
+    ``ensure_connection`` call, and its ``settings_dict`` names an
+    unauthorized file while the settings still name the guarded file —
+    the wrapper-check must fire first. The real-Django child-process
+    proof of record is negative control G14.
+    """
+    from types import SimpleNamespace
+
+    import django.db as _djdb
+    from django.conf import settings as _djsettings
+
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    old_connection = _djdb.connection
+    old_databases = getattr(_djsettings, "DATABASES", None)
+    stub = SimpleNamespace(
+        settings_dict={"ENGINE": "django.db.backends.sqlite3",
+                       "NAME": str(_unauthorized_target())},
+    )
+    stub.ensure_connection_calls = 0
+
+    def _ensure():
+        stub.ensure_connection_calls += 1
+
+    stub.ensure_connection = _ensure
+    try:
+        _djdb.connection = stub
+        _djsettings.DATABASES = {
+            "default": {"ENGINE": "django.db.backends.sqlite3",
+                        "NAME": str(fresh)},
+        }
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="connection wrapper"
+        ):
+            guard.verify_django_db_binding(fresh)
+        assert stub.ensure_connection_calls == 0, (
+            "the guard opened a connection before the wrapper check"
+        )
+    finally:
+        _djdb.connection = old_connection
+        if old_databases is not None:
+            _djsettings.DATABASES = old_databases
+        else:
+            delattr(_djsettings, "DATABASES")
+        fresh.unlink(missing_ok=True)
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+def _unauthorized_target() -> Path:
+    """A UAT-prefixed, valid-SQLite, markerless temp file (an
+    unauthorized database the stale wrapper points at)."""
+    d = Path(tempfile.mkdtemp(prefix="tmp_sv2rr_evaldb_arb_"))
+    f = d / "eval.sqlite3"
+    con = sqlite3.connect(str(f))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    _UNAUTHORIZED_TMP_DIRS.append(d)
+    return f
+
+
+_UNAUTHORIZED_TMP_DIRS: list[Path] = []
+
+
+def test_live_main_inmemory_refused_through_full_binding_check(guard) -> None:
+    """A2 (full flow): with the wrapper stubbed for a completed open on
+    the guarded file, a live ``PRAGMA database_list`` reporting an EMPTY
+    main file is refused by the binding verification (the real-Django
+    child-process proof of record is negative control G15)."""
+    from types import SimpleNamespace
+
+    import django.db as _djdb
+    from django.conf import settings as _djsettings
+
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    old_connection = _djdb.connection
+    old_databases = getattr(_djsettings, "DATABASES", None)
+
+    class _StubCursor:
+        def execute(self, sql):
+            assert sql == "PRAGMA database_list"
+            return self
+
+        def fetchall(self):
+            return [(0, "main", "")]
+
+        def close(self):
+            pass
+
+    stub = SimpleNamespace(
+        settings_dict={"ENGINE": "django.db.backends.sqlite3",
+                       "NAME": str(fresh)},
+        connection=object(),  # already "open"
+    )
+    stub.ensure_connection = lambda: None
+    stub.cursor = lambda: _StubCursor()
+    try:
+        _djdb.connection = stub
+        _djsettings.DATABASES = {
+            "default": {"ENGINE": "django.db.backends.sqlite3",
+                        "NAME": str(fresh)},
+        }
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="in-memory or unbound"
+        ):
+            guard.verify_django_db_binding(fresh)
+    finally:
+        _djdb.connection = old_connection
+        if old_databases is not None:
+            _djsettings.DATABASES = old_databases
+        else:
+            delattr(_djsettings, "DATABASES")
+        fresh.unlink(missing_ok=True)
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+@pytest.fixture(autouse=True)
+def _cleanup_unauthorized_tmp_dirs():
+    yield
+    for d in _UNAUTHORIZED_TMP_DIRS:
+        for e in d.iterdir():
+            e.unlink(missing_ok=True)
+        if d.exists():
+            d.rmdir()
+    _UNAUTHORIZED_TMP_DIRS.clear()

@@ -1,0 +1,36 @@
+[isolation] fresh owned evaluation db: C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_rpuat_5c7_5bnx\eval.sqlite3
+[isolation] ambient env removed before any import: vendor_lookup=True vendor_cidrs=True PI_SQLITE_PATH=False (booleans only; values never echoed; an ambient PI_SQLITE_PATH is never inherited)
+[isolated db] C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_rpuat_5c7_5bnx\eval.sqlite3 (binding verified: backend + PRAGMA database_list)
+[commercial-utility] evaluation db of record: C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_rpuat_evaldb_rpuat_5c7_5bnx\eval.sqlite3 (guarded fresh owned db; binding re-verified)
+== Workstream E: commercial utility closure (offline; recorded responses through the production entry; NO live calls) ==
+--- RPUAT-001 (production extractor over the recorded fixture bytes)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.UNKNOWN_CONDITION', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- RPUAT-002 (production extractor over the recorded fixture bytes)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.NO_NUMERIC_PRICE', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- RPUAT-005 (SKU_FIELD (the recorded audit field report: manufacturer_par)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.UNKNOWN_CONDITION', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- RPUAT-007 (TITLE_TEXT (recorded audit: manufacturer_part_number_text No)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.UNKNOWN_CONDITION', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- RPUAT-071 (SKU_FIELD (recorded JSON-LD: sku = the full OEM configuratio)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.UNKNOWN_CONDITION', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- RPUAT-072 (SKU_FIELD (recorded product page: sku only, and NO price on )
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [], 'exclusions': [{'reason': 'PriceAggregationExclusionReason.NO_NUMERIC_PRICE', 'origin': 'ReviewedListingOrigin.HUMAN_CONFIRMED'}]}
+--- FIXTURE (contract-coherent workflow fixture; labeled)
+    confirm={'confirmed': True, 'state_after_confirm': 'CONFIRMED'} reviewed={'buckets': [{'currency': 'USD', 'condition': 'NormalizedCondition.NEW', 'count': 1, 'low': '1055.85', 'median': '1055.85', 'high': '1055.85', 'human_confirmed_count': 1, 'deterministic_count': 0}], 'exclusions': []}
+{
+ "generated_at": "2026-12-11T19:26:18.815696Z",
+ "live_model_calls": 0,
+ "recovered_recorded_commercial_cases": [
+  "RPUAT-001",
+  "RPUAT-002",
+  "RPUAT-005",
+  "RPUAT-007",
+  "RPUAT-071",
+  "RPUAT-072"
+ ],
+ "cases_contributing_to_reviewed_price": [],
+ "honest_result": "NONE of the six recovered recorded-commercial cases contributes to Reviewed Price as recorded — every confirmed case is excluded by the frozen 4A price rules (exact reasons per case in the commercial block) or carries no persisted price at all; all are QUOTE-ONLY where a price is recorded. The labeled workflow fixture demonstrates the existing Reviewed-Price contribution behavior for complete commercial evidence.",
+ "fixture": [
+  "FIXTURE-001-SHAPE"
+ ]
+}

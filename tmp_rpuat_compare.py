@@ -28,7 +28,11 @@ PI_SQLITE_PATH, is preserved under tmp_sv2rr_scripts_preserved/):
     open, migrate or write (explicit runtime raises — not assert, which
     python -O strips);
   * continuation of the earlier UAT evaluation is permitted only via the
-    explicitly supplied, ownership-verified RPUAT_EVAL_DB;
+    explicitly supplied, ownership-verified RPUAT_EVAL_DB TOGETHER WITH
+    RPUAT_EVAL_DB_OWNER_TOKEN (the marker's owner token — the A1
+    correction of record: a directory prefix + SQLite header alone never
+    authorize continuation; the pre-guard historical RPUAT database is
+    retired from writable continuation and is evidence only);
   * the production vendor endpoint (PI_VENDOR_LOOKUP_BASE_URL /
     PI_VENDOR_PRICE_ALLOWED_CIDRS) is removed for the whole process
     (F-2 HOLD territory — the vendor commercial endpoint is out of scope
@@ -80,9 +84,21 @@ from tmp_sv2rr_db_guard import (  # noqa: E402
 )
 
 _cont_db = os.environ.get("RPUAT_EVAL_DB")
+_cont_token = os.environ.get("RPUAT_EVAL_DB_OWNER_TOKEN")
 if _cont_db:
-    _db_path = verify_uat_owned_db(_cont_db)
-    print(f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}",
+    if not _cont_token:
+        raise SystemExit(
+            "usage: RPUAT_EVAL_DB must be supplied together with "
+            "RPUAT_EVAL_DB_OWNER_TOKEN (the ownership marker's owner "
+            "token). The markerless continuation bypass of record is "
+            "closed (Q3-C-QUALIFICATION-READINESS A1); a directory "
+            "prefix and a SQLite header alone never authorize "
+            "continuation, and the pre-guard historical RPUAT database "
+            "is evidence only (retired from writable continuation)."
+        )
+    _db_path = verify_uat_owned_db(_cont_db, owner_token=_cont_token)
+    print(f"[isolation] continuing verified UAT-owned evaluation db: {_db_path}"
+          f" (ownership marker verified for the supplied token)",
           flush=True)
 else:
     _db_path = fresh_evaluation_db("rpuat", prefix="tmp_rpuat_evaldb_")

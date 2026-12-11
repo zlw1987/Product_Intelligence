@@ -1,0 +1,23 @@
+no-capture_amax_qwen3.8-27b: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:policy draft-1 is DRAFT, not approved)
+no-capture_vllm-262k_Qwen3.6-27B-262K: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:policy draft-1 is DRAFT, not approved)
+evaluate 1.0.0 (+DRAFT policy) exit: 0
+no-capture_amax_qwen3.8-27b: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:no approved applicable policy)
+no-capture_vllm-262k_Qwen3.6-27B-262K: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:no approved applicable policy)
+evaluate 1.1.0 (no policy) exit: 0
+no-capture_amax_qwen3.8-27b: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:no approved applicable policy)
+no-capture_vllm-262k_Qwen3.6-27B-262K: POLICY_PENDING (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0, POLICY_PENDING:no approved applicable policy)
+evaluate 1.2.0 (no policy) exit: 0
+
+v1/no-capture_amax_qwen3.8-27b__report.json: decision=POLICY_PENDING policy=DRAFT v2_authority_qualified=False corpus_version=1.0.0 prompt_version=2.0
+v1/no-capture_vllm-262k_Qwen3.6-27B-262K__report.json: decision=POLICY_PENDING policy=DRAFT v2_authority_qualified=False corpus_version=1.0.0 prompt_version=2.0
+v21/no-capture_amax_qwen3.8-27b__report.json: decision=POLICY_PENDING policy=None v2_authority_qualified=False corpus_version=1.1.0 prompt_version=2.1
+v21/no-capture_vllm-262k_Qwen3.6-27B-262K__report.json: decision=POLICY_PENDING policy=None v2_authority_qualified=False corpus_version=1.1.0 prompt_version=2.1
+v21fu4/no-capture_amax_qwen3.8-27b__report.json: decision=POLICY_PENDING policy=None v2_authority_qualified=False corpus_version=1.2.0 prompt_version=2.1
+v21fu4/no-capture_vllm-262k_Qwen3.6-27B-262K__report.json: decision=POLICY_PENDING policy=None v2_authority_qualified=False corpus_version=1.2.0 prompt_version=2.1
+
+report verifies against the presented corpus
+verify-report exit=0: q3a_baseline/no-capture_amax_qwen3.8-27b__report.json
+report verifies against the presented corpus
+verify-report exit=0: q3b5_baseline_2_1/no-capture_amax_qwen3.8-27b__report.json
+report verifies against the presented corpus
+verify-report exit=0: q3b5_baseline_2_1/no-capture_vllm-262k_Qwen3.6-27B-262K__report.json

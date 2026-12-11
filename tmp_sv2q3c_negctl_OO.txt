@@ -1,0 +1,36 @@
+N1 repository db.sqlite3: REFUSED as required — refusal: the supplied evaluation database is inside the repository tree (repository / development database paths are never authorized); refusing before open
+N2 non-existent path: REFUSED as required — refusal: the supplied evaluation database does not exist at the supplied path; continuation of an earlier evaluation requires an explicitly supplied, verified UAT-owned database
+N3 non-SQLite file in UAT-prefixed dir: REFUSED as required — refusal: the supplied evaluation database does not carry a SQLite header; it is not a verified database file
+N4 arbitrary existing database (no UAT-owned prefix): REFUSED as required — refusal: the supplied evaluation database's directory does not carry a recorded UAT-owned prefix ('tmp_rpuat_evaldb_', 'tmp_sv2rr_evaldb_'); unverified existing databases are refused
+N5 fresh owned db: PASS — ambient PI_SQLITE_PATH (present=True) NOT inherited (installed path is the owned tmp_sv2rr_evaldb_negctl_5myd8x72); vendor endpoint env removed (present=True, cidrs=True); ownership marker written; outside the repository tree
+N6 continuation with matching owner token: PASS — C:\Users\LEVIN-Z\AppData\Local\Temp\tmp_sv2rr_evaldb_negctl_5myd8x72\eval.sqlite3
+N7 continuation with foreign owner token: REFUSED as required — refusal: the supplied evaluation database lacks the ownership marker for the supplied owner token; established ownership evidence is missing
+N8 repository db.sqlite3 unchanged: PASS — sha256 94b718370dbdb017… (read-only verification; no incident cleanup performed)
+G1 prefixed dir, valid SQLite, NO marker, no token: REFUSED as required — refusal: continuation requires verified ownership evidence — an owner token whose ownership marker must match; a directory prefix and a SQLite header alone never authorize continuation (the markerless bypass of record is closed; the pre-guard historical UAT database is evidence only)
+G2 prefixed dir, valid SQLite, NO marker, WRONG token: REFUSED as required — refusal: the supplied evaluation database lacks the ownership marker for the supplied owner token; established ownership evidence is missing
+G3 finish script retired: REFUSED as required (exit 1; 'RETIRED' in output)
+G4 compare continuation without token: REFUSED as required (exit 1; token requirement in output)
+G5 compare continuation with token over markerless db: REFUSED as required (ownership marker missing)
+G6 web UAT continuation without token: REFUSED as required
+G7 web UAT continuation with token over markerless db: REFUSED as required (ownership marker missing)
+G8 symlinked continuation path: REFUSED as required — refusal: the supplied continuation path contains a symlink / reparse point; a literal path to the verified database is required (no indirection)
+G9 traversal component in continuation path: REFUSED as required — refusal: the supplied continuation path contains a path-traversal component; the literal verified location must be supplied (no indirection)
+G10 install_guarded_environment arbitrary path: REFUSED as required — refusal: no ownership evidence for the supplied guarded path in this process — the path must have been established by fresh_evaluation_db or verified by verify_uat_owned_db with an owner token BEFORE installation (an arbitrary caller-supplied path cannot bypass the ownership boundary; the A4 correction of record)
+G11 database file predates its ownership marker: REFUSED as required — refusal: the database file predates the ownership marker — a file-replacement case that invalidates the bounded ownership guarantee
+G12a PRAGMA main file empty: REFUSED as required — refusal: the live SQLite main database is in-memory or unbound (empty PRAGMA main file); only the authorized file-backed SQLite database may be bound
+G12b PRAGMA main file :memory:: REFUSED as required — refusal: the live SQLite main database is in-memory or unbound (empty PRAGMA main file); only the authorized file-backed SQLite database may be bound
+G12c PRAGMA main file foreign: REFUSED as required — refusal: the live SQLite connection has its main database attached to a file that is not the guarded evaluation file (the actual connection target drifted)
+G12d PRAGMA main file the authorized file: PASS
+G13a fresh db_name with traversal: REFUSED as required — refusal: the fresh database file name must be a single path component matching [A-Za-z0-9][A-Za-z0-9._-]{0,99} (a name with separators or a leading dot could escape or shadow the owned temporary directory)
+G13b fresh prefix not recorded: REFUSED as required — refusal: the fresh evaluation directory prefix must be one of the recorded UAT-owned prefixes ('tmp_rpuat_evaldb_', 'tmp_sv2rr_evaldb_')
+D1 django binding positive (fresh owned db + write): PASS (child) — CHILD-PASS D1: guarded fresh db; migrate + write + PRAGMA all on the guarded file; repository db untouched
+D2 ambient-env drift (settings==env is NOT authorization): REFUSED as required (child) — refusal raised
+D3 post-setup settings mutation (original RPUAT defect): REFUSED as required (child) — refusal raised
+G14 stale connection wrapper (refused before ensure_connection): REFUSED as required (child) — refusal raised
+  proof: WRAPPER_CHECK_PROOF: guard_opened_connection=False
+G15 live main in-memory (refused by the PRAGMA check): REFUSED as required (child) — refusal raised
+D4 production vendor endpoint present: REFUSED as required (child) — refusal raised
+D5 model route environment absent: REFUSED as required (child) — refusal raised
+
+NEGATIVE CONTROLS DONE: 32 behaved as required, 0 FAILED (python -OO (assert stripped))
+-OO exit=0

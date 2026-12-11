@@ -1,0 +1,17 @@
+corpus digest: 2c37ba088c317d8cefc6ad0dd7e0d73cfd085f6474ef43eb6953e3cf0170b549
+manifest digest: aa870660f287236d6d08a40c9cc15d58b5bfe2b36772e286102fe4a0673452e9
+cases: 56
+corpus 2.1 digest: 14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd
+corpus 2.1 manifest digest: c135b4a9f2e7b09908615c2a8bb3f28472e262b3c6440b9dc4adacf82ab4f6c2
+corpus 1.2.0 digest: 582b35bbee93959eaa5a598fa579cd99229e550e37f3c6cd970f7774ed9d1b91
+corpus 1.2.0 manifest digest: 972ba35428d1dfc0a4b07d2027d9186577cf398a3ba4dc96dc61865b9843d8d7
+corpus-build exit: 0
+
+corpus_v1.json: byte-identical (CRLF-normalized) = True | corpus_version=1.0.0 | corpus_digest=2c37ba088c317d8c… | binding=['V2', '2.0', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU2']
+manifest_v1.json: byte-identical (CRLF-normalized) = True | corpus_version=1.0.0 | corpus_digest=2c37ba088c317d8c… | binding=['V2', '2.0', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU2']
+corpus_2_1.json: byte-identical (CRLF-normalized) = True | corpus_version=1.1.0 | corpus_digest=14396eae884841e2… | binding=['V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU3']
+manifest_2_1.json: byte-identical (CRLF-normalized) = True | corpus_version=1.1.0 | corpus_digest=14396eae884841e2… | binding=['V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU3']
+corpus_2_1_fu4.json: byte-identical (CRLF-normalized) = True | corpus_version=1.2.0 | corpus_digest=582b35bbee93959e… | binding=['V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU4']
+manifest_2_1_fu4.json: byte-identical (CRLF-normalized) = True | corpus_version=1.2.0 | corpus_digest=582b35bbee93959e… | binding=['V2', '2.1', 1, 1, 'SEMANTIC_AUTHORITY_V2_S2A_FU4']
+
+SEAL REPRODUCIBILITY: PASS — all six committed artifacts regenerate byte-identically from the auditable source

@@ -1,0 +1,5 @@
+[2026-12-11T19:11:28.858693Z] === stage 1 start ===
+[2026-12-11T19:11:28.865132Z] live-call budget: ceiling=0 carried=70 (global transport-invocation accounting — retries and continuations included; absent / invalid ceiling authorizes NO live calls)
+[2026-12-11T19:11:28.869876Z] [1/2] RPUAT-001|A LIVE_CALL_BUDGET_EXHAUSTED (no call made)
+[2026-12-11T19:11:28.871558Z] [2/2] RPUAT-005|A LIVE_CALL_BUDGET_EXHAUSTED (no call made)
+[2026-12-11T19:11:28.872659Z] === stage 1 done: 0 case runs this invocation (0 transport invocations; global total 70/0); records total 2 -> tmp_sv2q3c_smoke_stage1.json ===
