@@ -1,0 +1,8 @@
+draft-2 loads: OK (strict schema, exact keys verified)
+policy_version: draft-2 | status: DRAFT
+approved: False | approved_by: None | approved_utc: None
+applicability: PI-SEMANTIC-V2-QUALIFICATION 1.1.0
+thresholds: {'match_precision_min': 0.99, 'match_recall_min': 0.9, 'valid_structured_response_rate_min': 0.99, 'eligible_coverage_min': 1.0}
+applies to 1.1.0: True
+applies to 1.0.0: False
+draft-1 (historical, unmodified) applies to 1.1.0: False

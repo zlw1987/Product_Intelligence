@@ -15,7 +15,9 @@ of record (including the Django binding child-process scenarios and the
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
+import json
 import os
 import sqlite3
 import sys
@@ -315,6 +317,48 @@ def test_empty_and_inmemory_pragma_main_are_refused(guard) -> None:
         # the authorized file passes
         guard.check_pragma_main_file(str(fresh), fresh)
     finally:
+        for e in fresh.parent.iterdir():
+            e.unlink(missing_ok=True)
+        fresh.parent.rmdir()
+
+
+def test_malformed_marker_timestamp_is_refused(guard) -> None:
+    """Q3-B-FU1-REVIEW-AND-POLICY-GATE (residual fail-open closure):
+    a marker whose ``created_utc`` is present but UNPARSEABLE cannot
+    silently skip the file-replacement check — the continuation is
+    explicitly refused (it was previously skipped, letting a file that
+    predates the marker pass when the marker's timestamp was
+    malformed)."""
+    fresh = guard.fresh_evaluation_db("pytest", prefix="tmp_sv2rr_evaldb_")
+    con = sqlite3.connect(str(fresh))
+    con.execute("CREATE TABLE t (x INTEGER)")
+    con.commit()
+    con.close()
+    marker = fresh.parent / guard._MARKER_TEMPLATE.format(token="pytest")
+    try:
+        payload = json.loads(marker.read_text(encoding="utf-8"))
+        payload["created_utc"] = "not-a-timestamp"
+        marker.write_text(
+            json.dumps(payload, indent=1, sort_keys=True),
+            encoding="utf-8",
+        )
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="malformed"
+        ):
+            guard.verify_uat_owned_db(fresh, owner_token="pytest")
+        # a valid marker over the same database still verifies
+        payload["created_utc"] = "2026-12-11T00:00:00.000000Z"
+        marker.write_text(
+            json.dumps(payload, indent=1, sort_keys=True),
+            encoding="utf-8",
+        )
+        os.utime(fresh, (0, 0))  # the file now predates the marker
+        with pytest.raises(
+            guard.EvaluationDbSafetyError, match="predates"
+        ):
+            guard.verify_uat_owned_db(fresh, owner_token="pytest")
+    finally:
+        fresh.unlink(missing_ok=True)
         for e in fresh.parent.iterdir():
             e.unlink(missing_ok=True)
         fresh.parent.rmdir()

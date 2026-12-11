@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.860" timestamp="2026-12-11T14:52:46.299003-08:00" hostname="LEVIN-ZHOU-PC2"><testcase classname="tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestCorpus120ReSeal" name="test_historical_corpus_artifacts_byte_identical" time="0.413"><failure message="AssertionError: policy/qualification_policy_draft_1.json&#10;assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'&#10;  &#10;  #x1B[0m#x1B[91m- 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[92m+ b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2#x1B[39;49;00m#x1B[90m#x1B[39;49;00m">self = &lt;tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestCorpus120ReSeal object at 0x0000021FF9A80B50&gt;
+
+    def test_historical_corpus_artifacts_byte_identical(self) -&gt; None:
+        # Item 26: the committed 1.0.0 / 1.1.0 artifacts + the DRAFT
+        # policy are byte-identical to the recorded digests (no change
+        # to any historical corpus version).
+        for name, expected in HISTORICAL_ARTIFACT_FILE_DIGESTS.items():
+&gt;           assert _file_digest(f"evaluation/semantic_v2_qualification/{name}") == (
+                expected
+            ), name
+E           AssertionError: policy/qualification_policy_draft_1.json
+E           assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E             
+E             #x1B[0m#x1B[91m- 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E             #x1B[92m+ b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:651: AssertionError</failure></testcase></testsuite></testsuites>

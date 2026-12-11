@@ -101,9 +101,28 @@ outputs elsewhere and NEVER overwrites the evidence of record):
   SV2RR_TRANSCRIPT_OUT.
 
 Usage:
-  python tmp_sv2rr_prompt_ab.py stage1            # 20 cases x arms A,B
-  python tmp_sv2rr_prompt_ab.py stage2            # 48 cases x B + 11 corpus safety x B
-  python tmp_sv2rr_prompt_ab.py analyze           # cross-arm analysis of record
+  python tmp_sv2rr_prompt_ab.py analyze           # cross-arm analysis of record (OFFLINE — preserved)
+  python tmp_sv2rr_prompt_ab.py stage1            # RETIRED — refused before transport construction
+  python tmp_sv2rr_prompt_ab.py stage2            # RETIRED — refused before transport construction
+  python tmp_sv2rr_prompt_ab.py smoke             # RETIRED — refused before transport construction
+
+RETIRED (PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-AND-POLICY-GATE,
+Workstream A): further LIVE execution through this entry point is
+retired. The accepted 110-call experiment of record is complete and its
+stage artifacts are preserved byte-untouched as historical evidence;
+the canonical path for further live model evidence is the reviewed
+Q3-B live capture runner (product_intelligence/evaluation/semantic_
+v2/live_capture.py) under explicit ChatGPT authorization. The live
+entry points (stage1 / stage2 / smoke) refuse BEFORE transport
+construction or external I/O (and before any repository write). The
+independent review's remaining call-budget accounting defects in this
+obsolete script are CONTAINED by the retirement, not repaired:
+the current stage document's own persisted invocations are excluded
+from carried accounting; superseded_non_reusable_records are not
+counted; a LIVE_CALL_BUDGET_EXHAUSTED attempt marker is counted as an
+invocation although no call occurred; and an interrupted execution can
+leave the historical invocation accounting incomplete. No further live
+execution through these entry points can ever reach that accounting.
 """
 from __future__ import annotations
 
@@ -700,6 +719,38 @@ def run_call(transport, arm: str, v2case, context, expected_relationship,
 # Stage runners (incremental persistence; resume on exact match)
 # ---------------------------------------------------------------------------
 
+#: The bounded retirement refusal (Q3-B-FU1-REVIEW-AND-POLICY-GATE
+#: Workstream A): no operator input is interpolated — the entry name is
+#: this script's own bounded vocabulary.
+RETIRED_LIVE_EXECUTION_MESSAGE: str = (
+    "refusal: live execution of this RECALL-RECOVERY A/B diagnostic "
+    "entry point is RETIRED (PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-"
+    "AND-POLICY-GATE, Workstream A). The accepted 110-call experiment "
+    "of record is complete; its stage artifacts are preserved byte-"
+    "untouched as historical evidence (tmp_sv2rr_experiment_stage1."
+    "json / tmp_sv2rr_experiment_stage1b_rr1.json / tmp_sv2rr_"
+    "experiment_stage2.json). The canonical path for further live model "
+    "evidence is the reviewed Q3-B live capture runner (product_"
+    "intelligence/evaluation/semantic_v2/live_capture.py) under "
+    "explicit ChatGPT authorization. The remaining call-budget "
+    "accounting defects of the independent review (own-stage-document "
+    "exclusion from carried accounting; superseded_non_reusable_"
+    "records ignored; budget-exhausted attempt markers counted as "
+    "invocations; interrupted-execution accounting gaps) are CONTAINED "
+    "by this retirement, not repaired: no further live execution "
+    "through this entry point can reach them. Offline analysis "
+    "('analyze') remains available."
+)
+
+
+def _refuse_retired_live_execution(entry: str) -> None:
+    """Refuse retired live execution BEFORE transport construction or
+    external I/O. Raises ``SystemExit`` with the bounded message
+    (exit code 1; the message names only this script's own entry
+    vocabulary, never operator input)."""
+    raise SystemExit(RETIRED_LIVE_EXECUTION_MESSAGE + f" (entry: {entry})")
+
+
 def _load_stage(path: Path) -> dict:
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -725,6 +776,11 @@ def _supersede(doc: dict, job_id: str, existing, reason: str) -> None:
 
 
 def run_stage(stage: str, only_jobs: tuple[str, ...] | None = None) -> None:
+    # RETIRED: refuse before the stage start log, before transport
+    # construction, and before any external I/O (Workstream A of the
+    # Q3-B-FU1 review gate — the defense-in-depth refusal; the CLI
+    # entry points refuse even earlier, in main()).
+    _refuse_retired_live_execution(f"stage {stage} live execution")
     _log(f"=== stage {stage} start ===")
     transport = get_openai_transport_for_provider(
         RUNTIME_CONFIG["provider"],
@@ -1136,22 +1192,25 @@ def analyze() -> None:
 
 
 def main() -> int:
-    write_prompt_versions()
     if len(sys.argv) < 2 or sys.argv[1] not in ("stage1", "stage2",
                                                  "smoke", "analyze"):
         print(__doc__)
         return 2
     if sys.argv[1] == "analyze":
+        # OFFLINE analysis of record — preserved: it reads the
+        # historical stage artifacts and writes the analysis JSON; it
+        # constructs no transport and makes no external I/O.
+        write_prompt_versions()
         analyze()
         return 0
-    if sys.argv[1] == "smoke":
-        # one live call (arm A over RPUAT-007) — connectivity / wire
-        # smoke before the full stage; the record is reused by stage 1
-        # (exact prompt + configuration match).
-        run_stage("1", only_jobs=("RPUAT-007|A",))
-        return 0
-    run_stage(sys.argv[1][5:])
-    return 0
+    # RETIRED live entry points (stage1 / stage2 / smoke): refuse
+    # BEFORE any other side effect — no transport construction, no
+    # external I/O, no repository write (write_prompt_versions is not
+    # reached for a refused command).
+    _refuse_retired_live_execution(sys.argv[1])
+    raise AssertionError(
+        "unreachable: the retired live entry point refused above"
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,254 @@
+{
+ "modes": {
+  "normal": {
+   "entries": [
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage1"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_normal\\tmp_sv2rr_prompt_ab.py_stage1.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage2"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_normal\\tmp_sv2rr_prompt_ab.py_stage2.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "smoke"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_normal\\tmp_sv2rr_prompt_ab.py_smoke.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab_rr1.py",
+     "argv": [],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_normal\\tmp_sv2rr_prompt_ab_rr1.py_main.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    }
+   ],
+   "all_behaved_as_required": true
+  },
+  "-O": {
+   "entries": [
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage1"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_O\\tmp_sv2rr_prompt_ab.py_stage1.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage2"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_O\\tmp_sv2rr_prompt_ab.py_stage2.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "smoke"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_O\\tmp_sv2rr_prompt_ab.py_smoke.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab_rr1.py",
+     "argv": [],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_O\\tmp_sv2rr_prompt_ab_rr1.py_main.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    }
+   ],
+   "all_behaved_as_required": true
+  },
+  "-OO": {
+   "entries": [
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage1"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_OO\\tmp_sv2rr_prompt_ab.py_stage1.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "stage2"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_OO\\tmp_sv2rr_prompt_ab.py_stage2.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab.py",
+     "argv": [
+      "smoke"
+     ],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_OO\\tmp_sv2rr_prompt_ab.py_smoke.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    },
+    {
+     "script": "tmp_sv2rr_prompt_ab_rr1.py",
+     "argv": [],
+     "exit_code": 1,
+     "refusal_seen": true,
+     "stage_start_log_seen": false,
+     "budget_log_seen": false,
+     "stage_artifacts_created": [],
+     "console": "C:\\dev\\Product_Intelligence\\tmp_sv2q3bfu1_negctl_OO\\tmp_sv2rr_prompt_ab_rr1.py_main.txt",
+     "required_behavior": {
+      "exit_code": 1,
+      "refusal_seen": true,
+      "stage_start_log_seen": false,
+      "budget_log_seen": false,
+      "stage_artifacts_created": []
+     },
+     "behaved_as_required": true
+    }
+   ],
+   "all_behaved_as_required": true
+  }
+ },
+ "all_behaved_as_required": true
+}

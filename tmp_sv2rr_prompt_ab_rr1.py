@@ -47,6 +47,17 @@ under the strengthened contract of Q3-C-QUALIFICATION-READINESS
 Workstream B; future runs additionally respect the global fail-closed
 live-call budget SV2RR_LIVE_CALL_CEILING at the transport invocation
 boundary).
+
+RETIRED (PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-AND-POLICY-GATE,
+Workstream A): further LIVE execution through this entry point is
+retired. The 11-call verification of record is complete and preserved
+in tmp_sv2rr_experiment_stage1b_rr1.json (byte-untouched historical
+evidence). Executing this script now refuses BEFORE transport
+construction or external I/O (and before any repository write); the
+remaining call-budget accounting defects of the independent review
+(own-stage-document exclusion from carried accounting; budget-exhausted
+attempt markers counted as invocations; interrupted-execution
+accounting gaps) are CONTAINED by the retirement, not repaired.
 """
 from __future__ import annotations
 
@@ -139,6 +150,16 @@ EXPECTED = {
 
 
 def main() -> int:
+    # RETIRED: refuse before ANY other side effect — before the prompt
+    # versions write, before transport construction, and before any
+    # external I/O (Workstream A of the Q3-B-FU1 review gate). The
+    # remainder of this function is the historical body of record,
+    # now unreachable from the entry point.
+    AB._refuse_retired_live_execution(
+        "2.1-rr1 stage-1b verification live execution")
+    raise AssertionError(
+        "unreachable: the retired live entry point refused above"
+    )
     AB.write_prompt_versions()
     import json  # noqa: E402
 

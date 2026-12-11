@@ -1,0 +1,66 @@
+product_intelligence/semantic/contract_v2.py
+  working-CRLF: d1a69692f57ece6bab8362e77c7067a9642f214d2b115403c1638fe537aa7492
+  committed-blob(LF): a61cd352a3d7edc5f9da6768dea84eeb2ba1376399e13a7cb18c4313e4162d9a
+  git-diff-HEAD-clean: True
+product_intelligence/semantic/contract_v2_1.py
+  working-CRLF: d9e564ef1824b55e31a2096082feff2e5d7d7df42154b4845785f4d846617ea4
+  committed-blob(LF): d04b379fdd1066ce313d2d8a52f04ed26b76500b78576bcd924693d71063e33a
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/corpus_v1.json
+  working-CRLF: ffb407b3e440f08ae5e92f8fe4444d23d46744753dee8088fc8e6fea79a8430b
+  committed-blob(LF): 085a9adfca4100b08ed778b1f97adbf0b7717f6682da186a8d088642db705075
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/manifest_v1.json
+  working-CRLF: caa5d76ffdce92a4de1b7f9e04dfef640518b3d0ec1580ec916cedf27f607c44
+  committed-blob(LF): 0ad8228ddef337b58f24c844078fd5abb7a22a6eff3f3e7b3aae097646eab460
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/corpus_2_1.json
+  working-CRLF: 6f5254c8772ea34547ef8a8315ce4f2352df48d8c2121ed431248d047777bff9
+  committed-blob(LF): e9358b160fdfefc51f3dd946a94e285d1c7ec4bce28364c6ca9fc0472ab17b21
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/manifest_2_1.json
+  working-CRLF: f37956e45b3d873e583d6f2f42ac7e6f5393110b8ea64e95a9a98e1c02d36ac7
+  committed-blob(LF): e75f905139bf8c9e37cfbc9ff3a69def9ddd8d4dc79dec6e84c8f9748eaa6355
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/corpus_2_1_fu4.json
+  working-CRLF: 7475334a009b5b63dbeabf15bc11ced077862acb66472df7997f22becfe8ce3e
+  committed-blob(LF): ec3eb715a5e60cd8a6ed76c978c79cda43581bec93b32a9c2fd6e2634b3ad0ad
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/manifest_2_1_fu4.json
+  working-CRLF: faa2febdc7611ed2593257920b2c6348608fab6cd09de0b2bfa862405c00ab58
+  committed-blob(LF): dff1b5b56a4441f3d04878290e3bd0f3036890c102be87237c227d1df6ae777d
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/policy/qualification_policy_draft_1.json
+  working-CRLF: b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+  committed-blob(LF): 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_stage1.json
+  working-CRLF: d5806bda75f6b0a0a1aacf6fc81575ef8347f17a1a0fd0b868a968445674f260
+  committed-blob(LF): 1b191557a68762786f59f093f09f01f78599bbe2b48ffbf8faa10b6ca5280121
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_stage1b_rr1.json
+  working-CRLF: acafb823c77b630c7d268acd29ed189b5797990ebc696f84a0f1d540d49d597c
+  committed-blob(LF): 4f4b49eba607ef6a35f95394c1e6aa566c32f16e0996de793ffcbdb7a87021eb
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_stage2.json
+  working-CRLF: adc38a454ced80caa2986f796308782fe15bbb4fe8c31cc337f87bf3d5e1c2b6
+  committed-blob(LF): c68b0026fe13d0a6fca669c7521da42b73d22a1db1797ad1850c1c4f9a274f94
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_transcript.txt
+  working-CRLF: 8465a17dd7d3117646983afb7e3c555786de593aa2b2e097bec826490ff7d836
+  committed-blob(LF): 5cda17fbe005f460c28093e69b0aaad7199bb1c7e7f258755c1a52b279028675
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_prompt_versions.json
+  working-CRLF: 94d9fbb729a7e288857d2cd569fec8aa10dfb84673f7742d6a24827ba4fad8b1
+  committed-blob(LF): 767a451a3840b3d5e5b4aba3057090842f97ac0266b5c22ec6466bbd3b6f58f7
+  git-diff-HEAD-clean: True
+tmp_sv2rr_experiment_analysis.json
+  working-CRLF: 89299b5a94b3e52e9ea7913b84e9aa621c0b9432e04526f97b55742ff59aea5c
+  committed-blob(LF): 60c74b77079d4c96d861cb0aa939712676ef643f6f7f3ca71ee580a1968e5ce7
+  git-diff-HEAD-clean: True
+tmp_rpuat_comparison.json
+  working-CRLF: 209c6a8f3dbbaa1edcbfa68bb96ca17b4d3863a191fe739286ed40a7186a2525
+  committed-blob(LF): 2eba5bb2bb54063c23d475588dc2668018910f49d2a3dd1082b0e617e6288f21
+  git-diff-HEAD-clean: True
+evaluation/semantic_v2_qualification/policy/qualification_policy_draft_2.json (NEW, this task)
+  working: 107b25e687fcf369acda1b56698c488ec558c049a0b7a53e874189860befe593

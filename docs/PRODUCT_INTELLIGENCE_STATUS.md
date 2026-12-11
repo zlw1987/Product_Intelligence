@@ -4,11 +4,362 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-AND-POLICY-GATE — Q3-B-FU1
+final review evidence + obsolete diagnostic retirement + corpus-1.1.0
+DRAFT qualification policy + exposure reconciliation + execution
+preparation — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
+(feature branch `feature/vendor-refresh-web` over the Q3-C-
+QUALIFICATION-READINESS endpoint of record
+`212a007b81faf331b29f9d591f95e77d9b03f517`; NOT merged, NOT deployed)**
+
+Bounded task of record (AD-109; the 9,446-node collection baseline
+re-verified at the starting SHA — `tmp_sv2q3bfu1_col_base.txt`).
+Independent review dispositions of record: B2-B and B2-B-FU1 remain
+frozen; the REAL-PRODUCT-UAT and RECALL-RECOVERY experimental findings
+remain accepted; Prompt 2.1 remains the selected qualification
+candidate; the QUALIFICATION-READINESS matrix and the commercial
+utility verification are approved; the fresh disposable evaluation DB
+workflow is scoped-approved; historical writable DB continuation
+remains on HOLD; the experimental reuse correction is accepted; the
+diagnostic global call-budget defect remains OPEN; the 9,446-node test
+baseline is accepted; formal qualification and production activation
+remain NOT APPROVED; the F-2 deployment security HOLD remains OPEN.
+Strategic objective (of record): stop expanding temporary diagnostic
+infrastructure; prepare the existing canonical Semantic V2 live-capture
+runner and the corpus-1.1.0 qualification policy for final ChatGPT
+approval — no new qualification framework, no repetition of the
+110-call experiment, **ZERO live model calls this task**. Evidence of
+record: the `tmp_sv2q3bfu1_*` artifact set (sensitive-data reviewed —
+the child-process controls run under a MINIMAL environment so no
+ambient credential value can enter a failure repr; verified boolean
+only).
+
+**Workstream A — obsolete diagnostic live-execution retirement
+(COMPLETE; the remaining budget defects are CONTAINED by the
+retirement, not repaired).** The old A/B diagnostic runners served
+their purpose. The independent review found five remaining budget
+accounting defects (of record, NOT repaired — a further
+persistent budget-management framework was explicitly NOT built):
+D1 `tmp_sv2rr_prompt_ab.py::run_stage` excludes the current stage
+document from carried invocation accounting; D2
+`tmp_sv2rr_prompt_ab_rr1.py` similarly omits its own persisted
+attempts; D3 `carried_invocations` ignores
+`superseded_non_reusable_records`; D4 budget-exhausted attempt markers
+(`LIVE_CALL_BUDGET_EXHAUSTED`) can be counted as actual transport
+invocations although no call occurred; D5 exceptions / interrupted
+execution can leave incomplete historical invocation accounting.
+The live entry points are now RETIRED fail-closed: `tmp_sv2rr_prompt_
+ab.py` (stage1 / stage2 / smoke) refuses in `main()` BEFORE any other
+side effect and in `run_stage` BEFORE the start log / transport
+construction (defense in depth); `tmp_sv2rr_prompt_ab_rr1.py`'s
+`main()` refuses as its FIRST executable statement before the
+prompt-versions write / transport construction. The offline `analyze`
+path is preserved (AST-pinned, not refused); all historical stage
+artifacts, the reuse / budget module (`tmp_sv2q3c_reuse_budget.py`),
+and every existing test node are preserved byte-for-byte. Negative
+controls of record: NEW `tests/test_tmp_sv2q3bfu1_retirement.py` (6
+nodes — four subprocess executions of the ACTUAL retired entry points
+under a configured-but-non-routable sentinel route + a PERMITTING call
+ceiling: exit 1, bounded RETIRED message, no stage-start / budget log,
+no artifact created, committed evidence byte-invariant; + the
+source-ordering pin refusal-before-transport-construction in every
+actual retired function; + the analyze-preserved pin) and the
+executable transcript **12/12 behaved as required in normal, `-O`,
+AND `-OO`** (`tmp_sv2q3bfu1_retirement_negative_controls_transcript.
+json` + the per-entry consoles). The residual malformed-marker
+timestamp fail-open in `tmp_sv2rr_db_guard.py::verify_uat_owned_db`
+is closed: a marker whose `created_utc` is present but UNPARSEABLE
+now REFUSES the continuation (previously the file-replacement check
+was silently skipped) — a narrow fix, no generic ownership registry
+or stronger filesystem security framework (ONE additive guard node;
+`tests/test_tmp_sv2rr_eval_db_guard.py` now 19/19). Any new
+DB-backed offline work in this task used a freshly created
+disposable evaluation DB (the subprocess controls' child processes
+create their own fresh owned dbs under the guard — the continuation
+ownership mechanism was NOT expanded).
+
+**Workstream B — Q3-B-FU1 final review evidence (COMPLETE).** The
+historical Q3-B (`eee688e`, AD-074, §26.30) + Q3-B-FU1 (`12f5bed`,
+AD-075, §26.31) records were recovered and the two original review
+blockers (1 sensitive exception disclosure; 2 concurrent dispatch
+beyond an observed run-level abort) are evidenced RESOLVED at the
+CURRENT endpoint — the only runner delta since `12f5bed` is the
+Q3-B5-P1 corpus-bound prompt-version selection (2.0 / 2.1 by the
+corpus's contract binding; diff of record
+`tmp_sv2q3bfu1_runner_diff_since_fu1.txt`). The 15-row source-backed
+review matrix (`tmp_sv2q3bfu1_q3b_fu1_review_matrix.md`, with
+file:line citations + the pinning test nodes): bounded non-sensitive
+unexpected-exception output (fixed message, exit 3); out-of-
+vocabulary transport codes -> bounded marker, no echo; operator-
+supplied invalid configuration values never echoed (no retained
+exception chain); run-level abort stops further dispatch (sequential
++ strict dispatch-stop concurrent); already-started calls preserved
+verbatim; cancelled and never-attempted distinct in the manifest;
+no fabricated model responses; only the 6 permitted transient no-
+output failures retried (identical request, hard-bounded 1..3);
+definitive decisions and malformed outputs final after one call (no
+semantic-error retries); retry bounds enforced; contract-negatives
+never rendered / sent / recorded; existing artifacts never
+overwritten (append-only reservation); dry-run builds no transport
+and makes no model calls; provider / model / contract / corpus
+identity correctly bound (pinned routes; sealed corpus digest;
+self-verification through the frozen loader); capture + manifest
+provenance sufficient for independent replay (run id, git HEAD,
+timestamps, per-case prompt digests, REAL system-prompt digest,
+generation pins, retry policy, key-presence bool only). Evidence:
+**96/96 scripted-transport nodes pass at the current endpoint** (80
+Q3-B + 16 Q3-B-FU1 — `tmp_sv2q3bfu1_q3b_fu1.xml`); the 1.1.0 dry-run
+PASSES (43 eligible; prompt 2.1 corpus-bound; system digest
+e2949e75…; "no transport built; no model call made; no artifact
+written" — `tmp_sv2q3bfu1_live_capture_dryrun_21.txt`). **No new
+defect was found in the current source** (a defect found in ChatGPT
+review requires the exact source location + reproduction before any
+fix; only small concrete fixes within the existing runner contract
+are authorized — no redesign of capture, evaluation, transport, or
+artifact schemas). The runner is NOT declared approved here.
+
+**Workstream C — corpus-1.1.0 DRAFT qualification policy
+(COMPLETE).** The exact evaluator metric + hard-gate interpretation is
+documented from the frozen Q3-A harness
+(`tmp_sv2q3bfu1_policy_metric_interpretation.md`): MATCH precision =
+tp_match / model_match over AUTHORITATIVE EVALUATED cases only
+(ambiguous cases NEVER in the denominators; with k <= 36 < 100 model-
+MATCHes, ANY single authoritative false MATCH drops precision below
+0.99; k = 0 reports the metric unavailable and caps the decision at
+THRESHOLD_INDETERMINATE); MATCH recall = tp_match / expected_match
+over AUTHORITATIVE EVALUATED (11 expected-MATCH in 1.1.0 -> tp >= 10:
+10/11 = 0.909091, 9/11 = 0.818182); valid structured response rate =
+evaluated_all / answered_or_failed (NOT_CAPTURED NOT in the
+denominator; 43/43 -> 1.0; any single failure -> 42/43 = 0.976744
+< 0.99); eligible coverage = evaluated / 43 (1.00 -> all 43
+EVALUATED); ambiguous cases scored DEFENSIBLE / OUTSIDE_DEFENSIBLE
+against the corpus acceptable sets (MATCH on expected-ambiguous:
+DEFENSIBLE where allowed — 4 of 7 — else OUTSIDE_DEFENSIBLE/HIGH);
+runtime / integrity failures preserved separately and force
+INCOMPLETE_COVERAGE (never a semantic decision); the 13 contract-
+negatives excluded from semantic denominators and re-derived at
+replay; model-level error vs downstream B1 admission (B1 is the
+separate production safety net — NOT part of the qualification
+contract); the eight hard gates harness-resident + mandatory (per-
+gate failure semantics documented); decision precedence safety >
+policy approval > coverage > thresholds, with POLICY_PENDING for an
+applicable-but-unapproved policy (reported, never acted upon). NEW
+`evaluation/semantic_v2_qualification/policy/qualification_policy_
+draft_2.json` — the existing policy schema v1, explicitly scoped to
+corpus 1.1.0 (digest 14396eae… recorded), status **DRAFT**,
+`approval.approved = false`, NO approver identity / timestamp, the
+FOUR threshold values PRESERVED EXACTLY (0.99 / 0.90 / 0.99 / 1.00 —
+not adjusted for observed behavior), the 1.1.0 integer
+interpretation + the exposure note in the rationale. The historical
+draft-1 artifact is byte-unchanged; NO evaluator / gate semantics
+were amended (the STOP-on-conflict condition did not trigger — no
+conflict found). Offline demonstration of record: draft-2 loads
+strictly, applies to 1.1.0 (and not 1.0.0), and the no-capture
+evaluate over 1.1.0 with draft-2 -> decision **POLICY_PENDING**
+("policy draft-2 is DRAFT, not approved") with the threshold
+evaluation reported and no authority granted
+(`tmp_sv2q3bfu1_policy_draft2_applicability.txt` +
+`tmp_sv2q3bfu1_policy_draft2_nocapture/`).
+
+**Workstream D — qualification exposure reconciliation (COMPLETE).**
+`tmp_sv2q3bfu1_exposure_reconciliation.md`: the exact corpus-1.1.0
+exposures — **11 of the 43 eligible cases** (the RECALL-RECOVERY
+stage-2 safety-challenge subset: nine hard-safety rows NO_MATCH/HIGH,
+the Micron near-miss UNCERTAIN/MEDIUM, one corpus-allowed ambiguous
+MATCH/MEDIUM — all `WITHIN_CORPUS_EXPECTED_SET` of record) were sent
+with the SAME frozen 2.1 prompt under qualification (temperature
+0.0; per-case outcomes preserved in
+`tmp_sv2rr_experiment_stage2.json`); the remaining **32 of 43** have
+no recorded 2.1 exposure; the Q3-B primary capture
+(`q3b-20261009T010312Z-amax`, gitignore-protected, byte-unchanged)
+covered ALL 43 case payloads of 1.0.0 under the DIFFERENT 2.0 system
+prompt (the binding-only re-seal makes per-case bytes identical);
+the 68 RPUAT cases share NO case ids with 1.1.0 (their corpus_refs
+point at the older V1 SMQ corpus — prompt-development exposure only).
+The existing qualification contract mechanically PERMITS these
+exposures (seal intact; labels unchanged; contract-negatives never
+sent; the 8 gates + thresholds bind the exposed cases exactly like
+any other) but provides NO independent-holdout attestation: the
+result CAN establish gate + threshold conformance on the sealed
+corpus (exposed cases included, verbatim) and CANNOT establish
+performance on an entirely unseen corpus; no additional
+independently governed evidence is mechanically REQUIRED — the
+exposure is a disclosed governance caveat for the approval authority.
+No corpus created / relabeled / pruned; RPUAT-060 / 062 / 074
+preserved as model-level erroneous MATCH findings with downstream
+diagnostic B1 refusal.
+
+**Workstream E — exact qualification execution preparation (COMPLETE;
+DRY-RUN ONLY; NO live capture).** Verified against the actual CLI +
+runner (`tmp_sv2q3bfu1_execution_preparation.md`): one model
+amax/qwen3.8-27b; frozen 2.1 (corpus-bound); sealed 1.1.0; 43
+eligible cases; 13 contract-negatives never sent; temperature 0.0 +
+max_tokens 32768 (module constants); concurrency 1; timeout 300.0 s;
+the fixed retry policy (max_attempts 3, hard bound 1..3; the 6
+transient no-output statuses only; definitive / malformed final); **
+NOMINAL 43 model calls; MAXIMUM 129 transport invocations** (43 x 3
+— verified against the CLI defaults + validator). The dry-run of
+record passes (exit 0; no transport / call / artifact). Exact
+Windows CMD post-authorization commands of record: the capture
+command, the artifact naming rules (`<run_id>__direct__amax_qwen3.8-
+27b.json` + `__manifest.json`, append-only collision refusal), the
+offline `evaluate-direct` with the APPROVED policy, the
+`verify-report` command, the exact exit statuses (capture 0 /
+1 / 2 / 3; evaluate-direct 0 — read the report, never the exit code,
+for the decision / 2; verify-report 0 / 1), the abort + incomplete-
+capture handling (never a pass; NOT_CAPTURED ->
+INCOMPLETE_COVERAGE; a re-capture requires a distinct run id; the
+aborted manifest is evidence), and the evidence list required for
+final independent approval. The qualification flag was NOT promoted;
+no fallback-model qualification in this task.
+
+**Workstream F — product roadmap record (RECORDED, NOT IMPLEMENTED).**
+The project-lead decisions of record: same-product recall recovery
+accepted as exploratory evidence; Variant Recall remains unresolved
+(not all eight prior variant-labeled cases necessarily justify
+admission under the frozen contract); no manufacturer-relationship
+authority from two MPNs belonging to one catalog family; SV2-F
+semantic-result visibility prioritized over broad suffix expansion;
+SV2-G restricted to the evidence-backed G4 shape pending separate
+implementation authorization; the commercial utility verification
+found four actual quote-only price rows, two confirmed cases with no
+numeric-price row, and zero Reviewed Price contributions from the six
+recorded-commercial cases; the synthetic complete-commercial-evidence
+fixture is not real-market price coverage; future commercial-evidence
+improvement prioritizes published-field extraction quality without
+inventing condition, quantity, or other commercial facts.
+
+**TEST-NODE DELTA (exact).** Collection **9,446 -> 9,453 (+7 added /
+0 removed — NEW file tests/test_tmp_sv2q3bfu1_retirement.py (6
+nodes) + ONE additive node in tests/test_tmp_sv2rr_eval_db_guard.py
+(18 -> 19, the original 18 nodes and assertions preserved); 0 skipped
+/ 0 xfailed / 0 deselected; no existing test deleted / renamed /
+weakened** (per-file collection of record:
+`tmp_sv2q3bfu1_col_final.txt`).
+
+**VALIDATION (exact).** Focused batch (the canonical qualification
+harness + Q3-B / Q3-B-FU1 capture suites + Q3-B5-P1 corpus binding /
+adversarial / replay suites + frozen 2.0 / 2.1 contracts + V2 runtime
++ B1 admission + B2 price authority / codec / isolation /
+confirmation / replay suites + guard / reuse / retirement controls):
+945 tests — 936 passed; 9 failed = 5 members of the 33-node
+PERSISTENT historical baseline (the fu4_registration CRLF digest-pin
+class — identical at the starting SHA) + 4 Popen nodes of the new
+retirement suite (the documented load-sensitive WinError 6/50 class
+under batch load — 6/6 passed in the isolated re-run of record
+`tmp_sv2q3bfu1_retirement_isolated.xml`; the allowlist was NOT
+expanded). Guard suite: **19/19 in normal, `-O`, AND `-OO`**
+(`tmp_sv2q3bfu1_guard_*.xml`). FULL pytest suite ONE RUN over the
+final bytes, console + JUnit from the SAME invocation
+(`tmp_sv2q3bfu1_full_run.txt` + `tmp_sv2q3bfu1_full_junit.xml`; this
+environment's redirected capture drops pytest's final count line —
+documented behavior — the JUnit of the SAME invocation is the
+reconciled record): **9,516 junit testcase elements = 9,453 collected
+items + 63 subtests (the 63-subtest baseline PRESERVED) / 33 failed
++ 0 errors + 0 skipped** in 863.12 s: the 33 = the 33-node
+PERSISTENT historical environment baseline **NODE-FOR-NODE** (0 new,
+0 gone — exact diff of record `tmp_sv2q3bfu1_col_diff.txt` +
+`tmp_sv2q3bfu1_full_failed_sorted.txt` against
+`tmp_sv2rr_full_failed_sorted.txt`) — the historical 33 remain
+UNRESOLVED (comparison reference only; NOT claimed resolved);
+ZERO failures among the 7 added nodes in the full run (the four
+retirement subprocess nodes passed under full-suite load this run);
+ZERO failures in any file changed by this task. `manage.py check`
+0 issues (0 silenced); `makemigrations --check --dry-run` No changes
+detected (no model change; no migration).
+
+**CHANGED FILES (exact).** Production: NONE. Policy: 1 NEW artifact
+(`evaluation/semantic_v2_qualification/policy/qualification_policy_
+draft_2.json` — DRAFT, 1.1.0-scoped). Tests: 1 NEW file
+(`tests/test_tmp_sv2q3bfu1_retirement.py` — 6 nodes) + 1 EXTENDED
+file (`tests/test_tmp_sv2rr_eval_db_guard.py` — +1 additive node).
+Retired in place (mandated Workstream A; the Q3-C-READINESS bytes
+remain preserved under `tmp_sv2q3c_scripts_preserved/` + manifest):
+`tmp_sv2rr_prompt_ab.py`, `tmp_sv2rr_prompt_ab_rr1.py` (live
+execution refused fail-closed; offline analysis preserved),
+`tmp_sv2rr_db_guard.py` (the malformed marker timestamp refusal).
+Docs: this document + the PLAN AD-109 entry. Evidence: the
+`tmp_sv2q3bfu1_*` set (work plan; baseline + final collection of
+record + per-file diff; the Q3-B / Q3-B-FU1 suite JUnit; the runner
+diff since FU1; the review matrix; the 1.1.0 dry-run console; the
+policy applicability + no-capture consoles + reports; the exposure
+reconciliation; the execution preparation; the retirement
+negative-control script + transcript + three-mode consoles + the
+retirement suite JUnit + isolated re-run; the guard three-mode JUnit;
+the focused JUnit + console; the full-run console + JUnit + failed
+list + reconciliation; the invariance digest pins; the sensitive-
+data scan + result).
+
+**INVARIANCE (exact).** Frozen Prompt 2.0 (c0cc98bd…) + 2.1
+(e2949e75…) modules byte-untouched (digest re-verified); the sealed
+corpus 1.0.0 / 1.1.0 / 1.2.0 + manifests byte-untouched; the draft-1
+policy byte-unchanged (NOT converted to approved); the committed
+110-call stage artifacts byte-unchanged (digest re-verified by every
+retirement control); the Q3-B primary capture artifacts
+byte-unchanged (gitignore-protected); all prior RPUAT / RECALL-
+RECOVERY / Q3-C evidence preserved unchanged; the development
+database NOT modified / deleted / cleaned up; `V2_AUTHORITY_
+QUALIFIED` stays False; `CURRENT_REVIEW_POLICY_VERSION` stays
+V1_FIRST; no V2_PRIMARY activation; no new price arithmetic; no new
+authority table / registry / framework; no schema / migration
+change; **ZERO new live model calls** (no live transport constructed
+outside the guarded subprocess child imports — the sentinel route is
+non-routable and the refusals precede transport construction; the
+110-call accounting of record stands); no production database or
+production vendor endpoint used; the 33-node historical environment
+failure baseline stands unmasked (comparison reference only — NOT
+claimed resolved); no destructive Git command used; F-2 deployment
+security HOLD remains OPEN; NOT merged, NOT deployed.
+
+**Remaining blockers / unexecuted / scope deviations (exact).**
+Qualification blockers (now PREPARED for the approver's acts): G1 —
+the Q3-B-FU1-corrected runner awaits ChatGPT APPROVED / FROZEN
+status (the review matrix of record is the evidence; no new defect
+found); G2 — the corpus-1.1.0 policy awaits ChatGPT approval
+(draft-2 of record; the approval act — status APPROVED + approver +
+instant — is the approver's, not performed here); then the bounded
+live capture authorization + the qualification decision. Release
+blockers: the F-2 HOLD (standing, OPEN) and the 33-node persistent
+environment baseline (standing, unresolved). Scope deviations: none
+(zero live calls; all work offline / recorded / dry-run).
+
+**Next.** ChatGPT independent review of (1) the Q3-B-FU1 review
+matrix (runner approval G1), (2) the draft-2 policy (policy approval
+G2 — including the exposure caveat of Workstream D), and (3) the
+execution preparation. On approval + authorization: the recorded
+capture command executes (43 eligible cases; nominal 43 / max 129
+calls), the offline replay + report + verification follow under the
+approved policy, and the qualification decision of record is made.
+The Variant Recall / SV2-G combined task stays scoped by the AD-108
+Workstream F recommendation (S1 + S2a / S2b). The G-HR / G-CUT /
+G-AP gates, SV2-C / SV2-A2 / SV2-E, and all later SV2 phases remain
+future gated work; the F-2 HOLD remains OPEN.
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-Q3-C-QUALIFICATION-READINESS — bounded
 diagnostic-safety corrections + qualification readiness of the selected
 Prompt 2.1 candidate — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
 (feature branch `feature/vendor-refresh-web` over the frozen starting SHA
 `c9faf77bea196ec82076c67a85c7e9ea1d53e6ef`; NOT merged, NOT deployed)**
+
+*Independent review disposition of record (PRODUCT-INTEL.SEMANTIC-V2-
+Q3-B-FU1-REVIEW-AND-POLICY-GATE task briefing): the B2-B and B2-B-
+FU1 remain frozen; the REAL-PRODUCT-UAT and RECALL-RECOVERY
+experimental findings remain accepted; Prompt 2.1 remains the
+selected qualification candidate; the QUALIFICATION-READINESS matrix
+and the commercial utility verification are approved; the fresh
+disposable evaluation DB workflow is scoped-approved; historical
+writable DB continuation remains on HOLD; the experimental reuse
+correction is accepted; the diagnostic global call-budget defect
+remains OPEN (contained by the Workstream A retirement of record —
+the five remaining budget-accounting defects of the obsolete A/B
+entry points are contained by retirement, not repaired, under
+PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-AND-POLICY-GATE); the
+9,446-node test baseline is accepted; formal qualification and
+production activation remain NOT APPROVED; the F-2 deployment
+security HOLD remains OPEN. The remainder of this section stands as
+the phase record of record.*
 
 Bounded task of record over the RECALL-RECOVERY endpoint (AD-107;
 independent review decisions of record: B2-B + B2-B-FU1 remain APPROVED /

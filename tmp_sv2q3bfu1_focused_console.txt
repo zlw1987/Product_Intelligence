@@ -1,0 +1,425 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+..............................................................F......... [ 30%]
+.........FFFF........................................................... [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+...FFFF..                                                                [100%]
+================================== FAILURES ===================================
+_____ TestCorpus120ReSeal.test_historical_corpus_artifacts_byte_identical _____
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestCorpus120ReSeal object at 0x00000171C570A750>
+
+    def test_historical_corpus_artifacts_byte_identical(self) -> None:
+        # Item 26: the committed 1.0.0 / 1.1.0 artifacts + the DRAFT
+        # policy are byte-identical to the recorded digests (no change
+        # to any historical corpus version).
+        for name, expected in HISTORICAL_ARTIFACT_FILE_DIGESTS.items():
+>           assert _file_digest(f"evaluation/semantic_v2_qualification/{name}") == (
+                expected
+            ), name
+E           AssertionError: policy/qualification_policy_draft_1.json
+E           assert 'b7748d958bfd...868b7a872f1c2' == '6bc30d3781b7...fbee2e4cdc111'
+E             
+E             - 6bc30d3781b7cac27e8dd767849ca53e6d4141095ca972d528ffbee2e4cdc111
+E             + b7748d958bfd4b975db8f962d1e777218e5660257d74dbd1669868b7a872f1c2
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:651: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/corpus.py-4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x00000171C5730E10>
+relative_path = 'product_intelligence/evaluation/semantic_v2/corpus.py'
+expected_digest = '4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/corpus.py differs from its R2-endpoint content (commit 202a3efa, digest 4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '076136a6cebb...8799a0225ac25' == '4c0851a82b2f...4e496ee4fb4e4'
+E         
+E         - 4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4
+E         + 076136a6cebba3d435cb663e74c7ada81d4d7ec78c959d008648799a0225ac25
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/fixtures.py-ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x00000171C56A3BB0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/fixtures.py'
+expected_digest = 'ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/fixtures.py differs from its R2-endpoint content (commit 202a3efa, digest ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '04c677cd4555...9c5c7c2a7b916' == 'ac8777dc27cd...94482cb0c783f'
+E         
+E         - ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f
+E         + 04c677cd4555ab6872b09fd91536c5701ff0db37861740398049c5c7c2a7b916
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/gates.py-a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x00000171C56A3CE0>
+relative_path = 'product_intelligence/evaluation/semantic_v2/gates.py'
+expected_digest = 'a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/gates.py differs from its R2-endpoint content (commit 202a3efa, digest a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert 'c1c5ef35f6af...e029cae9f81ec' == 'a441ada2a275...ea6d83c582e3f'
+E         
+E         - a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f
+E         + c1c5ef35f6af5840e489e10a902a191cb3751a016a8924e362ce029cae9f81ec
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+_ TestR2EndpointModulePins.test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/report.py-45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619] _
+
+self = <tests.evaluation.semantic_v2.test_q3b5_p5_fu4_registration.TestR2EndpointModulePins object at 0x00000171C5715250>
+relative_path = 'product_intelligence/evaluation/semantic_v2/report.py'
+expected_digest = '45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619'
+
+    @pytest.mark.parametrize(
+        "relative_path,expected_digest",
+        sorted(R2_ENDPOINT_MODULE_PINS.items()),
+        ids=lambda v: v if isinstance(v, str) else str(v),
+    )
+    def test_r2_amended_module_is_content_pinned_at_the_r2_endpoint(
+        self, relative_path: str, expected_digest: str
+    ) -> None:
+>       assert _file_digest(relative_path) == expected_digest, (
+            f"{relative_path} differs from its R2-endpoint content "
+            f"(commit 202a3efa, digest {expected_digest}); the module "
+            "was explicitly amended by R2 to register the FU4 offline "
+            "binding - a further change requires an explicit, recorded "
+            "re-pin"
+        )
+E       AssertionError: product_intelligence/evaluation/semantic_v2/report.py differs from its R2-endpoint content (commit 202a3efa, digest 45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619); the module was explicitly amended by R2 to register the FU4 offline binding - a further change requires an explicit, recorded re-pin
+E       assert '2b56dff9a198...42299e460cbc9' == '45626ae166cf...8a7294f6a8619'
+E         
+E         - 45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619
+E         + 2b56dff9a198268b0bb8e8f075571db88fb006c1f674700939842299e460cbc9
+
+tests\evaluation\semantic_v2\test_q3b5_p5_fu4_registration.py:1491: AssertionError
+__________ test_retired_entry_point_refuses_before_transport[stage1] __________
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus0')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('stage1',)
+
+    @pytest.mark.parametrize("script,argv", [
+        (AB_SCRIPT, ("stage1",)),
+        (AB_SCRIPT, ("stage2",)),
+        (AB_SCRIPT, ("smoke",)),
+        (RR1_SCRIPT, ()),
+    ], ids=["stage1", "stage2", "smoke", "rr1-verification"])
+    def test_retired_entry_point_refuses_before_transport(
+        tmp_path, script, argv
+    ) -> None:
+        """The ACTUAL retired entry points refuse live execution before
+        transport construction or external I/O (subprocess proof; the
+        sentinel route + permitting ceiling isolate the refusal as the
+        only possible stop)."""
+>       _run_retired_entry(tmp_path, script, *argv)
+
+tests\test_tmp_sv2q3bfu1_retirement.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus0')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('stage1',)
+
+    def _run_retired_entry(tmp_path: Path, script: Path, *argv: str) -> (
+        subprocess.CompletedProcess,
+    ):
+        """Execute one actual retired entry point in a subprocess and
+        prove: bounded refusal before transport, no transport activity,
+        no artifact created, committed evidence byte-untouched."""
+        before = {n: _sha256(REPO_ROOT / n) for n in EVIDENCE_ARTIFACTS}
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), *argv],
+                cwd=str(REPO_ROOT),
+                env=_controlled_env(tmp_path),
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
+        except (OSError, subprocess.SubprocessError):
+            # A Popen infrastructure failure (the documented load-sensitive
+            # WinError 6/50 class) is NOT a behavior of the retired entry
+            # point: name it bounded (no env / kwargs echo) and fail the
+            # node for an isolated re-run, exactly the reconciliation of
+            # record for that class.
+>           raise AssertionError(
+                "the retired entry point subprocess could not be STARTED "
+                "(Popen infrastructure failure — the documented load-"
+                "sensitive WinError 6/50 class, not a behavior of the "
+                "entry point); re-run this node in isolation"
+            ) from None
+E           AssertionError: the retired entry point subprocess could not be STARTED (Popen infrastructure failure — the documented load-sensitive WinError 6/50 class, not a behavior of the entry point); re-run this node in isolation
+
+tests\test_tmp_sv2q3bfu1_retirement.py:125: AssertionError
+__________ test_retired_entry_point_refuses_before_transport[stage2] __________
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus1')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('stage2',)
+
+    @pytest.mark.parametrize("script,argv", [
+        (AB_SCRIPT, ("stage1",)),
+        (AB_SCRIPT, ("stage2",)),
+        (AB_SCRIPT, ("smoke",)),
+        (RR1_SCRIPT, ()),
+    ], ids=["stage1", "stage2", "smoke", "rr1-verification"])
+    def test_retired_entry_point_refuses_before_transport(
+        tmp_path, script, argv
+    ) -> None:
+        """The ACTUAL retired entry points refuse live execution before
+        transport construction or external I/O (subprocess proof; the
+        sentinel route + permitting ceiling isolate the refusal as the
+        only possible stop)."""
+>       _run_retired_entry(tmp_path, script, *argv)
+
+tests\test_tmp_sv2q3bfu1_retirement.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus1')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('stage2',)
+
+    def _run_retired_entry(tmp_path: Path, script: Path, *argv: str) -> (
+        subprocess.CompletedProcess,
+    ):
+        """Execute one actual retired entry point in a subprocess and
+        prove: bounded refusal before transport, no transport activity,
+        no artifact created, committed evidence byte-untouched."""
+        before = {n: _sha256(REPO_ROOT / n) for n in EVIDENCE_ARTIFACTS}
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), *argv],
+                cwd=str(REPO_ROOT),
+                env=_controlled_env(tmp_path),
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
+        except (OSError, subprocess.SubprocessError):
+            # A Popen infrastructure failure (the documented load-sensitive
+            # WinError 6/50 class) is NOT a behavior of the retired entry
+            # point: name it bounded (no env / kwargs echo) and fail the
+            # node for an isolated re-run, exactly the reconciliation of
+            # record for that class.
+>           raise AssertionError(
+                "the retired entry point subprocess could not be STARTED "
+                "(Popen infrastructure failure — the documented load-"
+                "sensitive WinError 6/50 class, not a behavior of the "
+                "entry point); re-run this node in isolation"
+            ) from None
+E           AssertionError: the retired entry point subprocess could not be STARTED (Popen infrastructure failure — the documented load-sensitive WinError 6/50 class, not a behavior of the entry point); re-run this node in isolation
+
+tests\test_tmp_sv2q3bfu1_retirement.py:125: AssertionError
+__________ test_retired_entry_point_refuses_before_transport[smoke] ___________
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus2')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('smoke',)
+
+    @pytest.mark.parametrize("script,argv", [
+        (AB_SCRIPT, ("stage1",)),
+        (AB_SCRIPT, ("stage2",)),
+        (AB_SCRIPT, ("smoke",)),
+        (RR1_SCRIPT, ()),
+    ], ids=["stage1", "stage2", "smoke", "rr1-verification"])
+    def test_retired_entry_point_refuses_before_transport(
+        tmp_path, script, argv
+    ) -> None:
+        """The ACTUAL retired entry points refuse live execution before
+        transport construction or external I/O (subprocess proof; the
+        sentinel route + permitting ceiling isolate the refusal as the
+        only possible stop)."""
+>       _run_retired_entry(tmp_path, script, *argv)
+
+tests\test_tmp_sv2q3bfu1_retirement.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus2')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab.py')
+argv = ('smoke',)
+
+    def _run_retired_entry(tmp_path: Path, script: Path, *argv: str) -> (
+        subprocess.CompletedProcess,
+    ):
+        """Execute one actual retired entry point in a subprocess and
+        prove: bounded refusal before transport, no transport activity,
+        no artifact created, committed evidence byte-untouched."""
+        before = {n: _sha256(REPO_ROOT / n) for n in EVIDENCE_ARTIFACTS}
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), *argv],
+                cwd=str(REPO_ROOT),
+                env=_controlled_env(tmp_path),
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
+        except (OSError, subprocess.SubprocessError):
+            # A Popen infrastructure failure (the documented load-sensitive
+            # WinError 6/50 class) is NOT a behavior of the retired entry
+            # point: name it bounded (no env / kwargs echo) and fail the
+            # node for an isolated re-run, exactly the reconciliation of
+            # record for that class.
+>           raise AssertionError(
+                "the retired entry point subprocess could not be STARTED "
+                "(Popen infrastructure failure — the documented load-"
+                "sensitive WinError 6/50 class, not a behavior of the "
+                "entry point); re-run this node in isolation"
+            ) from None
+E           AssertionError: the retired entry point subprocess could not be STARTED (Popen infrastructure failure — the documented load-sensitive WinError 6/50 class, not a behavior of the entry point); re-run this node in isolation
+
+tests\test_tmp_sv2q3bfu1_retirement.py:125: AssertionError
+_____ test_retired_entry_point_refuses_before_transport[rr1-verification] _____
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus3')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab_rr1.py')
+argv = ()
+
+    @pytest.mark.parametrize("script,argv", [
+        (AB_SCRIPT, ("stage1",)),
+        (AB_SCRIPT, ("stage2",)),
+        (AB_SCRIPT, ("smoke",)),
+        (RR1_SCRIPT, ()),
+    ], ids=["stage1", "stage2", "smoke", "rr1-verification"])
+    def test_retired_entry_point_refuses_before_transport(
+        tmp_path, script, argv
+    ) -> None:
+        """The ACTUAL retired entry points refuse live execution before
+        transport construction or external I/O (subprocess proof; the
+        sentinel route + permitting ceiling isolate the refusal as the
+        only possible stop)."""
+>       _run_retired_entry(tmp_path, script, *argv)
+
+tests\test_tmp_sv2q3bfu1_retirement.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/LEVIN-Z/AppData/Local/Temp/pytest-of-LEVIN-Z/pytest-3187/test_retired_entry_point_refus3')
+script = WindowsPath('C:/dev/Product_Intelligence/tmp_sv2rr_prompt_ab_rr1.py')
+argv = ()
+
+    def _run_retired_entry(tmp_path: Path, script: Path, *argv: str) -> (
+        subprocess.CompletedProcess,
+    ):
+        """Execute one actual retired entry point in a subprocess and
+        prove: bounded refusal before transport, no transport activity,
+        no artifact created, committed evidence byte-untouched."""
+        before = {n: _sha256(REPO_ROOT / n) for n in EVIDENCE_ARTIFACTS}
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), *argv],
+                cwd=str(REPO_ROOT),
+                env=_controlled_env(tmp_path),
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
+        except (OSError, subprocess.SubprocessError):
+            # A Popen infrastructure failure (the documented load-sensitive
+            # WinError 6/50 class) is NOT a behavior of the retired entry
+            # point: name it bounded (no env / kwargs echo) and fail the
+            # node for an isolated re-run, exactly the reconciliation of
+            # record for that class.
+>           raise AssertionError(
+                "the retired entry point subprocess could not be STARTED "
+                "(Popen infrastructure failure — the documented load-"
+                "sensitive WinError 6/50 class, not a behavior of the "
+                "entry point); re-run this node in isolation"
+            ) from None
+E           AssertionError: the retired entry point subprocess could not be STARTED (Popen infrastructure failure — the documented load-sensitive WinError 6/50 class, not a behavior of the entry point); re-run this node in isolation
+
+tests\test_tmp_sv2q3bfu1_retirement.py:125: AssertionError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3a_contract_binding.py::TestUnknownSemanticContract::test_a_corpus_bound_to_a_foreign_contract_fails_closed
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3a_contract_binding.py::TestUnknownSemanticContract::test_a_corpus_bound_to_a_foreign_contract_fails_closed
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3a_contract_binding.py::TestUnknownSemanticContract::test_a_corpus_bound_to_a_foreign_contract_fails_closed
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3a_contract_binding.py::TestUnknownSemanticContract::test_a_corpus_bound_to_a_foreign_contract_fails_closed
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_0_0_under_the_2_1_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_1_0_under_the_2_0_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+  C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\_pytest\fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestCorpus120ReSeal::test_historical_corpus_artifacts_byte_identical
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/corpus.py-4c0851a82b2f0863a16938c419e49938c86c1494aefbbde03684e496ee4fb4e4]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/fixtures.py-ac8777dc27cdf879415645a04468690366d5d92f515c67fe7f794482cb0c783f]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/gates.py-a441ada2a275983f15ddb39f770c4163a42c4f95255c99f7565ea6d83c582e3f]
+FAILED tests/evaluation/semantic_v2/test_q3b5_p5_fu4_registration.py::TestR2EndpointModulePins::test_r2_amended_module_is_content_pinned_at_the_r2_endpoint[product_intelligence/evaluation/semantic_v2/report.py-45626ae166cf6ba0e4818357dc65363bf837503153a78764b518a7294f6a8619]
+FAILED tests/test_tmp_sv2q3bfu1_retirement.py::test_retired_entry_point_refuses_before_transport[stage1]
+FAILED tests/test_tmp_sv2q3bfu1_retirement.py::test_retired_entry_point_refuses_before_transport[stage2]
+FAILED tests/test_tmp_sv2q3bfu1_retirement.py::test_retired_entry_point_refuses_before_transport[smoke]
+FAILED tests/test_tmp_sv2q3bfu1_retirement.py::test_retired_entry_point_refuses_before_transport[rr1-verification]

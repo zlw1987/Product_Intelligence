@@ -54,10 +54,14 @@ under ``-O`` and ``-OO`` and the refusals hold):
      ``tmp_rpuat_evidence.md`` — has no marker and is therefore RETIRED
      from writable continuation, preserved as historical evidence only).
      A supplied path containing a symlink / reparse point or a ``..``
-     traversal component is refused, and a database file whose mtime
+     traversal component is refused, a database file whose mtime
      predates the ownership marker is refused as a file-replacement
      case (bounded: the marker is written before the file is ever
-     legitimately created).
+     legitimately created), and a marker whose ``created_utc``
+     timestamp is present but malformed (unparseable) is REFUSED:
+     the file-replacement check can never be silently skipped over
+     inconsistent ownership evidence (the Q3-B-FU1-REVIEW-AND-POLICY-
+     GATE correction of the residual malformed-marker fail-open).
 4. The production vendor endpoint is unavailable to the evaluation
    process: ``PI_VENDOR_LOOKUP_BASE_URL`` and
    ``PI_VENDOR_PRICE_ALLOWED_CIDRS`` are removed (presence recorded as
@@ -222,7 +226,9 @@ def write_ownership_marker(db_dir: Path, token: str, db_name: str) -> Path:
 
 def _marker_created_epoch(marker: dict) -> float | None:
     """Parse the marker's ``created_utc`` to an epoch float (None when
-    unparseable — the caller treats that as inconsistent evidence)."""
+    unparseable — the caller REFUSES the continuation: malformed
+    ownership evidence never silently skips the file-replacement
+    check)."""
     value = marker.get("created_utc")
     if not isinstance(value, str):
         return None
@@ -448,20 +454,32 @@ def verify_uat_owned_db(
             "inconsistent"
         )
     created = _marker_created_epoch(marker)
-    if created is not None:
-        try:
-            file_epoch = real.stat().st_mtime
-        except OSError:
-            raise EvaluationDbSafetyError(
-                "refusal: the supplied evaluation database file could "
-                "not be stat'd after marker verification"
-            ) from None
-        if file_epoch + 1.0 < created:  # 1 s clock-skew tolerance
-            raise EvaluationDbSafetyError(
-                "refusal: the database file predates the ownership "
-                "marker — a file-replacement case that invalidates the "
-                "bounded ownership guarantee"
-            )
+    if created is None:
+        # The marker's created_utc is present (a str — read_ownership_
+        # marker verified that) but unparseable: the file-replacement
+        # check CANNOT be applied to inconsistent ownership evidence.
+        # The residual fail-open of record (the check was silently
+        # skipped for a malformed timestamp) is closed: refuse.
+        raise EvaluationDbSafetyError(
+            "refusal: the ownership marker's created_utc timestamp is "
+            "malformed (present but unparseable); the file-replacement "
+            "check cannot be applied to inconsistent ownership evidence "
+            "— the continuation is refused (the malformed-marker "
+            "timestamp fail-open of record is closed)"
+        )
+    try:
+        file_epoch = real.stat().st_mtime
+    except OSError:
+        raise EvaluationDbSafetyError(
+            "refusal: the supplied evaluation database file could "
+            "not be stat'd after marker verification"
+        ) from None
+    if file_epoch + 1.0 < created:  # 1 s clock-skew tolerance
+        raise EvaluationDbSafetyError(
+            "refusal: the database file predates the ownership "
+            "marker — a file-replacement case that invalidates the "
+            "bounded ownership guarantee"
+        )
     _VERIFIED_OWNED[real] = owner_token
     return real
 
