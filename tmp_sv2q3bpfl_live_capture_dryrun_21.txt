@@ -1,0 +1,8 @@
+dry run: amax/qwen3.8-27b (route role PRIMARY)
+  corpus: PI-SEMANTIC-V2-QUALIFICATION v1.1.0 @14396eae8848...
+  eligible semantic cases: 43
+  prompt version (bound by the corpus): 2.1
+  system prompt digest: e2949e7544d2...
+  retry policy: max_attempts=3, concurrency=1, timeout=300.0s; retryable=CONNECTION_ERROR,DNS_ERROR,PROVIDER_UNAVAILABLE,RATE_LIMITED,TIMEOUT,TLS_ERROR
+  no transport built; no model call made; no artifact written
+exit=0

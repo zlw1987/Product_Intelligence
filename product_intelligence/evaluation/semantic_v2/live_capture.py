@@ -104,6 +104,15 @@ Artifacts (stored separately from the corpus labels):
   per-case attempt evidence, prompt digests; evidence only - the
   evaluator never reads it).
 
+Both artifacts are created EXCLUSIVELY at write time (``O_CREAT |
+O_EXCL``): the initialization-time reservation is the early gate, and
+the exclusive creation is the filesystem-enforced append-only
+contract - an artifact that appears after the reservation is never
+truncated, replaced, or overwritten. A late collision is refused with
+a bounded ``LiveCaptureError`` (a nonzero, non-success CLI exit);
+the run is not retried under a new run id, and any artifact already
+written by the run is preserved as partial evidence.
+
 The transport is imported LAZILY inside transport construction only:
 importing this module loads no network client, and no live call
 happens until the operator explicitly runs it.
@@ -114,6 +123,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -616,6 +626,43 @@ def _interpret_outcome(
 
 
 # ---------------------------------------------------------------------------
+# Exclusive artifact creation (the filesystem-enforced append-only
+# contract; complements the initialization-time reservation)
+# ---------------------------------------------------------------------------
+
+
+def _write_exclusive(path: Path, text: str) -> None:
+    """Create ``path`` exclusively and write ``text`` to it.
+
+    The file is created with ``O_WRONLY | O_CREAT | O_EXCL`` and is
+    NEVER truncated, replaced, or overwritten: if anything exists at
+    the path when the write happens (including an artifact that
+    appeared after the runner's initialization-time reservation), the
+    creation fails and a bounded ``LiveCaptureError`` is raised. The
+    existing bytes are preserved unchanged, the collision is not
+    retried under a new run id, and no success is reported for the
+    unwritten artifact.
+    """
+    data = text.encode("utf-8")
+    try:
+        fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    except OSError:
+        # Bounded: the path is derived from the validated run id + the
+        # frozen route identity + the operator's output directory (the
+        # same material the initialization-time reservation message
+        # already names); no OS detail beyond existence is reported
+        # and no raw exception text is retained.
+        raise LiveCaptureError(
+            f"artifact collision: {path} already exists; live captures "
+            "are append-only - the existing artifact is preserved "
+            "unchanged, the run is refused (no success is reported), "
+            "and no new run id is attempted automatically"
+        ) from None
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(data)
+
+
+# ---------------------------------------------------------------------------
 # The runner
 # ---------------------------------------------------------------------------
 
@@ -1024,15 +1071,25 @@ class LiveCaptureRunner:
         exists) + the manifest sidecar, then self-verify the document
         through the UNCHANGED strict loader (fail closed).
 
+        Both artifacts are created EXCLUSIVELY (``O_CREAT | O_EXCL``)
+        via ``_write_exclusive``: an artifact that exists at write
+        time - including one that appeared after the initialization-
+        time reservation - is never truncated, replaced, or
+        overwritten. The collision is refused with a bounded
+        ``LiveCaptureError`` before any success can be reported, the
+        run is not retried under a new run id, and any artifact the
+        run already wrote (e.g. the manifest, when the capture
+        document collides) is preserved as partial evidence.
+
         Returns ``(manifest_path, capture_path_or_None)``.
         """
         out_dir = Path(self._config.output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         manifest = self._manifest_document(outcome)
-        self._manifest_path.write_text(
+        _write_exclusive(
+            self._manifest_path,
             json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=True)
             + "\n",
-            encoding="utf-8",
         )
         capture: dict[str, Any] | None = None
         documented = [
@@ -1043,12 +1100,12 @@ class LiveCaptureRunner:
         ]
         if documented:
             capture = self._capture_document(outcome)
-            self._capture_path.write_text(
+            _write_exclusive(
+                self._capture_path,
                 json.dumps(
                     capture, indent=1, sort_keys=True, ensure_ascii=True
                 )
                 + "\n",
-                encoding="utf-8",
             )
             # Self-verification through the frozen schema (the artifact
             # we just wrote must load and bind to the corpus exactly).

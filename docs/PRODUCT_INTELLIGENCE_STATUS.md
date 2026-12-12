@@ -4,6 +4,245 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-QUALIFICATION-FINAL-PREFLIGHT — G1
+append-only capture-artifact correction + G2 APPROVED qualification
+policy materialized + qualification limitations preserved + credential
+incident recorded — IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW
+(feature branch `feature/vendor-refresh-web` over the Q3-B-FU1-
+REVIEW-AND-POLICY-GATE endpoint of record
+`5d5ed0d4ccc311442da7a57d26bb6301aaa9c383`; NOT merged, NOT deployed)**
+
+Bounded task of record (AD-110; the 9,453-node collection baseline
+re-verified at the starting SHA — `tmp_sv2q3bpfl_col_base.txt`).
+ChatGPT independent review decisions of record: the obsolete
+diagnostic live-execution retirement APPROVED; the historical
+diagnostic budget defects CONTAINED BY RETIREMENT (not repaired); the
+9,453 regression baseline ACCEPTED; the Q3-B-FU1 original exception-
+disclosure and dispatch-stop corrections accepted; the G1 canonical
+runner final approval PENDING ONE CONCRETE APPEND-ONLY ARTIFACT
+CORRECTION; the G2 qualification policy contents APPROVED by ChatGPT
+as project lead and final approval authority; the corpus 1.1.0
+exposure caveat ACCEPTED; formal qualification capture NOT YET
+AUTHORIZED; the production activation and F-2 deployment security
+HOLD unchanged. No new framework; no repetition of the historical
+experiments. Evidence of record: the `tmp_sv2q3bpfl_*` artifact set
+(sensitive-data reviewed — boolean-only, values never echoed).
+
+**Workstream A — the G1 append-only capture-artifact correction
+(COMPLETE; PENDING FINAL REVIEW).** The canonical runner
+(`product_intelligence/evaluation/semantic_v2/live_capture.py`)
+checked output-file existence at initialization but subsequently used
+`Path.write_text()` in `write_artifacts()` — a check-then-write race:
+a manifest or capture file that appeared after runner initialization
+could be overwritten, violating the append-only contract. The
+smallest appropriate correction of record: BOTH artifacts (the
+manifest sidecar + the capture document) are now created EXCLUSIVELY
+at write time through a new module-level `_write_exclusive()` helper
+(`os.open` with `O_WRONLY | O_CREAT | O_EXCL`): an existing artifact
+is never truncated, replaced, or overwritten; a late collision is
+refused with a bounded `LiveCaptureError` (the CLI exit-2 class —
+not the exit-3 unexpected-failure path, not a config error, never a
+false success); the run is NOT retried under a new run id
+automatically; existing evidence — including partial artifacts after
+the first exclusive write (the manifest, when the capture document
+collides) — is PRESERVED; artifact names and schemas are UNCHANGED;
+no redesign of the artifact writer, schema, dispatcher, transport, or
+evaluator. Focused regression tests (scripted transport only; ZERO
+real model calls): NEW `tests/evaluation/semantic_v2/
+test_q3bpfl_live_capture_append_only.py` (4 nodes: manifest
+collision introduced AFTER successful runner initialization; capture-
+document collision introduced AFTER successful runner initialization;
+existing sentinel bytes unchanged after EACH refusal — repeated
+refusals leave every pre-existing byte as found; normal exclusive
+creation + strict loader round-trip + the initialization-time
+reservation remains the early gate). The canonical Q3-B + Q3-B-FU1
+capture suites are UNCHANGED and pass at this endpoint (96/96 —
+`tmp_sv2q3bpfl_q3b_fu1.xml`).
+
+**Workstream B — the G2 APPROVED qualification policy materialized
+(COMPLETE; the approval of record).** ChatGPT explicitly approved the
+reviewed draft-2 policy contents for the selected qualification
+(candidate provider amax, candidate model qwen3.8-27b, frozen Prompt
+2.1, corpus family PI-SEMANTIC-V2-QUALIFICATION version 1.1.0, digest
+14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd;
+approved thresholds MATCH precision >= 0.99, MATCH recall >= 0.90,
+valid structured response rate >= 0.99, eligible coverage >= 1.00).
+NEW separately versioned APPROVED artifact on the existing policy
+schema v1: `evaluation/semantic_v2_qualification/policy/
+qualification_policy_approved_1.json` — policy_version "approved-1",
+status APPROVED, `approval.approved = true`, the ACTUAL approval
+date/time in `approval.approved_utc` (2026-12-12, UTC), the approval
+authority accurately identified as "ChatGPT, acting as Product
+Intelligence project lead under the project governance workflow (the
+final approval authority of record)" — NO fabricated user approval,
+signature, or historical timestamp; the rationale UPDATED to reflect
+the explicit approval of record (the contradictory DRAFT-only
+wording is not retained) while preserving the approved qualification
+identity + the 1.1.0 integer interpretation from the frozen evaluator
++ the accepted exposure caveat + the RPUAT-060 / 062 / 074
+preservation + the final-review inspection obligation + the explicit
+statement that this mechanical approval grants NO production
+authority. The four approved thresholds are PRESERVED EXACTLY (not
+adjusted for observed behavior). Draft-1 and draft-2 are PRESERVED
+BYTE-FOR-BYTE (NOT converted to approved). The eight existing hard
+safety gates REMAIN MANDATORY AND UNCHANGED (harness-resident, not in
+the policy). Offline verification of record (frozen loader + CLI —
+`tmp_sv2q3bpfl_policy_approved_applicability.txt` +
+`tmp_sv2q3bpfl_policy_approved_nocapture/`): the new policy applies
+to corpus 1.1.0; it is recognized as APPROVED; it is NOT applicable
+to corpus 1.0.0 or 1.2.0; the no-capture evaluation under the
+approved policy NEVER produces QUALIFIED (fails closed at
+INCOMPLETE_COVERAGE, not_captured=43; the draft-2-scoped comparison
+stays POLICY_PENDING); a hard safety-gate failure RETAINS PRECEDENCE
+over the approved policy and over every threshold outcome (frozen
+decide() precedence: safety > policy approval > coverage >
+thresholds); a fully correct declared capture reaches QUALIFIED as a
+decision-mechanism proof only (test scope — NOT an actual
+qualification). NEW `tests/evaluation/semantic_v2/
+test_q3bpfl_qualification_policy_approved.py` (12 nodes pinning all
+of the above against the committed artifact — offline, declared
+fixtures, ZERO model calls). No threshold, expected label, corpus
+artifact, evaluator calculation, or hard safety gate was altered. The
+policy artifact's mechanical approval does not grant production
+authority; formal qualification capture is NOT YET AUTHORIZED.
+
+**Workstream C — the qualification limitations preserved
+(RECORDED).** The accepted exposure caveat is recorded in the
+approved policy rationale + this document: 11/43 cases have recorded
+Prompt 2.1 development exposure; 32/43 have no recorded Prompt 2.1
+exposure; ALL 43 were previously captured under Prompt 2.0; this
+qualification is NOT a completely untouched independent holdout (it
+can establish gate + threshold conformance on the sealed corpus, not
+performance on an entirely unseen corpus). RPUAT-060, 062, and 074
+are PRESERVED in the development safety record (the stage-2 JSON +
+analysis JSON; downstream diagnostic B1 refusal). The final
+qualification review must separately inspect ALL SEVEN ambiguous
+cases and any OUTSIDE_DEFENSIBLE MATCH outcomes. No existing
+evaluator metric was changed and NO new mechanical gate was added in
+this task.
+
+**Workstream D — the credential incident (RECORDED; NOT CLOSED).**
+The previously disclosed working-JUnit credential exposure is
+recorded accurately: the committed artifacts are reported scan-clean
+(the boolean-only sensitive scan of record over ALL committed
+JUnit/XML evidence + the new / changed artifacts of this task —
+`tmp_sv2q3bpfl_sensitive_scan_result.txt`; values never echoed), but
+ABSENCE FROM THE COMMIT DOES NOT ESTABLISH ABSENCE FROM OTHER LOGS OR
+CACHES. Credential rotation is an OPERATOR / SECURITY-OWNER ACTION —
+OUTSTANDING. This task did NOT access, print, copy, persist, or
+rotate actual credentials; did NOT delete additional evidence; and
+does NOT claim the credential incident closed.
+
+**TEST-NODE DELTA (exact).** Collection **9,453 -> 9,469 (+16 added /
+0 removed — NEW file tests/evaluation/semantic_v2/
+test_q3bpfl_live_capture_append_only.py (4 nodes) + NEW file
+tests/evaluation/semantic_v2/test_q3bpfl_qualification_policy_
+approved.py (12 nodes); 0 skipped / 0 xfailed / 0 deselected; no
+existing test deleted / renamed / skipped / weakened** (per-file
+collection of record: `tmp_sv2q3bpfl_col_final.txt` + the baseline
+`tmp_sv2q3bpfl_col_base.txt`).
+
+**VALIDATION (exact).** Focused batch (the canonical live capture +
+FU1 safety suites + the new append-only suite + the policy /
+qualification suites (Q3-A + Q3-A-FU1) + the new approved-policy
+suite + the evaluator / offline-safety / reports / contract-binding /
+corpus-integrity suites + the Q3-B5-P1 corpus / binding / adversarial
+suites + the runtime-boundary suites (V2 authority boundaries +
+semantic V2 boundaries + the frozen 2.0 contract) + the execution-
+integration suites (execution integration + semantic integration +
+semantic decision V2 execution)): **556 tests — 556 passed; 0 failed** (ONE invocation; JUnit of record `tmp_sv2q3bpfl_focused.xml` + console `tmp_sv2q3bpfl_focused_console.txt`).
+Canonical Q3-B + Q3-B-FU1 capture suites: 96/96 at this endpoint
+(`tmp_sv2q3bpfl_q3b_fu1.xml`). The canonical Prompt 2.1 / corpus
+1.1.0 capture DRY-RUN passes (exit 0; 43 eligible; prompt 2.1
+corpus-bound; system digest e2949e75…; "no transport built; no model
+call made; no artifact written" —
+`tmp_sv2q3bpfl_live_capture_dryrun_21.txt`). FULL pytest suite ONE
+RUN over the final candidate bytes, console + JUnit from the SAME
+invocation (`tmp_sv2q3bpfl_full_run.txt` +
+`tmp_sv2q3bpfl_full_junit.xml`; this environment's redirected capture
+drops pytest's final count line — documented behavior — the JUnit of
+the SAME invocation is the reconciled record): **9,532 junit elements = 9,469 collected items + 63 subtests (the 63-subtest baseline PRESERVED) / 33 failed + 0 errors + 0 skipped** in 812.60 s (the console of the SAME invocation reports `33 failed, 9436 passed, 14 warnings, 63 subtests passed` — this environment's redirected capture retains the count line in this run; the JUnit of the SAME invocation is the reconciled record)
+= the 33-node PERSISTENT historical environment baseline
+NODE-FOR-NODE (0 new, 0 gone — exact diff of record
+`tmp_sv2q3bpfl_full_failed_sorted.txt` vs
+`tmp_sv2q3bfu1_full_failed_sorted.txt`; the failed full run is NOT
+called green) — the historical 33 remain UNRESOLVED (comparison
+reference only; NOT claimed resolved); ZERO failures among the 16
+added nodes; ZERO failures in any file changed by this task; the
+Windows subprocess flake allowlist was NOT expanded. `manage.py
+check` 0 issues (0 silenced); `makemigrations --check --dry-run` No
+changes detected (no model change; no migration).
+
+**CHANGED FILES (exact).** Production: 1 corrected
+(`product_intelligence/evaluation/semantic_v2/live_capture.py` — the
+`_write_exclusive` helper + the two exclusive write calls in
+`write_artifacts` + the docstrings; artifact names / schemas /
+dispatcher / transport / evaluator UNCHANGED). Policy: 1 NEW artifact
+(`evaluation/semantic_v2_qualification/policy/
+qualification_policy_approved_1.json` — APPROVED, 1.1.0-scoped,
+version approved-1, the actual approval instant of record). Tests: 2
+NEW files (4 + 12 nodes). Docs: this document + the PLAN AD-110
+entry. Evidence: the `tmp_sv2q3bpfl_*` set (work plan; baseline +
+final collection; the Q3-B / Q3-B-FU1 suite JUnit; the policy
+applicability console + no-capture reports; the 1.1.0 dry-run
+console; the focused JUnit; the full-run console + JUnit + failed
+list + reconciliation; the invariance digest pins; the sensitive
+scan + result).
+
+**INVARIANCE (exact).** Frozen Prompt 2.0 (c0cc98bd…) + 2.1
+(e2949e75…) modules byte-untouched (digest re-verified); the sealed
+corpus 1.0.0 / 1.1.0 / 1.2.0 + all six manifests byte-untouched
+(digests re-verified); draft-1 + draft-2 policies byte-unchanged (NOT
+converted to approved — digest re-verified); the committed 110-call
+stage artifacts + transcript + prompt-versions + analysis
+byte-unchanged (digest re-verified); the Q3-B primary capture
+artifacts byte-unchanged (gitignore-protected); `V2_AUTHORITY_
+QUALIFIED` stays False; `CURRENT_REVIEW_POLICY_VERSION` stays
+V1_FIRST; no V2_PRIMARY activation; no qualification flag or
+promotion; no new price arithmetic; no new authority table /
+registry / framework; no schema / migration change; **ZERO new live
+model calls** (no live transport constructed — the dry-run builds
+none; the new regression tests run on scripted test doubles only; the
+110-call accounting of record stands); no production database or
+production vendor endpoint used; the 33-node historical environment
+failure baseline stands unmasked (comparison reference only — NOT
+claimed resolved); no destructive Git command used; the credential
+incident is NOT claimed closed (rotation remains an operator /
+security-owner action); F-2 deployment security HOLD remains OPEN —
+NOT MERGED, NOT DEPLOYED; PENDING CHATGPT INDEPENDENT REVIEW.
+
+**Remaining blockers / unexecuted / scope deviations (exact).**
+Qualification blockers: G1 — the append-only correction of record
+awaits ChatGPT FINAL REVIEW (the one concrete artifact correction
+pending on the runner approval; no other new defect in the current
+source); then the bounded live capture authorization (43 eligible
+cases; nominal 43 / max 129 transport invocations; the recorded
+command is unchanged by this correction) + the qualification
+decision (the final review must separately inspect all seven
+ambiguous cases and any OUTSIDE_DEFENSIBLE MATCH outcomes). G2 —
+SATISFIED by the approval of record (the APPROVED artifact is
+committed; its mechanical approval grants no production authority).
+Formal qualification capture: NOT YET AUTHORIZED. Credential
+incident: rotation is the OUTSTANDING operator / security-owner
+action; the incident is NOT closed (the committed evidence is
+reported scan-clean; absence from the commit does not establish
+absence from other logs or caches). Release blockers: the F-2 HOLD
+(standing, OPEN) and the 33-node persistent environment baseline
+(standing, unresolved). Scope deviations: none (zero live calls; all
+work offline / recorded / dry-run).
+
+**Next.** ChatGPT final review of the G1 append-only correction (the
+diff of record + the 4 late-collision regression nodes + the 96/96
+canonical capture suites + the 1.1.0 dry-run). On G1 approval + the
+bounded live capture authorization: the recorded capture command
+executes (43 eligible cases; nominal 43 / max 129 calls), the
+offline replay + report + verification follow under the approved
+policy (with the separate inspection of all seven ambiguous cases and
+any OUTSIDE_DEFENSIBLE MATCH outcomes), and the qualification
+decision of record is made. Production activation, the F-2 HOLD, and
+the credential rotation remain separately gated / outstanding.
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-Q3-B-FU1-REVIEW-AND-POLICY-GATE — Q3-B-FU1
 final review evidence + obsolete diagnostic retirement + corpus-1.1.0
 DRAFT qualification policy + exposure reconciliation + execution

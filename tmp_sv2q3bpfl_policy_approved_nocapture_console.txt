@@ -1,0 +1,3 @@
+no-capture_amax_qwen3.8-27b: INCOMPLETE_COVERAGE (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0)
+no-capture_vllm-262k_Qwen3.6-27B-262K: INCOMPLETE_COVERAGE (COVERAGE:not_captured=43,not_invoked=0,runtime_failures=0,capture_integrity_failures=0,contract_violations=0)
+exit=0

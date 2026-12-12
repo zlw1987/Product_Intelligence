@@ -1,0 +1,42 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+....................................................                     [100%]
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b_live_capture.py::TestModelPinning::test_pinned_primary_route_is_accepted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b_live_capture.py::TestModelPinning::test_pinned_primary_route_is_accepted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b_live_capture.py::TestModelPinning::test_pinned_primary_route_is_accepted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b_live_capture.py::TestModelPinning::test_pinned_primary_route_is_accepted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_0_0_under_the_2_1_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCorpusRefusal::test_1_1_0_under_the_2_0_binding_fails_closed
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+tests/evaluation/semantic_v2/test_q3b5_p1_binding_replay.py::TestCrossVersionCaptureRefusal::test_a_2_0_direct_capture_refused_against_the_1_1_0_corpus
+  C:\Users\LEVIN-Z\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\_pytest\fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+556 passed, 9 warnings in 65.33s (0:01:05)

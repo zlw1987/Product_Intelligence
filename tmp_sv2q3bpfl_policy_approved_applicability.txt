@@ -1,0 +1,13 @@
+APPROVED policy artifact: qualification_policy_approved_1.json
+  loads strictly through the frozen load_policy: OK
+  status=APPROVED approval.approved=True
+  policy_id=PI-SEMANTIC-V2-QUALIFICATION-POLICY policy_version=approved-1
+  approved_by=ChatGPT, acting as Product Intelligence project lead under the project governance workflow (the final approval authority of record)
+  approved_utc=2026-12-12T00:31:37.408136Z (matches UTC_INSTANT_PATTERN: True)
+  applicability to corpus 1.0.0 (PI-SEMANTIC-V2-QUALIFICATION @ 2c37ba088c31...): False
+  applicability to corpus 1.1.0 (PI-SEMANTIC-V2-QUALIFICATION @ 14396eae8848...): True
+  applicability to corpus 1.2.0 (PI-SEMANTIC-V2-QUALIFICATION @ 582b35bbee93...): False
+thresholds (preserved exactly): {'match_precision_min': 0.99, 'match_recall_min': 0.9, 'valid_structured_response_rate_min': 0.99, 'eligible_coverage_min': 1.0}
+draft-1 preserved: DRAFT approved = False | version draft-1 | corpus 1.0.0
+draft-2 preserved: DRAFT approved = False | version draft-2 | corpus 1.1.0
+draft-2 thresholds == approved thresholds: True
