@@ -1,0 +1,9 @@
+start_utc: 2026-12-14T23:19:32.003532+00:00
+run sv2lvq-20261214T194029Z-amax: COMPLETED
+  target: amax/qwen3.8-27b (PRIMARY), corpus @14396eae8848...
+  attempted 43/43 eligible cases; not attempted: 0
+  status counts: OK=43
+  manifest: semantic_v2_live_captures\sv2lvq-20261214T194029Z-amax\sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__manifest.json
+  capture document: semantic_v2_live_captures\sv2lvq-20261214T194029Z-amax\sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b.json
+end_utc: 2026-12-14T23:40:15.863617+00:00
+EXIT=0

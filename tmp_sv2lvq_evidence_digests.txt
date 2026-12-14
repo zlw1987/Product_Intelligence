@@ -1,0 +1,20 @@
+# SHA-256 digests of the SEMANTIC-V2-LIVE-QUALIFICATION evidence set (run sv2lvq-20261214T194029Z-amax)
+# committed artifacts:
+00d41b8ccd2014b982b8eb19d4bd152fb50fa8ea831d7c465f4adda182f06d48  tmp_sv2lvq_dryrun_console.txt  (535 bytes)
+486defab541b834a5c3ac69c542163d2d3aee036a51d1a66b78a633424eb711b  tmp_sv2lvq_policy_applicability_verify.txt  (1008 bytes)
+875251763f7d6b40a171e0cf38abd1ed20aae4bc2b06745dc387a8cfe7040d70  tmp_sv2lvq_stop_record.md  (6374 bytes)
+59f869adde46a699ec8a998ec4602e9c65dae71e178b51e940c315a9ba7ae490  tmp_sv2lvq_capture_console.txt  (553 bytes)
+461399699f1fe29b05eba2337fcf03449fa6bab6fc4a9262868ad1b2add06f41  tmp_sv2lvq_evaldirect_console.txt  (113 bytes)
+d5f21f9b22ab34e3269481ce370dd4c0432cc8caa6e736b0e1cf3c9ebc7de7d3  tmp_sv2lvq_verify_report_console.txt  (142 bytes)
+66e5daf53302ef96079d0a4147240fc3dafb619520bb7c7f705ba92e6a1c3cd6  tmp_sv2lvq_verify_direct_report_console.txt  (420 bytes)
+f0042bcd260bf6c31fe374bfb03bfd4a732a4765c9488952b8e9cd088751d836  tmp_sv2lvq_per_case_summary.txt  (4730 bytes)
+8d8bf540a1128d610650c66413fb3f76803dbece72596b9032a03ef42f5c9828  tmp_sv2lvq_ambiguous_raw_responses.json  (5612 bytes)
+6492a95d6af15496c6def2350a56be64ce028e5f4f7dbff52136759e2c3830ef  tmp_sv2lvq_sensitive_scan.py  (7296 bytes)
+a8a5c451a5ead58c743ab27f51ed258b5c6615a8fbc9e59eec962154c4d1fe21  tmp_sv2lvq_sensitive_scan_result.txt  (1701 bytes)
+f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63  tmp_sv2lvq_manage_check.txt  (49 bytes)
+93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a  tmp_sv2lvq_makemigrations_check.txt  (21 bytes)
+ff849cb1d24c20956a0efb06cfc27bd148ad829e51b5c2b8139e7f509c9d99af  evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__report.json  (48578 bytes)
+e6b30d5852ad51b53e76a2f8bab3254359d23f71bb9759b13e76fbb302b86ef7  evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__report.md  (4060 bytes)
+# local-only artifacts (gitignored capture directory protection preserved; NOT committed):
+b96cbd176d644759b50df950f5dac826594c14af8a9d4449f7ab537a3a56c090  semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b.json  (37517 bytes)  [LOCAL ONLY]
+d1e414e549f7b754ef997c34875633b8d054401a827ef332dbddf18b51e662e0  semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__manifest.json  (21389 bytes)  [LOCAL ONLY]

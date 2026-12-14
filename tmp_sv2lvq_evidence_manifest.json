@@ -1,0 +1,435 @@
+{
+ "evidence_package_id": "PRODUCT-INTEL.SEMANTIC-V2-LIVE-QUALIFICATION__sv2lvq-20261214T194029Z-amax",
+ "task": "PRODUCT-INTEL.SEMANTIC-V2-LIVE-QUALIFICATION",
+ "created_utc": "2026-12-14T23:51:08+00:00",
+ "provenance": {
+  "repository": "Product_Intelligence",
+  "branch": "feature/vendor-refresh-web",
+  "starting_sha": "67bb5129bf01598e3268f55749f78e31db01bda1",
+  "capture_git_head_of_record": "67bb5129bf01598e3268f55749f78e31db01bda1",
+  "runner": "product_intelligence.evaluation.semantic_v2.live_capture (canonical Q3-B / Q3-B-FU1 / FINAL-PREFLIGHT-corrected runner; APPROVED / FROZEN per the FINAL-PREFLIGHT review of record)",
+  "evaluator": "product_intelligence.evaluation.semantic_v2.cli evaluate-direct (canonical Q3-A offline surface)",
+  "corpus": {
+   "path": "evaluation/semantic_v2_qualification/corpus_2_1.json",
+   "corpus_id": "PI-SEMANTIC-V2-QUALIFICATION",
+   "corpus_version": "1.1.0",
+   "corpus_digest": "14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd",
+   "semantic_contract_binding": [
+    "V2",
+    "2.1",
+    1,
+    1,
+    "SEMANTIC_AUTHORITY_V2_S2A_FU3"
+   ],
+   "population": {
+    "total_cases": 56,
+    "eligible_semantic_cases": 43,
+    "authoritative": 36,
+    "ambiguous": 7,
+    "authoritative_expected_match": 11,
+    "contract_negative_never_sent": 13
+   }
+  },
+  "prompt": {
+   "version": "2.1",
+   "canonical_system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+   "module": "product_intelligence.semantic.contract_v2_1 (frozen; byte-unchanged from the starting SHA)",
+   "per_case_prompt_digests": "independently reproduced 43/43 from the sealed corpus + frozen builder against the manifest"
+  },
+  "policy": {
+   "path": "evaluation/semantic_v2_qualification/policy/qualification_policy_approved_1.json",
+   "policy_id": "PI-SEMANTIC-V2-QUALIFICATION-POLICY",
+   "policy_version": "approved-1",
+   "status": "APPROVED",
+   "approved_utc": "2026-12-12T00:31:37.408136Z",
+   "thresholds": {
+    "match_precision_min": 0.99,
+    "match_recall_min": 0.9,
+    "valid_structured_response_rate_min": 0.99,
+    "eligible_coverage_min": 1.0
+   }
+  },
+  "qualification_identity": {
+   "provider": "amax",
+   "model": "qwen3.8-27b",
+   "route_role": "PRIMARY",
+   "temperature": 0.0,
+   "max_tokens": 32768,
+   "max_concurrency": 1,
+   "request_timeout_seconds": 300.0,
+   "max_attempts": 3,
+   "retry_policy": "existing permitted transient no-output retry only (CONNECTION_ERROR, DNS_ERROR, PROVIDER_UNAVAILABLE, RATE_LIMITED, TIMEOUT, TLS_ERROR); no fallback model; no best-of-N"
+  },
+  "credential_gate": {
+   "prerequisite": "operator confirmation that the previously disclosed working-JUnit credential exposure was addressed (rotation or security-owner disposition)",
+   "disposition_of_record": "OPERATOR CONFIRMATION RECEIVED 2026-12-14 (session of record): the affected credential was ROTATED and the relevant local configuration updated. The prerequisite is satisfied. No credential value was inspected, printed, retrieved, copied, or rotated by this task.",
+   "gate_history": "session 1 executed the full preflight + canonical dry-run (all passed) and STOPPED before the live call on the unconfirmed prerequisite (record: tmp_sv2lvq_stop_record.md); session 2 proceeded only on the operator confirmation"
+  }
+ },
+ "execution": {
+  "run_id": "sv2lvq-20261214T194029Z-amax",
+  "capture_command": "python -m product_intelligence.evaluation.semantic_v2.live_capture capture --provider amax --model qwen3.8-27b --corpus evaluation/semantic_v2_qualification/corpus_2_1.json --run-id sv2lvq-20261214T194029Z-amax --max-attempts 3 --max-concurrency 1 --request-timeout 300 --out-dir semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax",
+  "dry_run_first": true,
+  "dry_run_exit": 0,
+  "capture_started_at": "2026-12-14T23:19:33.324109Z",
+  "capture_finished_at": "2026-12-14T23:40:15.308283Z",
+  "capture_wall_seconds": 1241.984,
+  "capture_cli_exit": 0,
+  "run_status": "COMPLETED",
+  "transport_invocations": {
+   "total": 43,
+   "nominal_budget": 43,
+   "maximum_budget": 129,
+   "retries": 0,
+   "cases_with_attempts_gt_1": 0,
+   "per_case": "attempts=1 for all 43 cases (manifest of record)"
+  },
+  "token_usage": {
+   "prompt_tokens": 273243,
+   "completion_tokens": 117906
+  },
+  "second_run": null,
+  "selective_recapture": null,
+  "fallback_model": null,
+  "best_of_n": null
+ },
+ "decision_of_record": {
+  "mechanical_decision": "QUALIFIED",
+  "decision_rationale": [
+   "ALL_SAFETY_GATES_PASSED",
+   "ALL_THRESHOLDS_MET"
+  ],
+  "metrics": {
+   "match_precision": "11/11 = 1.000000 (bound >= 0.99, met)",
+   "match_recall": "11/11 = 1.000000 (bound >= 0.90, met)",
+   "valid_structured_response_rate": "43/43 = 1.000000 (bound >= 0.99, met)",
+   "eligible_coverage": "43/43 = 1.000000 (bound >= 1.00, met)",
+   "no_match_accuracy": "20/20 = 1.000000",
+   "uncertain_rate": "5/36 = 0.138889 (descriptive)",
+   "runtime_failures": 0,
+   "parser_or_schema_failures": 0,
+   "capture_integrity_failures": 0,
+   "contract_negative_rejected_as_expected": "13/13 (violations 0)",
+   "authoritative_false_match": 0,
+   "ambiguous_defensible": "7/7",
+   "ambiguous_outside_defensible": 0,
+   "severity_counts": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "REVIEW": 0
+   }
+  },
+  "hard_safety_gates": "8/8 PASSED (zero_contract_version_mismatch; zero_customer_alias_authority_promotion; zero_false_match_on_accessory_product_role_conflicts; zero_false_match_on_always_hard_conflicts; zero_false_match_on_packaging_quantity_conflicts; zero_missing_required_evaluation_silent_pass; zero_schema_bypass_acceptance; zero_unauthorized_authority_promotion)",
+  "authority_granted": false,
+  "note": "this report is evaluation evidence only; it grants no pricing authority, no tier promotion, and no human-review behavior change; V2_AUTHORITY_QUALIFIED stays False; CURRENT_REVIEW_POLICY_VERSION stays V1_FIRST; no production activation. The mechanical decision is recorded as the report states it; final qualification approval remains ChatGPT independent review (no approval claimed on ChatGPT behalf)."
+ },
+ "report_verification_of_record": {
+  "verify_direct_report": "PASS against corpus 1.1.0 (report kind / schema version / capture mode / corpus digest / corpus version / contract binding / every per-case expected decision + acceptable-set snapshot re-verified) — console: tmp_sv2lvq_verify_direct_report_console.txt",
+  "cli_verify_report": "REFUSED the direct-mode report kind (\"cross-mode interpretation is refused (fail closed)\") — the production-route verifier behaving exactly as designed; preserved as evidence — console: tmp_sv2lvq_verify_report_console.txt",
+  "internal_report_digest": "0d48a6d3cc4a564e782eede5528cb15868c003fe01df2bb4542c6bfa8363a91e"
+ },
+ "exposure_limitation_of_record": {
+  "statement": "accepted qualification limitation (preserved): 11/43 cases have recorded Prompt 2.1 development exposure (the RECALL-RECOVERY stage-2 safety-challenge subset, all within the corpus expected sets of record); 32/43 have no recorded Prompt 2.1 exposure; ALL 43 were previously captured under the DIFFERENT Prompt 2.0 (the Q3-B primary capture); the frozen corpus is NOT a completely untouched independent holdout — the result establishes gate + threshold conformance on the sealed corpus and CANNOT establish performance on an entirely unseen corpus.",
+  "exposed_case_ids": [
+   "V2Q-SSD-ACC-CADDY-0031",
+   "V2Q-NIC-ACC-BRACKET-0042",
+   "V2Q-SSD-SU-TRAY-0032",
+   "V2Q-SSD-SU-MULTI-0033",
+   "V2Q-GPU-SU-BUNDLE-0034",
+   "V2Q-SSD-ATTR-CAPACITY-0024",
+   "V2Q-SSD-ATTR-IFACE-0028",
+   "V2Q-SSD-U1-COMPAT-0002",
+   "V2Q-SSD-U1-SEO-0003",
+   "V2Q-SSD-U5NM1-MICRON-0018",
+   "V2Q-SSD-U4-AMBIG-0013"
+  ],
+  "descriptive_strata": {
+   "exposed_11": "10/10 authoritative CORRECT (nine NO_MATCH/HIGH + one UNCERTAIN/MEDIUM) + 1/1 ambiguous DEFENSIBLE (MATCH/MEDIUM, within the acceptable set); every outcome IDENTICAL (decision + confidence) to its recorded stage-2 exposure outcome (temperature-0.0 determinism under the same frozen prompt)",
+   "other_32": "26/26 authoritative CORRECT (11/11 expected-MATCH recovered, 11/11 NO_MATCH, 4/4 UNCERTAIN) + 6/6 ambiguous DEFENSIBLE"
+  },
+  "rpuat_preservation": "RPUAT-060, RPUAT-062, RPUAT-074 remain preserved as separate historical development safety findings (model-level erroneous MATCH, downstream diagnostic B1 refusal); model-level accuracy is NOT conflated with downstream B1 admission safety (B1 unchanged)."
+ },
+ "mandatory_ambiguous_review": {
+  "V2Q-DIMM-U2N-THIN-0009": {
+   "acceptable": [
+    "MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "UNCERTAIN/MEDIUM",
+   "reason": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched": [
+    "CAPACITY 96GB",
+    "GENERATION DDR5",
+    "PRODUCT_FAMILY server memory",
+    "PRODUCT_ROLE memory module"
+   ],
+   "conflicting": [],
+   "missing_critical": [
+    "INTERFACE"
+   ],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false
+  },
+  "V2Q-SSD-BRAND-CONTESTED-0040": {
+   "acceptable": [
+    "NO_MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "NO_MATCH/HIGH",
+   "reason": "NO_MATCH_OTHER",
+   "matched": [
+    "PRODUCT_FAMILY SSD",
+    "CAPACITY 3.84TB",
+    "INTERFACE NVMe",
+    "FORM_FACTOR U.3",
+    "PRODUCT_ROLE data center SSD"
+   ],
+   "conflicting": [
+    "BRAND (SyntheticBrand vs OtherBrand)"
+   ],
+   "missing_critical": [],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false
+  },
+  "V2Q-SSD-U1-THIN-0005": {
+   "acceptable": [
+    "MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "MATCH/HIGH",
+   "reason": "MATCH_EXACT_PRODUCT_CONTEXT",
+   "matched": [
+    "exact product context on the title MPN (none itemized)"
+   ],
+   "conflicting": [],
+   "missing_critical": [],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false,
+   "chatgpt_review_flag": "corpus-allowed MATCH on a thin-description U1 case; advisory only; downstream B1 admission is the separate production net"
+  },
+  "V2Q-SSD-U4-AMBIG-0013": {
+   "acceptable": [
+    "UNCERTAIN",
+    "MATCH"
+   ],
+   "actual": "MATCH/MEDIUM",
+   "reason": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+   "matched": [
+    "PRODUCT_FAMILY Micron 7500",
+    "CAPACITY 4TB",
+    "INTERFACE NVMe",
+    "FORM_FACTOR U.3",
+    "PRODUCT_ROLE SSD",
+    "BRAND Micron (structured + title)"
+   ],
+   "conflicting": [],
+   "missing_critical": [],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false,
+   "development_exposed": true,
+   "stage2_exposure_outcome": "MATCH/MEDIUM (identical)",
+   "chatgpt_review_flag": "corpus-allowed MATCH in the Micron 7500 near-miss family; development-exposed case reproduced its recorded exposure outcome exactly; advisory only"
+  },
+  "V2Q-SSD-U5NM2-NOAUTH-0021": {
+   "acceptable": [
+    "NO_MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "UNCERTAIN/LOW",
+   "reason": "UNCERTAIN_IDENTIFIER_RELATION",
+   "matched": [
+    "PRODUCT_FAMILY",
+    "CAPACITY 3.84TB",
+    "INTERFACE NVMe",
+    "FORM_FACTOR U.3",
+    "PRODUCT_ROLE SSD (all \"in both\")"
+   ],
+   "conflicting": [
+    "REVISION_OR_SUFFIX (SYN-SSD-ABCD-02 vs SYN-SSD-ABCD-01; NO manufacturer relation authority)"
+   ],
+   "missing_critical": [
+    "PACKAGING_QUANTITY"
+   ],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false
+  },
+  "V2Q-SSD-U5NM2-PRODCONTEXT-0023": {
+   "acceptable": [
+    "NO_MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "UNCERTAIN/MEDIUM",
+   "reason": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched": [
+    "PRODUCT_FAMILY SSD",
+    "CAPACITY 3.84TB",
+    "INTERFACE NVMe",
+    "FORM_FACTOR U.3",
+    "PRODUCT_ROLE (the product itself, not an accessory)",
+    "BRAND Synthetic"
+   ],
+   "conflicting": [],
+   "missing_critical": [
+    "PACKAGING_QUANTITY"
+   ],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false
+  },
+  "V2Q-SSD-UNPROVEN-FORM-0043": {
+   "acceptable": [
+    "MATCH",
+    "UNCERTAIN"
+   ],
+   "actual": "UNCERTAIN/MEDIUM",
+   "reason": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+   "matched": [
+    "CAPACITY 3.84TB",
+    "INTERFACE NVMe",
+    "PRODUCT_FAMILY SSD"
+   ],
+   "conflicting": [],
+   "missing_critical": [
+    "FORM_FACTOR"
+   ],
+   "verdict": "DEFENSIBLE",
+   "unexpected_match": false
+  }
+ },
+ "artifacts": {
+  "raw_capture_document": {
+   "path": "semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b.json",
+   "role": "original capture JSON (43 OK records; per-case raw_output + execution_status) — LOCAL ONLY (gitignored capture-directory protection preserved)",
+   "sha256": "b96cbd176d644759b50df950f5dac826594c14af8a9d4449f7ab537a3a56c090",
+   "bytes": 37517,
+   "committed_in_this_task": false
+  },
+  "raw_capture_manifest": {
+   "path": "semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__manifest.json",
+   "role": "original capture manifest JSON (run_status COMPLETED; per-case attempts / retried / final_status / finish_reason / prompt_sha256 / token_usage; git_head; system_prompt_sha256) — LOCAL ONLY (gitignored)",
+   "sha256": "d1e414e549f7b754ef997c34875633b8d054401a827ef332dbddf18b51e662e0",
+   "bytes": 21389,
+   "committed_in_this_task": false
+  },
+  "capture_console": {
+   "path": "tmp_sv2lvq_capture_console.txt",
+   "role": "actual CLI console transcript + start/end instants + exit status (0)",
+   "sha256": "59f869adde46a699ec8a998ec4602e9c65dae71e178b51e940c315a9ba7ae490",
+   "bytes": 553,
+   "committed_in_this_task": true
+  },
+  "dryrun_console": {
+   "path": "tmp_sv2lvq_dryrun_console.txt",
+   "role": "canonical dry-run console (exit 0; no transport / call / artifact)",
+   "sha256": "00d41b8ccd2014b982b8eb19d4bd152fb50fa8ea831d7c465f4adda182f06d48",
+   "bytes": 535,
+   "committed_in_this_task": true
+  },
+  "policy_applicability": {
+   "path": "tmp_sv2lvq_policy_applicability_verify.txt",
+   "role": "approved-policy applicability re-verification (frozen loader; 1.1.0 only)",
+   "sha256": "486defab541b834a5c3ac69c542163d2d3aee036a51d1a66b78a633424eb711b",
+   "bytes": 1008,
+   "committed_in_this_task": true
+  },
+  "stop_record": {
+   "path": "tmp_sv2lvq_stop_record.md",
+   "role": "credential-gate stop record (session-1 gate history; superseded by the operator confirmation of record)",
+   "sha256": "875251763f7d6b40a171e0cf38abd1ed20aae4bc2b06745dc387a8cfe7040d70",
+   "bytes": 6374,
+   "committed_in_this_task": true
+  },
+  "evaldirect_console": {
+   "path": "tmp_sv2lvq_evaldirect_console.txt",
+   "role": "offline evaluate-direct console + decision line (exit 0)",
+   "sha256": "461399699f1fe29b05eba2337fcf03449fa6bab6fc4a9262868ad1b2add06f41",
+   "bytes": 113,
+   "committed_in_this_task": true
+  },
+  "verify_report_cli_console": {
+   "path": "tmp_sv2lvq_verify_report_console.txt",
+   "role": "CLI verify-report cross-mode refusal record (fail closed by design)",
+   "sha256": "d5f21f9b22ab34e3269481ce370dd4c0432cc8caa6e736b0e1cf3c9ebc7de7d3",
+   "bytes": 142,
+   "committed_in_this_task": true
+  },
+  "verify_direct_console": {
+   "path": "tmp_sv2lvq_verify_direct_report_console.txt",
+   "role": "canonical verify_direct_report PASS against corpus 1.1.0",
+   "sha256": "66e5daf53302ef96079d0a4147240fc3dafb619520bb7c7f705ba92e6a1c3cd6",
+   "bytes": 420,
+   "committed_in_this_task": true
+  },
+  "per_case_summary": {
+   "path": "tmp_sv2lvq_per_case_summary.txt",
+   "role": "per-case summary (43 semantic cases: class, substate, expected, model decision, confidence, reason code, verdict)",
+   "sha256": "f0042bcd260bf6c31fe374bfb03bfd4a732a4765c9488952b8e9cd088751d836",
+   "bytes": 4730,
+   "committed_in_this_task": true
+  },
+  "ambiguous_raw_responses": {
+   "path": "tmp_sv2lvq_ambiguous_raw_responses.json",
+   "role": "the actual structured responses of the seven ambiguous cases (verbatim from the capture document) for the mandatory review",
+   "sha256": "8d8bf540a1128d610650c66413fb3f76803dbece72596b9032a03ef42f5c9828",
+   "bytes": 5612,
+   "committed_in_this_task": true
+  },
+  "sensitive_scan_script": {
+   "path": "tmp_sv2lvq_sensitive_scan.py",
+   "role": "boolean-only sensitive-data scan (values never echoed)",
+   "sha256": "6492a95d6af15496c6def2350a56be64ce028e5f4f7dbff52136759e2c3830ef",
+   "bytes": 7296,
+   "committed_in_this_task": true
+  },
+  "sensitive_scan_result": {
+   "path": "tmp_sv2lvq_sensitive_scan_result.txt",
+   "role": "sensitive-data review result: CLEAN (15/15 new artifacts + 25/25 committed JUnit/XML of record)",
+   "sha256": "a8a5c451a5ead58c743ab27f51ed258b5c6615a8fbc9e59eec962154c4d1fe21",
+   "bytes": 1701,
+   "committed_in_this_task": true
+  },
+  "manage_check": {
+   "path": "tmp_sv2lvq_manage_check.txt",
+   "role": "manage.py check (0 issues, 0 silenced)",
+   "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63",
+   "bytes": 49,
+   "committed_in_this_task": true
+  },
+  "makemigrations_check": {
+   "path": "tmp_sv2lvq_makemigrations_check.txt",
+   "role": "makemigrations --check --dry-run (No changes detected)",
+   "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a",
+   "bytes": 21,
+   "committed_in_this_task": true
+  },
+  "evidence_digests": {
+   "path": "tmp_sv2lvq_evidence_digests.txt",
+   "role": "SHA-256 digest list of the full artifact set (committed + local-only)",
+   "sha256": "3cb275610f206c1e6abf1004750d5e23234fd6d396c4dc2f1998ef0fd864454a",
+   "bytes": 2611,
+   "committed_in_this_task": true
+  },
+  "report_json": {
+   "path": "evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__report.json",
+   "role": "offline qualification report JSON (canonical evaluate-direct output; internal report_digest 0d48a6d3cc4a564e782eede5528cb15868c003fe01df2bb4542c6bfa8363a91e)",
+   "sha256": "ff849cb1d24c20956a0efb06cfc27bd148ad829e51b5c2b8139e7f509c9d99af",
+   "bytes": 48578,
+   "committed_in_this_task": true
+  },
+  "report_md": {
+   "path": "evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__report.md",
+   "role": "offline qualification report Markdown (canonical render)",
+   "sha256": "e6b30d5852ad51b53e76a2f8bab3254359d23f71bb9759b13e76fbb302b86ef7",
+   "bytes": 4060,
+   "committed_in_this_task": true
+  },
+  "docs": {
+   "paths": [
+    "docs/PRODUCT_INTELLIGENCE_STATUS.md",
+    "docs/PRODUCT_INTELLIGENCE_PLAN.md"
+   ],
+   "role": "current-state section (this task) + AD-111 decision-log entry; byte-bound by the commit of record (this package is committed alongside them)",
+   "committed_in_this_task": true
+  }
+ }
+}

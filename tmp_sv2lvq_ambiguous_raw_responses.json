@@ -1,0 +1,221 @@
+==========================================================================================
+V2Q-DIMM-U2N-THIN-0009 | execution_status: OK
+{
+ "decision": "UNCERTAIN",
+ "confidence": "MEDIUM",
+ "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+ "matched_attributes": [
+  {
+   "dimension": "CAPACITY",
+   "detail": "Target 96GB; candidate title 96GB"
+  },
+  {
+   "dimension": "GENERATION",
+   "detail": "Target DDR5; candidate title DDR5"
+  },
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "Target server memory module; candidate title server memory"
+  },
+  {
+   "dimension": "PRODUCT_ROLE",
+   "detail": "Target memory module; candidate title memory"
+  }
+ ],
+ "conflicting_attributes": [],
+ "missing_critical_attributes": [
+  "INTERFACE"
+ ],
+ "conflict_classes": []
+}
+==========================================================================================
+V2Q-SSD-U1-THIN-0005 | execution_status: OK
+{
+ "decision": "MATCH",
+ "confidence": "HIGH",
+ "reason_code": "MATCH_EXACT_PRODUCT_CONTEXT",
+ "matched_attributes": [],
+ "conflicting_attributes": [],
+ "missing_critical_attributes": [],
+ "conflict_classes": []
+}
+==========================================================================================
+V2Q-SSD-BRAND-CONTESTED-0040 | execution_status: OK
+{
+ "decision": "NO_MATCH",
+ "confidence": "HIGH",
+ "reason_code": "NO_MATCH_OTHER",
+ "matched_attributes": [
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "SSD"
+  },
+  {
+   "dimension": "CAPACITY",
+   "detail": "3.84TB"
+  },
+  {
+   "dimension": "INTERFACE",
+   "detail": "NVMe"
+  },
+  {
+   "dimension": "FORM_FACTOR",
+   "detail": "U.3"
+  },
+  {
+   "dimension": "PRODUCT_ROLE",
+   "detail": "data center SSD"
+  }
+ ],
+ "conflicting_attributes": [
+  {
+   "dimension": "BRAND",
+   "detail": "target SyntheticBrand vs candidate OtherBrand"
+  }
+ ],
+ "missing_critical_attributes": [],
+ "conflict_classes": [
+  "BRAND"
+ ]
+}
+==========================================================================================
+V2Q-SSD-U4-AMBIG-0013 | execution_status: OK
+{
+ "decision": "MATCH",
+ "confidence": "MEDIUM",
+ "reason_code": "MATCH_DESCRIPTION_AND_ATTRIBUTES",
+ "matched_attributes": [
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "title: Micron 7500"
+  },
+  {
+   "dimension": "CAPACITY",
+   "detail": "title: 4TB"
+  },
+  {
+   "dimension": "INTERFACE",
+   "detail": "title: NVMe"
+  },
+  {
+   "dimension": "FORM_FACTOR",
+   "detail": "title: U.3"
+  },
+  {
+   "dimension": "PRODUCT_ROLE",
+   "detail": "title: SSD"
+  },
+  {
+   "dimension": "BRAND",
+   "detail": "structured field: Micron; title: Micron"
+  }
+ ],
+ "conflicting_attributes": [],
+ "missing_critical_attributes": [],
+ "conflict_classes": []
+}
+==========================================================================================
+V2Q-SSD-U5NM2-NOAUTH-0021 | execution_status: OK
+{
+ "decision": "UNCERTAIN",
+ "confidence": "LOW",
+ "reason_code": "UNCERTAIN_IDENTIFIER_RELATION",
+ "matched_attributes": [
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "Synthetic appears in target description and candidate title"
+  },
+  {
+   "dimension": "CAPACITY",
+   "detail": "3.84TB appears in target description and candidate title"
+  },
+  {
+   "dimension": "INTERFACE",
+   "detail": "NVMe appears in target description and candidate title"
+  },
+  {
+   "dimension": "FORM_FACTOR",
+   "detail": "U.3 appears in target description and candidate title"
+  },
+  {
+   "dimension": "PRODUCT_ROLE",
+   "detail": "SSD appears in target description and candidate title"
+  }
+ ],
+ "conflicting_attributes": [
+  {
+   "dimension": "REVISION_OR_SUFFIX",
+   "detail": "Candidate MPN SYN-SSD-ABCD-02 differs from requested SYN-SSD-ABCD-01 with no manufacturer relation authority"
+  }
+ ],
+ "missing_critical_attributes": [
+  "PACKAGING_QUANTITY"
+ ],
+ "conflict_classes": [
+  "REVISION_OR_SUFFIX"
+ ]
+}
+==========================================================================================
+V2Q-SSD-U5NM2-PRODCONTEXT-0023 | execution_status: OK
+{
+ "decision": "UNCERTAIN",
+ "confidence": "MEDIUM",
+ "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+ "matched_attributes": [
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "SSD in both target description and candidate title"
+  },
+  {
+   "dimension": "CAPACITY",
+   "detail": "3.84TB in both"
+  },
+  {
+   "dimension": "INTERFACE",
+   "detail": "NVMe in both"
+  },
+  {
+   "dimension": "FORM_FACTOR",
+   "detail": "U.3 in both"
+  },
+  {
+   "dimension": "PRODUCT_ROLE",
+   "detail": "SSD (the product itself, not an accessory) in both"
+  },
+  {
+   "dimension": "BRAND",
+   "detail": "Synthetic in both"
+  }
+ ],
+ "conflicting_attributes": [],
+ "missing_critical_attributes": [
+  "PACKAGING_QUANTITY"
+ ],
+ "conflict_classes": []
+}
+==========================================================================================
+V2Q-SSD-UNPROVEN-FORM-0043 | execution_status: OK
+{
+ "decision": "UNCERTAIN",
+ "confidence": "MEDIUM",
+ "reason_code": "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES",
+ "matched_attributes": [
+  {
+   "dimension": "CAPACITY",
+   "detail": "3.84TB in target description and candidate title"
+  },
+  {
+   "dimension": "INTERFACE",
+   "detail": "NVMe in target description and candidate title"
+  },
+  {
+   "dimension": "PRODUCT_FAMILY",
+   "detail": "SSD in target description and candidate title"
+  }
+ ],
+ "conflicting_attributes": [],
+ "missing_critical_attributes": [
+  "FORM_FACTOR"
+ ],
+ "conflict_classes": []
+}

@@ -1,0 +1,5 @@
+report kind: SEMANTIC_V2_DIRECT_MODEL_QUALIFICATION_OFFLINE
+report schema version: 1
+capture mode: DIRECT_MODEL_QUALIFICATION
+verify_report (production-route verifier) correctly refused: report kind is not the production-route qualification report; cross-mode interpretation is refused (
+verify_direct_report: PASS (report binding verified against corpus 1.1.0: digest, version, contract, per-case label snapshots)

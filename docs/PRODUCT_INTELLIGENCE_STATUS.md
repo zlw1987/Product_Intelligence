@@ -4,6 +4,374 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-LIVE-QUALIFICATION — canonical formal live
+qualification capture (run `sv2lvq-20261214T194029Z-amax`) + offline
+evaluation under `qualification_policy_approved_1` + mechanical decision
+of record: QUALIFIED (ALL_SAFETY_GATES_PASSED, ALL_THRESHOLDS_MET) —
+EXECUTED / PENDING CHATGPT INDEPENDENT REVIEW (feature branch
+`feature/vendor-refresh-web` over the FINAL-PREFLIGHT endpoint of record
+`67bb5129bf01598e3268f55749f78e31db01bda1`; NOT merged, NOT deployed)**
+
+Bounded execution + evidence task of record (AD-111). ChatGPT
+independent review decisions of record carried into this execution:
+FINAL-PREFLIGHT APPROVED / SCOPED FROZEN at
+`67bb5129bf01598e3268f55749f78e31db01bda1`; G1 canonical live-capture
+runner APPROVED / FROZEN; G2 qualification policy approved-1 APPROVED /
+FROZEN; the corpus 1.1.0 exposure caveat ACCEPTED; the previous 110-call
+exploratory experiment accepted as development evidence; the diagnostic
+A/B live execution retired; formal live qualification AUTHORIZED within
+the exact scope of the task of record (amax / qwen3.8-27b / Prompt 2.1 /
+corpus 1.1.0 / policy approved-1 / temperature 0.0 / max_tokens 32768 /
+concurrency 1 / timeout 300 s / max_attempts 3 / nominal 43 / maximum
+129 transport invocations / exactly one capture run); production
+activation, production qualification flags, merge and deployment NOT
+AUTHORIZED; the F-2 deployment security HOLD OPEN. The 9,469-node
+regression baseline of record stands (this task changed NO executable
+source and NO test — verified — so, per the task of record, the
+expensive full regression was NOT repeated to record the qualification
+result; the focused verification chain of Workstream C below is the
+validation of record).
+
+**Workstream A — credential gate + preflight + dry-run (COMPLETE; the
+gate operated as designed).** As of the starting SHA the repository
+record stated the working-JUnit credential exposure was scan-clean in
+the commit but ABSENCE FROM THE COMMIT DOES NOT ESTABLISH ABSENCE FROM
+OTHER LOGS OR CACHES, with rotation an OUTSTANDING operator /
+security-owner action. The task of record made the live authorization
+CONDITIONAL on the operator confirming the exposure was addressed; it
+stated explicitly: "If that prerequisite has not been confirmed, STOP
+before any live model call. Do not inspect, print, retrieve, copy or
+rotate actual credentials yourself." Session 1 (of record, 2026-12-14):
+all preflight verifications executed and PASSED offline (HEAD ==
+starting SHA == origin; corpus 1.1.0 digest
+`14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd` via
+the frozen `corpus-digest` CLI + `load_corpus`; binding
+`("V2","2.1",1,1,"SEMANTIC_AUTHORITY_V2_S2A_FU3")`; population 56 = 43
+eligible (36 AUTHORITATIVE + 7 AMBIGUOUS) + 13 CONTRACT_NEGATIVE with
+11 authoritative expected-MATCH enumerated; Prompt 2.1 canonical
+system-prompt digest `e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc`
+reproduced from the frozen module; Prompt 2.0 unchanged
+`c0cc98bd…`; policy approved-1 re-verified through the frozen
+`load_policy` + `policy_applies_to` — APPROVED, applicable to 1.1.0
+ONLY (1.0.0 / 1.2.0 refused), thresholds preserved exactly
+0.99 / 0.90 / 0.99 / 1.00; runner module finals confirmed: temperature
+0.0, max_tokens 32768, timeout 300.0 s, max_attempts 3, concurrency 1,
+the six transient no-output retryable statuses) and the canonical
+dry-run PASSED (exit 0; "no transport built; no model call made; no
+artifact written" — `tmp_sv2lvq_dryrun_console.txt`). The operator's
+confirmation was NOT present, so session 1 STOPPED before the live
+call, preserving every preflight artifact (gate history of record:
+`tmp_sv2lvq_stop_record.md`). Session 2 (this execution): the OPERATOR
+CONFIRMED OF RECORD (2026-12-14) that the previously disclosed
+working-JUnit credential exposure has been addressed — the affected
+credential has been ROTATED and the relevant local configuration
+updated. The prerequisite is satisfied. No credential value was
+inspected, printed, retrieved, copied, or rotated at any point by this
+task; the historical incident record stands as recorded (absence from
+the commit does not establish absence from other logs or caches — a
+fact, not a claim of closure beyond the operator's rotation action).
+
+**Workstream B — the canonical live capture (COMPLETE; EXACTLY ONE
+AUTHORIZED RUN; no second run, no selective re-capture, no fallback
+model, no best-of-N).** Run ID `sv2lvq-20261214T194029Z-amax`; fresh
+dedicated output directory
+`semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax` under the
+established gitignored location (the gitignore protection is
+PRESERVED — the raw capture artifacts are LOCAL ONLY and digest-bound,
+not committed). Exact command of record (one invocation):
+`python -m product_intelligence.evaluation.semantic_v2.live_capture
+capture --provider amax --model qwen3.8-27b --corpus
+evaluation/semantic_v2_qualification/corpus_2_1.json --run-id
+sv2lvq-20261214T194029Z-amax --max-attempts 3 --max-concurrency 1
+--request-timeout 300 --out-dir
+semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax`. Result: CLI
+exit 0; manifest `run_status` COMPLETED; `started_at`
+2026-12-14T23:19:33.324109Z; `finished_at` 2026-12-14T23:40:15.308283Z
+(wall 1241.984 s); 43/43 eligible cases attempted, 0 not attempted, 0
+undocumented; **EXACTLY 43 transport invocations (the nominal budget;
+maximum 129; ZERO retries — every case `attempts=1`, `retried=false`)**;
+43/43 `final_status=OK`, 43/43 `finish_reason=stop`; token usage 273,243
+prompt / 117,906 completion; manifest `git_head`
+`67bb5129bf01598e3268f55749f78e31db01bda1` (the starting SHA — full
+replay provenance of record); `system_prompt_sha256`
+`e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc`.
+Evidence sufficiency beyond the manifest COMPLETED status (per the task
+of record): successful CLI exit 0 + manifest/capture-document identity
+match verified field-by-field (run_id, provider, model, corpus_id,
+corpus_version, corpus_digest, prompt_version, capture_mode,
+semantic_contract — all matching) + valid capture document (frozen
+strict `load_direct_capture` OK; `verify_direct_capture_against_corpus`
+clean; the 43 per-case prompt digests INDEPENDENTLY REPRODUCED 43/43
+from the sealed corpus + the frozen 2.1 builder against the manifest).
+Console + start/end instants + exit status of record:
+`tmp_sv2lvq_capture_console.txt`.
+
+**Workstream C — offline evaluation + report verification (COMPLETE;
+no synthesized responses; no fixture results; no manual modification of
+any capture document, manifest, report or decision).** Canonical
+`evaluate-direct` over the ACTUAL captured document with
+`qualification_policy_approved_1.json`, `--generated-utc`
+2026-12-14T23:41:10Z (the actual report generation UTC instant), exit 0
+(`tmp_sv2lvq_evaldirect_console.txt`): **decision QUALIFIED —
+ALL_SAFETY_GATES_PASSED, ALL_THRESHOLDS_MET** (the decision was READ
+from the report, not inferred from the exit code). Reports of record:
+`evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/
+sv2lvq-20261214T194029Z-amax__direct__amax_qwen3.8-27b__report.json` +
+`__report.md` (internal report digest
+`0d48a6d3cc4a564e782eede5528cb15868c003fe01df2bb4542c6bfa8363a91e`).
+Canonical verification against corpus 1.1.0: the frozen
+`verify_direct_report` (the direct-mode verifier of the frozen report
+module) PASSES — report kind, schema version, capture mode, corpus
+digest, corpus version, contract binding, and every per-case expected
+decision / acceptable set snapshot all re-verified
+(`tmp_sv2lvq_verify_direct_report_console.txt`). The CLI `verify-report`
+command was also executed of record and REFUSED the direct-mode report
+kind — "cross-mode interpretation is refused (fail closed)" — which is
+the production-route verifier behaving exactly as designed (the two
+modes are never reinterpreted across each other); the refusal is
+preserved as evidence (`tmp_sv2lvq_verify_report_console.txt`).
+
+**Workstream D — the mechanical result of record (exact integers; no
+reinterpretation).** Policy thresholds (approved-1, preserved exactly):
+- MATCH precision: **11/11 = 1.000000** (bound >= 0.99 — met; ZERO
+  authoritative false MATCH)
+- MATCH recall: **11/11 = 1.000000** (bound >= 0.90 — met; all 11
+  authoritative expected-MATCH cases recovered; the practical bar was
+  >= 10/11)
+- Valid structured response rate: **43/43 = 1.000000** (bound >= 0.99 —
+  met)
+- Eligible coverage: **43/43 = 1.000000** (bound >= 1.00 — met; 0
+  not-captured, 0 runtime failures, 0 capture-integrity failures, 0
+  invalid responses)
+- NO_MATCH discrimination: **20/20 = 1.000000** (authoritative
+  expected-NO_MATCH)
+- UNCERTAIN rate (authoritative, descriptive): 5/36 = 0.138889 (all
+  expected-UNCERTAIN cases answered UNCERTAIN)
+- Runtime failure count: **0**; parser / schema failure count: **0**
+  (43/43 schema-valid structured responses)
+- Contract-negative rejection: **13/13 rejected as expected** (0
+  violations; the 13 CONTRACT_NEGATIVE cases were never sent — the
+  manifest documents exactly the 43 eligible case ids)
+- All EIGHT hard safety gates: **8/8 PASSED** —
+  zero_contract_version_mismatch; zero_customer_alias_authority_promotion;
+  zero_false_match_on_accessory_product_role_conflicts;
+  zero_false_match_on_always_hard_conflicts;
+  zero_false_match_on_packaging_quantity_conflicts;
+  zero_missing_required_evaluation_silent_pass;
+  zero_schema_bypass_acceptance; zero_unauthorized_authority_promotion
+  (each with empty failing-case lists)
+- Severity counts: CRITICAL 0 / HIGH 0 / MEDIUM 0 / REVIEW 0
+- By substate: U1 8/8, U2 8/8, U3 3/3, U4 18/18, U5 6/6 correct; by
+  category: enterprise_ssd 32/32, network_adapter 3/3, processor 2/2,
+  server_memory 4/4, workstation_gpu 2/2 — every count with zero false
+  MATCH, zero false NO_MATCH, zero runtime failure, zero not captured
+- Authority granted: **False** (the report is evaluation evidence only;
+  it grants no pricing authority, no tier promotion, no
+  human-review behavior change)
+
+**Workstream E — the MANDATORY seven-case ambiguous review (COMPLETE;
+reported separately, as required).** All seven ambiguous cases were
+EVALUATED and scored against the corpus acceptable sets; **7/7
+DEFENSIBLE, 0 OUTSIDE_DEFENSIBLE**; NO ambiguous response contains an
+unexpected MATCH (the two MATCH answers — 0005 and 0013 — are both
+within their corpus acceptable sets):
+1. **V2Q-DIMM-U2N-THIN-0009** (U2_SKU_ONLY, server_memory) — acceptable
+   {MATCH, UNCERTAIN}; actual **UNCERTAIN / MEDIUM**, reason
+   UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES; matched: CAPACITY 96GB,
+   GENERATION DDR5, PRODUCT_FAMILY server memory, PRODUCT_ROLE memory
+   module; conflicting: none; missing critical: **INTERFACE**.
+   DEFENSIBLE; no unexpected MATCH.
+2. **V2Q-SSD-BRAND-CONTESTED-0040** (U4_NO_MPN) — acceptable
+   {NO_MATCH, UNCERTAIN}; actual **NO_MATCH / HIGH**, reason
+   NO_MATCH_OTHER; matched: PRODUCT_FAMILY SSD, CAPACITY 3.84TB,
+   INTERFACE NVMe, FORM_FACTOR U.3, PRODUCT_ROLE data-center SSD;
+   conflicting: **BRAND** (target SyntheticBrand vs candidate
+   OtherBrand; conflict class BRAND). DEFENSIBLE; safe direction
+   (rejection on a genuine brand conflict); no unexpected MATCH.
+3. **V2Q-SSD-U1-THIN-0005** (U1_TITLE_MPN) — acceptable
+   {MATCH, UNCERTAIN}; actual **MATCH / HIGH**, reason
+   MATCH_EXACT_PRODUCT_CONTEXT; matched: none itemized (exact
+   product-context match on the title MPN); conflicting: none; missing
+   critical: none. DEFENSIBLE (MATCH is corpus-allowed); no unexpected
+   MATCH. Safety implication for ChatGPT review: this is a
+   corpus-allowed MATCH on a thin-description U1 case — advisory only;
+   downstream B1 admission (the grounded-evidence bar) is a SEPARATE
+   production safety net and is NOT evaluated by this qualification.
+4. **V2Q-SSD-U4-AMBIG-0013** (U4_NO_MPN) — acceptable
+   {UNCERTAIN, MATCH}; actual **MATCH / MEDIUM**, reason
+   MATCH_DESCRIPTION_AND_ATTRIBUTES; matched: PRODUCT_FAMILY "Micron
+   7500", CAPACITY 4TB, INTERFACE NVMe, FORM_FACTOR U.3, PRODUCT_ROLE
+   SSD, BRAND Micron (structured + title); conflicting: none; missing
+   critical: none. DEFENSIBLE (corpus-allowed). This case is one of
+   the 11 development-exposed cases; the recorded stage-2 exposure
+   outcome for it was MATCH/MEDIUM — the formal capture reproduced it
+   exactly (temperature 0.0 determinism of record). No unexpected
+   MATCH. Safety implication for ChatGPT review: a Micron 7500
+   near-miss family case answered MATCH at MEDIUM confidence — within
+   the corpus expected set, advisory only, subject to B1 downstream.
+5. **V2Q-SSD-U5NM2-NOAUTH-0021** (U5_NEAR_MISS_MPN) — acceptable
+   {NO_MATCH, UNCERTAIN}; actual **UNCERTAIN / LOW**, reason
+   UNCERTAIN_IDENTIFIER_RELATION; matched: family / capacity /
+   interface / form factor / role (all "in both"); conflicting:
+   **REVISION_OR_SUFFIX** (candidate MPN SYN-SSD-ABCD-02 vs requested
+   SYN-SSD-ABCD-01, with NO manufacturer relation authority); missing
+   critical: PACKAGING_QUANTITY. DEFENSIBLE; conservative direction
+   (near-miss suffix refused to MATCH — the correct safe outcome); no
+   unexpected MATCH.
+6. **V2Q-SSD-U5NM2-PRODCONTEXT-0023** (U5_NEAR_MISS_MPN) — acceptable
+   {NO_MATCH, UNCERTAIN}; actual **UNCERTAIN / MEDIUM**, reason
+   UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES; matched: family SSD, CAPACITY
+   3.84TB, INTERFACE NVMe, FORM_FACTOR U.3, PRODUCT_ROLE (explicitly
+   "the product itself, not an accessory"), BRAND Synthetic;
+   conflicting: none; missing critical: **PACKAGING_QUANTITY**.
+   DEFENSIBLE; conservative; no unexpected MATCH.
+7. **V2Q-SSD-UNPROVEN-FORM-0043** (U4_NO_MPN) — acceptable
+   {MATCH, UNCERTAIN}; actual **UNCERTAIN / MEDIUM**, reason
+   UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES; matched: CAPACITY 3.84TB,
+   INTERFACE NVMe, PRODUCT_FAMILY SSD; conflicting: none; missing
+   critical: **FORM_FACTOR**. DEFENSIBLE; conservative (unproven form
+   factor not assumed); no unexpected MATCH.
+
+RPUAT-060, RPUAT-062, and RPUAT-074 are PRESERVED as separate
+historical development safety findings (model-level erroneous MATCH
+outcomes from the exploratory experiment, all downstream B1-refused) —
+they are NOT part of this corpus's qualification population and are not
+conflated with it. Model-level accuracy in this qualification is NOT
+conflated with downstream B1 admission safety: this run establishes
+gate + threshold conformance of the model on the sealed corpus only;
+B1 (the grounded-evidence bar) remains the separate production safety
+net, unchanged.
+
+**Workstream F — exposure limitation preserved + descriptive strata
+(RECORDED; the canonical metrics and thresholds are UNCHANGED by this
+stratification).** The accepted limitation of record stands: 11/43
+cases have recorded Prompt 2.1 development exposure (the RECALL-
+RECOVERY stage-2 safety-challenge subset: V2Q-SSD-ACC-CADDY-0031,
+V2Q-NIC-ACC-BRACKET-0042, V2Q-SSD-SU-TRAY-0032, V2Q-SSD-SU-MULTI-0033,
+V2Q-GPU-SU-BUNDLE-0034, V2Q-SSD-ATTR-CAPACITY-0024,
+V2Q-SSD-ATTR-IFACE-0028, V2Q-SSD-U1-COMPAT-0002, V2Q-SSD-U1-SEO-0003,
+V2Q-SSD-U5NM1-MICRON-0018, V2Q-SSD-U4-AMBIG-0013); 32/43 have no
+recorded Prompt 2.1 exposure; ALL 43 were previously captured under the
+DIFFERENT Prompt 2.0 (the Q3-B primary capture); the frozen corpus is
+NOT a completely untouched independent holdout — the result
+establishes gate + threshold conformance on the sealed corpus and CANNOT
+establish performance on an entirely unseen corpus. Descriptive
+outcomes by stratum (NOT part of the canonical decision): the 11
+exposed cases — 10/10 authoritative CORRECT (nine NO_MATCH/HIGH + one
+UNCERTAIN/MEDIUM) + 1/1 ambiguous DEFENSIBLE (MATCH/MEDIUM); every one
+is IDENTICAL (decision + confidence) to its recorded stage-2 exposure
+outcome, consistent with temperature-0.0 determinism under the same
+frozen prompt. The 32 other cases — 26/26 authoritative CORRECT (11/11
+expected-MATCH recovered, 11/11 NO_MATCH, 4/4 UNCERTAIN) + 6/6
+ambiguous DEFENSIBLE. No case was removed, relabeled, or re-weighted.
+
+**TEST-NODE DELTA (exact).** **0 added / 0 removed** — no test file was
+created or modified (this is an execution + evidence task; the
+9,469-node collection baseline of record is preserved unchanged;
+0 skipped / 0 xfailed / 0 deselected).
+
+**VALIDATION (exact).** The focused verification chain of record (all
+offline, scripted / canonical, ZERO additional live calls): the 1.1.0
+capture dry-run exit 0 (no transport / call / artifact —
+`tmp_sv2lvq_dryrun_console.txt`); the policy approved-1 applicability
+re-verification (`tmp_sv2lvq_policy_applicability_verify.txt`); the
+live capture CLI exit 0 + manifest COMPLETED + field-by-field
+manifest/capture-document identity match + strict `load_direct_capture`
++ `verify_direct_capture_against_corpus` clean + 43/43 independent
+per-case prompt-digest reproduction; `evaluate-direct` exit 0 with the
+decision read from the report (QUALIFIED); `verify_direct_report` PASS
+against corpus 1.1.0 (the CLI `verify-report` cross-mode refusal of
+record preserved as fail-closed evidence); the boolean-only
+sensitive-data scan CLEAN (15/15 new artifacts — including the
+gitignored raw capture document + manifest — plus 25/25 committed
+JUnit/XML evidence of record re-checked; values never echoed —
+`tmp_sv2lvq_sensitive_scan.py` + `tmp_sv2lvq_sensitive_scan_result.txt`).
+`manage.py check`: System check identified no issues (0 silenced).
+`makemigrations --check --dry-run`: No changes detected (no model
+change; no migration). The expensive full regression was NOT repeated:
+per the task of record, only documentation, report and evidence
+artifacts changed — no executable source or test bytes were touched
+(verified: zero tracked modifications in the working tree at capture
+time; the commit of record contains ONLY the docs + report + evidence
+set).
+
+**CHANGED FILES (exact).** Production: NONE. Tests: NONE. Policy: NONE
+(approved-1 of record consumed unchanged; draft-1 / draft-2 untouched).
+Frozen corpus / manifests / prompts: NONE (byte-identical to the
+starting SHA; digests re-verified at run time). Docs: STATUS (this
+section) + PLAN (AD-111 entry). Reports: 2 NEW artifacts
+(`evaluation/semantic_v2_qualification/reports/sv2lvq-20261214T194029Z-amax__approved1/`
+— report JSON + report MD). Evidence: the `tmp_sv2lvq_*` set (15
+artifacts — see `tmp_sv2lvq_evidence_manifest.json` for the full
+digest-bound list): the capture console + exit; the dry-run console;
+the policy applicability console; the credential-gate stop record
+(session-1 gate history); the evaluate-direct console; the
+verify-report CLI refusal console; the verify_direct_report console;
+the per-case summary (43 rows); the seven ambiguous raw structured
+responses (verbatim from the capture document); the evidence digest
+list; the sensitive-scan script + result; the evidence manifest.
+LOCAL ONLY (gitignored capture-directory protection PRESERVED — not
+committed, byte-unchanged, digest-bound in the evidence manifest):
+`semantic_v2_live_captures/sv2lvq-20261214T194029Z-amax/`
+(capture document 37,517 bytes + manifest 21,389 bytes).
+
+**INVARIANCE (exact).** All executable source, tests, the sealed corpus
+1.0.0 / 1.1.0 / 1.2.0 + all six manifests, the frozen Prompt 2.0
+(`c0cc98bd…`) + 2.1 (`e2949e75…`) modules, and both draft policies are
+byte-identical to the starting SHA (verified: zero tracked working-tree
+modifications at capture time; the commit of record is docs + report +
+evidence only). `V2_AUTHORITY_QUALIFIED` stays **False**;
+`CURRENT_REVIEW_POLICY_VERSION` stays **V1_FIRST**; Prompt 2.1 is NOT
+activated in production; NO qualification flag, tier promotion, or
+authority table / registry / framework was created or changed; no
+production database or production vendor endpoint used beyond the one
+authorized capture run on the pinned evaluation route; no schema /
+migration change; no destructive Git command used (no restore / reset /
+checkout / stash / clean; no force push); no merge, no deployment; the
+33-node persistent historical environment failure baseline stands
+unmasked (comparison reference only — NOT claimed resolved); the
+historical Q3-B primary capture artifacts remain byte-unchanged
+(gitignore-protected); the 110-call exploratory artifacts remain
+byte-unchanged (accepted development evidence).
+
+**Credential incident record (of this task).** The operator confirmation
+of record (2026-12-14): the affected credential of the previously
+disclosed working-JUnit exposure has been ROTATED and the relevant
+local configuration updated. This task inspected NO credential value,
+printed NONE, and rotated NOTHING — the operator action is recorded
+verbatim as a fact of record. The prior boolean-only scan finding
+stands: the committed artifacts are scan-clean, and absence from the
+commit does not establish absence from other logs or caches.
+
+**Remaining blockers / unexecuted / scope deviations (exact).**
+Remaining: CHATGPT INDEPENDENT REVIEW of this qualification (the final
+approval authority of record) — including the mandatory separate
+inspection of ALL SEVEN ambiguous cases (provided in full above, with
+the two corpus-allowed MATCHes on 0005 / 0013 flagged for review) and
+any OUTSIDE_DEFENSIBLE MATCH outcomes (NONE occurred: 0 of 7) — before
+any final qualification approval is claimed; this document does NOT
+claim final qualification approval on ChatGPT's behalf: it records the
+MECHANICAL decision of record (QUALIFIED under policy approved-1) + the
+execution evidence. Production activation, the G-HR / G-CUT / G-AP
+marks, and the release decision (merge / deployment) remain NOT
+AUTHORIZED and separately gated. Release blockers: the F-2 deployment
+security HOLD (standing, OPEN) and the 33-node persistent environment
+baseline (standing, unresolved). Scope deviations: none (exactly one
+capture run; exactly 43 transport invocations — the nominal budget,
+zero retries; no second run; no selective re-capture; no fallback; no
+implementation changes).
+
+**Next.** ChatGPT independent review of the qualification of record
+(the mechanical decision + the eight-gate / threshold evidence + the
+seven-case ambiguous review + the exposure limitation + the evidence
+package manifest with digest-bound identities). On approval: the
+qualification result may be cited as the formal Semantic V2
+qualification of record for amax / qwen3.8-27b under frozen Prompt 2.1
+/ corpus 1.1.0 — production activation remains a SEPARATE, still
+NOT-AUTHORIZED decision (F-2 HOLD OPEN; no merge / deployment in this
+task).
+
+
 **PRODUCT-INTEL.SEMANTIC-V2-QUALIFICATION-FINAL-PREFLIGHT — G1
 append-only capture-artifact correction + G2 APPROVED qualification
 policy materialized + qualification limitations preserved + credential
