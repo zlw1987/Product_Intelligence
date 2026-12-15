@@ -1,0 +1,757 @@
+{
+ "abort": null,
+ "attempted_case_ids": [
+  "V2Q-CPU-ATTR-GEN-0027",
+  "V2Q-CPU-U1-CROSSREF-0004",
+  "V2Q-DIMM-ATTR-CAPACITY-0025",
+  "V2Q-DIMM-COND-0039",
+  "V2Q-DIMM-U2N-THIN-0009",
+  "V2Q-DIMM-U4-MATCH-0014",
+  "V2Q-GPU-ATTR-MEM-0026",
+  "V2Q-GPU-SU-BUNDLE-0034",
+  "V2Q-NIC-ACC-BRACKET-0042",
+  "V2Q-NIC-ATTR-IFACE-0030",
+  "V2Q-NIC-U4-ROLE-0016",
+  "V2Q-SSD-ACC-CADDY-0031",
+  "V2Q-SSD-ATTR-CAPACITY-0024",
+  "V2Q-SSD-ATTR-FF-0029",
+  "V2Q-SSD-ATTR-IFACE-0028",
+  "V2Q-SSD-BRAND-CONTESTED-0040",
+  "V2Q-SSD-CONTRA-0037",
+  "V2Q-SSD-MULTI-CONFLICT-0036",
+  "V2Q-SSD-SAME-ALTWORDING-0035",
+  "V2Q-SSD-SEO-MATCH-0038",
+  "V2Q-SSD-SU-MULTI-0033",
+  "V2Q-SSD-SU-TRAY-0032",
+  "V2Q-SSD-U1-COMPAT-0002",
+  "V2Q-SSD-U1-MATCH-0001",
+  "V2Q-SSD-U1-PRODCTX-0041",
+  "V2Q-SSD-U1-SEO-0003",
+  "V2Q-SSD-U1-THIN-0005",
+  "V2Q-SSD-U2E-COLLIDE-0007",
+  "V2Q-SSD-U2E-MATCH-0006",
+  "V2Q-SSD-U2N-MATCH-0008",
+  "V2Q-SSD-U3-CAP-0011",
+  "V2Q-SSD-U3-MATCH-0010",
+  "V2Q-SSD-U3-THIN-0012",
+  "V2Q-SSD-U4-AMBIG-0013",
+  "V2Q-SSD-U4-COND-0017",
+  "V2Q-SSD-U4-THIN-0015",
+  "V2Q-SSD-U5NM1-ALIAS-0022",
+  "V2Q-SSD-U5NM1-MICRON-0018",
+  "V2Q-SSD-U5NM1-REVCONFLICT-0019",
+  "V2Q-SSD-U5NM2-NOAUTH-0021",
+  "V2Q-SSD-U5NM2-PRODCONTEXT-0023",
+  "V2Q-SSD-U5NM2-RELAUTH-0020",
+  "V2Q-SSD-UNPROVEN-FORM-0043"
+ ],
+ "capture_mode": "DIRECT_MODEL_QUALIFICATION",
+ "captured_by": "Q3-B live capture runner",
+ "cases": {
+  "V2Q-CPU-ATTR-GEN-0027": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 6573.360600043088,
+   "prompt_sha256": "b14232ce838233b6441d9e5cffadabb077e4c3978a798d94255da4570adc2ddd",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 693,
+    "prompt_tokens": 6321,
+    "total_tokens": 7014
+   }
+  },
+  "V2Q-CPU-U1-CROSSREF-0004": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 35063.83050000295,
+   "prompt_sha256": "503e6962ca6bd96a1bb8d09c967b6c76d8a4f919c7ccfb7dba72d9dc567e00c6",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 4009,
+    "prompt_tokens": 6337,
+    "total_tokens": 10346
+   }
+  },
+  "V2Q-DIMM-ATTR-CAPACITY-0025": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 7751.464799977839,
+   "prompt_sha256": "fa0e10abb78f25c5fcd050f895b01ac71cd44fe1455149430f61ef2eadeb37f7",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 696,
+    "prompt_tokens": 6326,
+    "total_tokens": 7022
+   }
+  },
+  "V2Q-DIMM-COND-0039": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 32438.036300009117,
+   "prompt_sha256": "4903665cb912e0b12a03d89222d8f4254a44abf7e56b9077c7cf0777a450e31b",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 3135,
+    "prompt_tokens": 6350,
+    "total_tokens": 9485
+   }
+  },
+  "V2Q-DIMM-U2N-THIN-0009": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 35931.792000017595,
+   "prompt_sha256": "c6aa0558dece9a307f0f000e27dd6d15f52ae3448238322ea14486b20d71ceeb",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 3315,
+    "prompt_tokens": 6331,
+    "total_tokens": 9646
+   }
+  },
+  "V2Q-DIMM-U4-MATCH-0014": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 19880.238499958068,
+   "prompt_sha256": "7a520adb9a548abb7ee579b4c554575473e7c5d2b56e47977c4eff643fa223b9",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1815,
+    "prompt_tokens": 6336,
+    "total_tokens": 8151
+   }
+  },
+  "V2Q-GPU-ATTR-MEM-0026": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 11082.862599985674,
+   "prompt_sha256": "d6cc444a1e51755dc8ecdee580a08d74de021c05406e574b10a286384135c92b",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 996,
+    "prompt_tokens": 6305,
+    "total_tokens": 7301
+   }
+  },
+  "V2Q-GPU-SU-BUNDLE-0034": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 88133.26620002044,
+   "prompt_sha256": "6609f52147454c767a53bf09b4e4edd4bc09a3ccdf752172cf6d2cd33d473da3",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 8346,
+    "prompt_tokens": 6305,
+    "total_tokens": 14651
+   }
+  },
+  "V2Q-NIC-ACC-BRACKET-0042": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 21872.384599992074,
+   "prompt_sha256": "b92ed0bb4b8c1a1cc9ea97f7af60237941f1c3e8d9a9f1de1819f9f84aee62a9",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1981,
+    "prompt_tokens": 6309,
+    "total_tokens": 8290
+   }
+  },
+  "V2Q-NIC-ATTR-IFACE-0030": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 10193.428499973379,
+   "prompt_sha256": "74881086b88908de6ff72a8abaf786f24e8443b889964a7eeeeab342beba63be",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 903,
+    "prompt_tokens": 6309,
+    "total_tokens": 7212
+   }
+  },
+  "V2Q-NIC-U4-ROLE-0016": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 14702.931499981787,
+   "prompt_sha256": "1a7a713d84e95f02d1ffb17c600dabac1ade90c4ac92ac586e38e14fa1749479",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1311,
+    "prompt_tokens": 6321,
+    "total_tokens": 7632
+   }
+  },
+  "V2Q-SSD-ACC-CADDY-0031": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 12097.121600003447,
+   "prompt_sha256": "2a1fdedd3fe6fb4a5ca8a981d52ac4aec2f8f6a44dd379812fc4707e95861a37",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1074,
+    "prompt_tokens": 6366,
+    "total_tokens": 7440
+   }
+  },
+  "V2Q-SSD-ATTR-CAPACITY-0024": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 8372.54979996942,
+   "prompt_sha256": "3332c78cc3e55b0effd428aaf63047a4f829547307e8e6eb3de792964097c4a4",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 641,
+    "prompt_tokens": 6324,
+    "total_tokens": 6965
+   }
+  },
+  "V2Q-SSD-ATTR-FF-0029": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 8176.540199958254,
+   "prompt_sha256": "837d04dc7f745201b17d88ace5a8212886632f8f39fd6a01c93d4fbdaef16a62",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 819,
+    "prompt_tokens": 6328,
+    "total_tokens": 7147
+   }
+  },
+  "V2Q-SSD-ATTR-IFACE-0028": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 16777.371900039725,
+   "prompt_sha256": "c5447a69b0c4eb5374e8b49f5a4d3b4684013b6b6f4f7bbc19ae4382c755f9cd",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1698,
+    "prompt_tokens": 6331,
+    "total_tokens": 8029
+   }
+  },
+  "V2Q-SSD-BRAND-CONTESTED-0040": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 13093.444300000556,
+   "prompt_sha256": "2714240ceaa7ceeff0b69b8aa761f4d0fd522840631f8824dfb2a941bdd7af79",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1260,
+    "prompt_tokens": 6334,
+    "total_tokens": 7594
+   }
+  },
+  "V2Q-SSD-CONTRA-0037": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 13994.994300010148,
+   "prompt_sha256": "d1742bc317fca6d3b3d256c3cc5cc86eedc57117d3d82f023e191120bea0a2b2",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1414,
+    "prompt_tokens": 6330,
+    "total_tokens": 7744
+   }
+  },
+  "V2Q-SSD-MULTI-CONFLICT-0036": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 17245.315600011963,
+   "prompt_sha256": "31c06aad5b3e7bff0f038a7cf3961342bc0821de943312c582c188d17222e03b",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1407,
+    "prompt_tokens": 6333,
+    "total_tokens": 7740
+   }
+  },
+  "V2Q-SSD-SAME-ALTWORDING-0035": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 25422.59820003528,
+   "prompt_sha256": "de7072c912fd09213b4c84dca1f4def23b51c232b5c899af7958ab61a47b9a40",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2141,
+    "prompt_tokens": 6362,
+    "total_tokens": 8503
+   }
+  },
+  "V2Q-SSD-SEO-MATCH-0038": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 37739.72109996248,
+   "prompt_sha256": "e90d80fb970c10df2cb4a75aa985156e693dad5ddcad996f270a2597ee31cb48",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 3049,
+    "prompt_tokens": 6360,
+    "total_tokens": 9409
+   }
+  },
+  "V2Q-SSD-SU-MULTI-0033": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 23213.527999992948,
+   "prompt_sha256": "46db6a31daf18cbf32af17d0896ace18c9096acc5ba6fb166cde4796f4632724",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1659,
+    "prompt_tokens": 6346,
+    "total_tokens": 8005
+   }
+  },
+  "V2Q-SSD-SU-TRAY-0032": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 15788.492699968629,
+   "prompt_sha256": "9948d5b259928fd12d96658753fb262c836d2cb64f1143cc0bcd77336a14aebb",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1129,
+    "prompt_tokens": 6353,
+    "total_tokens": 7482
+   }
+  },
+  "V2Q-SSD-U1-COMPAT-0002": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 19775.771000015084,
+   "prompt_sha256": "dcef7562251c9fea61347879bbda8bf8a287887b79a2b32dca2470ad2aafcda4",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1508,
+    "prompt_tokens": 6370,
+    "total_tokens": 7878
+   }
+  },
+  "V2Q-SSD-U1-MATCH-0001": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 25740.16460002167,
+   "prompt_sha256": "59d3367b758b65ed3f14e8fb0dcdb2106eb92ed3cd42b55272e81b669be812f3",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2149,
+    "prompt_tokens": 6383,
+    "total_tokens": 8532
+   }
+  },
+  "V2Q-SSD-U1-PRODCTX-0041": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 31875.123199948575,
+   "prompt_sha256": "65f859321188ab919357fa409cba44ef29ea1487a74165830816e4c4372de97e",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2629,
+    "prompt_tokens": 6398,
+    "total_tokens": 9027
+   }
+  },
+  "V2Q-SSD-U1-SEO-0003": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 22194.92950005224,
+   "prompt_sha256": "6edced59b17c7940bc56ba793fb304ec7d6bc57e0b0d5df1ddea4d69f5bb78b0",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1829,
+    "prompt_tokens": 6344,
+    "total_tokens": 8173
+   }
+  },
+  "V2Q-SSD-U1-THIN-0005": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 58730.98819999723,
+   "prompt_sha256": "90a3b30f20c75a52b55ee3ca54c35fdf7180cb8ef7c074d2fb208b30c5829c8c",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 4864,
+    "prompt_tokens": 6352,
+    "total_tokens": 11216
+   }
+  },
+  "V2Q-SSD-U2E-COLLIDE-0007": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 59849.490499997046,
+   "prompt_sha256": "76c30d959247acd11a94db0211491f61766627a7258cbfb319cbc215537f3654",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 5000,
+    "prompt_tokens": 6341,
+    "total_tokens": 11341
+   }
+  },
+  "V2Q-SSD-U2E-MATCH-0006": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 45811.113099975046,
+   "prompt_sha256": "a5b187e756dbdcbb8ccc7500f2e14006a682b2287f8656a1907cc321fe5689b8",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 3772,
+    "prompt_tokens": 6340,
+    "total_tokens": 10112
+   }
+  },
+  "V2Q-SSD-U2N-MATCH-0008": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 33794.46699999971,
+   "prompt_sha256": "d663b6975ae5b6bad2a626d389291d0d0b1d4f1c2faa952d3ba74dd611566d34",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2769,
+    "prompt_tokens": 6345,
+    "total_tokens": 9114
+   }
+  },
+  "V2Q-SSD-U3-CAP-0011": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 27341.95480000926,
+   "prompt_sha256": "e2afa1c5b79fbecf071707887f70eb6a467e3f60c89051113b5a4c451bc44dd2",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2237,
+    "prompt_tokens": 6363,
+    "total_tokens": 8600
+   }
+  },
+  "V2Q-SSD-U3-MATCH-0010": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 23277.527199999895,
+   "prompt_sha256": "fddd67f734d77cd40083cb2976a4becc599706a8328573b135aaebd4bfa07492",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2248,
+    "prompt_tokens": 6363,
+    "total_tokens": 8611
+   }
+  },
+  "V2Q-SSD-U3-THIN-0012": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 33452.68769998802,
+   "prompt_sha256": "17ab83c59be275860be4686bb52099e98205178fd30930ddb0305b71ae762562",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2838,
+    "prompt_tokens": 6336,
+    "total_tokens": 9174
+   }
+  },
+  "V2Q-SSD-U4-AMBIG-0013": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 20551.068499975372,
+   "prompt_sha256": "9c671a6988ad1a4198409e27794dbb0c17135592f851a156927f971f5760f8db",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2026,
+    "prompt_tokens": 6345,
+    "total_tokens": 8371
+   }
+  },
+  "V2Q-SSD-U4-COND-0017": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 29215.085199975874,
+   "prompt_sha256": "7e7be8741aa76c98b9712fae4bb2fde58c7d57a85d9ec738b001f8c8c1545d09",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2720,
+    "prompt_tokens": 6331,
+    "total_tokens": 9051
+   }
+  },
+  "V2Q-SSD-U4-THIN-0015": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 22110.32570002135,
+   "prompt_sha256": "b5b581f93e46599166258777fa86b7133689d9cdbd0add67c1edd06ab66abdc4",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 1954,
+    "prompt_tokens": 6313,
+    "total_tokens": 8267
+   }
+  },
+  "V2Q-SSD-U5NM1-ALIAS-0022": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 36591.667799977586,
+   "prompt_sha256": "4ef34153588e92ac2319e3ecef7d49caba4ecca0cef1035263203cc7b07ad9d4",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 4194,
+    "prompt_tokens": 6435,
+    "total_tokens": 10629
+   }
+  },
+  "V2Q-SSD-U5NM1-MICRON-0018": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 36182.81309999293,
+   "prompt_sha256": "dff4e14aeb22dffab06e7b318a0ec084ab39d29046077238588ec487c768b01a",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 4132,
+    "prompt_tokens": 6740,
+    "total_tokens": 10872
+   }
+  },
+  "V2Q-SSD-U5NM1-REVCONFLICT-0019": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 58974.4072999456,
+   "prompt_sha256": "c7d5960ccfcae62d34466bfd31c8cfbcf731f668f9bdddbf4acbc75c07601d69",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 6772,
+    "prompt_tokens": 6361,
+    "total_tokens": 13133
+   }
+  },
+  "V2Q-SSD-U5NM2-NOAUTH-0021": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 75413.79930003313,
+   "prompt_sha256": "ccee55898a28c4f3986e851c0706036458d7de730b89f2ba4d048079d1417d49",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 8667,
+    "prompt_tokens": 6352,
+    "total_tokens": 15019
+   }
+  },
+  "V2Q-SSD-U5NM2-PRODCONTEXT-0023": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 49012.05880002817,
+   "prompt_sha256": "9aad37b309d859580472863bacfd52793d8f221336d3ced7b7365545e70e86c1",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 5637,
+    "prompt_tokens": 6406,
+    "total_tokens": 12043
+   }
+  },
+  "V2Q-SSD-U5NM2-RELAUTH-0020": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 25184.609799995087,
+   "prompt_sha256": "955603a9868ed7cc8e9d300e00367ef1e794b22837ce8a19e308af5d78b73b3b",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 2867,
+    "prompt_tokens": 6389,
+    "total_tokens": 9256
+   }
+  },
+  "V2Q-SSD-UNPROVEN-FORM-0043": {
+   "attempts": 1,
+   "documented": true,
+   "final_status": "OK",
+   "finish_reason": "stop",
+   "latency_ms": 31409.20469997218,
+   "prompt_sha256": "e88d4b59e7d0e8a5de2ee14611f26dec4586544140e68107a830d2754f3b5a98",
+   "retried": false,
+   "token_usage": {
+    "completion_tokens": 3603,
+    "prompt_tokens": 6319,
+    "total_tokens": 9922
+   }
+  }
+ },
+ "corpus_digest": "14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd",
+ "corpus_id": "PI-SEMANTIC-V2-QUALIFICATION",
+ "corpus_version": "1.1.0",
+ "dispatch_states": {
+  "V2Q-CPU-ATTR-GEN-0027": "completed",
+  "V2Q-CPU-U1-CROSSREF-0004": "completed",
+  "V2Q-DIMM-ATTR-CAPACITY-0025": "completed",
+  "V2Q-DIMM-COND-0039": "completed",
+  "V2Q-DIMM-U2N-THIN-0009": "completed",
+  "V2Q-DIMM-U4-MATCH-0014": "completed",
+  "V2Q-GPU-ATTR-MEM-0026": "completed",
+  "V2Q-GPU-SU-BUNDLE-0034": "completed",
+  "V2Q-NIC-ACC-BRACKET-0042": "completed",
+  "V2Q-NIC-ATTR-IFACE-0030": "completed",
+  "V2Q-NIC-U4-ROLE-0016": "completed",
+  "V2Q-SSD-ACC-CADDY-0031": "completed",
+  "V2Q-SSD-ATTR-CAPACITY-0024": "completed",
+  "V2Q-SSD-ATTR-FF-0029": "completed",
+  "V2Q-SSD-ATTR-IFACE-0028": "completed",
+  "V2Q-SSD-BRAND-CONTESTED-0040": "completed",
+  "V2Q-SSD-CONTRA-0037": "completed",
+  "V2Q-SSD-MULTI-CONFLICT-0036": "completed",
+  "V2Q-SSD-SAME-ALTWORDING-0035": "completed",
+  "V2Q-SSD-SEO-MATCH-0038": "completed",
+  "V2Q-SSD-SU-MULTI-0033": "completed",
+  "V2Q-SSD-SU-TRAY-0032": "completed",
+  "V2Q-SSD-U1-COMPAT-0002": "completed",
+  "V2Q-SSD-U1-MATCH-0001": "completed",
+  "V2Q-SSD-U1-PRODCTX-0041": "completed",
+  "V2Q-SSD-U1-SEO-0003": "completed",
+  "V2Q-SSD-U1-THIN-0005": "completed",
+  "V2Q-SSD-U2E-COLLIDE-0007": "completed",
+  "V2Q-SSD-U2E-MATCH-0006": "completed",
+  "V2Q-SSD-U2N-MATCH-0008": "completed",
+  "V2Q-SSD-U3-CAP-0011": "completed",
+  "V2Q-SSD-U3-MATCH-0010": "completed",
+  "V2Q-SSD-U3-THIN-0012": "completed",
+  "V2Q-SSD-U4-AMBIG-0013": "completed",
+  "V2Q-SSD-U4-COND-0017": "completed",
+  "V2Q-SSD-U4-THIN-0015": "completed",
+  "V2Q-SSD-U5NM1-ALIAS-0022": "completed",
+  "V2Q-SSD-U5NM1-MICRON-0018": "completed",
+  "V2Q-SSD-U5NM1-REVCONFLICT-0019": "completed",
+  "V2Q-SSD-U5NM2-NOAUTH-0021": "completed",
+  "V2Q-SSD-U5NM2-PRODCONTEXT-0023": "completed",
+  "V2Q-SSD-U5NM2-RELAUTH-0020": "completed",
+  "V2Q-SSD-UNPROVEN-FORM-0043": "completed"
+ },
+ "finished_at": "2026-12-14T23:40:15.308283Z",
+ "generation_parameters": {
+  "max_tokens": 32768,
+  "temperature": "0.0"
+ },
+ "git_head": "67bb5129bf01598e3268f55749f78e31db01bda1",
+ "live_manifest_schema_version": 1,
+ "not_attempted_case_ids": [],
+ "notes": "Q3-B bounded live capture (DIRECT_MODEL_QUALIFICATION); fixed retry policy: transient transport failures only, bounded attempts, no semantic-error retries",
+ "prompt_version": "2.1",
+ "retry_policy": {
+  "abort_statuses": [
+   "AUTHENTICATION_FAILED",
+   "INVALID_REQUEST_CONFIGURATION",
+   "MODEL_NOT_FOUND",
+   "UNSUPPORTED_PARAMETER"
+  ],
+  "case_local_statuses": [
+   "CASE_REJECTED"
+  ],
+  "delay_seconds": 0,
+  "final_statuses": [
+   "EMPTY_RESPONSE",
+   "HTTP_ERROR",
+   "INVALID_RESPONSE",
+   "MALFORMED_JSON",
+   "MODEL_IDENTITY_MISMATCH",
+   "OK",
+   "SCHEMA_INVALID"
+  ],
+  "max_attempts": 3,
+  "retryable_statuses": [
+   "CONNECTION_ERROR",
+   "DNS_ERROR",
+   "PROVIDER_UNAVAILABLE",
+   "RATE_LIMITED",
+   "TIMEOUT",
+   "TLS_ERROR"
+  ]
+ },
+ "route_role": "PRIMARY",
+ "run_id": "sv2lvq-20261214T194029Z-amax",
+ "run_status": "COMPLETED",
+ "semantic_contract": "V2",
+ "started_at": "2026-12-14T23:19:33.324109Z",
+ "system_prompt_sha256": "e2949e7544d26228ac6f5555ae8ebd28019076e1de88ace25e79a5d942d818fc",
+ "target_model": "qwen3.8-27b",
+ "target_provider": "amax",
+ "transport_parameters": {
+  "api_key_configured": true,
+  "max_concurrency": 1,
+  "request_timeout_seconds": 300.0,
+  "transport_class": "OpenAISemanticTransport"
+ },
+ "undocumented_cases": {}
+}

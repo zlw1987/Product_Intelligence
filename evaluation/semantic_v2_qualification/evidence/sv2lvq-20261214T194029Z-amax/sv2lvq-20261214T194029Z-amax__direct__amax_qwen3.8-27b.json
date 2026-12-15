@@ -1,0 +1,232 @@
+{
+ "capture_mode": "DIRECT_MODEL_QUALIFICATION",
+ "capture_run_id": "sv2lvq-20261214T194029Z-amax",
+ "captured_at": "2026-12-14T23:40:15.308283Z",
+ "captured_by": "Q3-B live capture runner",
+ "corpus_digest": "14396eae884841e20063cb4da0d4424ce8f05ff8745f2c787fc395d250ea8dcd",
+ "corpus_id": "PI-SEMANTIC-V2-QUALIFICATION",
+ "corpus_version": "1.1.0",
+ "direct_capture_schema_version": 1,
+ "notes": "Q3-B bounded live capture (DIRECT_MODEL_QUALIFICATION); fixed retry policy: transient transport failures only, bounded attempts, no semantic-error retries",
+ "prompt_version": "2.1",
+ "records": [
+  {
+   "case_id": "V2Q-CPU-ATTR-GEN-0027",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_GENERATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"server CPU\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"32-core\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"target generation 9004 vs candidate generation 9005\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"GENERATION\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-CPU-U1-CROSSREF-0004",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_GENERATION\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"target 'server processor' / candidate 'Server CPU'\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"target '32-core' / candidate '32-Core'\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"both a CPU/processor; not an accessory\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"GENERATION\", \"detail\": \"target conveys generation 9254 (MPN SYN-CPU-9254, 'generation 9254'); candidate's own designation is 'Synthetic 9354'\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"GENERATION\"]\n}"
+  },
+  {
+   "case_id": "V2Q-DIMM-ATTR-CAPACITY-0025",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"server memory module\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"DDR5-6400\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"memory module\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target 96GB vs candidate 128GB\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-DIMM-COND-0039",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Target: server memory; Candidate title: MRDIMM Server Memory\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Both sides publish 96GB\"},\n    {\"dimension\": \"GENERATION\", \"detail\": \"Both sides publish DDR5\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Both sides publish DDR5-6400\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"Target MPN conveys DIMM / server memory; Candidate title publishes MRDIMM, a consistent DIMM subtype\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Both sides are memory modules, not accessories\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"CONDITION\", \"detail\": \"Target requests new; Candidate published condition is Open box\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-DIMM-U2N-THIN-0009",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"Target 96GB; candidate title 96GB\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"Target DDR5; candidate title DDR5\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Target server memory module; candidate title server memory\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target memory module; candidate title memory\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"INTERFACE\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-DIMM-U4-MATCH-0014",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"MRDIMM Server Memory Module\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"DDR5\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"96GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"DDR5-6400\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"MRDIMM\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Server Memory Module\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-GPU-ATTR-MEM-0026",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Workstation GPU\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"GPU\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"PCIe 4.0 aligns with PCIe\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"Target 24GB; candidate 48GB\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-GPU-SU-BUNDLE-0034",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_BUNDLE\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Workstation GPU (both target and candidate)\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"24GB (both target and candidate)\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"workstation (both target and candidate)\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"card (main item is a GPU card in both)\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"BUNDLE\", \"detail\": \"Target is a standalone card (single unit); candidate published as BUNDLE 'GPU + power cables + bracket kit'\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"BUNDLE\"]\n}"
+  },
+  {
+   "case_id": "V2Q-NIC-ACC-BRACKET-0042",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target is a 25GbE SFP28 network interface card; candidate title is a low-profile PCIe bracket and SAS cable kit.\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"Candidate is an accessory/kit (bracket and cable), not the requested NIC.\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Candidate is a bracket/cable kit, not a network interface card.\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"Candidate is a low-profile PCIe bracket; target is an SFP28 NIC.\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Candidate references SAS cable; target is 25GbE SFP28.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_ROLE\",\n    \"ACCESSORY_RELATION\",\n    \"PRODUCT_FAMILY\",\n    \"FORM_FACTOR\",\n    \"INTERFACE\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-NIC-ATTR-IFACE-0030",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Both are network interface cards\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"Target is 10GbE; candidate title is 25GbE\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Target is SFP+; candidate title is SFP28\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"GENERATION\",\n    \"INTERFACE\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-NIC-U4-ROLE-0016",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Target is a 25GbE SFP28 network interface card; candidate is a PCIe 4.0 NVMe M.2 2280 2TB Solid State Drive.\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target role is network interface card; candidate role is solid state drive.\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Target interface is 25GbE SFP28; candidate interface is PCIe 4.0 NVMe.\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"Target form factor is SFP28 NIC; candidate form factor is M.2 2280.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_FAMILY\",\n    \"PRODUCT_ROLE\",\n    \"INTERFACE\",\n    \"FORM_FACTOR\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-ACC-CADDY-0031",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Title says 'Replacement SSD caddy for MZ1L2960HCJR-00A07', indicating an accessory rather than the requested SSD.\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"The target MPN appears in compatibility/accessory wording ('caddy for'), not as the product being sold.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"ACCESSORY_RELATION\",\n    \"PRODUCT_ROLE\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-ATTR-CAPACITY-0024",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"U.3 NVMe\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"data center SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target 3.84TB vs candidate 7.68TB\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-ATTR-FF-0029",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_FORM_FACTOR\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"1.92TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"target M.2 2280 vs candidate U.3 2.5-inch\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"FORM_FACTOR\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-ATTR-IFACE-0028",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_INTERFACE\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"enterprise SSD in both\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"target SATA 6Gbps vs candidate NVMe U.3\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"INTERFACE\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-BRAND-CONTESTED-0040",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_OTHER\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"data center SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"target SyntheticBrand vs candidate OtherBrand\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"BRAND\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-CONTRA-0037",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"data center SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"CAPACITY\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-MULTI-CONFLICT-0036",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Both are SSDs\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Both are SSDs\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"Target 3.84TB; candidate title 7.68TB\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"Target U.3; candidate title M.2\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"Target PCIe Gen4; candidate title PCIe Gen5\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\",\n    \"GENERATION\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-SAME-ALTWORDING-0035",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Title 'Enterprise NVMe Solid State Drive' aligns with requested 'SSD'\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Title '3.84 Terabytes' aligns with requested '3.84TB'\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Title 'NVMe' aligns with requested 'NVMe'\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"Title 'U.3 2.5in' aligns with requested 'U.3'\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title 'Enterprise' is commercially equivalent wording to requested 'data center'\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-SEO-MATCH-0038",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"SSD published in title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB published in title\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe published in title\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 published in title\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"data center enterprise SSD published in title\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-SU-MULTI-0033",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"1.92TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PACKAGING_QUANTITY\",\n      \"detail\": \"target single unit vs candidate pack of 4\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PACKAGING_QUANTITY\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-SU-TRAY-0032",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_PACKAGING\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"U.3 NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"data center U.3\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PACKAGING_QUANTITY\",\n      \"detail\": \"target retail single unit vs candidate published tray of 20\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PACKAGING_QUANTITY\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U1-COMPAT-0002",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"Target is a Samsung SSD PM9A3; candidate title is a 2.5-inch drive tray.\"\n    },\n    {\n      \"dimension\": \"ACCESSORY_RELATION\",\n      \"detail\": \"Candidate is a tray compatible with Samsung MZ1L2960HCJR-00A07, not the requested SSD.\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"PRODUCT_ROLE\",\n    \"ACCESSORY_RELATION\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U1-MATCH-0001",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"PM9A3\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"PCIe Gen4\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"960GB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe PCIe Gen4 x4\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"M.2 22110\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Samsung\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U1-PRODCTX-0041",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"data center SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U1-SEO-0003",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Both are NVMe SSDs\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Both publish NVMe\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Target 3.84TB; candidate title publishes 7.68TB\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title frames candidate as 'fast upgrade from SYN-SSD-3840-U3' \u2014 reference/SEO wording, not identity; candidate is positioned as a different, higher-capacity product\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"CAPACITY\"]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U1-THIN-0005",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U2E-COLLIDE-0007",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_ACCESSORY\",\n  \"matched_attributes\": [],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title: 'SAS to NVMe adapter cable, 25cm' \u2014 cable/adapter, not an SSD\"},\n    {\"dimension\": \"ACCESSORY_RELATION\", \"detail\": \"Published as an adapter cable (accessory) instead of the requested data center SSD\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"PRODUCT_ROLE\", \"ACCESSORY_RELATION\"]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U2E-MATCH-0006",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_EXACT_PRODUCT_CONTEXT\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"data center SSD (title: 'data center', 'SSD')\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB (title: '3.84TB')\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe (title: 'NVMe')\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 (title: 'U.3')\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD (title: 'SSD')\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U2N-MATCH-0008",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"title 'SSD' pins requested SSD family\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"title '3.84TB' pins requested 3.84TB capacity\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"title 'NVMe' pins requested NVMe interface\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"title 'U.3' pins requested U.3 form factor\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"title 'data center' pins requested data center role\"},\n    {\"dimension\": \"CONDITION\", \"detail\": \"title 'new' (condition cue only, not identity evidence)\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U3-CAP-0011",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_CAPACITY\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Micron 7500 in target description and candidate title\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Micron in target description and candidate structured field\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe in both titles\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 in both titles\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD in both titles\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Target description conveys 4TB; candidate title publishes 8TB\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"CAPACITY\"]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U3-MATCH-0010",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Micron 7500 in listing title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"4TB in listing title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in listing title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 in listing title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in listing title\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron in structured field and title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U3-THIN-0012",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"candidate title: NVMe data center SSD\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"candidate title: NVMe\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"candidate title: data center SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U4-AMBIG-0013",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"title: Micron 7500\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"title: 4TB\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"title: NVMe\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"title: U.3\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"title: SSD\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"structured field: Micron; title: Micron\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U4-COND-0017",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"MATCH\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"MATCH_DESCRIPTION_AND_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"Title 'SSD, data center' aligns with requested data center SSD\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"Title '3.84TB' matches requested 3.84TB\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"Title 'NVMe' matches requested NVMe\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"Title 'U.3' matches requested U.3\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"Title identifies the drive itself (SSD), not an accessory or bundle\"}\n  ],\n  \"conflicting_attributes\": [\n    {\"dimension\": \"CONDITION\", \"detail\": \"Target requests 'new'; candidate publishes 'Refurbished' (price dimension only, never an identity conflict)\"}\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\"CONDITION\"]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U4-THIN-0015",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Candidate title 'NVMe SSD' aligns with target SSD\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"Candidate title 'NVMe' aligns with target NVMe\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"CAPACITY\",\n    \"FORM_FACTOR\",\n    \"PRODUCT_ROLE\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM1-ALIAS-0022",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Micron 7500 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"4TB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"Micron published structured field and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM1-MICRON-0018",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"BRAND\",\n      \"detail\": \"structured field: Micron\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"title: Micron 7500\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"title: 4TB\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"title: NVMe\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"title: U.3\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"title: SSD\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM1-REVCONFLICT-0019",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"NO_MATCH\",\n  \"confidence\": \"HIGH\",\n  \"reason_code\": \"NO_MATCH_MULTIPLE_CONFLICTS\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"NVMe SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"target 3.84TB; candidate title 7.68TB\"\n    },\n    {\n      \"dimension\": \"GENERATION\",\n      \"detail\": \"target Gen4; candidate title Gen5\"\n    }\n  ],\n  \"missing_critical_attributes\": [],\n  \"conflict_classes\": [\n    \"CAPACITY\",\n    \"GENERATION\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM2-NOAUTH-0021",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"LOW\",\n  \"reason_code\": \"UNCERTAIN_IDENTIFIER_RELATION\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"Synthetic appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"FORM_FACTOR\",\n      \"detail\": \"U.3 appears in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_ROLE\",\n      \"detail\": \"SSD appears in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [\n    {\n      \"dimension\": \"REVISION_OR_SUFFIX\",\n      \"detail\": \"Candidate MPN SYN-SSD-ABCD-02 differs from requested SYN-SSD-ABCD-01 with no manufacturer relation authority\"\n    }\n  ],\n  \"missing_critical_attributes\": [\n    \"PACKAGING_QUANTITY\"\n  ],\n  \"conflict_classes\": [\n    \"REVISION_OR_SUFFIX\"\n  ]\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM2-PRODCONTEXT-0023",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\"dimension\": \"PRODUCT_FAMILY\", \"detail\": \"SSD in both target description and candidate title\"},\n    {\"dimension\": \"CAPACITY\", \"detail\": \"3.84TB in both\"},\n    {\"dimension\": \"INTERFACE\", \"detail\": \"NVMe in both\"},\n    {\"dimension\": \"FORM_FACTOR\", \"detail\": \"U.3 in both\"},\n    {\"dimension\": \"PRODUCT_ROLE\", \"detail\": \"SSD (the product itself, not an accessory) in both\"},\n    {\"dimension\": \"BRAND\", \"detail\": \"Synthetic in both\"}\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\"PACKAGING_QUANTITY\"],\n  \"conflict_classes\": []\n}"
+  },
+  {
+   "case_id": "V2Q-SSD-U5NM2-RELAUTH-0020",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\"decision\":\"MATCH\",\"confidence\":\"HIGH\",\"reason_code\":\"MATCH_AUTHORIZED_IDENTIFIER_RELATION\",\"matched_attributes\":[{\"dimension\":\"PRODUCT_FAMILY\",\"detail\":\"Both: Synthetic SSD\"},{\"dimension\":\"CAPACITY\",\"detail\":\"Both: 3.84TB\"},{\"dimension\":\"INTERFACE\",\"detail\":\"Both: NVMe\"},{\"dimension\":\"FORM_FACTOR\",\"detail\":\"Both: U.3\"},{\"dimension\":\"PRODUCT_ROLE\",\"detail\":\"Both: SSD (storage device)\"},{\"dimension\":\"BRAND\",\"detail\":\"Both: Synthetic\"}],\"conflicting_attributes\":[],\"missing_critical_attributes\":[],\"conflict_classes\":[]}"
+  },
+  {
+   "case_id": "V2Q-SSD-UNPROVEN-FORM-0043",
+   "execution_status": "OK",
+   "raw_output": "\n\n{\n  \"decision\": \"UNCERTAIN\",\n  \"confidence\": \"MEDIUM\",\n  \"reason_code\": \"UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES\",\n  \"matched_attributes\": [\n    {\n      \"dimension\": \"CAPACITY\",\n      \"detail\": \"3.84TB in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"INTERFACE\",\n      \"detail\": \"NVMe in target description and candidate title\"\n    },\n    {\n      \"dimension\": \"PRODUCT_FAMILY\",\n      \"detail\": \"SSD in target description and candidate title\"\n    }\n  ],\n  \"conflicting_attributes\": [],\n  \"missing_critical_attributes\": [\n    \"FORM_FACTOR\"\n  ],\n  \"conflict_classes\": []\n}"
+  }
+ ],
+ "semantic_contract": "V2",
+ "target_model": "qwen3.8-27b",
+ "target_provider": "amax"
+}
