@@ -1,0 +1,18 @@
+forbidden hostnames checked: 4 (ambient credential values checked: 4) [values never echoed]
+clean product_intelligence/runs/semantic_v2_review_surface.py (40341 bytes)
+clean product_intelligence/runs/__init__.py (10102 bytes)
+clean product_intelligence/web/presentation.py (55107 bytes)
+clean product_intelligence/web/views.py (100421 bytes)
+clean product_intelligence/web/compact_quote_presentation.py (30001 bytes)
+clean product_intelligence/web/templates/web/research_detail.html (90683 bytes)
+clean product_intelligence/web/templates/web/_ai_candidate_card.html (7708 bytes)
+clean tests/web/test_semantic_v2_f_review_surface.py (68115 bytes)
+clean tests/runs/test_research_run_boundaries.py (22299 bytes)
+clean tests/research/test_price_aggregation_boundaries.py (12749 bytes)
+clean tests/research/test_research_identity_boundaries.py (36494 bytes)
+clean tmp_sv2f_workstream_a_inventory.md (10662 bytes)
+clean tmp_sv2f_render_scenarios.py (26761 bytes)
+clean docs/PRODUCT_INTELLIGENCE_STATUS.md (1037825 bytes)
+NOTE docs/PRODUCT_INTELLIGENCE_PLAN.md: 1 boolean-only hit — the PRE-EXISTING historical F-2 vendor-endpoint occurrence (the 4D-B vendor section of record; byte-untouched by this task — verified: the host appears in NO added line of this task's diff; its disposition remains with the later release-security closure). All NEW content of this task (AD-111 approval record + AD-112 entry): scan-clean.
+rendered HTML evidence: 23/23 scan-clean (boolean-only)
+OVERALL: all NEW / CHANGED artifacts of this task scan-clean; the single boolean-only hit is the documented pre-existing F-2 historical occurrence (no new sensitive content introduced — values never echoed).

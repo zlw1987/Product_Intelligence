@@ -1,0 +1,93 @@
+[14/Dec/2026 18:08:21] "GET /healthz HTTP/1.1" 200 21
+[14/Dec/2026 18:08:22] "GET /research/d71fe104-372f-4b5b-9861-386fc4fa84d4 HTTP/1.1" 200 28748
+[14/Dec/2026 18:08:24] "GET /research/d71fe104-372f-4b5b-9861-386fc4fa84d4 HTTP/1.1" 200 28748
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:24] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:25] "GET /research/80a406c2-9beb-4522-ae83-c6f4284c5d08 HTTP/1.1" 200 24905
+[14/Dec/2026 18:08:25] "GET /research/80a406c2-9beb-4522-ae83-c6f4284c5d08 HTTP/1.1" 200 24905
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:25] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:26] "GET /research/cd64a471-c203-44fd-8018-15fd1b91fab3 HTTP/1.1" 200 28259
+[14/Dec/2026 18:08:27] "GET /research/cd64a471-c203-44fd-8018-15fd1b91fab3 HTTP/1.1" 200 28259
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:27] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:27] "GET /research/56e55078-2c10-476e-93b7-096a3be99047 HTTP/1.1" 200 24913
+[14/Dec/2026 18:08:28] "GET /research/56e55078-2c10-476e-93b7-096a3be99047 HTTP/1.1" 200 24913
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:28] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:28] "GET /research/209b963a-441d-43b2-b247-505d749770b8 HTTP/1.1" 200 34714
+[14/Dec/2026 18:08:29] "GET /research/209b963a-441d-43b2-b247-505d749770b8 HTTP/1.1" 200 34714
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:29] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:30] "GET /research/841f5104-7f0b-4b7b-98a3-81ee65500b77 HTTP/1.1" 200 24234
+[14/Dec/2026 18:08:30] "GET /research/841f5104-7f0b-4b7b-98a3-81ee65500b77 HTTP/1.1" 200 24234
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:31] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:31] "GET /research/4d0b10fa-952c-4674-8f2b-a3d1ff6aac77 HTTP/1.1" 200 24651
+[14/Dec/2026 18:08:32] "GET /research/4d0b10fa-952c-4674-8f2b-a3d1ff6aac77 HTTP/1.1" 200 24651
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:32] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:32] "GET /research/898e18e6-23ec-436a-9318-b2b782a93694 HTTP/1.1" 200 20329
+[14/Dec/2026 18:08:33] "GET /research/898e18e6-23ec-436a-9318-b2b782a93694 HTTP/1.1" 200 20329
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:33] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:34] "GET /research/96953a8a-ac90-4202-b279-41515f15143d HTTP/1.1" 200 25712
+[14/Dec/2026 18:08:34] "GET /research/96953a8a-ac90-4202-b279-41515f15143d HTTP/1.1" 200 25712
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:34] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:35] "GET /research/933d36ee-c18d-4209-80c5-4f0f901f088e HTTP/1.1" 200 32628
+[14/Dec/2026 18:08:36] "GET /research/933d36ee-c18d-4209-80c5-4f0f901f088e HTTP/1.1" 200 32628
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:36] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:36] "GET /research/e5aa5015-c2a2-476b-98b5-8f0095a83b73 HTTP/1.1" 200 29254
+[14/Dec/2026 18:08:37] "GET /research/e5aa5015-c2a2-476b-98b5-8f0095a83b73 HTTP/1.1" 200 29254
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:37] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:37] "GET /research/81ba52f5-2bc7-4cb3-9c2d-fec77b027559 HTTP/1.1" 200 28983
+[14/Dec/2026 18:08:38] "GET /research/81ba52f5-2bc7-4cb3-9c2d-fec77b027559 HTTP/1.1" 200 28983
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:38] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:39] "GET /research/fe9eaa20-b363-4b3d-93fc-fdfd935cea2f HTTP/1.1" 200 30940
+[14/Dec/2026 18:08:40] "GET /research/fe9eaa20-b363-4b3d-93fc-fdfd935cea2f HTTP/1.1" 200 30940
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:40] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:40] "GET /research/a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2 HTTP/1.1" 200 32628
+[14/Dec/2026 18:08:41] "GET /research/a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2 HTTP/1.1" 200 32628
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:41] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:41] "GET /research/cb897bdc-ed55-4d9d-9685-99d48ce44303 HTTP/1.1" 200 28716
+[14/Dec/2026 18:08:42] "GET /research/cb897bdc-ed55-4d9d-9685-99d48ce44303 HTTP/1.1" 200 28716
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:42] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:43] "GET /research/52e00935-1b0e-48dc-9b51-662f9ecb8408 HTTP/1.1" 200 24994
+[14/Dec/2026 18:08:44] "GET /research/52e00935-1b0e-48dc-9b51-662f9ecb8408 HTTP/1.1" 200 24994
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:44] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:44] "GET /research/f84bdd4a-0689-4e7e-9660-1e10a837841a HTTP/1.1" 200 24961
+[14/Dec/2026 18:08:45] "GET /research/f84bdd4a-0689-4e7e-9660-1e10a837841a HTTP/1.1" 200 24961
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:45] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:45] "GET /research/591d7c9b-1588-4fcf-a857-de6c1753bf12 HTTP/1.1" 200 28748
+[14/Dec/2026 18:08:46] "GET /research/591d7c9b-1588-4fcf-a857-de6c1753bf12 HTTP/1.1" 200 28748
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:46] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:47] "GET /research/f9741504-9845-4800-925e-1dcf0f549145 HTTP/1.1" 200 24406
+[14/Dec/2026 18:08:47] "GET /research/f9741504-9845-4800-925e-1dcf0f549145 HTTP/1.1" 200 24406
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:48] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:48] "GET /research/2f809081-6639-4c5d-a2f3-a2fb369d6a37 HTTP/1.1" 200 24406
+[14/Dec/2026 18:08:49] "GET /research/2f809081-6639-4c5d-a2f3-a2fb369d6a37 HTTP/1.1" 200 24406
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:49] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:49] "GET /research/6ccc1c6c-4f2f-472c-a052-49edc70b40f7 HTTP/1.1" 200 28849
+[14/Dec/2026 18:08:50] "GET /research/6ccc1c6c-4f2f-472c-a052-49edc70b40f7 HTTP/1.1" 200 28849
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:50] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:51] "GET /research/2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea HTTP/1.1" 200 31233
+[14/Dec/2026 18:08:51] "GET /research/2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea HTTP/1.1" 200 31233
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:51] "GET /favicon.ico HTTP/1.1" 404 4241
+[14/Dec/2026 18:08:52] "GET /research/c3434a6f-8c8d-41e6-a170-02251bf05f5a HTTP/1.1" 200 27837
+[14/Dec/2026 18:08:52] "GET /research/c3434a6f-8c8d-41e6-a170-02251bf05f5a HTTP/1.1" 200 27837
+Not Found: /favicon.ico
+[14/Dec/2026 18:08:53] "GET /favicon.ico HTTP/1.1" 404 4241

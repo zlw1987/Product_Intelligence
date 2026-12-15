@@ -1,0 +1,8 @@
+base total: 9469 (cleaned per-file manifest: 220 test files; source: tmp_sv2q3bpfl_col_final.txt, the FINAL-PREFLIGHT collection of record — non-test warning lines excluded)
+current total: 9514 (cleaned per-file manifest: 221 test files)
+net: +45
+per-file deltas (zero count changes in every other file):
+  tests/providers/test_provider_boundaries.py: 186 -> 187
+  tests/runs/test_research_run_boundaries.py: 123 -> 125
+  tests/web/test_semantic_v2_f_review_surface.py: None -> 41
+  tests/web/test_web_boundaries.py: 210 -> 211

@@ -492,6 +492,36 @@ def test_runs_research_import_allowlist() -> None:
             "has_hard_identity_conflict",
         },
     }
+    # SV2-F (recorded): the trusted read-only semantic-evaluation
+    # display surface (the runs-owned projection of the persisted
+    # ledger / candidate / snapshot state for the report presentation
+    # — the amendment's SV2-F spec; display evidence only, never
+    # authority; the B2-B precedent for a runs-owned read service with
+    # its own recorded narrow import set).
+    expected_review_surface_imports: dict[str, set[str]] = {
+        "product_intelligence.research.price_result_codec": {
+            "PriceAggregationResult",
+            "PriceResultCodecError",
+            "decode_price_aggregation_result",
+        },
+        "product_intelligence.research.semantic_decision_codec": {
+            "SemanticDecisionCodecError",
+            "canonical_payload_digest",
+            "decode_semantic_decision_record",
+        },
+        "product_intelligence.research.semantic_decision_v1": {
+            "SemanticDecisionRecordV1",
+        },
+        "product_intelligence.research.semantic_decision_v2": {
+            "SemanticDecisionRecordV2",
+        },
+        "product_intelligence.research.semantic_decision_v2_perf": {
+            "SemanticDecisionRecordV2Perf",
+        },
+        "product_intelligence.research.semantic_v2": {
+            "is_v2_semantic_eligible",
+        },
+    }
     for path in _python_files(RUNS_ROOT):
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source)
@@ -526,6 +556,12 @@ def test_runs_research_import_allowlist() -> None:
             )
         elif path.name == "semantic_v2_price_authority.py":
             assert research_imports == expected_price_authority_imports, (
+                path.name,
+                research_imports,
+            )
+        elif path.name == "semantic_v2_review_surface.py":
+            # SV2-F: the recorded narrow display-surface import set.
+            assert research_imports == expected_review_surface_imports, (
                 path.name,
                 research_imports,
             )

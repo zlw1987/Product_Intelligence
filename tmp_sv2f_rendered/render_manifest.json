@@ -1,0 +1,209 @@
+[
+ {
+  "tag": "S01_match_admitted_awaiting_review",
+  "run_id": "d71fe104-372f-4b5b-9861-386fc4fa84d4",
+  "note": "V2_PRIMARY; U1 MATCH; admitted; UNREVIEWED",
+  "url": "http://127.0.0.1:18472/research/d71fe104-372f-4b5b-9861-386fc4fa84d4",
+  "html": "tmp_sv2f_rendered\\S01_match_admitted_awaiting_review.html",
+  "html_sha256": "cbce58e4821b025c08cc6719d033995450f527fcc2333f48db01616b112c515b",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S01_match_admitted_awaiting_review.png"
+ },
+ {
+  "tag": "S02_match_refused_by_b1",
+  "run_id": "80a406c2-9beb-4522-ae83-c6f4284c5d08",
+  "note": "V2_PRIMARY; U4 MATCH refused (grounded evidence bar); no candidate",
+  "url": "http://127.0.0.1:18472/research/80a406c2-9beb-4522-ae83-c6f4284c5d08",
+  "html": "tmp_sv2f_rendered\\S02_match_refused_by_b1.html",
+  "html_sha256": "56ee69c05f49676e07ea0efd52b05dfdac4fe90228a0aa497164709237204326",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S02_match_refused_by_b1.png"
+ },
+ {
+  "tag": "S03_all_uncertain_zero_admitted",
+  "run_id": "cd64a471-c203-44fd-8018-15fd1b91fab3",
+  "note": "V2_PRIMARY; 2 x UNCERTAIN; 0 admitted — summary visible (F-UX-1)",
+  "url": "http://127.0.0.1:18472/research/cd64a471-c203-44fd-8018-15fd1b91fab3",
+  "html": "tmp_sv2f_rendered\\S03_all_uncertain_zero_admitted.html",
+  "html_sha256": "ac7bd0857d33ef55294918c96d369e8c7d9c370f7bc89e1dcc404d12427d7329",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S03_all_uncertain_zero_admitted.png"
+ },
+ {
+  "tag": "S04_nomatch_hard_conflict",
+  "run_id": "56e55078-2c10-476e-93b7-096a3be99047",
+  "note": "V2_PRIMARY; U5 NO_MATCH/HIGH (CAPACITY conflict)",
+  "url": "http://127.0.0.1:18472/research/56e55078-2c10-476e-93b7-096a3be99047",
+  "html": "tmp_sv2f_rendered\\S04_nomatch_hard_conflict.html",
+  "html_sha256": "d2132546cc749711eaff652f0de6d134c9d2705e334e347ee77223271c12ec0c",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S04_nomatch_hard_conflict.png"
+ },
+ {
+  "tag": "S05_mixed_reconciled_counts",
+  "run_id": "209b963a-441d-43b2-b247-505d749770b8",
+  "note": "V2_PRIMARY; MATCH(admitted)/NO_MATCH/UNCERTAIN; counts reconcile",
+  "url": "http://127.0.0.1:18472/research/209b963a-441d-43b2-b247-505d749770b8",
+  "html": "tmp_sv2f_rendered\\S05_mixed_reconciled_counts.html",
+  "html_sha256": "a2ed710c4c600f60b47e6dc380c20057ac66043c046654f82b1695b443fdf29c",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S05_mixed_reconciled_counts.png"
+ },
+ {
+  "tag": "S06a_evaluation_evidence_unavailable",
+  "run_id": "841f5104-7f0b-4b7b-98a3-81ee65500b77",
+  "note": "V2_PRIMARY; eligible candidate, NO recorded ledger row — explicit unavailable state",
+  "url": "http://127.0.0.1:18472/research/841f5104-7f0b-4b7b-98a3-81ee65500b77",
+  "html": "tmp_sv2f_rendered\\S06a_evaluation_evidence_unavailable.html",
+  "html_sha256": "374314570e8077026bf8da80efaa359c38ea4925a0d6e1515a0c2d202caac1c3",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S06a_evaluation_evidence_unavailable.png"
+ },
+ {
+  "tag": "S06b_evaluation_runtime_failure",
+  "run_id": "4d0b10fa-952c-4674-8f2b-a3d1ff6aac77",
+  "note": "V2_PRIMARY; both attempts failed — RUNTIME_FAILURE counted separately",
+  "url": "http://127.0.0.1:18472/research/4d0b10fa-952c-4674-8f2b-a3d1ff6aac77",
+  "html": "tmp_sv2f_rendered\\S06b_evaluation_runtime_failure.html",
+  "html_sha256": "dc293dcb2aadb2d08e47752e4503a6c987e4c36f26599c75f34e2998fd163027",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S06b_evaluation_runtime_failure.png"
+ },
+ {
+  "tag": "S06c_evaluation_in_progress",
+  "run_id": "898e18e6-23ec-436a-9318-b2b782a93694",
+  "note": "V2_PRIMARY; run RUNNING — lifecycle-backed in-progress state",
+  "url": "http://127.0.0.1:18472/research/898e18e6-23ec-436a-9318-b2b782a93694",
+  "html": "tmp_sv2f_rendered\\S06c_evaluation_in_progress.html",
+  "html_sha256": "8dc87d60fdeb1ef172aca290e1740eda313b139e373a37ba91c848267a958869",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S06c_evaluation_in_progress.png"
+ },
+ {
+  "tag": "S06d_no_applicable_candidates",
+  "run_id": "96953a8a-ac90-4202-b279-41515f15143d",
+  "note": "V2_PRIMARY; deterministic-verified only — 'no applicable candidates' (no invocation claim)",
+  "url": "http://127.0.0.1:18472/research/96953a8a-ac90-4202-b279-41515f15143d",
+  "html": "tmp_sv2f_rendered\\S06d_no_applicable_candidates.html",
+  "html_sha256": "9f352beb541a922f19778401e3ee9daffdbfebe0cef58f388938739ca9d0fdaf",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S06d_no_applicable_candidates.png"
+ },
+ {
+  "tag": "S07_confirmed_with_price_contribution",
+  "run_id": "933d36ee-c18d-4209-80c5-4f0f901f088e",
+  "note": "V2_PRIMARY; U1 MATCH confirmed — contributes to Reviewed Price",
+  "url": "http://127.0.0.1:18472/research/933d36ee-c18d-4209-80c5-4f0f901f088e",
+  "html": "tmp_sv2f_rendered\\S07_confirmed_with_price_contribution.html",
+  "html_sha256": "7cb5ba0143d5ad011765ba904c7ea2b29189f27f90dc2bf58ec45fea7ac4c83f",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S07_confirmed_with_price_contribution.png"
+ },
+ {
+  "tag": "S08_confirmed_without_price_contribution",
+  "run_id": "e5aa5015-c2a2-476b-98b5-8f0095a83b73",
+  "note": "V2_PRIMARY; confirmed but no persisted price evidence — truthfully excluded",
+  "url": "http://127.0.0.1:18472/research/e5aa5015-c2a2-476b-98b5-8f0095a83b73",
+  "html": "tmp_sv2f_rendered\\S08_confirmed_without_price_contribution.html",
+  "html_sha256": "34453bf496c2547704ccfe76200f9e7f28f5a2a98ed288183cf276de015f18c1",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S08_confirmed_without_price_contribution.png"
+ },
+ {
+  "tag": "S09a_variant_awaiting_review",
+  "run_id": "81ba52f5-2bc7-4cb3-9c2d-fec77b027559",
+  "note": "V2_PRIMARY; U1 MATCH + REVISION_OR_SUFFIX — suspected variant, UNREVIEWED",
+  "url": "http://127.0.0.1:18472/research/81ba52f5-2bc7-4cb3-9c2d-fec77b027559",
+  "html": "tmp_sv2f_rendered\\S09a_variant_awaiting_review.html",
+  "html_sha256": "3cde0a3503c108432b64ff6aa91c602e0dae17fb3370001a908cdfddffab6ae2",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S09a_variant_awaiting_review.png"
+ },
+ {
+  "tag": "S09b_variant_confirmed",
+  "run_id": "fe9eaa20-b363-4b3d-93fc-fdfd935cea2f",
+  "note": "V2_PRIMARY; suspected variant CONFIRMED — Variant Offers block only, zero same-product price",
+  "url": "http://127.0.0.1:18472/research/fe9eaa20-b363-4b3d-93fc-fdfd935cea2f",
+  "html": "tmp_sv2f_rendered\\S09b_variant_confirmed.html",
+  "html_sha256": "1a141d1091c9681fe524eb2e24980256959375cfad4f4cc2fcda8e7184da2f39",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S09b_variant_confirmed.png"
+ },
+ {
+  "tag": "S10_v1_excluded_v2_confirmed_overlap",
+  "run_id": "a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2",
+  "note": "V2_PRIMARY; deterministic exclusion + human-confirmed semantic review cross-referenced (F-UX-2)",
+  "url": "http://127.0.0.1:18472/research/a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2",
+  "html": "tmp_sv2f_rendered\\S10_v1_excluded_v2_confirmed_overlap.html",
+  "html_sha256": "3d85d759f63afbf6a95fa79f0720db4915f7d257eef5f88979d10f5d540f83f1",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S10_v1_excluded_v2_confirmed_overlap.png"
+ },
+ {
+  "tag": "S11a_source_url_placeholder",
+  "run_id": "cb897bdc-ed55-4d9d-9685-99d48ce44303",
+  "note": "recorded F-UX-3 placeholder URL — never a trustworthy link",
+  "url": "http://127.0.0.1:18472/research/cb897bdc-ed55-4d9d-9685-99d48ce44303",
+  "html": "tmp_sv2f_rendered\\S11a_source_url_placeholder.html",
+  "html_sha256": "431f30facdd0ef898163d0e9e253db3d6a85a672aee39b6bf0848dbba9a25f91",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S11a_source_url_placeholder.png"
+ },
+ {
+  "tag": "S11b_source_url_unsafe",
+  "run_id": "52e00935-1b0e-48dc-9b51-662f9ecb8408",
+  "note": "unsafe (javascript:) recorded URL — escaped data, explicit unavailable state",
+  "url": "http://127.0.0.1:18472/research/52e00935-1b0e-48dc-9b51-662f9ecb8408",
+  "html": "tmp_sv2f_rendered\\S11b_source_url_unsafe.html",
+  "html_sha256": "b229c187720f773296c83598ae68bb241edbad7a53a57605f9b25c7500dce4fb",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S11b_source_url_unsafe.png"
+ },
+ {
+  "tag": "S11c_source_url_missing",
+  "run_id": "f84bdd4a-0689-4e7e-9660-1e10a837841a",
+  "note": "unbound candidate (missing-URL shape) — explicit unavailable state, no action",
+  "url": "http://127.0.0.1:18472/research/f84bdd4a-0689-4e7e-9660-1e10a837841a",
+  "html": "tmp_sv2f_rendered\\S11c_source_url_missing.html",
+  "html_sha256": "a6c0c1b070bbae04e14dfd9c59edf190943ec162ca328ae1a6f0f2ef5b71af8f",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S11c_source_url_missing.png"
+ },
+ {
+  "tag": "S11d_source_url_valid",
+  "run_id": "591d7c9b-1588-4fcf-a857-de6c1753bf12",
+  "note": "valid https source — hyperlinked as before",
+  "url": "http://127.0.0.1:18472/research/591d7c9b-1588-4fcf-a857-de6c1753bf12",
+  "html": "tmp_sv2f_rendered\\S11d_source_url_valid.html",
+  "html_sha256": "e6d58f90bf530305e9f6637c34ec1ad9d2c3b14f0befb2e2deedea26de8fe9a5",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S11d_source_url_valid.png"
+ },
+ {
+  "tag": "S12a_ledger_tampered",
+  "run_id": "f9741504-9845-4800-925e-1dcf0f549145",
+  "note": "payload digest anchor fails — row displayed unverified, no decision",
+  "url": "http://127.0.0.1:18472/research/f9741504-9845-4800-925e-1dcf0f549145",
+  "html": "tmp_sv2f_rendered\\S12a_ledger_tampered.html",
+  "html_sha256": "10da1c4173a3c5fc00dff5194e88a212b4cc3fa66d36a4a79bd3b65615a4bff2",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S12a_ledger_tampered.png"
+ },
+ {
+  "tag": "S12b_ledger_foreign_carrier",
+  "run_id": "2f809081-6639-4c5d-a2f3-a2fb369d6a37",
+  "note": "rewritten binding (row digest recomputed) — record integrity refuses it",
+  "url": "http://127.0.0.1:18472/research/2f809081-6639-4c5d-a2f3-a2fb369d6a37",
+  "html": "tmp_sv2f_rendered\\S12b_ledger_foreign_carrier.html",
+  "html_sha256": "e88a50b58c2c513324575173911492152d52b65a974c44b6401ccb5202bcfc87",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S12b_ledger_foreign_carrier.png"
+ },
+ {
+  "tag": "S12c_ledger_unbound_row",
+  "run_id": "6ccc1c6c-4f2f-472c-a052-49edc70b40f7",
+  "note": "foreign row at an out-of-range index — counted unverified, bounded",
+  "url": "http://127.0.0.1:18472/research/6ccc1c6c-4f2f-472c-a052-49edc70b40f7",
+  "html": "tmp_sv2f_rendered\\S12c_ledger_unbound_row.html",
+  "html_sha256": "217e8e7542c1fb39471b81a43aacc763da8bb57f0faca82a7dcd687c1d1370f6",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S12c_ledger_unbound_row.png"
+ },
+ {
+  "tag": "S13a_v1_first_legacy",
+  "run_id": "2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea",
+  "note": "V1_FIRST; V2 ledger row = evidence only; V1 confirmed candidate renders the legacy Reviewed Price",
+  "url": "http://127.0.0.1:18472/research/2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea",
+  "html": "tmp_sv2f_rendered\\S13a_v1_first_legacy.html",
+  "html_sha256": "f21c0d7e4f459abc196962a5b91e39e4365029a21c8277c23241f13e95fc92b7",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S13a_v1_first_legacy.png"
+ },
+ {
+  "tag": "S13b_mixed_policy_isolation",
+  "run_id": "c3434a6f-8c8d-41e6-a170-02251bf05f5a",
+  "note": "V1_FIRST + out-of-band V2 metadata — isolated, no price authority, no admission claim",
+  "url": "http://127.0.0.1:18472/research/c3434a6f-8c8d-41e6-a170-02251bf05f5a",
+  "html": "tmp_sv2f_rendered\\S13b_mixed_policy_isolation.html",
+  "html_sha256": "b0375015dd7b4001cccb2fc79d9a7b5adb233625a7618b0ef185e6bce4baec32",
+  "screenshot": "tmp_sv2f_rendered\\screenshots\\S13b_mixed_policy_isolation.png"
+ }
+]

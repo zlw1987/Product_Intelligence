@@ -4,13 +4,380 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-F — semantic result visibility and product
+UX (bounded presentation + read-side integration over the approved
+DIRECT MODEL QUALIFICATION of record) — IMPLEMENTED / PENDING CHATGPT
+INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over the
+RAW EVIDENCE DELIVERY endpoint of record
+`b0d6602cb074b742ce500b33cdcdb1c342cd0855`; NOT merged, NOT deployed)**
+
+Bounded product presentation + read-side integration task of record
+(AD-112). ChatGPT independent review decisions of record carried into
+and recorded by this task: G1 canonical live-capture runner APPROVED /
+FROZEN; G2 qualification policy approved-1 APPROVED / FROZEN;
+SEMANTIC-V2-LIVE-QUALIFICATION APPROVED / SCOPED FROZEN; RAW EVIDENCE
+DELIVERY APPROVED (both original raw artifacts independently SHA-256
+verified against the previously committed evidence manifest; all 43 raw
+responses independently reconciled with the frozen corpus and the
+qualification report); frozen qualified candidate of record =
+amax/qwen3.8-27b, Prompt 2.1, corpus 1.1.0, policy approved-1 (formal
+qualification of record: 11/11 MATCH precision, 11/11 MATCH recall,
+36/36 authoritative correctness, 7/7 ambiguous defensible, 43/43 valid
+responses, 8/8 hard gates, 13/13 contract-negative rejections); the
+corpus exposure caveat remains ACCEPTED; V2_AUTHORITY_QUALIFIED remains
+False; CURRENT_REVIEW_POLICY_VERSION remains V1_FIRST; G-HR / G-CUT /
+G-AP remain NOT APPROVED; the F-2 deployment security HOLD remains
+OPEN; no production activation, merge or deployment authorized. The
+qualification benchmark was NOT repeated and NO further qualification
+infrastructure was created (per the task of record).
+
+**Workstream A — source-backed implementation inventory (COMPLETE):**
+the REAL-PRODUCT-UAT findings of record recovered verbatim (F-UX-1 /
+F-UX-2 / F-UX-3 — `tmp_rpuat_evidence.md` §6.4), the B2-B / B2-B-FU1
+frozen presentation requirements, the persisted evidence owners
+(`SemanticDecisionRecord` ledger — the S2-B execution/provenance
+ledger with its frozen absence semantics; the V2-PERF record's
+evaluation / execution / case sections; `AiAssistedReviewCandidate` +
+the versioned `v2_review_admission` metadata; the frozen B1 admission
+boundary; the 3C deterministic fields), the existing report views /
+projection builders / templates / review-candidate rendering / Working
+Quote and price sections, the existing safe source-link handling
+(`web/presentation.py::_is_safe_href_url`), and the existing rendered-
+page and semantic safety tests — mapped field-by-field to the intended
+UI in `tmp_sv2f_workstream_a_inventory.md`. RECORDED LIMITATION
+(exact): "evaluation not invoked" is NOT distinguishable from
+"invoked but not persisted" for a V2-eligible candidate with no ledger
+row (the frozen S2-B absence semantics) — the display uses the
+explicit "no recorded semantic evaluation evidence" unavailable state
+and never claims "not invoked". No database schema, status-tracking
+framework, or background-job framework was added.
+
+**Workstream B — Semantic Evaluation summary (F-UX-1) (COMPLETE):**
+the report now renders a bounded "Semantic evaluation" section for
+applicable report runs, VISIBLE WHENEVER SEMANTIC ASSESSMENTS EXIST
+BUT ZERO CANDIDATES ARE ADMITTED (the F-UX-1 core). The run-level
+states are the persisted facts only: IN_PROGRESS (the persisted
+lifecycle state CREATED / RUNNING — presented only because the
+lifecycle supports it); NO_APPLICABLE_CANDIDATES (verified snapshot,
+zero DETERMINISTIC_UNCERTAIN candidates — the frozen S2-C runtime is
+constructed lazily and makes zero calls in that case); EVIDENCE_
+UNAVAILABLE (eligible candidates, zero verified ledger rows — the
+frozen absence semantics); COMPLETED (>= 1 verified ledger row,
+including the completed-with-zero-admitted shape). A successful
+evaluation is NEVER inferred from the report's existence (no snapshot
+/ undecodable / request-mismatched -> the explicit unavailable state).
+Missing, invalid or unavailable assessment evidence is NEVER
+presented as NO_MATCH or UNCERTAIN. Displayed counts, each reconciled
+to its actual persisted source population (the identities are pinned
+by tests): applicable candidates; evaluated (MATCH / NO_MATCH /
+UNCERTAIN separately); evaluation failures (RUNTIME_FAILURE) and
+unverifiable recorded evidence SEPARATELY; admitted review candidates
+SEPARATELY (a review candidate is never counted as an additional
+semantic assessment; model decision counts are never conflated with
+human-review or price-eligibility decisions).
+
+**Workstream C — Semantic Result Explanation (COMPLETE):**
+per-source rows for EVERY assessment (including those that produced no
+review candidate) in the bounded display, from the persisted verified
+evidence only: product title + source identity (the verified
+assessment observation), the recorded semantic decision, the
+confidence tier, the reason code translated into concise user-facing
+language (the full 16-member frozen vocabulary translated —
+exhaustiveness pinned by test), matched / conflicting dimensions and
+missing critical attributes (the recorded structured values — untrusted
+model text, escaped by the template), provider / model / prompt
+provenance, the review-admission disposition or the bounded refusal
+reason, and the existing human-review state when a candidate exists
+(anchor-linked to the existing review card). The four-way distinction
+is preserved on the display: (1) model-level semantic decision, (2)
+B1 admission, (3) human confirmation, (4) commercial / price
+eligibility — a model MATCH refused by B1 remains VISIBLY NON-
+ADMITTED. The presentation layer creates/modifies NO authority-bearing
+record (READ-ONLY; the admission disposition over a persisted
+candidate is the PERSISTED admission metadata — minted by the
+runs-owned producer under the frozen boundary — cross-checked by field
+equality against the verified ledger row; over a non-admitted row it
+is the persisted record facts' bounded refusal label). The B1
+classifier firewall (exactly one production derivation call site) and
+the S2-A contract-only guard are PRESERVED (the display imports no
+admission-module symbol and no S2-A contract module). The recorded
+display limitation: a persisted U4 MATCH refused on the grounded
+evidence bar displays the generic bounded refusal phrasing (the exact
+sub-reason is classifier-only). Trusted read-side verification is
+reused: the runs-owned surface (`runs/semantic_v2_review_surface.py` —
+the B2-B trusted-service precedent) freshly loads the persisted run /
+policy / snapshot / ledger / candidate rows; every ledger row is
+digest-verified, strictly codec-decoded, and source-URL-bound before
+any fact is displayed; the consumer-snapshot equivalence check (B2-B-
+FU1 F1) is applied when the view hands in its own load. Invalid,
+tampered, foreign, stale or unbound assessment evidence FAILS CLOSED
+(rendered "could not be verified — no decision shown", counted
+separately, no review action, no admission claim). No unverified model
+assertion is exposed as trusted identity evidence; no hidden
+reasoning, internal prompt, credential or private endpoint information
+is displayed (the per-attempt internals are not projected).
+
+**Workstream D — cross-section clarity + source links (F-UX-2 / F-UX-3)
+(COMPLETE):** D1 — the recorded overlap scenario (a U1 listing,
+deterministically rejected with NO_EXPLICIT_MPN_EVIDENCE, then
+semantically matched and human-confirmed) is reproduced and resolved:
+the "Excluded listings" entry now carries a bounded cross-reference
+(the same underlying source evidence at the stable (run,
+assessment_index) binding — never title / MPN text matching) to the
+Semantic evaluation row and the human-review proposal, stating
+explicitly that the human-confirmed semantic review does NOT reverse
+the deterministic identity disposition and that the exclusion evidence
+is preserved; the review card carries the symmetric deterministic-
+disposition note. No required exclusion evidence removed, no quote
+arithmetic altered, no unrelated evidence deduplicated, no double
+counting in the aggregate summary counts (each population counted
+once), the frozen B2-B price partitions preserved. D2 — the recorded
+F-UX-3 mechanism (the placeholder `https://recorded-in-repo/
+see-provenance` hyperlinked as a trustworthy source because it is a
+syntactically valid https URL) is corrected at the existing safe-URL
+boundary: the bounded recorded-placeholder set is recognized in
+`source_link_state()` (which reuses `_is_safe_href_url` verbatim — no
+new safety logic) and the existing `source_url_safe` display field now
+means the FULL display state is SAFE — the placeholder / unsafe /
+missing URLs render the explicit "Source link unavailable" state with
+the recorded URL retained as escaped data (source identity preserved),
+never an href, never a replacement URL. Applied to the review cards,
+the excluded listings, the bucket evidence, the variant offers, and
+the four compact-quote link guards (placeholder rows carry no link
+target). No public search or vendor call performed.
+
+**Workstream E — price and authority invariance (COMPLETE; proved):**
+the new presentation is display-only unless the existing authorized
+human-review action is invoked through the existing workflow. Pinned
+by tests over the actual rendered pages: the Machine Price snapshot
+payload bytes are byte-invariant across the semantic GETs and the
+confirm action; the deterministic machine-price block renders
+byte-identically with and without the semantic evidence; a MATCH
+displayed by the semantic surface NEVER creates a quote row, a
+Reviewed Price contribution, or a Working Quote inclusion; a confirmed
+candidate without persisted price evidence is displayed truthfully
+NOT price-contributing (no Reviewed Price group); suspected variants
+stay outside the same-product Reviewed Price partition (the zero-
+leakage pins hold); the persisted review admission, the compact quote
+authority, the Variant Offers partition, the comparable-research /
+vendor-API / public-search authorities are untouched (no import, no
+call, no arithmetic change); V2_AUTHORITY_QUALIFIED stays False and
+CURRENT_REVIEW_POLICY_VERSION stays V1_FIRST; the ordinary web intake
+still creates V1_FIRST runs (no web parameter, hidden control, API
+input or configuration option activates V2_PRIMARY — the V2_PRIMARY
+pages are test-constructed via the existing isolated construction
+path); the V1_FIRST legacy surfaces + the B2-A mixed-policy isolation
++ the UNKNOWN-policy fail-closed behavior are re-pinned and pass
+unmodified; the 33-node historical baseline remains unmasked.
+
+**Workstream F — actual rendered-page acceptance (COMPLETE):**
+the 13 mandated scenarios (23 constructed, labeled runs — RECORDED /
+CONSTRUCTED responses through the existing FakeSemanticModelTransport
+mechanism; the retired A/B diagnostic live entry points were NOT
+executed) rendered through the ACTUAL report view + templates over an
+isolated loopback runserver: (1) MATCH admissible awaiting review;
+(2) MATCH refused by B1 (no review action); (3) all UNCERTAIN, zero
+admitted (summary visible); (4) NO_MATCH with a concrete hard
+conflict; (5) mixed MATCH / NO_MATCH / UNCERTAIN with reconciled
+counts; (6) unavailable / failed / in-progress / not-applicable (no
+fabricated decisions); (7) confirmed same product WITH a valid
+Reviewed Price contribution; (8) confirmed same product WITHOUT one
+(insufficient commercial evidence, truthfully displayed); (9)
+suspected variant awaiting + confirmed (outside same-product price);
+(10) V1 Excluded + V2 Confirmed overlap (truthful cross-section);
+(11) missing / placeholder / unsafe / valid source URLs; (12) tampered
+/ foreign / unbound semantic evidence (fail closed); (13) legacy
+V1_FIRST + mixed-policy isolation. Actual rendered HTML + headless-
+Chrome screenshots (the existing recorded mechanism) of all 23 pages:
+`tmp_sv2f_rendered/` (+ the digest-bound `render_manifest.json`).
+Positive AND negative rendered-content assertions in
+`tests/web/test_semantic_v2_f_review_surface.py` (41 nodes). No raw
+JSON dumped in the default view; the presentation is consistent with
+the current report's sections.
+
+**Workstream G — test and security governance (COMPLETE):**
+see the TEST-NODE DELTA / VALIDATION / INVARIANCE records below.
+
+**TEST-NODE DELTA (exact).** Collection **9,469 → 9,514 (+45 added /
+0 removed)**: +41 — the NEW file `tests/web/test_semantic_v2_f_review_
+surface.py` (41 nodes); +4 — existing parametrized boundary-scan tests
+whose scan population grew by the one new runs file (the SAME
+assertions now also run over `runs/semantic_v2_review_surface.py`:
+`tests/runs/test_research_run_boundaries.py` ×2 — the no-Django-outside-
+models + no-inner-layer-imports scans; `tests/web/test_web_boundaries.py::
+test_the_inner_layers_do_not_import_the_web_layer` ×1; `tests/providers/
+test_provider_boundaries.py::test_nothing_is_wired_to_the_search_boundary_
+yet` ×1 — all four passing over the new file; no test deleted / renamed
+/ skipped / xfailed / deselected / weakened; no assertion changed).
+0 skipped / 0 xfailed / 0 deselected. The ONLY modified existing test
+files are the three RECORDED least-privilege boundary evolutions (the
+established B2-A → B2-B → SV2-F pattern — each adds its recorded entry
+and changes no existing assertion): `tests/runs/test_research_run_
+boundaries.py` (the `semantic_v2_review_surface.py` recorded narrow
+import set), `tests/research/test_price_aggregation_boundaries.py` (the
+same file's recorded module-set exception in
+`test_runs_does_not_import_research`), `tests/research/test_research_
+identity_boundaries.py` (the same recorded module-set exception in
+`test_no_outer_layer_is_wired_to_the_identity_primitive_yet`).
+Records: `tmp_sv2q3bpfl_col_final.txt` (9,469 base — the FINAL-
+PREFLIGHT manifest of record, re-verified at the starting SHA) /
+`tmp_sv2f_col_cur_perfile.txt` (9,514) / `tmp_sv2f_col_diff.txt`
+(exactly the four file deltas above; zero count changes in any other
+file).
+
+**VALIDATION (exact).** Focused batch over the final bytes (tests/web
++ tests/runs + tests/semantic + tests/execution + tests/research, ONE
+invocation — `tmp_sv2f_focused_final.xml`): the only failures are
+members of the 33-node PERSISTENT historical environment baseline
+(0 new, 0 gone — reconciliation of record `tmp_sv2f_failed_
+reconciliation.txt`); ZERO failures in any file changed by this task;
+the five load-sensitive WinError 50/6 Popen members that surfaced in an
+earlier batch invocation PASSED in isolated re-run of record
+(`tmp_sv2f_flake_iso.xml` — the documented per-run variability class;
+the allowlist was NOT expanded). FULL pytest suite ONE RUN over the
+final candidate bytes (console + JUnit, SAME invocation —
+`tmp_sv2f_full_run.txt` + `tmp_sv2f_full_junit.xml`, end
+2026-12-14T18:32Z, 820.08 s): 9,577 junit tests attr = 9,514
+collected items (9,469 base + 45 of record) + 63 subtests (the
+63-subtest baseline PRESERVED) / **33 failed + 0 errors + 0 skipped**
+= the 33-node PERSISTENT historical environment baseline NODE-FOR-
+NODE (0 new, 0 gone — reconciliation of record `tmp_sv2f_failed_
+reconciliation.txt`; the failed full run is NOT called green — the
+historical 33 remain UNRESOLVED, comparison reference only); ZERO
+failures in any file changed by this task; the 41 new-file nodes and
+the 4 new parametrized boundary-scan nodes all PASSED in the full run
+(41/41 + 4/4); the five load-sensitive WinError 50/6 Popen members
+that surfaced in an earlier batch invocation PASSED in isolated re-run
+of record (`tmp_sv2f_flake_iso.xml` — the documented per-run
+variability class; the allowlist was NOT expanded). `manage.py check`
+0 issues (0 silenced);
+`makemigrations --check --dry-run` No changes detected (no model
+change; no migration). Sensitive-data review (boolean-only, values
+never echoed — `tmp_sv2f_sensitive_scan.py` + `tmp_sv2f_sensitive_
+scan_result.txt`): CLEAN over all new/changed artifacts + the 23
+rendered HTML pages.
+
+**CHANGED FILES (exact).** Production: 1 NEW
+(`product_intelligence/runs/semantic_v2_review_surface.py` — the
+runs-owned trusted READ-ONLY display surface), 3 modified
+(`product_intelligence/runs/__init__.py` — the recorded lazy exports;
+`product_intelligence/web/presentation.py` — the additive display
+vocabulary, the source-link states, the deterministic-disposition
+note, the exclusion cross-reference type, the additive candidate /
+variant / display-assessment fields; `product_intelligence/web/views.py`
+— the report-view wiring (the surface computation, the consumer-
+snapshot pair, the exclusion cross-references, the context); 
+`product_intelligence/web/compact_quote_presentation.py` — the four
+link guards extended by the recorded-placeholder recognition), 2
+templates modified (`research_detail.html` — the additive Semantic
+evaluation section, the source-link states, the cross-references; 
+`_ai_candidate_card.html` — the source-link state + the deterministic
+disposition note). Tests: 1 NEW file (41 nodes) + 3 modified
+boundary files (recorded least-privilege evolutions — additive only).
+Docs: this document (new current-state section + the final
+qualification approval decisions of record) + the PLAN (the AD-111
+final-approval record + the AD-112 entry). Evidence: the
+`tmp_sv2f_*` set (workstream-A inventory; the rendered-page set +
+manifest + isolation record + runserver log; the sensitive scan +
+result; the collection manifests + diff; the focused / full JUnit +
+consoles + reconciliation; the flake isolated re-run). ZERO new live
+model calls; ZERO production vendor calls.
+
+**INVARIANCE (exact).** The frozen B1 admission boundary (byte-
+unchanged; the classifier firewall re-pinned and passing — exactly one
+production derivation call site; the display imports NO admission-module
+symbol); the frozen S2-A contract module (byte-unchanged; the
+contract-only guard re-pinned and passing — no production layer imports
+or even names it); the frozen Prompt 2.0 / 2.1 modules + the sealed
+corpus 1.0.0 / 1.1.0 / 1.2.0 + the approved policy + the qualification
+reports byte-untouched (no requalification); the B1 / B2-A / B2-B / 
+B2-B-FU1 contracts frozen and their suites passing unmodified; the
+frozen 4A arithmetic, the Machine Price snapshot, the reviewed-price /
+compact-quote boundaries, the Variant Offers partition, the
+working-quote policy, the vendor / comparable / public-search
+authorities UNCHANGED (no new price arithmetic, no new authority
+table / registry / framework); V2_AUTHORITY_QUALIFIED stays False;
+CURRENT_REVIEW_POLICY_VERSION stays V1_FIRST; no V2_PRIMARY activation
+path (the ordinary intake creates V1_FIRST runs — pinned); no schema /
+migration change (makemigrations --check: No changes detected); the
+development database NOT modified / deleted / cleaned up (the
+rendering ran on a fresh guarded disposable evaluation db —
+`tmp_sv2f_rendered/isolation.json` — the dev `db.sqlite3` digest
+byte-invariant before/after of record); the 33-node historical
+environment failure baseline stands unmasked (comparison reference
+only — NOT claimed resolved); the F-2 deployment security HOLD remains
+OPEN; no destructive Git command used (no restore / reset / checkout /
+stash / clean; no force push); all previously untracked evidence
+preserved; NOT merged, NOT deployed; the 33 historical failure nodes
+remain an unresolved comparison reference.
+
+**Remaining UX limitations, blockers and deviations (exact).** (1)
+Recorded display limitation: a persisted U4 MATCH refused on the
+grounded evidence bar displays the generic bounded refusal (the exact
+sub-reason is B1-classifier-only — the firewall forbids the display
+re-derivation); (2) "evaluation not invoked" is not representable
+truthfully from absence (frozen S2-B semantics) — the explicit
+unavailable state is used instead (Workstream A record); (3) the
+per-attempt runtime internals (latency / token counts / finish
+reasons) are deliberately NOT projected (no raw-dump, no internal
+detail) — the provenance displays provider / model / prompt version
+only; (4) the three boundary-test evolutions are disclosed in the
+TEST-NODE DELTA above (the established recorded pattern; no existing
+assertion changed); (5) the standing blockers are unchanged: the F-2
+HOLD (OPEN) + the 33-node persistent environment baseline
+(unresolved — comparison reference). No scope deviations; the
+deferred work of the task's §10 was recorded, not implemented (SV2-G
+stays restricted to the recorded G4 shape; SV2-C / SV2-E / G-HR / 
+G-CUT / G-AP remain separately gated; no prompt work; no requalification;
+no concurrency redesign).
+
+**Next.** ChatGPT independent review of PRODUCT-INTEL.SEMANTIC-V2-F over
+this commit of record (the rendered evidence set is digest-bound in
+`tmp_sv2f_rendered/render_manifest.json`).
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-LIVE-QUALIFICATION — canonical formal live
 qualification capture (run `sv2lvq-20261214T194029Z-amax`) + offline
 evaluation under `qualification_policy_approved_1` + mechanical decision
 of record: QUALIFIED (ALL_SAFETY_GATES_PASSED, ALL_THRESHOLDS_MET) —
-EXECUTED / PENDING CHATGPT INDEPENDENT REVIEW (feature branch
+APPROVED / SCOPED FROZEN (feature branch
 `feature/vendor-refresh-web` over the FINAL-PREFLIGHT endpoint of record
 `67bb5129bf01598e3268f55749f78e31db01bda1`; NOT merged, NOT deployed)**
+
+**FINAL QUALIFICATION APPROVAL DECISION OF RECORD (ChatGPT independent
+review — the final verification act of the approval authority; recorded
+by the SEMANTIC-V2-F task of record over the RAW EVIDENCE DELIVERY
+endpoint `b0d6602cb074b742ce500b33cdcdb1c342cd0855`):** G1 canonical
+live-capture runner: APPROVED / FROZEN. G2 qualification policy
+approved-1: APPROVED / FROZEN. SEMANTIC-V2-LIVE-QUALIFICATION:
+APPROVED / SCOPED FROZEN. RAW EVIDENCE DELIVERY: APPROVED — the two
+original raw artifacts independently SHA-256 verified against the
+previously committed evidence manifest (byte-identical tracked copies
+of record); all 43 raw responses independently reconciled with the
+frozen corpus and the qualification report. Frozen qualified candidate
+of record: amax/qwen3.8-27b, frozen Prompt 2.1 (system digest
+e2949e75…), sealed corpus 1.1.0 (digest 14396eae…), policy approved-1.
+Formal qualification of record: 11/11 MATCH precision (>= 0.99; ZERO
+authoritative false MATCH), 11/11 MATCH recall (>= 0.90 — all 11
+authoritative expected-MATCH cases recovered), 36/36 authoritative
+correctness, 7/7 ambiguous defensible (0 OUTSIDE_DEFENSIBLE, 0
+unexpected MATCHes), 43/43 valid responses, 8/8 hard gates, 13/13
+contract-negative rejections — decision QUALIFIED (ALL_SAFETY_GATES_
+PASSED, ALL_THRESHOLDS_MET), READ from the report. The corpus exposure
+caveat remains ACCEPTED (11/43 recorded Prompt 2.1 development exposure
+-> 10/10 authoritative CORRECT + 1/1 ambiguous DEFENSIBLE, every
+outcome identical to its recorded stage-2 exposure; 32/43 none;
+all 43 previously captured under the DIFFERENT Prompt 2.0 — the sealed-
+corpus gate + threshold conformance, NOT performance on an entirely
+unseen corpus). RPUAT-060 / 062 / 074 remain preserved as separate
+historical development safety findings (model-level erroneous MATCH,
+downstream B1 refusal — NOT conflated). The approval is a
+QUALIFICATION decision of record ONLY: V2_AUTHORITY_QUALIFIED remains
+False; CURRENT_REVIEW_POLICY_VERSION remains V1_FIRST; Prompt 2.1 is
+NOT activated in production; NO qualification flag promotion; G-HR, 
+G-CUT and G-AP remain NOT APPROVED; the F-2 deployment security HOLD 
+remains OPEN; no production cutover, merge or deployment is authorized.
 
 Bounded execution + evidence task of record (AD-111). ChatGPT
 independent review decisions of record carried into this execution:

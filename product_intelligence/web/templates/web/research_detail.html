@@ -616,6 +616,151 @@
   {% endif %}
 {% endif %}
 
+{% if semantic_evaluation_unavailable %}
+<section id="semantic-evaluation">
+  <h2>Semantic evaluation</h2>
+  <p class="notice">
+    No recorded semantic evaluation evidence is available for this run,
+    so no evaluation is displayed. This is not a semantic decision of any
+    kind.
+  </p>
+</section>
+{% elif semantic_evaluation %}
+<section id="semantic-evaluation">
+  <h2>Semantic evaluation</h2>
+  <p>
+    {{ semantic_evaluation.overall_state_label }}
+  </p>
+  <p class="notice">{{ semantic_evaluation.policy_label }}</p>
+  <p class="notice">
+    A model MATCH is a proposal, never a verified identity. The counts
+    below reconcile to the persisted evidence: review candidates are
+    human-review proposals and are never counted as semantic evaluations,
+    and model decisions are never conflated with human-review or
+    price-eligibility decisions.
+  </p>
+  {% if semantic_evaluation.overall_state == "NO_APPLICABLE_CANDIDATES" or semantic_evaluation.overall_state == "EVIDENCE_UNAVAILABLE" or semantic_evaluation.overall_state == "COMPLETED" %}
+  <dl class="pi-summary">
+    <dt>Applicable candidates (deterministically unresolved)</dt>
+    <dd>{{ semantic_evaluation.eligible_candidate_count }}</dd>
+    <dt>Evaluated</dt>
+    <dd>
+      {{ semantic_evaluation.evaluated_count }} —
+      {{ semantic_evaluation.match_count }} possible same product,
+      {{ semantic_evaluation.no_match_count }} different product,
+      {{ semantic_evaluation.uncertain_count }} undetermined
+    </dd>
+    {% if semantic_evaluation.runtime_failure_count > 0 %}
+    <dt>Evaluation failures (separately)</dt>
+    <dd>{{ semantic_evaluation.runtime_failure_count }}</dd>
+    {% endif %}
+    {% if semantic_evaluation.not_evaluated_record_count > 0 %}
+    <dt>Recorded: no semantic call (separately)</dt>
+    <dd>{{ semantic_evaluation.not_evaluated_record_count }}</dd>
+    {% endif %}
+    {% if semantic_evaluation.unverified_row_count > 0 %}
+    <dt>Recorded evidence not verifiable (separately — no decision shown)</dt>
+    <dd>{{ semantic_evaluation.unverified_row_count }}</dd>
+    {% endif %}
+    {% if semantic_evaluation.legacy_v1_row_count > 0 %}
+    <dt>Earlier-contract records (shown without current interpretation)</dt>
+    <dd>{{ semantic_evaluation.legacy_v1_row_count }}</dd>
+    {% endif %}
+    {% if semantic_evaluation.unsupported_contract_row_count > 0 %}
+    <dt>Records this report does not interpret</dt>
+    <dd>{{ semantic_evaluation.unsupported_contract_row_count }}</dd>
+    {% endif %}
+    {% if semantic_evaluation.assessments_without_recorded_evidence > 0 %}
+    <dt>Applicable candidates without verifiable recorded evidence</dt>
+    <dd>{{ semantic_evaluation.assessments_without_recorded_evidence }}</dd>
+    {% endif %}
+    <dt>Admitted review candidates (separate population)</dt>
+    <dd>
+      {{ semantic_evaluation.review_candidate_count }} —
+      {{ semantic_evaluation.review_pending_count }} awaiting review,
+      {{ semantic_evaluation.review_confirmed_count }} confirmed,
+      {{ semantic_evaluation.review_rejected_count }} rejected
+    </dd>
+  </dl>
+  {% endif %}
+
+  {% if semantic_evaluation.rows %}
+  <h3>Recorded evaluations by source</h3>
+  {% for row in semantic_evaluation.rows %}
+    <div class="evidence-entry" id="{{ row.anchor_id }}">
+      <p>
+        <strong>{{ row.product_title|default:"(no published title)" }}</strong>
+        {% if row.seller_name %} — {{ row.seller_name }}{% endif %}
+      </p>
+      <p><strong>Source:</strong>
+        {% if row.source_link_state == "SAFE" %}
+          <a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ row.source_url }}</a>
+        {% elif row.source_url %}
+          <span class="absent">Source link unavailable</span> — recorded: {{ row.source_url }}
+        {% else %}
+          <span class="absent">No URL recorded</span>
+        {% endif %}
+      </p>
+      <p><strong>Deterministic identity:</strong> {{ row.deterministic_label }}</p>
+      {% if row.v2_eligible %}
+        <p><strong>Recorded semantic evaluation:</strong> {{ row.record_state_label }}</p>
+        {% if row.record_verified %}
+          {% if row.evaluation_state_label %}
+          <p><strong>Evaluation state:</strong> {{ row.evaluation_state_label }}</p>
+          {% endif %}
+          {% if row.decision_label %}
+          <p>
+            <strong>Model decision:</strong> {{ row.decision_label }}
+            {% if row.confidence_label %} ({{ row.confidence_label }} confidence){% endif %}
+          </p>
+          {% endif %}
+          {% if row.reason_label %}
+          <p><strong>Why:</strong> {{ row.reason_label }}{% if row.reason_code %} <code>{{ row.reason_code }}</code>{% endif %}</p>
+          {% endif %}
+          {% if row.matched_dimensions %}
+          <p><strong>Matched dimensions:</strong> {{ row.matched_dimensions|join:"; " }}</p>
+          {% endif %}
+          {% if row.conflicting_dimensions %}
+          <p><strong>Conflicting dimensions:</strong> {{ row.conflicting_dimensions|join:"; " }}</p>
+          {% endif %}
+          {% if row.missing_critical_attributes %}
+          <p><strong>Missing critical attributes:</strong> {{ row.missing_critical_attributes|join:", " }}</p>
+          {% endif %}
+          {% if row.provider or row.model %}
+          <p><strong>Evaluated by:</strong>
+            {{ row.provider|default:"unknown" }} / {{ row.model|default:"unknown" }}
+            {% if row.prompt_version %} (prompt {{ row.prompt_version }}){% endif %}
+          </p>
+          {% endif %}
+          <p><strong>Review admission:</strong> {{ row.disposition_label }}</p>
+          {% if row.review_state_label %}
+          <p><strong>Human review:</strong> {{ row.review_state_label }}</p>
+          {% endif %}
+          {% if row.candidate_id %}
+          <p><a href="#ai-candidate-{{ row.candidate_id }}">Review entry</a></p>
+          {% endif %}
+        {% else %}
+          <p class="notice">
+            No decision is displayed: the recorded evidence for this
+            source could not be verified against this run. This is not a
+            NO_MATCH, an UNCERTAIN, or any other semantic outcome, and no
+            review action is available.
+          </p>
+        {% endif %}
+      {% else %}
+        <p class="notice">
+          Not semantically evaluated: the deterministic identity rules
+          resolved this source (see the disposition above). The semantic
+          model is invoked only for candidates the deterministic rules
+          left unresolved.
+        </p>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+
 {% if variant_offers %}
   <section id="variant-offers">
     <h2>Variant Offers</h2>
@@ -638,8 +783,10 @@
           <dd>
             {% if offer.source_url_safe %}
               <a href="{{ offer.source_url }}" target="_blank" rel="noopener noreferrer">{{ offer.source_url }}</a>
+            {% elif offer.source_url %}
+              <span class="absent">Source link unavailable</span> — {{ offer.source_url }}
             {% else %}
-              {{ offer.source_url }}
+              <span class="absent">No URL recorded</span>
             {% endif %}
           </dd>
           {% if offer.seller_name %}
@@ -869,8 +1016,10 @@
         <p><strong>Source:</strong>
           {% if excl.assessment.source_url_safe %}
             <a href="{{ excl.assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ excl.assessment.source_url }}</a>
+          {% elif excl.assessment.source_url %}
+            <span class="absent">Source link unavailable</span> — {{ excl.assessment.source_url }}
           {% else %}
-            {{ excl.assessment.source_url }}
+            <span class="absent">No URL recorded</span>
           {% endif %}
         </p>
         {% if excl.assessment.product_title %}
@@ -906,6 +1055,20 @@
         {% endif %}
         {% if excl.assessment.raw_condition_text %}
           <p><strong>Raw condition text:</strong> {{ excl.assessment.raw_condition_text }}</p>
+        {% endif %}
+        {% if excl.cross_reference %}
+        <p class="notice">
+          <strong>Cross-reference:</strong> This source also appears in
+          the <a href="#{{ excl.cross_reference.anchor_id }}">Semantic
+          evaluation</a>
+          section{% if excl.cross_reference.candidate_anchor %} with a
+          <a href="#{{ excl.cross_reference.candidate_anchor }}">human-review
+          proposal</a>{% endif %}. That section records the semantic
+          model's proposal and the human review — a separate authority
+          from this deterministic exclusion. A human-confirmed semantic
+          review does not reverse this deterministic identity
+          disposition, and this exclusion evidence is preserved.
+        </p>
         {% endif %}
       </div>
     {% endfor %}
@@ -980,8 +1143,10 @@
             <p><strong>Source:</strong>
               {% if assessment.source_url_safe %}
                 <a href="{{ assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ assessment.source_url }}</a>
+              {% elif assessment.source_url %}
+                <span class="absent">Source link unavailable</span> — {{ assessment.source_url }}
               {% else %}
-                {{ assessment.source_url }}
+                <span class="absent">No URL recorded</span>
               {% endif %}
             </p>
             {% if assessment.raw_candidate_mpn %}
@@ -1006,8 +1171,10 @@
         <p><strong>Source:</strong>
           {% if excl.assessment.source_url_safe %}
             <a href="{{ excl.assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ excl.assessment.source_url }}</a>
+          {% elif excl.assessment.source_url %}
+            <span class="absent">Source link unavailable</span> — {{ excl.assessment.source_url }}
           {% else %}
-            {{ excl.assessment.source_url }}
+            <span class="absent">No URL recorded</span>
           {% endif %}
         </p>
         {% if excl.assessment.product_title %}
@@ -1043,6 +1210,20 @@
         {% endif %}
         {% if excl.assessment.raw_condition_text %}
           <p><strong>Raw condition text:</strong> {{ excl.assessment.raw_condition_text }}</p>
+        {% endif %}
+        {% if excl.cross_reference %}
+        <p class="notice">
+          <strong>Cross-reference:</strong> This source also appears in
+          the <a href="#{{ excl.cross_reference.anchor_id }}">Semantic
+          evaluation</a>
+          section{% if excl.cross_reference.candidate_anchor %} with a
+          <a href="#{{ excl.cross_reference.candidate_anchor }}">human-review
+          proposal</a>{% endif %}. That section records the semantic
+          model's proposal and the human review — a separate authority
+          from this deterministic exclusion. A human-confirmed semantic
+          review does not reverse this deterministic identity
+          disposition, and this exclusion evidence is preserved.
+        </p>
         {% endif %}
       </div>
     {% endfor %}
@@ -1103,8 +1284,10 @@
             <p><strong>Source:</strong>
               {% if assessment.source_url_safe %}
                 <a href="{{ assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ assessment.source_url }}</a>
+              {% elif assessment.source_url %}
+                <span class="absent">Source link unavailable</span> — {{ assessment.source_url }}
               {% else %}
-                {{ assessment.source_url }}
+                <span class="absent">No URL recorded</span>
               {% endif %}
             </p>
             {% if assessment.product_title %}
@@ -1139,8 +1322,10 @@
         <p><strong>Source:</strong>
           {% if excl.assessment.source_url_safe %}
             <a href="{{ excl.assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ excl.assessment.source_url }}</a>
+          {% elif excl.assessment.source_url %}
+            <span class="absent">Source link unavailable</span> — {{ excl.assessment.source_url }}
           {% else %}
-            {{ excl.assessment.source_url }}
+            <span class="absent">No URL recorded</span>
           {% endif %}
         </p>
         {% if excl.assessment.product_title %}
@@ -1176,6 +1361,20 @@
         {% endif %}
         {% if excl.assessment.raw_condition_text %}
           <p><strong>Raw condition text:</strong> {{ excl.assessment.raw_condition_text }}</p>
+        {% endif %}
+        {% if excl.cross_reference %}
+        <p class="notice">
+          <strong>Cross-reference:</strong> This source also appears in
+          the <a href="#{{ excl.cross_reference.anchor_id }}">Semantic
+          evaluation</a>
+          section{% if excl.cross_reference.candidate_anchor %} with a
+          <a href="#{{ excl.cross_reference.candidate_anchor }}">human-review
+          proposal</a>{% endif %}. That section records the semantic
+          model's proposal and the human review — a separate authority
+          from this deterministic exclusion. A human-confirmed semantic
+          review does not reverse this deterministic identity
+          disposition, and this exclusion evidence is preserved.
+        </p>
         {% endif %}
       </div>
     {% endfor %}
@@ -1275,8 +1474,10 @@
             <p><strong>Source:</strong>
               {% if assessment.source_url_safe %}
                 <a href="{{ assessment.source_url }}" target="_blank" rel="noopener noreferrer">{{ assessment.source_url }}</a>
+              {% elif assessment.source_url %}
+                <span class="absent">Source link unavailable</span> — {{ assessment.source_url }}
               {% else %}
-                {{ assessment.source_url }}
+                <span class="absent">No URL recorded</span>
               {% endif %}
             </p>
             {% if assessment.product_title %}

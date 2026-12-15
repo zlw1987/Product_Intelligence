@@ -1,0 +1,6 @@
+FULL REGRESSION FAILED-NODE RECONCILIATION (SV2-F)
+baseline: 33 nodes (tmp_sv2q3bpfl_full_failed_sorted.txt — the 33-node PERSISTENT historical environment baseline of the FINAL-PREFLIGHT full run of record)
+current:  33 nodes (tmp_sv2f_full_failed_sorted.txt — the ONE full regression of record over the SV2-F final candidate bytes; console + JUnit from the SAME invocation: tmp_sv2f_full_run.txt + tmp_sv2f_full_junit.xml; 820.08 s; junit tests attr 9,577 = 9,514 collected items + 63 subtests (the 63-subtest baseline PRESERVED) / 33 failed + 0 errors + 0 skipped)
+
+node-for-node diff (empty = 0 new, 0 gone):
+(empty)

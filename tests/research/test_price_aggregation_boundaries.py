@@ -168,6 +168,25 @@ class TestAggregationDoesNotWireOthers:
             "product_intelligence.research.semantic_v2_review_admission",
             "product_intelligence.research.working_quote_policy",
         }
+        # SV2-F (recorded B2-B-style evolution): the trusted read-only
+        # semantic-evaluation display surface imports the research core
+        # through its own recorded narrow module set (the snapshot
+        # decode, the ledger digest + strict codec helpers, the three
+        # recorded ledger record types, and the frozen S2-C eligibility
+        # predicate). The symbol-level exactness is pinned by
+        # tests/runs/test_research_run_boundaries.py::
+        # test_runs_research_import_allowlist. It imports NO
+        # admission-module symbol and NO S2-A contract module (the B1
+        # classifier firewall + the S2-A contract-only guard are
+        # preserved by construction).
+        review_surface_modules = {
+            "product_intelligence.research.price_result_codec",
+            "product_intelligence.research.semantic_decision_codec",
+            "product_intelligence.research.semantic_decision_v1",
+            "product_intelligence.research.semantic_decision_v2",
+            "product_intelligence.research.semantic_decision_v2_perf",
+            "product_intelligence.research.semantic_v2",
+        }
         for py_file in runs_dir.glob("*.py"):
             source = py_file.read_text(encoding="utf-8")
             tree = ast.parse(source)
@@ -178,6 +197,8 @@ class TestAggregationDoesNotWireOthers:
                             continue  # the B2-A authorized narrow set
                         if py_file.name == "semantic_v2_price_authority.py" and node.module in price_authority_modules:
                             continue  # the B2-B authorized narrow set
+                        if py_file.name == "semantic_v2_review_surface.py" and node.module in review_surface_modules:
+                            continue  # the SV2-F authorized narrow set
                         pytest.fail(
                             f"runs/{py_file.name} imports research core: "
                             f"from {node.module}"

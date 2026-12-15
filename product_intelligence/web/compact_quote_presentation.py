@@ -82,7 +82,23 @@ if TYPE_CHECKING:
 
 # Reuse the authoritative URL safety helper from the existing presentation
 # module — never duplicate it.
-from .presentation import _is_safe_href_url
+from .presentation import (
+    SOURCE_LINK_STATE_SAFE,
+    _is_safe_href_url,  # noqa: F401  (pinned reused helper; kept for the guard)
+    source_link_state,
+)
+
+
+def _is_linkable_source_url(source_url: "str | None") -> bool:
+    """SV2-F (F-UX-3): a source URL is a link target only when it passes
+    the existing safe-URL rule AND is not a recorded placeholder.
+
+    Reuses ``presentation.source_link_state`` (which wraps the pinned
+    ``_is_safe_href_url`` — no new safety logic). A placeholder / unsafe /
+    missing URL is deliberately not recorded, so the display row renders
+    the source as plain text and the raw string never becomes an href.
+    """
+    return source_link_state(source_url) == SOURCE_LINK_STATE_SAFE
 
 
 # ---------------------------------------------------------------------------
@@ -388,7 +404,7 @@ def build_compact_quote_presentation(
                 # Mapping mismatch — withhold the link, do not guess.
                 continue
             public_assessment_by_row[id(row)] = assessment
-            if source_url is not None and _is_safe_href_url(source_url):
+            if _is_linkable_source_url(source_url):
                 links[id(row)] = (source_url, True)
             # Unsafe/missing URLs are deliberately NOT recorded: the
             # display row then renders the source as plain text and the
@@ -413,7 +429,7 @@ def build_compact_quote_presentation(
             if _expected_public_source_from_url(source_url) != row.source:
                 continue
             quote_only_assessment_by_row[id(row)] = assessment
-            if source_url is not None and _is_safe_href_url(source_url):
+            if _is_linkable_source_url(source_url):
                 quote_only_links[id(row)] = (source_url, True)
 
     # Reconcile human-confirmed rows with persisted assessments and the
@@ -442,7 +458,7 @@ def build_compact_quote_presentation(
             candidate = candidate_by_index.get(idx)
             if candidate is not None and candidate.working_quote_disposition == "CONFIRMED":
                 human_candidate_by_row[id(row)] = candidate
-            if source_url is not None and _is_safe_href_url(source_url):
+            if _is_linkable_source_url(source_url):
                 human_links[id(row)] = (source_url, True)
 
     # Reconcile auto-included unreviewed AI rows. Replay already established
@@ -476,7 +492,7 @@ def build_compact_quote_presentation(
                 continue
             ai_assessment_by_row[id(row)] = assessment
             ai_candidate_by_row[id(row)] = candidate
-            if source_url is not None and _is_safe_href_url(source_url):
+            if _is_linkable_source_url(source_url):
                 ai_links[id(row)] = (source_url, True)
 
     rows: list[CompactQuoteRowDisplay] = []

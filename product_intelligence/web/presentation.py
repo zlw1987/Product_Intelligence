@@ -71,6 +71,59 @@ def _is_safe_href_url(url: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Source-link states — SV2-F (F-UX-3: placeholder / invalid / missing URLs
+# are never rendered as trustworthy source links; the existing safe-URL
+# rule is reused, extended only by the bounded recorded-placeholder
+# recognition)
+# ---------------------------------------------------------------------------
+
+SOURCE_LINK_STATE_SAFE = "SAFE"
+#: A well-formed absolute http(s) URL, hyperlinked as the source.
+SOURCE_LINK_STATE_UNSAFE = "UNSAFE"
+#: A recorded URL that fails the safe-URL rule: displayed as escaped text
+#: with the explicit unavailable label — never hyperlinked.
+SOURCE_LINK_STATE_PLACEHOLDER = "PLACEHOLDER"
+#: A recorded project placeholder URL (the evidence's source is recorded
+#: elsewhere in the repository, not at that URL): displayed with the
+#: explicit unavailable label — never hyperlinked as a trustworthy
+#: source, never replaced with any other URL.
+SOURCE_LINK_STATE_MISSING = "MISSING"
+#: No URL was recorded for the source identity.
+
+#: The bounded, RECORDED placeholder source URLs (display recognition
+#: only). `https://recorded-in-repo/see-provenance` is the recorded
+#: sentinel of the REAL-PRODUCT-UAT corpus-derived constructions (the
+#: frozen corpus records no source URL for those rows; the construction
+#: of record — `tmp_rpuat_compare.py` — used exactly this value as the
+#: no-URL default). A syntactically valid https URL, so the safe-URL rule
+#: alone would hyperlink it as a trustworthy source (the recorded
+#: F-UX-3 defect). Recognition is display-only: the recorded value is
+#: still shown as data, and no replacement URL is ever invented.
+PLACEHOLDER_SOURCE_URLS: frozenset[str] = frozenset({
+    "https://recorded-in-repo/see-provenance",
+})
+
+
+def source_link_state(url: "str | None") -> str:
+    """The bounded source-link display state of one persisted URL.
+
+    Reuses the existing safe-URL rule verbatim (no new safety logic):
+    ``SAFE`` requires the full existing ``_is_safe_href_url`` acceptance
+    AND not being a recorded placeholder; the placeholder / unsafe /
+    missing states render the explicit source-link-unavailable display
+    (the recorded URL text, when present, stays visible as escaped data
+    — the source identity and retrieval provenance are retained).
+    """
+    if not url:
+        return SOURCE_LINK_STATE_MISSING
+    if url in PLACEHOLDER_SOURCE_URLS:
+        return SOURCE_LINK_STATE_PLACEHOLDER
+    if _is_safe_href_url(url):
+        return SOURCE_LINK_STATE_SAFE
+    return SOURCE_LINK_STATE_UNSAFE
+
+
+# ---------------------------------------------------------------------------
 # Display data structures
 # ---------------------------------------------------------------------------
 
@@ -146,6 +199,19 @@ class ReviewCandidatePresentation:
     v2_price_note: "str | None" = None
     raw_description_evidence: "str | None" = None
 
+    # SV2-F: additive display fields (None / empty on every pre-SV2-F
+    # construction — the historical rendering is unchanged where they
+    # carry no fact). ``source_link_state`` is the bounded source-link
+    # display state of the bound observation's recorded URL (the
+    # F-UX-3 fix: placeholder / invalid / missing URLs are never
+    # hyperlinked as trustworthy sources); ``deterministic_disposition_``
+    # is the frozen S2-A / 3C deterministic identity disposition of the
+    # bound assessment (the F-UX-2 clarity: the AI proposal and the
+    # human review are separate from the deterministic identity
+    # conclusion — the note never claims that one reverses the other).
+    source_link_state: "str | None" = None
+    deterministic_disposition_note: "str | None" = None
+
 
 def _build_review_candidate_presentations(
     candidates,
@@ -205,7 +271,9 @@ def _build_review_candidate_presentations(
                 review_state=candidate.review_state,
                 reviewed_at=candidate.reviewed_at,
                 source_url=source_url,
-                source_url_safe=_is_safe_href_url(source_url),
+                source_url_safe=(
+                    source_link_state(source_url) == SOURCE_LINK_STATE_SAFE
+                ),
                 seller_name=norm.seller_name,
                 normalized_price=(
                     str(norm.price_amount)
@@ -237,6 +305,10 @@ def _build_review_candidate_presentations(
                 source_url_candidate=candidate.source_url,
                 target_mpn=candidate.target_mpn,
                 candidate_title=candidate.candidate_title,
+                source_link_state=source_link_state(source_url),
+                deterministic_disposition_note=_deterministic_disposition_note(
+                    assessment
+                ),
             ))
         else:
             # Unbound/stale candidate: neutral presentation, no listing evidence
@@ -268,8 +340,35 @@ def _build_review_candidate_presentations(
                 source_url_candidate=candidate.source_url,
                 target_mpn=candidate.target_mpn,
                 candidate_title=candidate.candidate_title,
+                source_link_state=source_link_state(None),
             ))
     return presentations
+
+
+def _deterministic_disposition_note(assessment) -> "str | None":
+    """SV2-F (F-UX-2): the bounded deterministic-identity disposition
+    note for one review-candidate card — built from the PERSISTED
+    assessment fields only (the 3C decision + rejection reason;
+    deterministic code owns identity, the display never re-derives).
+    Returns None for a non-rejected assessment (no exclusion to
+    clarify)."""
+    if assessment.decision.value != "REJECTED":
+        return None
+    if assessment.rejection_reason is not None:
+        reason = REJECTION_REASON_DISPLAY.get(
+            assessment.rejection_reason.value,
+            assessment.rejection_reason.value,
+        )
+    else:
+        reason = "the published evidence does not establish a match"
+    return (
+        f"Deterministic identity: rejected — {reason}. The AI-assisted "
+        "semantic proposal and the human review are a separate authority "
+        "from this deterministic conclusion: confirming a proposal does "
+        "not reverse the deterministic exclusion, and the excluded-"
+        "listing evidence is preserved (see the cross-reference in the "
+        "Excluded listings section)."
+    )
 
 
 def _check_candidate_binding(candidate, assessment, logger):
@@ -326,6 +425,12 @@ class _DisplayAssessment:
     raw_price_text: str | None
     raw_currency_text: str | None
     raw_condition_text: str | None
+    # SV2-F: the assessment's stable position in the run's ordered
+    # assessment tuple (the same binding the ledger / candidates use —
+    # the cross-section association mechanism; None on pre-SV2-F
+    # constructions) + the bounded source-link display state.
+    assessment_index: "int | None" = None
+    source_link_state: str = SOURCE_LINK_STATE_MISSING
 
 
 @dataclass(frozen=True)
@@ -349,6 +454,11 @@ class _DisplayExclusion:
     """One excluded assessment for display."""
     assessment: _DisplayAssessment
     exclusion_reason: str
+    # SV2-F (F-UX-2): the bounded cross-reference to the Semantic
+    # evaluation row / review candidate at the same stable (run,
+    # assessment_index) binding (None when the same source carries no
+    # verified semantic record or review candidate).
+    cross_reference: "ExclusionCrossReference | None" = None
 
 
 @dataclass
@@ -361,13 +471,18 @@ class ReportPresentation:
 
 def _make_display_assessment(
     assess: ListingIdentityAssessment,
+    assessment_index: "int | None" = None,
 ) -> _DisplayAssessment:
     norm = assess.normalized_listing
     obs = norm.observation
     source_url = obs.source_url
     return _DisplayAssessment(
         source_url=source_url,
-        source_url_safe=_is_safe_href_url(source_url),
+        # SV2-F (F-UX-3): "safe to hyperlink" now means the full source-
+        # link display state is SAFE (the existing safe-URL rule AND not
+        # a recorded placeholder) — a placeholder is never a trustworthy
+        # source link.
+        source_url_safe=(source_link_state(source_url) == SOURCE_LINK_STATE_SAFE),
         product_title=obs.product_title,
         seller_name=norm.seller_name,
         normalized_price=str(norm.price_amount) if norm.price_amount is not None else None,
@@ -386,6 +501,8 @@ def _make_display_assessment(
         raw_price_text=obs.price_text,
         raw_currency_text=obs.currency_text,
         raw_condition_text=obs.condition_text,
+        assessment_index=assessment_index,
+        source_link_state=source_link_state(source_url),
     )
 
 
@@ -400,10 +517,21 @@ def build_report_presentation(
     presentation = ReportPresentation()
     presentation.verification_status = result.verification_status.value
 
+    # SV2-F: the stable assessment-index association (the exact object
+    # identity of the verified decoded tuple — the same binding the
+    # ledger / candidates use; never title / MPN text matching).
+    index_by_identity = {
+        id(assessment): index
+        for index, assessment in enumerate(result.assessments)
+    }
+
     # Buckets
     for bucket in result.buckets:
         bucket_assessments = tuple(
-            _make_display_assessment(a) for a in bucket.assessments
+            _make_display_assessment(
+                a, index_by_identity.get(id(a))
+            )
+            for a in bucket.assessments
         )
         presentation.buckets.append(
             _DisplayBucket(
@@ -434,7 +562,9 @@ def build_report_presentation(
 
     # Exclusions
     for excl in result.exclusions:
-        display_assess = _make_display_assessment(excl.assessment)
+        display_assess = _make_display_assessment(
+            excl.assessment, index_by_identity.get(id(excl.assessment))
+        )
         presentation.exclusions.append(
             _DisplayExclusion(
                 assessment=display_assess,
@@ -614,6 +744,10 @@ class VariantOfferPresentation:
     review_state: str
     reviewed_at: "str | None"
     snapshot_published_at: "str | None"
+    # SV2-F: the bounded source-link display state (the F-UX-3 fix —
+    # a placeholder / invalid / missing recorded URL is never
+    # hyperlinked as a trustworthy source).
+    source_link_state: str = SOURCE_LINK_STATE_MISSING
 
 
 def _format_variant_timestamp(value) -> "str | None":
@@ -683,7 +817,10 @@ def build_variant_offer_presentations(
                 label=offer.label,
                 product_title=offer.product_title,
                 source_url=offer.source_url,
-                source_url_safe=_is_safe_href_url(offer.source_url),
+                source_url_safe=(
+                    source_link_state(offer.source_url)
+                    == SOURCE_LINK_STATE_SAFE
+                ),
                 seller_name=offer.seller_name,
                 candidate_mpn_field=offer.candidate_mpn_field,
                 candidate_sku=offer.candidate_sku,
@@ -707,6 +844,528 @@ def build_variant_offer_presentations(
                 snapshot_published_at=_format_variant_timestamp(
                     offer.snapshot_published_at
                 ),
+                source_link_state=source_link_state(offer.source_url),
             )
         )
     return presentations
+
+
+@dataclass(frozen=True)
+class ExclusionCrossReference:
+    """SV2-F (F-UX-2): the bounded cross-reference attached to one
+    "Excluded listings" entry when the same underlying source evidence
+    also carries verified semantic-evaluation records and/or a persisted
+    review candidate at the same (run, assessment_index) binding (the
+    existing stable binding — never title / MPN text matching). Display
+    only: it links the two sections, it changes no exclusion and no
+    quote arithmetic."""
+    anchor_id: str
+    candidate_anchor: "str | None"
+    has_recorded_evaluation: bool
+
+
+# ---------------------------------------------------------------------------
+# Semantic evaluation display — SV2-F (Workstreams B + C)
+#
+# Pure display translation of the runs-owned trusted surface
+# (``runs.semantic_v2_review_surface``). This layer owns the user-facing
+# language only: it translates the persisted, verified vocabulary values
+# into concise display text. It never re-derives a decision, never counts
+# anything itself (the counts are the surface's persisted-population
+# reconciliation), and every value it does not have an explicit label for
+# falls back to the bounded machine label — never to invented text.
+# ---------------------------------------------------------------------------
+
+# The frozen reason-code vocabulary (16 members — exhaustiveness pinned
+# in tests/web/test_semantic_v2_f_review_surface.py against
+# research.semantic_v2.SemanticReasonCodeV2).
+SEMANTIC_REASON_DISPLAY = {
+    "MATCH_EXACT_PRODUCT_CONTEXT": (
+        "The part identifiers and the recorded product context match."
+    ),
+    "MATCH_DESCRIPTION_AND_ATTRIBUTES": (
+        "The description and key attributes (capacity, interface, form "
+        "factor, role) match."
+    ),
+    "MATCH_AUTHORIZED_IDENTIFIER_RELATION": (
+        "A recorded, reviewed manufacturer identifier relationship "
+        "supports the match."
+    ),
+    "UNCERTAIN_MISSING_CRITICAL_ATTRIBUTES": (
+        "Key identity attributes are missing from the published evidence, "
+        "so the model did not reach a decision."
+    ),
+    "UNCERTAIN_IDENTIFIER_RELATION": (
+        "The part-number relationship (for example a similar but "
+        "different suffix) could not be resolved from the published "
+        "evidence."
+    ),
+    "NO_MATCH_MPN_IDENTITY": "The part numbers identify different products.",
+    "NO_MATCH_PRODUCT_FAMILY": "The product family differs.",
+    "NO_MATCH_GENERATION": "The product generation differs.",
+    "NO_MATCH_CAPACITY": "The storage capacity differs.",
+    "NO_MATCH_INTERFACE": "The interface differs.",
+    "NO_MATCH_FORM_FACTOR": "The physical form factor differs.",
+    "NO_MATCH_PRODUCT_ROLE": (
+        "The product role differs (for example an accessory, not the "
+        "product itself)."
+    ),
+    "NO_MATCH_ACCESSORY": "The offer is an accessory, not the product itself.",
+    "NO_MATCH_PACKAGING": "The packaging or sales unit differs.",
+    "NO_MATCH_BUNDLE": "The bundle composition differs.",
+    "NO_MATCH_MULTIPLE_CONFLICTS": (
+        "Multiple material differences identify a different product."
+    ),
+    "NO_MATCH_OTHER": (
+        "A material difference identifies a different product."
+    ),
+}
+
+# The frozen observation-dimension vocabulary (12 members — pinned).
+SEMANTIC_DIMENSION_DISPLAY = {
+    "PRODUCT_FAMILY": "Product family",
+    "GENERATION": "Generation",
+    "CAPACITY": "Capacity",
+    "INTERFACE": "Interface",
+    "FORM_FACTOR": "Form factor",
+    "PRODUCT_ROLE": "Product role",
+    "ACCESSORY_RELATION": "Accessory relation",
+    "PACKAGING_QUANTITY": "Packaging / sales unit",
+    "BUNDLE": "Bundle",
+    "BRAND": "Brand",
+    "REVISION_OR_SUFFIX": "Revision / suffix",
+    "CONDITION": "Condition",
+}
+
+# The frozen conflict-class vocabulary (14 members — pinned).
+CONFLICT_CLASS_DISPLAY = {
+    "MPN_IDENTITY": "Part-number identity",
+    "REVISION_OR_SUFFIX": "Revision / suffix",
+    "BRAND": "Brand",
+    "PRODUCT_FAMILY": "Product family",
+    "GENERATION": "Generation",
+    "CAPACITY": "Capacity",
+    "INTERFACE": "Interface",
+    "FORM_FACTOR": "Form factor",
+    "PRODUCT_ROLE": "Product role",
+    "ACCESSORY_RELATION": "Accessory relation",
+    "PACKAGING_QUANTITY": "Packaging / sales unit",
+    "BUNDLE": "Bundle",
+    "CONDITION": "Condition",
+    "OTHER_MATERIAL_CONFLICT": "Other material difference",
+}
+
+# The frozen deterministic substates (S2-A) — the bounded labels the
+# summary and the rows use for the deterministic disposition (pinned).
+DETERMINISTIC_STATE_DISPLAY = {
+    "DETERMINISTIC_VERIFIED": "deterministic identity verified",
+    "DETERMINISTIC_UNCERTAIN": (
+        "deterministic identity not established (semantic-eligible)"
+    ),
+    "DETERMINISTIC_CONFLICT": (
+        "deterministic identity conflict (not semantically evaluated)"
+    ),
+    "DETERMINISTIC_UNEVALUABLE": "nothing evaluable for this source",
+    "U1_TITLE_MPN": "the requested MPN appears in the listing title",
+    "U2_SKU_ONLY": "only a SKU was published (no explicit MPN field)",
+    "U3_PARTIAL_BOUNDARY": "partial part-number overlap",
+    "U4_NO_MPN": "no usable MPN evidence; product title only",
+    "U5_NEAR_MISS_MPN": "near-miss part number (bounded shape)",
+    "V_EXACT": "exact part-number match",
+    "V_NORMALIZED_EXACT": "normalized exact part-number match",
+    "C1_INCOMPATIBLE_EXPLICIT_MPN": (
+        "explicit part-number mismatch (outside the bounded near-miss "
+        "shapes)"
+    ),
+    "E1_NO_TARGET_MPN": "the request carries no target MPN",
+    "E2_NO_CANDIDATE_EVIDENCE": (
+        "the listing publishes no candidate identifier or usable title"
+    ),
+}
+
+# The frozen 3C rejection reasons (4 members — pinned).
+REJECTION_REASON_DISPLAY = {
+    "NO_REQUESTED_MPN": "the request carries no MPN to compare against",
+    "NO_EXPLICIT_MPN_EVIDENCE": (
+        "the listing publishes no explicit MPN evidence"
+    ),
+    "MPN_MISMATCH": (
+        "the published MPN does not match the requested MPN"
+    ),
+    "PARTIAL_MPN_ONLY": "only a partial part-number overlap was published",
+}
+
+# The recorded evaluation states (3 members — pinned).
+EVALUATION_STATE_DISPLAY = {
+    "EVALUATED": "evaluated",
+    "RUNTIME_FAILURE": (
+        "evaluation failed at runtime (no semantic decision was recorded)"
+    ),
+    "NOT_EVALUATED": "recorded: no semantic call happened",
+}
+
+# The recorded model decisions (3 members — pinned).
+DECISION_DISPLAY = {
+    "MATCH": "possible same product (model proposal)",
+    "NO_MATCH": "different product",
+    "UNCERTAIN": "cannot be determined from the published evidence",
+}
+
+# The recorded confidence tiers (3 members — pinned).
+CONFIDENCE_DISPLAY = {"HIGH": "high", "MEDIUM": "medium", "LOW": "low"}
+
+# The ledger record verification outcomes (the surface's bounded states).
+RECORD_STATE_DISPLAY = {
+    "NONE": "no recorded evaluation evidence for this source",
+    "VERIFIED_V2": "recorded and verified",
+    "LEGACY_V1": (
+        "recorded under the earlier semantic contract (shown without the "
+        "current interpretation)"
+    ),
+    "UNSUPPORTED_CONTRACT": (
+        "recorded under a semantic contract this report does not "
+        "interpret"
+    ),
+    "UNVERIFIED": (
+        "recorded evidence could not be verified (tampered, malformed, or "
+        "not bound to this run) — shown without any decision"
+    ),
+}
+
+# The review-admission dispositions (the surface's bounded states).
+ADMISSION_DISPOSITION_DISPLAY = {
+    "EVIDENCE_ONLY": (
+        "recorded evidence only — this run's policy does not wire the "
+        "semantic results to the review workflow"
+    ),
+    "NOT_ADMITTED": "not admitted to human review — {reason}",
+    "ADMITTED_SAME_PRODUCT": (
+        "admitted to human review as a same-product proposal"
+    ),
+    "ADMITTED_VARIANT_SUSPECTED": (
+        "admitted to human review as a suspected-variant proposal"
+    ),
+    "EVIDENCE_UNAVAILABLE": (
+        "admission evidence unavailable — could not be verified; no "
+        "admission or refusal is claimed"
+    ),
+}
+
+# The bounded refusal reasons of the frozen admission boundary (8
+# members — pinned).
+ADMISSION_REFUSAL_REASON_DISPLAY = {
+    "NO_LEDGER_RECORD": (
+        "no recorded semantic evaluation evidence at this binding"
+    ),
+    "LEDGER_PENDING": "the recorded evaluation is still pending",
+    "RECORDED_NO_MATCH": "the recorded decision is a different product",
+    "RECORDED_UNCERTAIN": (
+        "the recorded decision could not determine the product"
+    ),
+    "RECORDED_RUNTIME_FAILURE": (
+        "the recorded evaluation failed at runtime (no decision)"
+    ),
+    "GROUNDED_EVIDENCE_BAR_NOT_MET": (
+        "the recorded match is not grounded in published product evidence"
+    ),
+    "AGREEMENT_NOT_GROUNDED_IN_PERSISTED_EVIDENCE": (
+        "the recorded agreement is not traceable to a persisted evidence "
+        "channel"
+    ),
+    "HARD_CONFLICT_POLICY": (
+        "a hard identity conflict is recorded — a match can never be "
+        "admitted on this evidence"
+    ),
+}
+
+# The persisted human-review states (3 members — pinned).
+REVIEW_STATE_DISPLAY = {
+    "UNREVIEWED": "awaiting review",
+    "CONFIRMED": "confirmed by the reviewer",
+    "REJECTED": "rejected by the reviewer",
+}
+
+# The overall surface states (the bounded run-level claims — each is a
+# persisted fact, never an inference).
+SURFACE_STATE_DISPLAY = {
+    "IN_PROGRESS": (
+        "Semantic evaluation runs during research execution. This run has "
+        "not completed, so no recorded evaluation is displayed yet."
+    ),
+    "NO_PRICE_RESULT": (
+        "The recorded semantic evaluation evidence could not be verified "
+        "against this run's price result, so no evaluation is displayed. "
+        "This is not a semantic decision of any kind."
+    ),
+    "NO_APPLICABLE_CANDIDATES": (
+        "No candidate in this run needed semantic evaluation: the "
+        "deterministic identity rules resolved every source (verified "
+        "match, explicit conflict, or unevaluable), so the semantic model "
+        "was not invoked for any of them."
+    ),
+    "EVIDENCE_UNAVAILABLE": (
+        "Candidates were eligible for semantic evaluation, but no "
+        "recorded evaluation evidence for them could be verified. "
+        "Absence of evidence is displayed as such — it is not a semantic "
+        "decision (never NO_MATCH or UNCERTAIN)."
+    ),
+    "COMPLETED": (
+        "Semantic evaluation completed for the applicable candidates."
+    ),
+}
+
+SURFACE_POLICY_DISPLAY = {
+    "V1_FIRST": (
+        "This run's persisted review policy is V1_FIRST: the recorded "
+        "semantic V2 evidence below is display evidence only — it is not "
+        "wired to the review workflow under this policy."
+    ),
+    "V2_PRIMARY": (
+        "This run's persisted review policy is V2_PRIMARY: the recorded "
+        "semantic evaluation below feeds the human-review proposals; a "
+        "model MATCH is a proposal, never a verified identity."
+    ),
+    "UNVERIFIABLE": (
+        "This run's persisted review policy is not interpretable by this "
+        "report: no review authority of any kind is claimed."
+    ),
+}
+
+
+def _dimension_label(dimension: str) -> str:
+    return SEMANTIC_DIMENSION_DISPLAY.get(dimension, dimension)
+
+
+def _format_attribute(dimension: str, detail: str) -> str:
+    label = _dimension_label(dimension)
+    if detail:
+        return f"{label}: {detail}"
+    return label
+
+
+@dataclass(frozen=True)
+class SemanticEvaluationRowDisplay:
+    """One display-ready semantic evaluation row (the template's
+    per-source entry). Carries only the surface's persisted, verified
+    facts + the display labels — no authority, no actions beyond the
+    existing review anchor."""
+    assessment_index: int
+    anchor_id: str
+    product_title: "str | None"
+    source_url: str
+    source_link_state: str
+    seller_name: "str | None"
+    deterministic_label: str
+    v2_eligible: bool
+    record_state_label: str
+    record_verified: bool
+    evaluation_state_label: "str | None"
+    decision_label: "str | None"
+    confidence_label: "str | None"
+    reason_label: "str | None"
+    reason_code: "str | None"
+    matched_dimensions: "tuple[str, ...]"
+    conflicting_dimensions: "tuple[str, ...]"
+    missing_critical_attributes: "tuple[str, ...]"
+    provider: "str | None"
+    model: "str | None"
+    prompt_version: "str | None"
+    candidate_id: "str | None"
+    review_state_label: "str | None"
+    disposition_label: str
+
+
+@dataclass(frozen=True)
+class SemanticEvaluationSummaryDisplay:
+    """The display-ready bounded Semantic Evaluation summary (Workstream
+    B — F-UX-1). The counts are the surface's persisted-population
+    reconciliation, verbatim: no counting happens here, and the separate
+    review-candidate population is never counted as an evaluation."""
+    overall_state: str
+    overall_state_label: str
+    policy: str
+    policy_label: str
+    eligible_candidate_count: int
+    evaluated_count: int
+    match_count: int
+    no_match_count: int
+    uncertain_count: int
+    runtime_failure_count: int
+    not_evaluated_record_count: int
+    unverified_row_count: int
+    legacy_v1_row_count: int
+    unsupported_contract_row_count: int
+    assessments_without_recorded_evidence: int
+    review_candidate_count: int
+    review_pending_count: int
+    review_confirmed_count: int
+    review_rejected_count: int
+    rows: "tuple[SemanticEvaluationRowDisplay, ...]"
+
+
+def _deterministic_label(row) -> str:
+    """The bounded deterministic-identity disposition label of one row.
+
+    Sources (persisted facts only — the display re-derives nothing):
+    * the verified record's RECORDED S2-A context (digest-verified),
+      when one exists;
+    * otherwise the persisted 3C assessment fields (decision /
+      match type / rejection reason — the frozen V1 vocabulary).
+    """
+    state = row.deterministic_state
+    substate = row.deterministic_substate
+    substate_label = (
+        DETERMINISTIC_STATE_DISPLAY.get(substate) if substate else None
+    )
+    if state == "DETERMINISTIC_VERIFIED":
+        base = "deterministic identity verified"
+        return f"{base} — {substate_label}" if substate_label else base
+    if state == "DETERMINISTIC_UNCERTAIN":
+        base = "deterministic identity not established (semantic-eligible)"
+        return f"{base} — {substate_label}" if substate_label else base
+    if state == "DETERMINISTIC_CONFLICT":
+        base = "deterministic identity conflict — not semantically evaluated"
+        return f"{base}: {substate_label}" if substate_label else base
+    if state == "DETERMINISTIC_UNEVALUABLE":
+        base = "nothing evaluable for this source"
+        return f"{base} — {substate_label}" if substate_label else base
+    # No recorded S2-A context: the persisted 3C facts.
+    if row.deterministic_rejection_reason is not None:
+        reason = REJECTION_REASON_DISPLAY.get(
+            row.deterministic_rejection_reason,
+            row.deterministic_rejection_reason,
+        )
+        return f"deterministic identity rejected — {reason}"
+    if row.deterministic_match_type is not None:
+        return f"deterministic identity — match type {row.deterministic_match_type}"
+    return "deterministic identity recorded (no further detail persisted)"
+
+
+def build_semantic_evaluation_presentation(surface) -> (
+    SemanticEvaluationSummaryDisplay
+):
+    """Pure display translation of the trusted surface (no counting, no
+    derivation, no I/O). Every vocabulary value is translated through the
+    bounded maps above; an unknown value falls back to its own bounded
+    machine label (never invented text, never hidden reasoning)."""
+    row_displays = []
+    for row in surface.rows:
+        record_state = row.record_state
+        verified = record_state == "VERIFIED_V2"
+        if verified:
+            disposition = row.admission_disposition
+            refusal = row.admission_refusal_reason
+            if disposition == "NOT_ADMITTED" and refusal is not None:
+                # The refusal basis is the persisted-fact phrasing the
+                # surface recorded (the display labels the persisted
+                # record facts; the frozen boundary is the only
+                # admission authority — never re-derived here).
+                disposition_label = ADMISSION_DISPOSITION_DISPLAY[
+                    "NOT_ADMITTED"
+                ].format(reason=refusal)
+            else:
+                disposition_label = ADMISSION_DISPOSITION_DISPLAY.get(
+                    disposition, disposition
+                )
+        elif record_state == "NONE":
+            disposition_label = (
+                "no recorded evaluation for this source — absence of "
+                "recorded evidence is not a decision and carries no "
+                "admission claim"
+            )
+        else:
+            disposition_label = "recorded evidence unavailable — no " \
+                                "admission or refusal is claimed"
+        row_displays.append(
+            SemanticEvaluationRowDisplay(
+                assessment_index=row.assessment_index,
+                anchor_id=f"semantic-row-{row.assessment_index}",
+                product_title=row.product_title,
+                source_url=row.source_url,
+                source_link_state=source_link_state(row.source_url),
+                seller_name=row.seller_name,
+                deterministic_label=_deterministic_label(row),
+                v2_eligible=row.v2_eligible,
+                record_state_label=RECORD_STATE_DISPLAY.get(
+                    record_state, record_state
+                ),
+                record_verified=verified,
+                evaluation_state_label=(
+                    EVALUATION_STATE_DISPLAY.get(
+                        row.evaluation_state, row.evaluation_state
+                    )
+                    if row.evaluation_state is not None
+                    else None
+                ),
+                decision_label=(
+                    DECISION_DISPLAY.get(row.decision, row.decision)
+                    if row.decision is not None
+                    else None
+                ),
+                confidence_label=(
+                    CONFIDENCE_DISPLAY.get(row.confidence, row.confidence)
+                    if row.confidence is not None
+                    else None
+                ),
+                reason_label=(
+                    SEMANTIC_REASON_DISPLAY.get(
+                        row.reason_code, row.reason_code
+                    )
+                    if row.reason_code is not None
+                    else None
+                ),
+                reason_code=row.reason_code,
+                matched_dimensions=tuple(
+                    _format_attribute(d, detail)
+                    for d, detail in row.matched_attributes
+                ),
+                conflicting_dimensions=tuple(
+                    _format_attribute(d, detail)
+                    for d, detail in row.conflicting_attributes
+                ),
+                missing_critical_attributes=tuple(
+                    _dimension_label(d)
+                    for d in row.missing_critical_attributes
+                ),
+                provider=row.actual_provider,
+                model=row.actual_model,
+                prompt_version=row.prompt_version,
+                candidate_id=row.candidate_id,
+                review_state_label=(
+                    REVIEW_STATE_DISPLAY.get(
+                        row.review_state, row.review_state
+                    )
+                    if row.review_state is not None
+                    else None
+                ),
+                disposition_label=disposition_label,
+            )
+        )
+    return SemanticEvaluationSummaryDisplay(
+        overall_state=surface.overall_state,
+        overall_state_label=SURFACE_STATE_DISPLAY.get(
+            surface.overall_state, surface.overall_state
+        ),
+        policy=surface.policy,
+        policy_label=SURFACE_POLICY_DISPLAY.get(
+            surface.policy, surface.policy
+        ),
+        eligible_candidate_count=surface.eligible_candidate_count,
+        evaluated_count=surface.evaluated_count,
+        match_count=surface.match_count,
+        no_match_count=surface.no_match_count,
+        uncertain_count=surface.uncertain_count,
+        runtime_failure_count=surface.runtime_failure_count,
+        not_evaluated_record_count=surface.not_evaluated_record_count,
+        unverified_row_count=surface.unverified_row_count,
+        legacy_v1_row_count=surface.legacy_v1_row_count,
+        unsupported_contract_row_count=surface.unsupported_contract_row_count,
+        assessments_without_recorded_evidence=(
+            surface.assessments_without_recorded_evidence
+        ),
+        review_candidate_count=surface.review_candidate_count,
+        review_pending_count=surface.review_pending_count,
+        review_confirmed_count=surface.review_confirmed_count,
+        review_rejected_count=surface.review_rejected_count,
+        rows=tuple(row_displays),
+    )

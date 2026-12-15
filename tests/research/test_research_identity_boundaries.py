@@ -425,6 +425,26 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
                 "product_intelligence.research.working_quote_policy",
             }, f"{path} imports {sorted(offending)}"
             continue
+        if root.name == "runs" and path.name == "semantic_v2_review_surface.py":
+            # SV2-F (recorded decision, same least-privilege mechanism):
+            # the trusted read-only semantic-evaluation display surface
+            # imports the research core ONLY through the recorded narrow
+            # module set (the snapshot decode, the ledger digest +
+            # strict codec helpers, the three recorded ledger record
+            # types, and the frozen S2-C eligibility predicate). It
+            # names no identity primitive, no S2-A contract module,
+            # and no admission symbol. The symbol-level exactness is
+            # pinned by tests/runs/test_research_run_boundaries.py::
+            # test_runs_research_import_allowlist.
+            assert offending <= {
+                "product_intelligence.research.price_result_codec",
+                "product_intelligence.research.semantic_decision_codec",
+                "product_intelligence.research.semantic_decision_v1",
+                "product_intelligence.research.semantic_decision_v2",
+                "product_intelligence.research.semantic_decision_v2_perf",
+                "product_intelligence.research.semantic_v2",
+            }, f"{path} imports {sorted(offending)}"
+            continue
         assert not offending, f"{path} imports {sorted(offending)}"
 
 

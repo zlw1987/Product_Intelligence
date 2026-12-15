@@ -25,6 +25,9 @@
         {% endif %}
       </p>
     {% endif %}
+    {% if candidate.deterministic_disposition_note %}
+      <p class="notice">{{ candidate.deterministic_disposition_note }}</p>
+    {% endif %}
     <dl>
       <dt>Seller</dt>
       <dd>{{ candidate.seller_name|default:"Not identified" }}</dd>
@@ -38,8 +41,10 @@
       <dd>
         {% if candidate.source_url_safe %}
           <a href="{{ candidate.source_url }}" target="_blank" rel="noopener noreferrer">Open source</a>
+        {% elif candidate.source_url %}
+          <span class="absent">Source link unavailable</span> — {{ candidate.source_url }}
         {% else %}
-          {{ candidate.source_url|default:"No URL" }}
+          <span class="absent">No URL recorded</span>
         {% endif %}
       </dd>
       <dt>MPN evidence</dt>

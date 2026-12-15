@@ -57,6 +57,10 @@ __all__ = [
     "undo_review",
     "create_v2_review_candidates",
     "derive_v2_review_price_partitions",
+    "derive_semantic_evaluation_surface",
+    "SemanticEvaluationSurfaceError",
+    "SemanticEvaluationRowSurface",
+    "SemanticEvaluationSummarySurface",
     "v2_candidate_structurally_binds",
     "CrossRunReviewError",
     "CandidateNotFoundError",
@@ -103,6 +107,16 @@ _REVIEW_EXPORTS = frozenset({
 _V2_PRICE_AUTHORITY_EXPORTS = frozenset({
     "derive_v2_review_price_partitions",
     "v2_candidate_structurally_binds",
+})
+# SV2-F: the trusted read-only semantic-evaluation display surface
+# (the runs-owned projection of the persisted ledger / candidate /
+# snapshot state for the report presentation — display evidence only,
+# never authority).
+_REVIEW_SURFACE_EXPORTS = frozenset({
+    "derive_semantic_evaluation_surface",
+    "SemanticEvaluationSurfaceError",
+    "SemanticEvaluationRowSurface",
+    "SemanticEvaluationSummarySurface",
 })
 _REVIEW_ERROR_EXPORTS = frozenset({"CrossRunReviewError", "CandidateNotFoundError", "RunNotReviewableError", "ReviewError", "ReviewConflictError", "InvalidCandidateError", "V2ReviewProducerError", "V2ReviewPriceAuthorityError"})
 
@@ -192,6 +206,11 @@ def __getattr__(name: str) -> object:
     if name in _V2_PRICE_AUTHORITY_EXPORTS:
         from product_intelligence.runs import semantic_v2_price_authority
         return getattr(semantic_v2_price_authority, name)
+
+    # SV2-F: the trusted semantic-evaluation display surface exports
+    if name in _REVIEW_SURFACE_EXPORTS:
+        from product_intelligence.runs import semantic_v2_review_surface
+        return getattr(semantic_v2_review_surface, name)
 
     # Review error exports (HUMAN-REVIEW)
     if name in _REVIEW_ERROR_EXPORTS:

@@ -1,0 +1,117 @@
+[
+ {
+  "tag": "S01_match_admitted_awaiting_review",
+  "run_id": "d71fe104-372f-4b5b-9861-386fc4fa84d4",
+  "note": "V2_PRIMARY; U1 MATCH; admitted; UNREVIEWED"
+ },
+ {
+  "tag": "S02_match_refused_by_b1",
+  "run_id": "80a406c2-9beb-4522-ae83-c6f4284c5d08",
+  "note": "V2_PRIMARY; U4 MATCH refused (grounded evidence bar); no candidate"
+ },
+ {
+  "tag": "S03_all_uncertain_zero_admitted",
+  "run_id": "cd64a471-c203-44fd-8018-15fd1b91fab3",
+  "note": "V2_PRIMARY; 2 x UNCERTAIN; 0 admitted — summary visible (F-UX-1)"
+ },
+ {
+  "tag": "S04_nomatch_hard_conflict",
+  "run_id": "56e55078-2c10-476e-93b7-096a3be99047",
+  "note": "V2_PRIMARY; U5 NO_MATCH/HIGH (CAPACITY conflict)"
+ },
+ {
+  "tag": "S05_mixed_reconciled_counts",
+  "run_id": "209b963a-441d-43b2-b247-505d749770b8",
+  "note": "V2_PRIMARY; MATCH(admitted)/NO_MATCH/UNCERTAIN; counts reconcile"
+ },
+ {
+  "tag": "S06a_evaluation_evidence_unavailable",
+  "run_id": "841f5104-7f0b-4b7b-98a3-81ee65500b77",
+  "note": "V2_PRIMARY; eligible candidate, NO recorded ledger row — explicit unavailable state"
+ },
+ {
+  "tag": "S06b_evaluation_runtime_failure",
+  "run_id": "4d0b10fa-952c-4674-8f2b-a3d1ff6aac77",
+  "note": "V2_PRIMARY; both attempts failed — RUNTIME_FAILURE counted separately"
+ },
+ {
+  "tag": "S06c_evaluation_in_progress",
+  "run_id": "898e18e6-23ec-436a-9318-b2b782a93694",
+  "note": "V2_PRIMARY; run RUNNING — lifecycle-backed in-progress state"
+ },
+ {
+  "tag": "S06d_no_applicable_candidates",
+  "run_id": "96953a8a-ac90-4202-b279-41515f15143d",
+  "note": "V2_PRIMARY; deterministic-verified only — 'no applicable candidates' (no invocation claim)"
+ },
+ {
+  "tag": "S07_confirmed_with_price_contribution",
+  "run_id": "933d36ee-c18d-4209-80c5-4f0f901f088e",
+  "note": "V2_PRIMARY; U1 MATCH confirmed — contributes to Reviewed Price"
+ },
+ {
+  "tag": "S08_confirmed_without_price_contribution",
+  "run_id": "e5aa5015-c2a2-476b-98b5-8f0095a83b73",
+  "note": "V2_PRIMARY; confirmed but no persisted price evidence — truthfully excluded"
+ },
+ {
+  "tag": "S09a_variant_awaiting_review",
+  "run_id": "81ba52f5-2bc7-4cb3-9c2d-fec77b027559",
+  "note": "V2_PRIMARY; U1 MATCH + REVISION_OR_SUFFIX — suspected variant, UNREVIEWED"
+ },
+ {
+  "tag": "S09b_variant_confirmed",
+  "run_id": "fe9eaa20-b363-4b3d-93fc-fdfd935cea2f",
+  "note": "V2_PRIMARY; suspected variant CONFIRMED — Variant Offers block only, zero same-product price"
+ },
+ {
+  "tag": "S10_v1_excluded_v2_confirmed_overlap",
+  "run_id": "a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2",
+  "note": "V2_PRIMARY; deterministic exclusion + human-confirmed semantic review cross-referenced (F-UX-2)"
+ },
+ {
+  "tag": "S11a_source_url_placeholder",
+  "run_id": "cb897bdc-ed55-4d9d-9685-99d48ce44303",
+  "note": "recorded F-UX-3 placeholder URL — never a trustworthy link"
+ },
+ {
+  "tag": "S11b_source_url_unsafe",
+  "run_id": "52e00935-1b0e-48dc-9b51-662f9ecb8408",
+  "note": "unsafe (javascript:) recorded URL — escaped data, explicit unavailable state"
+ },
+ {
+  "tag": "S11c_source_url_missing",
+  "run_id": "f84bdd4a-0689-4e7e-9660-1e10a837841a",
+  "note": "unbound candidate (missing-URL shape) — explicit unavailable state, no action"
+ },
+ {
+  "tag": "S11d_source_url_valid",
+  "run_id": "591d7c9b-1588-4fcf-a857-de6c1753bf12",
+  "note": "valid https source — hyperlinked as before"
+ },
+ {
+  "tag": "S12a_ledger_tampered",
+  "run_id": "f9741504-9845-4800-925e-1dcf0f549145",
+  "note": "payload digest anchor fails — row displayed unverified, no decision"
+ },
+ {
+  "tag": "S12b_ledger_foreign_carrier",
+  "run_id": "2f809081-6639-4c5d-a2f3-a2fb369d6a37",
+  "note": "rewritten binding (row digest recomputed) — record integrity refuses it"
+ },
+ {
+  "tag": "S12c_ledger_unbound_row",
+  "run_id": "6ccc1c6c-4f2f-472c-a052-49edc70b40f7",
+  "note": "foreign row at an out-of-range index — counted unverified, bounded"
+ },
+ {
+  "tag": "S13a_v1_first_legacy",
+  "run_id": "2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea",
+  "note": "V1_FIRST; V2 ledger row = evidence only; V1 confirmed candidate renders the legacy Reviewed Price"
+ },
+ {
+  "tag": "S13b_mixed_policy_isolation",
+  "run_id": "c3434a6f-8c8d-41e6-a170-02251bf05f5a",
+  "note": "V1_FIRST + out-of-band V2 metadata — isolated, no price authority, no admission claim"
+ }
+]

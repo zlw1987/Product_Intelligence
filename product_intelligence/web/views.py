@@ -49,11 +49,13 @@ from product_intelligence.runs import (
     ComparableResearchTriggerError,
     REVIEW_ENGINE_POLICY_V1_FIRST,
     REVIEW_ENGINE_POLICY_V2_PRIMARY,
+    SemanticEvaluationSurfaceError,
     V2ReviewPriceAuthorityError,
     VendorRefreshExecution,
     VendorRefreshState,
     VendorRefreshTriggerDecision,
     VendorRefreshTriggerSource,
+    derive_semantic_evaluation_surface,
     derive_v2_review_price_partitions,
     retry_run,
     trigger_and_claim_vendor_refresh,
@@ -72,7 +74,13 @@ from product_intelligence.runs.models import (
 from product_intelligence.web.commercial_access import vendor_price_access_allowed
 
 from .forms import ResearchRequestForm
-from .presentation import build_report_presentation, build_variant_offer_presentations
+from .presentation import (
+    ExclusionCrossReference,
+    _DisplayExclusion,
+    build_report_presentation,
+    build_semantic_evaluation_presentation,
+    build_variant_offer_presentations,
+)
 from product_intelligence.research.aggregation import (
     PriceAggregationResult,
     ReviewedListingOrigin,
@@ -844,6 +852,12 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
     v2_class_by_candidate: dict = {}
     v2_description_by_candidate: dict = {}
     v2_price_note_by_candidate: dict = {}
+    # SV2-F: the persisted admission metadata's display fields (the
+    # view's recorded display decode — the semantic-evaluation display
+    # surface cross-checks them against the verified ledger row; the
+    # surface itself imports no admission-module symbol, preserving
+    # the B1 classifier firewall).
+    v2_admission_facts_by_candidate: dict = {}
     v2_partitions = None
     v2_reviewed_raw = None
     variant_offers = []
@@ -866,6 +880,11 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
                 v2_class_by_candidate[cid] = None
             else:
                 v2_class_by_candidate[cid] = admission.advisory_class.value
+                v2_admission_facts_by_candidate[cid] = {
+                    "advisory_class": admission.advisory_class.value,
+                    "ledger_row_id": admission.ledger_row_id,
+                    "ledger_payload_digest": admission.ledger_payload_digest,
+                }
             if decoded_result is not None:
                 idx = candidate.assessment_index
                 if 0 <= idx < len(decoded_result.assessments):
@@ -1618,6 +1637,82 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
                     comparable_result,
                 )
 
+    # --- SV2-F: the trusted semantic-evaluation display surface ------
+    #
+    # The runs-owned READ-ONLY projection of the run's persisted
+    # semantic-execution evidence (the ledger rows, digest-verified and
+    # strictly decoded, bound to the run's own verified snapshot;
+    # the persisted review candidates as the SEPARATE population). The
+    # view hands in its OWN freshly loaded snapshot pair (the B2-B-FU1
+    # F1 equivalence check — any disagreement fails the surface closed,
+    # never a mixed decode). Bounded defects render the neutral
+    # unavailable state (never a 500, never a fabricated decision).
+    # Display only: it mints no authority, never activates a policy,
+    # and performs zero live work.
+    semantic_evaluation = None
+    semantic_evaluation_unavailable = False
+    try:
+        surface = derive_semantic_evaluation_surface(
+            run,
+            consumer_snapshot=(
+                snapshot if (snapshot is not None and decoded_result is not None) else None
+            ),
+            consumer_price_result=(
+                decoded_result
+                if (snapshot is not None and decoded_result is not None)
+                else None
+            ),
+            candidate_admission_facts=v2_admission_facts_by_candidate,
+        )
+    except SemanticEvaluationSurfaceError as exc:
+        logger.warning(
+            "Semantic evaluation surface unavailable for run %s: %s",
+            run.id, exc,
+        )
+        semantic_evaluation_unavailable = True
+    else:
+        semantic_evaluation = build_semantic_evaluation_presentation(surface)
+
+    # SV2-F (F-UX-2): the bounded cross-references for the "Excluded
+    # listings" entries — attached to the presentation's exclusion
+    # objects (same order, one-to-one). A reference exists only when the
+    # same underlying source evidence (the verified assessment at the
+    # stable (run, assessment_index) binding — never title / MPN text
+    # matching) also carries verified semantic records and/or a
+    # persisted review candidate. It changes no exclusion, no count,
+    # and no quote arithmetic.
+    if report_presentation is not None and semantic_evaluation is not None:
+        surface_rows_by_index = {
+            row.assessment_index: row for row in semantic_evaluation.rows
+        }
+        updated_exclusions = []
+        for exclusion in report_presentation.exclusions:
+            index = exclusion.assessment.assessment_index
+            row = (
+                surface_rows_by_index.get(index) if index is not None else None
+            )
+            if row is not None and (
+                row.record_verified or row.candidate_id is not None
+            ):
+                updated_exclusions.append(
+                    _DisplayExclusion(
+                        assessment=exclusion.assessment,
+                        exclusion_reason=exclusion.exclusion_reason,
+                        cross_reference=ExclusionCrossReference(
+                            anchor_id=row.anchor_id,
+                            candidate_anchor=(
+                                f"ai-candidate-{row.candidate_id}"
+                                if row.candidate_id is not None
+                                else None
+                            ),
+                            has_recorded_evaluation=row.record_verified,
+                        ),
+                    )
+                )
+            else:
+                updated_exclusions.append(exclusion)
+        report_presentation.exclusions = updated_exclusions
+
     context = {
         "run": run,
         "report_presentation": report_presentation,
@@ -1627,6 +1722,13 @@ def research_detail(request: HttpRequest, run_id: uuid.UUID) -> HttpResponse:
         "start_error": start_error,
         "retry_error": retry_error,
         "review_candidates": review_candidates,
+        # SV2-F: the bounded Semantic Evaluation summary + per-source
+        # rows (the F-UX-1 fix: visible even when zero candidates are
+        # admitted to human review) and the F-UX-2 exclusion
+        # cross-references (parallel to report_presentation.exclusions
+        # when present).
+        "semantic_evaluation": semantic_evaluation,
+        "semantic_evaluation_unavailable": semantic_evaluation_unavailable,
         "ai_working_quote_candidates": ai_working_quote_candidates,
         "ai_evidence_only_candidates": ai_evidence_only_candidates,
         "ai_needs_review_candidates": ai_needs_review_candidates,

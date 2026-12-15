@@ -1,0 +1,215 @@
+{
+ "task": "PRODUCT-INTEL.SEMANTIC-V2-F — rendered-page acceptance evidence",
+ "base_sha": "b0d6602cb074b742ce500b33cdcdb1c342cd0855",
+ "evidence_label": "RECORDED_RESPONSE_CONSTRUCTED — every semantic response in the constructed runs is a labeled recorded / constructed value through the existing FakeSemanticModelTransport mechanism (the B2-B web isolation mechanism of record). ZERO live model calls; ZERO production vendor calls. The placeholder URL is the recorded F-UX-3 sentinel; the unsafe URL is a recorded test shape; no replacement URL invented; no public search or vendor call.",
+ "rendering_mechanism": "Actual report view + templates over an isolated loopback runserver (127.0.0.1) on a fresh guarded disposable evaluation database (the recorded tmp_sv2rr_db_guard mechanism); screenshots via the existing recorded headless-Chrome mechanism of the REAL-PRODUCT-UAT of record.",
+ "pages": [
+  {
+   "scenario": "S01_match_admitted_awaiting_review",
+   "note": "V2_PRIMARY; U1 MATCH; admitted; UNREVIEWED",
+   "run_id": "d71fe104-372f-4b5b-9861-386fc4fa84d4",
+   "html": "tmp_sv2f_rendered\\S01_match_admitted_awaiting_review.html",
+   "html_sha256": "51b2b67cedd6778bbe1bd3bbf50c8692dd88d1474b441ab201bec22f286e5bc8",
+   "html_bytes": 29615,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S01_match_admitted_awaiting_review.png"
+  },
+  {
+   "scenario": "S02_match_refused_by_b1",
+   "note": "V2_PRIMARY; U4 MATCH refused (grounded evidence bar); no candidate",
+   "run_id": "80a406c2-9beb-4522-ae83-c6f4284c5d08",
+   "html": "tmp_sv2f_rendered\\S02_match_refused_by_b1.html",
+   "html_sha256": "71858011a02ebdb9343eb622d095121b223e9455ac6a1717a24ecaab025af6dc",
+   "html_bytes": 25653,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S02_match_refused_by_b1.png"
+  },
+  {
+   "scenario": "S03_all_uncertain_zero_admitted",
+   "note": "V2_PRIMARY; 2 x UNCERTAIN; 0 admitted — summary visible (F-UX-1)",
+   "run_id": "cd64a471-c203-44fd-8018-15fd1b91fab3",
+   "html": "tmp_sv2f_rendered\\S03_all_uncertain_zero_admitted.html",
+   "html_sha256": "974fd81a7ada605076e77a02a781b088f338df87db587b287a998b180c0584cc",
+   "html_bytes": 29107,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S03_all_uncertain_zero_admitted.png"
+  },
+  {
+   "scenario": "S04_nomatch_hard_conflict",
+   "note": "V2_PRIMARY; U5 NO_MATCH/HIGH (CAPACITY conflict)",
+   "run_id": "56e55078-2c10-476e-93b7-096a3be99047",
+   "html": "tmp_sv2f_rendered\\S04_nomatch_hard_conflict.html",
+   "html_sha256": "28cd6301cfbd3f7da218db786132b8e91e7c12edce81f4158c7e7c5f3bda4ec1",
+   "html_bytes": 25665,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S04_nomatch_hard_conflict.png"
+  },
+  {
+   "scenario": "S05_mixed_reconciled_counts",
+   "note": "V2_PRIMARY; MATCH(admitted)/NO_MATCH/UNCERTAIN; counts reconcile",
+   "run_id": "209b963a-441d-43b2-b247-505d749770b8",
+   "html": "tmp_sv2f_rendered\\S05_mixed_reconciled_counts.html",
+   "html_sha256": "2e588fe3211737be2d8585daf3680fc030cff1ca3dc88774b0c28e0f7694f026",
+   "html_bytes": 35769,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S05_mixed_reconciled_counts.png"
+  },
+  {
+   "scenario": "S06a_evaluation_evidence_unavailable",
+   "note": "V2_PRIMARY; eligible candidate, NO recorded ledger row — explicit unavailable state",
+   "run_id": "841f5104-7f0b-4b7b-98a3-81ee65500b77",
+   "html": "tmp_sv2f_rendered\\S06a_evaluation_evidence_unavailable.html",
+   "html_sha256": "e43689fdea2628672d058709d096ea7a12c4b552e66fdcd245334b3e0d663abc",
+   "html_bytes": 24958,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S06a_evaluation_evidence_unavailable.png"
+  },
+  {
+   "scenario": "S06b_evaluation_runtime_failure",
+   "note": "V2_PRIMARY; both attempts failed — RUNTIME_FAILURE counted separately",
+   "run_id": "4d0b10fa-952c-4674-8f2b-a3d1ff6aac77",
+   "html": "tmp_sv2f_rendered\\S06b_evaluation_runtime_failure.html",
+   "html_sha256": "1263fbcce7a708435cf1473132e844b1d0c8d807f042fe06a6f9777fb76a3558",
+   "html_bytes": 25392,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S06b_evaluation_runtime_failure.png"
+  },
+  {
+   "scenario": "S06c_evaluation_in_progress",
+   "note": "V2_PRIMARY; run RUNNING — lifecycle-backed in-progress state",
+   "run_id": "898e18e6-23ec-436a-9318-b2b782a93694",
+   "html": "tmp_sv2f_rendered\\S06c_evaluation_in_progress.html",
+   "html_sha256": "df6dc3ed37c732d98929057e62f55e86bd465255d9bb065fd03e46d46cd0afae",
+   "html_bytes": 20905,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S06c_evaluation_in_progress.png"
+  },
+  {
+   "scenario": "S06d_no_applicable_candidates",
+   "note": "V2_PRIMARY; deterministic-verified only — 'no applicable candidates' (no invocation claim)",
+   "run_id": "96953a8a-ac90-4202-b279-41515f15143d",
+   "html": "tmp_sv2f_rendered\\S06d_no_applicable_candidates.html",
+   "html_sha256": "fc6f6f0947aefca28f1a8874cc6146ba83a767b5d3c8b70aaa5f505db276ed13",
+   "html_bytes": 26505,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S06d_no_applicable_candidates.png"
+  },
+  {
+   "scenario": "S07_confirmed_with_price_contribution",
+   "note": "V2_PRIMARY; U1 MATCH confirmed — contributes to Reviewed Price",
+   "run_id": "933d36ee-c18d-4209-80c5-4f0f901f088e",
+   "html": "tmp_sv2f_rendered\\S07_confirmed_with_price_contribution.html",
+   "html_sha256": "e89b740cf7ba7d5087d8b35a87ae7e608a88f69986c1ffd8c5e77ed608af2a22",
+   "html_bytes": 33620,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S07_confirmed_with_price_contribution.png"
+  },
+  {
+   "scenario": "S08_confirmed_without_price_contribution",
+   "note": "V2_PRIMARY; confirmed but no persisted price evidence — truthfully excluded",
+   "run_id": "e5aa5015-c2a2-476b-98b5-8f0095a83b73",
+   "html": "tmp_sv2f_rendered\\S08_confirmed_without_price_contribution.html",
+   "html_sha256": "0023a02c6f8c444ff4cf3480bb8aa530997e87a1a4a42890339d2f5584613531",
+   "html_bytes": 30138,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S08_confirmed_without_price_contribution.png"
+  },
+  {
+   "scenario": "S09a_variant_awaiting_review",
+   "note": "V2_PRIMARY; U1 MATCH + REVISION_OR_SUFFIX — suspected variant, UNREVIEWED",
+   "run_id": "81ba52f5-2bc7-4cb3-9c2d-fec77b027559",
+   "html": "tmp_sv2f_rendered\\S09a_variant_awaiting_review.html",
+   "html_sha256": "24da4255648e384c20130b3a9014726ff4de6e106148436790b01ddca5dea51d",
+   "html_bytes": 29855,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S09a_variant_awaiting_review.png"
+  },
+  {
+   "scenario": "S09b_variant_confirmed",
+   "note": "V2_PRIMARY; suspected variant CONFIRMED — Variant Offers block only, zero same-product price",
+   "run_id": "fe9eaa20-b363-4b3d-93fc-fdfd935cea2f",
+   "html": "tmp_sv2f_rendered\\S09b_variant_confirmed.html",
+   "html_sha256": "a21ac60dcb4f8ed734569571d213b0f2f00f700d35b78b3eb70d23c7259d437f",
+   "html_bytes": 31865,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S09b_variant_confirmed.png"
+  },
+  {
+   "scenario": "S10_v1_excluded_v2_confirmed_overlap",
+   "note": "V2_PRIMARY; deterministic exclusion + human-confirmed semantic review cross-referenced (F-UX-2)",
+   "run_id": "a9a2d3a5-c511-4007-a5d0-e8b538dbdbd2",
+   "html": "tmp_sv2f_rendered\\S10_v1_excluded_v2_confirmed_overlap.html",
+   "html_sha256": "c860a2192c3513f98fa6721d1f5d055ba1500ebe0800ab45964ec2de11d47baf",
+   "html_bytes": 33620,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S10_v1_excluded_v2_confirmed_overlap.png"
+  },
+  {
+   "scenario": "S11a_source_url_placeholder",
+   "note": "recorded F-UX-3 placeholder URL — never a trustworthy link",
+   "run_id": "cb897bdc-ed55-4d9d-9685-99d48ce44303",
+   "html": "tmp_sv2f_rendered\\S11a_source_url_placeholder.html",
+   "html_sha256": "aec67107640e6d294bf2763e3661b647dfc76057f7bd520b26f0e561b096fed2",
+   "html_bytes": 29583,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S11a_source_url_placeholder.png"
+  },
+  {
+   "scenario": "S11b_source_url_unsafe",
+   "note": "unsafe (javascript:) recorded URL — escaped data, explicit unavailable state",
+   "run_id": "52e00935-1b0e-48dc-9b51-662f9ecb8408",
+   "html": "tmp_sv2f_rendered\\S11b_source_url_unsafe.html",
+   "html_sha256": "c1aefbbab4b6f665a634b9a6f1644052f6a22c5a0218ef3ddd86c271a8d6de36",
+   "html_bytes": 25746,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S11b_source_url_unsafe.png"
+  },
+  {
+   "scenario": "S11c_source_url_missing",
+   "note": "unbound candidate (missing-URL shape) — explicit unavailable state, no action",
+   "run_id": "f84bdd4a-0689-4e7e-9660-1e10a837841a",
+   "html": "tmp_sv2f_rendered\\S11c_source_url_missing.html",
+   "html_sha256": "9804102186c73d0078af65757d14e6f07633b36fc2771a18997fbce585a1f162",
+   "html_bytes": 25723,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S11c_source_url_missing.png"
+  },
+  {
+   "scenario": "S11d_source_url_valid",
+   "note": "valid https source — hyperlinked as before",
+   "run_id": "591d7c9b-1588-4fcf-a857-de6c1753bf12",
+   "html": "tmp_sv2f_rendered\\S11d_source_url_valid.html",
+   "html_sha256": "02b4bdd303461ba89ed6fb0160e5a143eaf9fb60421cd27c4df0c42f4f6d0087",
+   "html_bytes": 29615,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S11d_source_url_valid.png"
+  },
+  {
+   "scenario": "S12a_ledger_tampered",
+   "note": "payload digest anchor fails — row displayed unverified, no decision",
+   "run_id": "f9741504-9845-4800-925e-1dcf0f549145",
+   "html": "tmp_sv2f_rendered\\S12a_ledger_tampered.html",
+   "html_sha256": "b8f5b9d2fe154c46c4cc8a2353bc6fc27e618741899030e15e589d02ac9fc90c",
+   "html_bytes": 25133,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S12a_ledger_tampered.png"
+  },
+  {
+   "scenario": "S12b_ledger_foreign_carrier",
+   "note": "rewritten binding (row digest recomputed) — record integrity refuses it",
+   "run_id": "2f809081-6639-4c5d-a2f3-a2fb369d6a37",
+   "html": "tmp_sv2f_rendered\\S12b_ledger_foreign_carrier.html",
+   "html_sha256": "6f71caa8d8b72e54b9b3d181b6bd1e49124923e483212c01fb7538ef13212d89",
+   "html_bytes": 25133,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S12b_ledger_foreign_carrier.png"
+  },
+  {
+   "scenario": "S12c_ledger_unbound_row",
+   "note": "foreign row at an out-of-range index — counted unverified, bounded",
+   "run_id": "6ccc1c6c-4f2f-472c-a052-49edc70b40f7",
+   "html": "tmp_sv2f_rendered\\S12c_ledger_unbound_row.html",
+   "html_sha256": "9a451d568a5080fb69b0e4971c04c1698e8a71d89f92f77d879f316f57c2bb92",
+   "html_bytes": 29719,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S12c_ledger_unbound_row.png"
+  },
+  {
+   "scenario": "S13a_v1_first_legacy",
+   "note": "V1_FIRST; V2 ledger row = evidence only; V1 confirmed candidate renders the legacy Reviewed Price",
+   "run_id": "2c28f9ee-4d87-45fb-ba10-b3a1e2f90cea",
+   "html": "tmp_sv2f_rendered\\S13a_v1_first_legacy.html",
+   "html_sha256": "792b4716b1e96dd09553904c4d44b5b8e4c5b0123e8428fc86d36c9f70854436",
+   "html_bytes": 32193,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S13a_v1_first_legacy.png"
+  },
+  {
+   "scenario": "S13b_mixed_policy_isolation",
+   "note": "V1_FIRST + out-of-band V2 metadata — isolated, no price authority, no admission claim",
+   "run_id": "c3434a6f-8c8d-41e6-a170-02251bf05f5a",
+   "html": "tmp_sv2f_rendered\\S13b_mixed_policy_isolation.html",
+   "html_sha256": "f9ac6c23e23a38df2c1919ec4746f664d086f54e6872291af71f8a76f1f139e9",
+   "html_bytes": 28683,
+   "screenshot": "tmp_sv2f_rendered\\screenshots\\S13b_mixed_policy_isolation.png"
+  }
+ ]
+}
