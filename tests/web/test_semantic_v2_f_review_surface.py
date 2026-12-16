@@ -368,7 +368,11 @@ class TestMatchAdmittedAwaitingReview:
         assert "Semantic evaluation completed" in section
         assert "<dd>1</dd>" in _counts_block(section)
         assert "1 possible same product" in section
-        assert "Admitted review candidates (separate population)" in section
+        # SV2-F-FU1 F3 (mandated population labeling): the persisted
+        # candidate population is distinct from the verified V2
+        # admission count.
+        assert "Persisted review candidates (separate population)" in section
+        assert "Verified V2 admissions" in section
         assert "1 awaiting review" in section
         # Positive: the per-source recorded decision (Workstream C).
         assert "possible same product (model proposal)" in section
@@ -483,8 +487,11 @@ class TestAllUncertainZeroAdmitted:
             "not determine the product" in section
         )
         # The zero-admitted summary line (F-UX-1: candidate absence is
-        # never rendered as "no semantic evidence").
-        assert "Admitted review candidates (separate population)" in section
+        # never rendered as "no semantic evidence"). SV2-F-FU1 F3:
+        # the persisted population line is distinct from the verified
+        # V2 admission count (zero here).
+        assert "Persisted review candidates (separate population)" in section
+        assert "Verified V2 admissions" in section
         assert "0 awaiting review" in section
         # Negative: no candidate cards, no review actions, no price.
         assert AiAssistedReviewCandidate.objects.filter(run=run).count() == 0

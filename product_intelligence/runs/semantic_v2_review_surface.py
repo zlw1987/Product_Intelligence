@@ -18,17 +18,38 @@ duplicated):
 * Every ledger row is verified before any fact of it is displayed:
   the whole-artifact digest anchor (``canonical_payload_digest`` vs the
   separate column), the strict universal codec decode (adapter dispatch —
-  unknown / future contracts fail closed), and the binding to the verified
-  assessment at the recorded index (the recorded source URL equals the
-  assessment's source URL; the index is in range). A row that fails any
-  step is displayed as UNVERIFIED — never as a decision, never repaired,
-  never reinterpreted.
+  unknown / future contracts fail closed), and — SV2-F-FU1 F1 — the
+  EXISTING complete trusted evidence binding (single-sourced in
+  ``research/semantic_v2_review_admission.py::verify_v2_record_evidence_
+  binding`` — the same rule the B1 bound admission entry verifies with:
+  the record-contract gate, the complete candidate evidence binding —
+  the recorded product / commercial channels agree with the evidence
+  reconstructed from the bound observation — and the source / target /
+  assessment / run / index / request-description / deterministic-context
+  binding). The run / index / source-URL binding alone was NOT
+  sufficient: a stale or foreign semantic record can share all three
+  while describing a different target or candidate product evidence. A
+  row that fails any step is displayed as UNVERIFIED — never as a
+  decision, never repaired, never reinterpreted, and it contributes no
+  MATCH / NO_MATCH / UNCERTAIN count.
 * The admission disposition over a persisted review candidate is the
-  PERSISTED admission fact (the candidate's immutable
-  ``v2_review_admission`` metadata — minted by the runs-owned producer
-  under the frozen boundary) cross-checked against the verified ledger
-  row by field equality (the metadata's ledger-row identity + payload
-  digest). The display NEVER re-derives the admission: the B1 classifier
+  PERSISTED admission fact, verified at display time through the
+  EXISTING trusted read-side verification (``runs/semantic_v2_price_
+  authority.py::verify_v2_confirmation_persisted_state`` — the same
+  shared rule the B2-B price partition applies at read time: the strict
+  decode of the immutable metadata, the bound ledger row's identity /
+  digest anchor, the strict codec decode, and the complete re-
+  verification of the candidate's provenance + the record's binding +
+  the classification's equality with the persisted one). SV2-F-FU1 F2:
+  a V2 ADMITTED display state requires an ACTUAL verified V2 ledger
+  record — missing, malformed, stale, foreign or unbound ledger
+  evidence cannot support an admitted display claim (the explicit
+  evidence-unavailable state). The caller-supplied admission facts are
+  consumer evidence only: when supplied they are proven equivalent to
+  the surface's own freshly loaded + verified persisted metadata before
+  anything is displayed (B2-B-FU1 F1 consumer-equivalence pattern —
+  any disagreement fails the whole invocation closed). The display
+  NEVER re-derives the admission as a new authority: the B1 classifier
   firewall ("exactly one production call site of the pure derivation —
   inside the bound admission entry") is preserved, and the S2-A contract
   module remains contract-only (no production layer imports or even
@@ -63,6 +84,21 @@ V2-eligible candidate with NO verified ledger row is displayed as
 "no recorded semantic evaluation evidence" — absence is NOT proof that
 the candidate was never evaluated, and it is NEVER displayed as
 NO_MATCH, UNCERTAIN, or "not invoked".
+
+Completion semantics (SV2-F-FU1 F3 — the run-level state is a PERSISTED
+fact, never an inference from the report's existence or the run's
+lifecycle alone): IN_PROGRESS (the persisted lifecycle is CREATED /
+RUNNING — never presented as a claim that semantic execution itself is
+running for this run); NO_PRICE_RESULT (the price result cannot be
+verified — the recorded evidence cannot be bound); NO_APPLICABLE_
+CANDIDATES (zero V2-eligible candidates); EVIDENCE_UNAVAILABLE (eligible
+candidates, zero verified ledger rows); PARTIAL_COVERAGE (verified
+records for some, not all, eligible candidates); COMPLETED_WITH_
+FAILURES (every eligible candidate fully accounted for, with at least
+one recorded outcome that is a RUNTIME_FAILURE or a NOT_EVALUATED
+record — a recorded failure or no-call is NEVER a successful model
+decision); COMPLETED (every eligible candidate fully accounted for by a
+recorded model decision).
 
 Bounded display limitation (recorded): a persisted MATCH with no
 candidate that the frozen boundary refused on the U4 no-MPN grounded bar
@@ -101,6 +137,10 @@ from product_intelligence.research.semantic_decision_v2_perf import (
 from product_intelligence.research.semantic_v2 import (
     is_v2_semantic_eligible,
 )
+from product_intelligence.research.semantic_v2_review_admission import (
+    V2AdvisoryClass,
+    verify_v2_record_evidence_binding,
+)
 from product_intelligence.runs.models import (
     AiAssistedReviewCandidate,
     PriceIntelligenceSnapshot,
@@ -108,6 +148,10 @@ from product_intelligence.runs.models import (
     REVIEW_ENGINE_POLICY_V1_FIRST,
     REVIEW_ENGINE_POLICY_V2_PRIMARY,
     SemanticDecisionRecord,
+)
+from product_intelligence.runs.semantic_v2_price_authority import (
+    V2ConfirmationStateDefect,
+    verify_v2_confirmation_persisted_state,
 )
 
 __all__ = [
@@ -120,10 +164,12 @@ __all__ = [
     "ROW_RECORD_UNSUPPORTED_CONTRACT",
     "ROW_RECORD_VERIFIED_V2",
     "SURFACE_COMPLETED",
+    "SURFACE_COMPLETED_WITH_FAILURES",
     "SURFACE_EVIDENCE_UNAVAILABLE",
     "SURFACE_IN_PROGRESS",
     "SURFACE_NO_APPLICABLE_CANDIDATES",
     "SURFACE_NO_PRICE_RESULT",
+    "SURFACE_PARTIAL_COVERAGE",
     "DISPOSITION_ADMITTED_SAME_PRODUCT",
     "DISPOSITION_ADMITTED_VARIANT_SUSPECTED",
     "DISPOSITION_EVIDENCE_ONLY",
@@ -146,7 +192,9 @@ REVIEW_SURFACE_POLICY_UNVERIFIABLE: Final = "UNVERIFIABLE"
 #: Run-level states (each is a persisted fact, never an inference).
 SURFACE_IN_PROGRESS: Final = "IN_PROGRESS"
 """The persisted run lifecycle state is CREATED / RUNNING: research has
-not completed, so no recorded semantic evaluation exists yet."""
+not completed, so no recorded semantic evaluation exists yet. The
+lifecycle state alone is NEVER presented as a claim that semantic
+execution itself is currently running for this run."""
 SURFACE_NO_PRICE_RESULT: Final = "NO_PRICE_RESULT"
 """The persisted run is past the in-progress states but its price
 result cannot be loaded, decoded, or request-identity-verified: the
@@ -163,7 +211,20 @@ SURFACE_EVIDENCE_UNAVAILABLE: Final = "EVIDENCE_UNAVAILABLE"
 NO RECORDED semantic evaluation evidence (the frozen S2-B absence
 semantics — not proof of non-execution, never NO_MATCH / UNCERTAIN)."""
 SURFACE_COMPLETED: Final = "COMPLETED"
-"""At least one ledger row verified against the persisted evidence."""
+"""Every applicable (V2-eligible) candidate is fully accounted for by a
+verified recorded model decision (the applicable population is complete
+and every recorded outcome is a successful model decision)."""
+SURFACE_PARTIAL_COVERAGE: Final = "PARTIAL_COVERAGE"
+"""At least one applicable candidate has a verified recorded outcome,
+but not all do: the recorded evaluation coverage is PARTIAL (the
+candidates without verifiable recorded evidence are displayed as such —
+never as a decision, and completeness is never claimed)."""
+SURFACE_COMPLETED_WITH_FAILURES: Final = "COMPLETED_WITH_FAILURES"
+"""Every applicable candidate is fully accounted for by a verified
+recorded outcome, and at least one recorded outcome is a
+RUNTIME_FAILURE or a NOT_EVALUATED record: processing is complete with
+recorded failures — those outcomes are not successful model decisions
+(they are counted separately, never as MATCH / NO_MATCH / UNCERTAIN)."""
 
 #: Row-level record states (the verification outcome of one ledger row).
 ROW_RECORD_NONE: Final = "NONE"
@@ -282,11 +343,18 @@ class SemanticEvaluationSummarySurface:
     not_evaluated_record_count: int
     assessments_without_recorded_evidence: int
     # The SEPARATE persisted review-candidate population (never counted
-    # as evaluations).
+    # as evaluations; the raw persisted rows — NOT automatically
+    # verified V2 admissions).
     review_candidate_count: int
     review_pending_count: int
     review_confirmed_count: int
     review_rejected_count: int
+    # The VERIFIED V2 admission count (SV2-F-FU1 F3): persisted review
+    # candidates whose admission evidence verified at display time (the
+    # trusted read-side verification held — the admitted disposition).
+    # Invalid / unverifiable candidates and V1_FIRST candidates never
+    # contribute.
+    verified_admission_count: int
     rows: "tuple[SemanticEvaluationRowSurface, ...]" = field(default=())
 
 
@@ -384,10 +452,29 @@ def _establish_consumer_equivalence(
 def _verify_ledger_row(
     row: SemanticDecisionRecord,
     assessment,
+    request_description: "str | None",
 ) -> "tuple[str, object | None]":
     """Verify one ledger row against the verified assessment at the
     recorded index. Returns ``(record_state, record)`` where ``record``
-    is the strictly decoded typed record (None unless verified)."""
+    is the strictly decoded typed record (None unless verified).
+
+    SV2-F-FU1 F1: the run / index / source-URL binding alone is NOT
+    sufficient — a stale or foreign semantic record can share all three
+    while describing a different target or candidate product evidence.
+    For a V2-family record the verification is the EXISTING complete
+    trusted evidence-binding rule (single-sourced in
+    ``research/semantic_v2_review_admission.py::verify_v2_record_
+    evidence_binding`` — the same rule the B1 bound admission entry
+    verifies with): the record-contract gate (the V2-PERF row of
+    record; the frozen V2 contract under its own binding), the
+    COMPLETE candidate evidence binding (the recorded product /
+    commercial channels agree with the evidence reconstructed from the
+    bound observation), and the source / target / assessment / run /
+    index / request-description / deterministic-context binding (the
+    recorded S2-A context agrees with the re-derivation over the
+    CURRENT assessment). No weaker display-only equivalence is
+    invented. A row that fails any step is UNVERIFIED — no fact of it
+    is displayed and it contributes no decision count."""
     # 1. The whole-artifact digest anchor (the tamper backstop).
     if row.payload_digest != canonical_payload_digest(row.payload):
         return ROW_RECORD_UNVERIFIED, None
@@ -404,13 +491,21 @@ def _verify_ledger_row(
         return ROW_RECORD_LEGACY_V1, record
     if not isinstance(record, (SemanticDecisionRecordV2, SemanticDecisionRecordV2Perf)):
         return ROW_RECORD_UNSUPPORTED_CONTRACT, record
-    # 4. The binding to the verified assessment at the recorded index
-    #    (the recorded source URL is the run-bound identity).
-    if (
-        record.assessment_index != row.assessment_index
-        or str(record.run_id) != str(row.run_id)
-        or record.source_url != assessment.normalized_listing.observation.source_url
-    ):
+    # 4. The complete trusted evidence binding (the shared B1 rule —
+    #    the recorded decision must belong to the CURRENT request and
+    #    the COMPLETE CURRENT assessment evidence).
+    try:
+        verify_v2_record_evidence_binding(
+            assessment,
+            record,
+            run_id=row.run_id,
+            assessment_index=row.assessment_index,
+            request_description=request_description,
+        )
+    except ValueError:
+        # V2ReviewAdmissionError (a binding defect) or an out-of-
+        # contract S2-A re-derivation (the frozen derivation raises
+        # ValueError) — both fail the row closed, never a decision.
         return ROW_RECORD_UNVERIFIED, None
     return ROW_RECORD_VERIFIED_V2, record
 
@@ -457,6 +552,9 @@ def _recorded_context_facts(record) -> "tuple[str | None, str | None]":
 def _admission_disposition(
     *,
     policy: str,
+    persisted_run: ResearchRun,
+    snapshot: PriceIntelligenceSnapshot,
+    price_result: PriceAggregationResult,
     ledger_row,
     record_state: str,
     record,
@@ -466,7 +564,27 @@ def _admission_disposition(
     """The bounded review-admission disposition for one row — the
     PERSISTED admission facts only (see the module docstring for the
     firewall constraints). Returns
-    ``(disposition, refusal_basis, candidate_id, review_state)``."""
+    ``(disposition, refusal_basis, candidate_id, review_state)``.
+
+    SV2-F-FU1 F2: a V2 ADMITTED display state requires an ACTUAL
+    verified V2 ledger record. The persisted candidate's immutable
+    admission metadata is verified at display time through the
+    EXISTING trusted read-side verification (the same shared rule the
+    B2-B price partition applies at read time — one verification
+    rule; the display never re-runs the B1 admission classification
+    as a new authority): the strict decode, the bound ledger row's
+    identity + digest anchor, the strict codec decode, the candidate's
+    provenance binding to the current assessment, and the
+    classification's equality with the persisted one. Missing,
+    malformed, stale, foreign or unbound ledger evidence fails closed
+    to the explicit evidence-unavailable state — never an admitted
+    display claim. The caller-supplied ``candidate_facts`` are
+    consumer evidence only: when supplied for a candidate they are
+    proven equivalent to the surface's own freshly loaded + verified
+    persisted metadata before anything is displayed (any disagreement
+    fails the whole invocation closed). Candidate identity, review
+    state and the admitted class come from the verified persisted
+    evidence — never from the caller."""
     if policy != REVIEW_SURFACE_POLICY_V2_PRIMARY:
         # V1_FIRST / uninterpretable policy: the V2 ledger is recorded
         # evidence only — no admission or refusal is claimed. A persisted
@@ -477,32 +595,66 @@ def _admission_disposition(
         review_state = candidate.review_state if candidate is not None else None
         return DISPOSITION_EVIDENCE_ONLY, None, candidate_id, review_state
 
-    # V2_PRIMARY: the persisted candidate fact (if any) + the verified
-    # record's persisted facts. The display never re-derives the
-    # admission (the B1 classifier firewall).
+    # V2_PRIMARY: the persisted candidate fact (if any), verified over
+    # the run's own freshly loaded persisted state. The display never
+    # re-derives the admission (the B1 classifier firewall).
     if candidate is not None:
-        facts = candidate_facts.get(str(candidate.id))
-        if facts is None:
-            # No strictly decoded admission metadata (malformed field —
-            # the view's recorded decode failed closed).
+        # A V2_PRIMARY run's candidate carries the immutable persisted
+        # admission metadata (minted by the runs-owned producer);
+        # a null-class candidate is out of contract (N2) — fail
+        # closed before any claim.
+        if candidate.v2_review_admission is None:
             return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
-        advisory_class = facts.get("advisory_class")
-        if ledger_row is not None:
-            if (
-                facts.get("ledger_row_id") != str(ledger_row.id)
-                or facts.get("ledger_payload_digest") != ledger_row.payload_digest
-            ):
-                # The metadata names a different ledger row (stale /
-                # foreign metadata — fail closed).
-                return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
-        if advisory_class == "V2_ADVISORY_SAME_PRODUCT":
+        # The EXISTING trusted read-side verification (the shared B2
+        # rule — one verification rule, never separately evolving
+        # display and pricing rules): the metadata's bound ledger row
+        # must exist, carry a verifying digest anchor, decode
+        # strictly, bind to the current assessment, and re-derive
+        # equal to the persisted classification.
+        try:
+            verified_admission, _assessment, _record, _row = (
+                verify_v2_confirmation_persisted_state(
+                    persisted_run,
+                    candidate,
+                    policy,
+                    price_result=price_result,
+                    snapshot=snapshot,
+                )
+            )
+        except V2ConfirmationStateDefect:
+            return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
+        # The caller's own display decode is consumer evidence only:
+        # prove COMPLETE EQUIVALENCE with the surface's freshly loaded
+        # + verified persisted metadata before anything is displayed
+        # (B2-B-FU1 F1 pattern — any disagreement fails the whole
+        # invocation closed; the persisted evidence, never the
+        # caller's state, is the authority).
+        supplied = candidate_facts.get(str(candidate.id))
+        if supplied is not None and (
+            supplied.get("advisory_class")
+            != verified_admission.advisory_class.value
+            or supplied.get("ledger_row_id") != verified_admission.ledger_row_id
+            or supplied.get("ledger_payload_digest")
+            != verified_admission.ledger_payload_digest
+        ):
+            raise SemanticEvaluationSurfaceError(
+                f"the caller-supplied admission facts for candidate "
+                f"{candidate.id} are not equivalent to the surface's "
+                "own freshly loaded and verified persisted admission "
+                "metadata; the display surface fails closed rather "
+                "than trusting caller state"
+            )
+        # The admitted class comes from the VERIFIED persisted
+        # evidence (the shared verification proved the re-derived
+        # classification equal to the immutable persisted metadata).
+        if verified_admission.advisory_class is V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT:
             return (
                 DISPOSITION_ADMITTED_SAME_PRODUCT,
                 None,
                 str(candidate.id),
                 candidate.review_state,
             )
-        if advisory_class == "V2_ADVISORY_VARIANT_SUSPECTED":
+        if verified_admission.advisory_class is V2AdvisoryClass.V2_ADVISORY_VARIANT_SUSPECTED:
             return (
                 DISPOSITION_ADMITTED_VARIANT_SUSPECTED,
                 None,
@@ -674,6 +826,7 @@ def derive_semantic_evaluation_surface(
             review_pending_count=0,
             review_confirmed_count=0,
             review_rejected_count=0,
+            verified_admission_count=0,
             rows=(),
         )
 
@@ -759,7 +912,9 @@ def derive_semantic_evaluation_surface(
         prompt_version = None
 
         if row is not None:
-            record_state, record = _verify_ledger_row(row, assessment)
+            record_state, record = _verify_ledger_row(
+                row, assessment, request.description
+            )
             if record_state == ROW_RECORD_UNVERIFIED:
                 unverified_row_count += 1
             elif record_state == ROW_RECORD_LEGACY_V1:
@@ -821,6 +976,9 @@ def derive_semantic_evaluation_surface(
         disposition, refusal, candidate_id, review_state = (
             _admission_disposition(
                 policy=policy_fact,
+                persisted_run=persisted_run,
+                snapshot=snapshot,
+                price_result=price_result,
                 ledger_row=row,
                 record_state=record_state,
                 record=record,
@@ -870,6 +1028,21 @@ def derive_semantic_evaluation_surface(
         0, eligible_count - verified_eligible_index_count
     )
 
+    # SV2-F-FU1 F3: the VERIFIED V2 admission count — the persisted
+    # review candidates whose admission evidence verified at display
+    # time (the admitted disposition). Invalid / unverifiable rows and
+    # V1_FIRST candidates never contribute (a raw persisted candidate
+    # row is NOT automatically a verified V2 admission).
+    verified_admission_count = sum(
+        1
+        for r in row_surfaces
+        if r.admission_disposition
+        in (
+            DISPOSITION_ADMITTED_SAME_PRODUCT,
+            DISPOSITION_ADMITTED_VARIANT_SUSPECTED,
+        )
+    )
+
     review_pending_count = sum(
         1 for c in candidates
         if c.review_state == AiAssistedReviewCandidate.REVIEW_STATE_UNREVIEWED
@@ -883,10 +1056,16 @@ def derive_semantic_evaluation_surface(
         if c.review_state == AiAssistedReviewCandidate.REVIEW_STATE_REJECTED
     )
 
+    # SV2-F-FU1 F3: the run-level state is the persisted fact, never
+    # an overclaim of completeness.
     if eligible_count == 0:
         overall_state = SURFACE_NO_APPLICABLE_CANDIDATES
     elif verified_v2_row_count == 0:
         overall_state = SURFACE_EVIDENCE_UNAVAILABLE
+    elif assessments_without_evidence > 0:
+        overall_state = SURFACE_PARTIAL_COVERAGE
+    elif runtime_failure_count > 0 or not_evaluated_record_count > 0:
+        overall_state = SURFACE_COMPLETED_WITH_FAILURES
     else:
         overall_state = SURFACE_COMPLETED
 
@@ -912,5 +1091,6 @@ def derive_semantic_evaluation_surface(
         review_pending_count=review_pending_count,
         review_confirmed_count=review_confirmed_count,
         review_rejected_count=review_rejected_count,
+        verified_admission_count=verified_admission_count,
         rows=tuple(row_surfaces),
     )

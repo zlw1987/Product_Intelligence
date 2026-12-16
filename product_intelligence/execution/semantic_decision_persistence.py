@@ -67,8 +67,7 @@ from product_intelligence.research.semantic_v2_review_admission import (
     V2AdvisoryClassification,
     V2ReviewAdmissionError,
     derive_v2_advisory_classification,
-    _require_v2_perf_record,
-    _verify_complete_evidence_binding,
+    verify_v2_record_evidence_binding,
 )
 from product_intelligence.runs.models import (
     PriceIntelligenceSnapshot,
@@ -599,10 +598,20 @@ def admit_v2_review_from_persisted_run(
     # recorded ``candidate_product`` / ``candidate_commercial``
     # channels do not agree with the evidence reconstructed from
     # the bound observation (the pure classification does NOT
-    # enforce it).
+    # enforce it). SV2-F-FU1 F1: both checks run as the SHARED
+    # complete trusted evidence binding (one rule — the bound
+    # admission entry and the trusted display surface verify with
+    # the same single-sourced rule; the gate + the evidence
+    # binding order is unchanged, and the classification
+    # derivation below re-enforces every check before it decides).
     if record is not None:
-        _require_v2_perf_record(record)
-        _verify_complete_evidence_binding(assessment, record)
+        verify_v2_record_evidence_binding(
+            assessment,
+            record,
+            run_id=persisted_run.id,
+            assessment_index=assessment_index,
+            request_description=request.description,
+        )
 
     # Invoke the pure classification with the explicit run / index
     # / request-description binding the load boundary supplied

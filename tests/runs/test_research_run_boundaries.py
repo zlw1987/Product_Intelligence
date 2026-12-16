@@ -498,6 +498,13 @@ def test_runs_research_import_allowlist() -> None:
     # — the amendment's SV2-F spec; display evidence only, never
     # authority; the B2-B precedent for a runs-owned read service with
     # its own recorded narrow import set).
+    # SV2-F-FU1 F1/F2 (recorded evolution): the surface reuses the
+    # EXISTING complete trusted evidence-binding rule (the single-
+    # sourced B1 binding rule — no classification derivation, no
+    # admission predicate: the B1 classifier firewall is preserved)
+    # and the persisted advisory-class vocabulary (the disposition
+    # dispatch over the verified persisted metadata the shared runs-
+    # owned verification returns).
     expected_review_surface_imports: dict[str, set[str]] = {
         "product_intelligence.research.price_result_codec": {
             "PriceAggregationResult",
@@ -520,6 +527,10 @@ def test_runs_research_import_allowlist() -> None:
         },
         "product_intelligence.research.semantic_v2": {
             "is_v2_semantic_eligible",
+        },
+        "product_intelligence.research.semantic_v2_review_admission": {
+            "V2AdvisoryClass",
+            "verify_v2_record_evidence_binding",
         },
     }
     for path in _python_files(RUNS_ROOT):

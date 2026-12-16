@@ -639,7 +639,7 @@
     and model decisions are never conflated with human-review or
     price-eligibility decisions.
   </p>
-  {% if semantic_evaluation.overall_state == "NO_APPLICABLE_CANDIDATES" or semantic_evaluation.overall_state == "EVIDENCE_UNAVAILABLE" or semantic_evaluation.overall_state == "COMPLETED" %}
+  {% if semantic_evaluation.overall_state == "NO_APPLICABLE_CANDIDATES" or semantic_evaluation.overall_state == "EVIDENCE_UNAVAILABLE" or semantic_evaluation.overall_state == "COMPLETED" or semantic_evaluation.overall_state == "PARTIAL_COVERAGE" or semantic_evaluation.overall_state == "COMPLETED_WITH_FAILURES" %}
   <dl class="pi-summary">
     <dt>Applicable candidates (deterministically unresolved)</dt>
     <dd>{{ semantic_evaluation.eligible_candidate_count }}</dd>
@@ -674,13 +674,15 @@
     <dt>Applicable candidates without verifiable recorded evidence</dt>
     <dd>{{ semantic_evaluation.assessments_without_recorded_evidence }}</dd>
     {% endif %}
-    <dt>Admitted review candidates (separate population)</dt>
+    <dt>Persisted review candidates (separate population)</dt>
     <dd>
       {{ semantic_evaluation.review_candidate_count }} —
       {{ semantic_evaluation.review_pending_count }} awaiting review,
       {{ semantic_evaluation.review_confirmed_count }} confirmed,
       {{ semantic_evaluation.review_rejected_count }} rejected
     </dd>
+    <dt>Verified V2 admissions (of the persisted candidates)</dt>
+    <dd>{{ semantic_evaluation.verified_admission_count }}</dd>
   </dl>
   {% endif %}
 

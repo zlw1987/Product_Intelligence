@@ -175,10 +175,14 @@ class TestAggregationDoesNotWireOthers:
         # recorded ledger record types, and the frozen S2-C eligibility
         # predicate). The symbol-level exactness is pinned by
         # tests/runs/test_research_run_boundaries.py::
-        # test_runs_research_import_allowlist. It imports NO
-        # admission-module symbol and NO S2-A contract module (the B1
+        # test_runs_research_import_allowlist. SV2-F-FU1 F1: it adds
+        # the admission module for the EXISTING complete trusted
+        # evidence-binding rule (the shared pure rule — no
+        # classification derivation, no admission predicate: the B1
         # classifier firewall + the S2-A contract-only guard are
-        # preserved by construction).
+        # preserved by construction and re-pinned by the recorded
+        # firewall exception in
+        # tests/research/test_semantic_v2_review_admission.py).
         review_surface_modules = {
             "product_intelligence.research.price_result_codec",
             "product_intelligence.research.semantic_decision_codec",
@@ -186,6 +190,7 @@ class TestAggregationDoesNotWireOthers:
             "product_intelligence.research.semantic_decision_v2",
             "product_intelligence.research.semantic_decision_v2_perf",
             "product_intelligence.research.semantic_v2",
+            "product_intelligence.research.semantic_v2_review_admission",
         }
         for py_file in runs_dir.glob("*.py"):
             source = py_file.read_text(encoding="utf-8")

@@ -1,0 +1,5 @@
+{
+ "targets_scanned": 25,
+ "any_hit": {},
+ "OVERALL_CLEAN": true
+}

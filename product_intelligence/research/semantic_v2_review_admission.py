@@ -166,6 +166,10 @@ from product_intelligence.research import (
     derive_identity_state_v2,
 )
 from product_intelligence.research.matching import ListingIdentityAssessment
+from product_intelligence.research.semantic_decision_v2 import (
+    V2_CONTRACT_BINDING,
+    SemanticDecisionRecordV2,
+)
 from product_intelligence.research.semantic_decision_v2_perf import (
     V2_PERF_CONTRACT_BINDING,
     SemanticDecisionRecordV2Perf,
@@ -185,6 +189,7 @@ __all__ = [
     "decode_v2_review_admission_record",
     "derive_v2_advisory_classification",
     "encode_v2_review_admission_record",
+    "verify_v2_record_evidence_binding",
     "is_v2_review_admissible",
     "verify_v2_admission_evidence",
     "verify_v2_review_confirmation",
@@ -978,6 +983,9 @@ def _verify_record_binding(
     run_id: str | uuid.UUID | None,
     assessment_index: int | None,
     request_description: str | None,
+    expected_contract_binding: tuple[str, str, int, int, str] = (
+        V2_PERF_CONTRACT_BINDING
+    ),
 ) -> None:
     """The applicable source / target / assessment / run / contract
     binding validation over the persisted record (each failure is a
@@ -1009,23 +1017,36 @@ def _verify_record_binding(
     case = record.case
 
     # 2. Contract binding (defense in depth — the record constructor
-    #    already enforces the PERF binding; a tampered hand-built
+    #    already enforces the binding; a tampered hand-built
     #    record cannot bypass its own validation, and this re-check
-    #    keeps the admission boundary explicit about WHICH contract it
-    #    interprets).
-    _require(
-        (
-            record.semantic_contract_version,
-            record.prompt_version,
-            record.input_schema_version,
-            record.output_schema_version,
-            record.authority_contract_version,
-        )
-        == V2_PERF_CONTRACT_BINDING,
-        "the persisted record's five-axis contract binding is not the "
-        "V2-PERF binding of record; the admission boundary interprets "
-        "the V2-PERF row only and fails closed",
+    #    keeps the boundary explicit about WHICH contract it
+    #    interprets. The expected binding is the V2-PERF binding of
+    #    record by default (every existing caller is unchanged); the
+    #    shared evidence-binding rule (SV2-F-FU1 F1) supplies the
+    #    frozen V2 binding for earlier V2 rows of the same record
+    #    family).
+    _binding = (
+        record.semantic_contract_version,
+        record.prompt_version,
+        record.input_schema_version,
+        record.output_schema_version,
+        record.authority_contract_version,
     )
+    if expected_contract_binding == V2_PERF_CONTRACT_BINDING:
+        _require(
+            _binding == V2_PERF_CONTRACT_BINDING,
+            "the persisted record's five-axis contract binding is not the "
+            "V2-PERF binding of record; the admission boundary interprets "
+            "the V2-PERF row only and fails closed",
+        )
+    else:
+        _require(
+            _binding == expected_contract_binding,
+            "the persisted record's five-axis contract binding is not "
+            "the expected frozen binding of the record's contract "
+            "family; the shared evidence-binding rule interprets the "
+            "frozen binding only and fails closed",
+        )
 
     # 3. S2-A re-derivation agreement with the recorded context.
     context = derive_identity_state_v2(assessment)
@@ -1155,8 +1176,10 @@ def _verify_complete_evidence_binding(
     assessment: ListingIdentityAssessment,
     record: SemanticDecisionRecordV2Perf,
 ) -> None:
-    """B1-FU1 F1 (COMPLETE candidate evidence binding — main-flow
-    admission boundary only): the recorded ``candidate_product`` and
+    """B1-FU1 F1 (COMPLETE candidate evidence binding — the main-flow
+    admission boundary, shared by the bound admission entry and the
+    trusted display surface through
+    ``verify_v2_record_evidence_binding``): the recorded ``candidate_product`` and
     ``candidate_commercial`` evidence must agree with the bounded
     structured form reconstructed from the bound observation via the
     existing ``build_candidate_product_evidence_v2`` /
@@ -1195,6 +1218,104 @@ def _verify_complete_evidence_binding(
     case = record.case
     _candidate_product_evidence_binds(observation, case)
     _candidate_commercial_evidence_binds(observation, case)
+
+
+def verify_v2_record_evidence_binding(
+    assessment: ListingIdentityAssessment,
+    record: object,
+    *,
+    run_id: str | uuid.UUID | None = None,
+    assessment_index: int | None = None,
+    request_description: str | None = None,
+) -> None:
+    """The SHARED complete trusted evidence binding (one rule, site-
+    specific loading wrappers — SV2-F-FU1 F1).
+
+    The B1 bound admission entry (``admit_v2_review_from_persisted_
+    run``) and the trusted read-only display surface (``runs/
+    semantic_v2_review_surface.py``) both verify a decoded ledger
+    record against one assessment with THIS single rule. The run /
+    index / source-URL binding alone is NOT sufficient — a stale or
+    foreign semantic record can share all three while describing a
+    different target or candidate product evidence; the complete rule
+    is:
+
+    1. the record-contract gate — the decoded V2-PERF record of the
+       record under its five-axis binding (the frozen B1 gate), or
+       the frozen V2 record under its own five-axis binding (the V2
+       adapter's contract — enforced by the record constructor, re-
+       checked here as defense in depth); any other record contract
+       is refused with the frozen B1 gate refusal;
+    2. the COMPLETE candidate evidence binding (B1-FU1 F1) — the
+       recorded ``candidate_product`` / ``candidate_commercial``
+       channels agree with the evidence reconstructed from the bound
+       observation (raw title, raw description, every structured
+       product fact, price / currency / condition / availability /
+       seller / offer URL, the sales-unit channel);
+    3. the applicable source / target / assessment / run / contract
+       binding (the frozen B1 binding rule) — the five-axis contract
+       binding of the record's frozen contract family, the S2-A re-
+       derivation agreement with the recorded deterministic context
+       (state, substate, primary signal, all signals, the frozen
+       normalized keys), the target MPN / description binding, the
+       source URL binding (universal + recorded case + observation),
+       the candidate identifier fields, and the optional explicit run
+       / index binding.
+
+    The CLASSIFICATION DERIVATION is NOT part of this rule: the B1
+    classifier firewall (exactly one production derivation call site,
+    inside the bound admission entry) is preserved — this is an
+    identity-claim-free verification, never an admission decision.
+
+    A failure is a ``V2ReviewAdmissionError`` (a caller / tamper
+    defect — fail closed); an assessment outside the frozen 3C
+    contract raises ``ValueError`` from the frozen S2-A re-derivation
+    (also fail closed at the call site). Pure: stdlib + research
+    only; no Django, no I/O, no model query; grants no authority.
+    """
+    if not isinstance(assessment, ListingIdentityAssessment):
+        raise TypeError(
+            "assessment must be ListingIdentityAssessment, got "
+            f"{type(assessment).__name__}"
+        )
+    if isinstance(record, SemanticDecisionRecordV2Perf):
+        # The frozen B1 gate (the row of record): the decoded V2-PERF
+        # record under the supported V2-PERF five-axis binding.
+        _require_v2_perf_record(record)
+        expected_contract_binding = V2_PERF_CONTRACT_BINDING
+    elif isinstance(record, SemanticDecisionRecordV2):
+        # The frozen V2 contract (the earlier V2 row): its own five-
+        # axis binding, enforced by the record constructor and re-
+        # checked here as defense in depth. The SAME complete binding
+        # rule — the display never invents a weaker definition of
+        # evidence equivalence.
+        _require(
+            (
+                record.semantic_contract_version,
+                record.prompt_version,
+                record.input_schema_version,
+                record.output_schema_version,
+                record.authority_contract_version,
+            )
+            == V2_CONTRACT_BINDING,
+            "the persisted record's five-axis contract binding is not "
+            "the frozen V2 binding of record; the shared evidence-"
+            "binding rule interprets the record's own frozen V2 "
+            "contract only and fails closed",
+        )
+        expected_contract_binding = V2_CONTRACT_BINDING
+    else:
+        # Any other record contract: the frozen B1 gate refusal.
+        _require_v2_perf_record(record)
+    _verify_complete_evidence_binding(assessment, record)
+    _verify_record_binding(
+        assessment,
+        record,
+        run_id,
+        assessment_index,
+        request_description,
+        expected_contract_binding=expected_contract_binding,
+    )
 
 
 def derive_v2_advisory_classification(

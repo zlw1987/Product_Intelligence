@@ -1,0 +1,47 @@
+[isolation] fresh disposable evaluation db established under the guarded ownership marker (ambient removed before import: vendor_lookup=True vendor_cidrs=True PI_SQLITE_PATH=False)
+[isolation] Django binding verified (backend + configured NAME + opened-connection NAME + PRAGMA database_list)
+[F1a_target_mpn_rewritten] constructed: 44112a65-f9d0-4dec-8788-0e2311461973
+[F1b_candidate_title_rewritten] constructed: fe604a04-1841-4fa4-9821-c1bd28c4998c
+[F1c_recorded_context_rewritten] constructed: 94fb69f9-808d-482d-981a-4ab871f4fa88
+[F1d_control_fully_bound] constructed: 0ff75f23-49bb-412b-abb2-0986ba9c5eed
+[F2a_missing_ledger] constructed: dba4d3bc-f244-46ee-b397-5e3ecaf3e2d0
+[F2b_consistently_rewritten_unbound] constructed: 7607ae89-b7b2-4032-abf9-05feb0d434e5
+[F2c_stale_ledger_digest] constructed: 901481f9-4dd5-4d39-97e4-cfa76abbe325
+[F3a_partial_coverage] constructed: 8d188c11-a0f1-409a-ae11-5ecc876a41a7
+Semantic V2 primary attempt failed with CONNECTION_ERROR for case candidate-fa02d34f-1; entering fallback
+Semantic V2 fallback attempt failed with CONNECTION_ERROR for case candidate-fa02d34f-1; no further provider exists
+[F3b_mixed_success_and_runtime_failure] constructed: 8c80d96e-f63c-4527-bf08-fb0e245e85d2
+Semantic V2 primary attempt failed with CONNECTION_ERROR for case candidate-8f47b107-0; entering fallback
+Semantic V2 fallback attempt failed with CONNECTION_ERROR for case candidate-8f47b107-0; no further provider exists
+Semantic V2 primary attempt failed with CONNECTION_ERROR for case candidate-fa02d34f-1; entering fallback
+Semantic V2 fallback attempt failed with CONNECTION_ERROR for case candidate-fa02d34f-1; no further provider exists
+[F3c_all_runtime_failures] constructed: e8b3bcbb-bb9d-42b0-996b-065cf65716e4
+[F3d_all_not_evaluated] constructed: 20683bb5-7ab9-4c75-8965-56b0450c48f6
+[F3e_unexpected_row_ineligible_assessment] constructed: 31f9e577-a054-49bf-bdd6-8a07eb60b769
+[F3f_v1_first_candidate_population] constructed: 564f2bc3-7e4b-43b0-9aee-fa9b7c04ee3f
+[F3g_in_progress_no_running_claim] constructed: 3e084f95-d621-41cc-8437-3623678dbc16
+
+[done] 14 scenario runs constructed
+[render] F1a_target_mpn_rewritten: tmp_sv2ffu1_rendered\F1a_target_mpn_rewritten.html shot=True
+[render] F1b_candidate_title_rewritten: tmp_sv2ffu1_rendered\F1b_candidate_title_rewritten.html shot=True
+[render] F1c_recorded_context_rewritten: tmp_sv2ffu1_rendered\F1c_recorded_context_rewritten.html shot=True
+[render] F1d_control_fully_bound: tmp_sv2ffu1_rendered\F1d_control_fully_bound.html shot=True
+[render] F2a_missing_ledger: tmp_sv2ffu1_rendered\F2a_missing_ledger.html shot=True
+[render] F2b_consistently_rewritten_unbound: tmp_sv2ffu1_rendered\F2b_consistently_rewritten_unbound.html shot=True
+[render] F2c_stale_ledger_digest: tmp_sv2ffu1_rendered\F2c_stale_ledger_digest.html shot=True
+[render] F3a_partial_coverage: tmp_sv2ffu1_rendered\F3a_partial_coverage.html shot=True
+[render] F3b_mixed_success_and_runtime_failure: tmp_sv2ffu1_rendered\F3b_mixed_success_and_runtime_failure.html shot=True
+[render] F3c_all_runtime_failures: tmp_sv2ffu1_rendered\F3c_all_runtime_failures.html shot=True
+[render] F3d_all_not_evaluated: tmp_sv2ffu1_rendered\F3d_all_not_evaluated.html shot=True
+[render] F3e_unexpected_row_ineligible_assessment: tmp_sv2ffu1_rendered\F3e_unexpected_row_ineligible_assessment.html shot=True
+[render] F3f_v1_first_candidate_population: tmp_sv2ffu1_rendered\F3f_v1_first_candidate_population.html shot=True
+[render] F3g_in_progress_no_running_claim: tmp_sv2ffu1_rendered\F3g_in_progress_no_running_claim.html shot=True
+{
+ "disposable_db": "C:\\Users\\LEVIN-Z\\AppData\\Local\\Temp\\tmp_sv2rr_evaldb_a30a82f1fafdbdf1_wjjxm6km\\eval.sqlite3",
+ "owner_token": "a30a82f1fafdbdf1",
+ "dev_db_path": "C:\\dev\\Product_Intelligence\\db.sqlite3",
+ "dev_db_sha256_before": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_sha256_after": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_byte_invariant": true
+}
+[done] corrective rendered-page evidence complete

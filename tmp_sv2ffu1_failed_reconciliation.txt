@@ -1,0 +1,47 @@
+FULL REGRESSION FAILED-NODE RECONCILIATION (SV2-F-FU1)
+baseline: 33 nodes (tmp_sv2f_full_failed_sorted.txt — the 33-node PERSISTENT historical environment baseline of the SV2-F full run of record)
+current:  35 raw FAILED lines in this run (tmp_sv2ffu1_full_run.txt / tmp_sv2ffu1_full_junit.xml, ONE invocation over the final candidate bytes)
+
+node-for-node reconciliation:
+* 33/33 baseline nodes failed — identical node set (grep -cxF -f = 33; the
+  historical 33 remain UNRESOLVED, comparison reference only; the allowlist
+  was NOT expanded).
+* 2 additional FAILED members in this invocation ONLY, both members of the
+  documented per-run load-variability class (OSError WinError 6 "handle is
+  invalid" at subprocess.py:1431 — the same class whose five load-sensitive
+  members surfaced in the earlier SV2-F batch invocation and passed in
+  isolated re-run of record):
+    - tests/domain/test_domain_boundaries.py::test_domain_imports_without_django_network_or_llm_dependencies
+    - tests/evaluation/test_evaluation_boundaries.py::test_loading_the_corpus_imports_no_framework_or_provider
+  Both PASSED in spaced isolated re-runs of this task (record: the focused
+  verification chain below); neither names or imports anything touched by
+  this task (the domain package and the evaluation corpus are byte-
+  unchanged — git status: only the recorded production/test/doc files of
+  this task are modified). They are NOT part of the 33-node baseline and
+  are NOT claimed resolved or new — per-run environment variability only.
+
+NEW TEST NODES: 28 (tests/web/test_semantic_v2_f_fu1_surface_binding.py)
+COLLECTION: 9,514 -> 9,542 (+28 added / 0 removed; per-file collection diff
+of record: tmp_sv2ffu1_col_cur_perfile.txt vs tmp_sv2f_col_cur_perfile.txt —
+exactly one added file, zero count changes in any other file).
+0 skipped / 0 xfailed / 0 deselected in the full run (junit tests attr
+9,542 + 63 subtests preserved).
+
+BEFORE-FIX FAILURE REPRODUCTION (of record): the 28 new nodes were executed
+against the PRE-FIX production bytes (a git-archive shadow tree of the
+starting SHA 3d9f275cd23766cd21fef18a0ad8d3b14942a8b7): 28/28 FAILED —
+documented defect reproductions:
+* 8x assert 'VERIFIED_V2' == 'UNVERIFIED' (F1: internally consistent
+  rewrites — different target MPN / target description / candidate title /
+  candidate description / structured candidate evidence / recorded
+  deterministic context — all passed the pre-fix verification);
+* 3x assert 'ADMITTED_SAME_PRODUCT' == 'EVIDENCE_UNAVAILABLE' (F2: a
+  persisted candidate with missing ledger / stale digest / mismatched
+  provenance rendered an ADMITTED display state);
+* 3x assert 'COMPLETED' == 'COMPLETED_WITH_FAILURES' (F3: runtime-failure /
+  not-evaluated shapes claimed plain COMPLETED);
+* 8x AttributeError 'verified_admission_count' (F3: the corrected
+  population count absent);
+* 1x the pre-fix IN_PROGRESS wording claiming "Semantic evaluation runs
+  during research execution".
+Console of record: tmp_sv2ffu1_before_run.txt.

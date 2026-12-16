@@ -1089,8 +1089,10 @@ REVIEW_STATE_DISPLAY = {
 # persisted fact, never an inference).
 SURFACE_STATE_DISPLAY = {
     "IN_PROGRESS": (
-        "Semantic evaluation runs during research execution. This run has "
-        "not completed, so no recorded evaluation is displayed yet."
+        "This run has not completed (persisted lifecycle state), so no "
+        "recorded evaluation is displayed yet. A non-terminal research "
+        "run does not by itself establish that semantic evaluation is "
+        "currently running for it."
     ),
     "NO_PRICE_RESULT": (
         "The recorded semantic evaluation evidence could not be verified "
@@ -1110,7 +1112,23 @@ SURFACE_STATE_DISPLAY = {
         "decision (never NO_MATCH or UNCERTAIN)."
     ),
     "COMPLETED": (
-        "Semantic evaluation completed for the applicable candidates."
+        "Semantic evaluation completed for the applicable candidates: "
+        "every applicable candidate has a verified recorded model "
+        "decision (the applicable population is fully accounted for)."
+    ),
+    "PARTIAL_COVERAGE": (
+        "Recorded evaluation coverage is partial: at least one "
+        "applicable candidate has a verified recorded outcome, but not "
+        "all do. Candidates without verifiable recorded evidence are "
+        "shown as such — absence of recorded evidence is not a semantic "
+        "decision, and completeness is not claimed."
+    ),
+    "COMPLETED_WITH_FAILURES": (
+        "Processing of the applicable candidates is complete: every "
+        "applicable candidate has a verified recorded outcome, and at "
+        "least one recorded outcome is a runtime failure or a recorded "
+        "no-semantic-call. Those outcomes are not successful model "
+        "decisions — they are counted separately below."
     ),
 }
 
@@ -1200,6 +1218,7 @@ class SemanticEvaluationSummaryDisplay:
     review_pending_count: int
     review_confirmed_count: int
     review_rejected_count: int
+    verified_admission_count: int
     rows: "tuple[SemanticEvaluationRowDisplay, ...]"
 
 
@@ -1367,5 +1386,6 @@ def build_semantic_evaluation_presentation(surface) -> (
         review_pending_count=surface.review_pending_count,
         review_confirmed_count=surface.review_confirmed_count,
         review_rejected_count=surface.review_rejected_count,
+        verified_admission_count=surface.verified_admission_count,
         rows=tuple(row_displays),
     )

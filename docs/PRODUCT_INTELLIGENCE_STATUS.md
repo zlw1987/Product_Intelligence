@@ -4,10 +4,347 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-F-FU1 — trusted display binding and state
+accuracy (corrective follow-up to SEMANTIC-V2-F over the independent
+review of record, verdict CHANGES REQUIRED — F1 complete semantic
+evidence binding / F2 admission display requires verified persisted
+evidence / F3 accurate completion and population semantics) —
+IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW (feature branch
+`feature/vendor-refresh-web` over the starting SHA of record
+`3d9f275cd23766cd21fef18a0ad8d3b14942a8b7` — the SV2-F endpoint over
+the RAW EVIDENCE DELIVERY endpoint of record
+`b0d6602cb074b742ce500b33cdcdb1c342cd0855`; NOT merged, NOT deployed)**
+
+Corrective task of record (AD-113). The SV2-F independent review of
+record (ChatGPT) verdict: SV2-F — CHANGES REQUIRED. The product
+presentation direction is substantially accepted — no redesign of
+SV2-F, no reopening of frozen architecture. G1, G2 and the completed
+direct-model qualification remain APPROVED / FROZEN; the accepted
+9,514-node collection baseline and the 33-node historical failure
+baseline stand node-for-node. The review found the newly introduced
+read-side verification insufficient in three concrete areas — F1 /
+F2 / F3 below — and authorized the bounded correction over the
+EXISTING trusted evidence-binding implementations (no new weaker
+display equivalence; no duplicated safety rules; no new admission
+derivation call site; a narrow shared pure verification extraction
+permitted with the existing authority-owning callers' exact behavior
+preserved). V2_AUTHORITY_QUALIFIED remains False; CURRENT_REVIEW_
+POLICY_VERSION remains V1_FIRST; G-HR / G-CUT / G-AP remain NOT
+APPROVED; the F-2 deployment security HOLD remains OPEN.
+
+**F1 — complete semantic evidence binding (COMPLETE).** The display's
+`_verify_ledger_row()` checked only the whole-artifact digest anchor,
+the strict codec decode, the run identity, the assessment index and
+the source URL — a stale or foreign semantic record can share all
+three identity facts while describing a different target or candidate
+product evidence. Corrected: the verification of every V2-family
+ledger row is now the EXISTING complete trusted evidence-binding rule,
+single-sourced as the new narrow shared pure extraction
+`verify_v2_record_evidence_binding` in
+`product_intelligence/research/semantic_v2_review_admission.py` (the
+module that owns the B1 binding rules): (1) the record-contract gate
+(the V2-PERF row of record under its five-axis binding — the frozen
+B1 gate; the frozen V2 record under its own five-axis binding; any
+other contract refused with the frozen B1 gate refusal); (2) the
+COMPLETE candidate evidence binding (B1-FU1 F1 — the recorded
+candidate_product / candidate_commercial channels agree with the
+evidence reconstructed from the bound observation: raw title, raw
+description, every structured product fact, price / currency /
+condition / availability / seller / offer URL, the sales-unit
+channel); (3) the source / target / assessment / run / index /
+request-description / deterministic-context binding (the frozen B1
+rule — the five-axis pin of the record's frozen contract family, the
+S2-A re-derivation agreement with the recorded deterministic context,
+the target MPN + description binding, the source URL binding,
+the candidate identifier fields). THE B1 BOUND ADMISSION ENTRY
+(`admit_v2_review_from_persisted_run`) now uses the SAME shared rule
+with its EXACT behavior preserved (the gate -> complete-evidence ->
+record-binding order and every message are unchanged; the
+derivation re-enforces all checks before it decides) — the B1
+classifier firewall (exactly one production derivation call site,
+inside the bound admission entry) is PRESERVED: the shared rule
+performs no classification derivation, the display imports no
+classifier symbol, and the display carries zero classifier call sites
+(documented AST-verified firewall exception — the established
+B1-FU1 F2 -> B2-A -> B2-B evolution pattern; the surface's recorded
+narrow import set gained exactly the shared binding rule + the
+persisted advisory-class vocabulary). A row failing any step is
+UNVERIFIED: no fact displayed, no MATCH / NO_MATCH / UNCERTAIN count,
+no verified semantic decision, no admission claim. No existing
+digest, codec or binding check was weakened. Adversarial regression
+of record (internally consistent rewrites with the record's self-
+verification digest AND the row anchor recomputed — NOT stale-digest
+corruption): different target MPN; different target description;
+different candidate title; different candidate description; different
+structured candidate evidence (commercial price fact + product brand
+fact); recorded deterministic context inconsistent with the actual
+assessment; the valid fully-bound control — all pinned in
+`tests/web/test_semantic_v2_f_fu1_surface_binding.py`.
+
+**F2 — admission display requires verified persisted evidence
+(COMPLETE).** `_admission_disposition()` could return ADMITTED_SAME_
+PRODUCT / ADMITTED_VARIANT_SUSPECTED from the persisted candidate
+metadata (and caller-supplied facts) WITHOUT requiring
+`record_state == ROW_RECORD_VERIFIED_V2`; with the ledger row missing
+the ledger identity / digest check was skipped entirely — persisted
+candidate metadata could mint an admitted display state over a
+missing, unverified or inconsistent ledger. Corrected: a V2 admitted
+display state requires the EXISTING trusted read-side verification —
+the shared `verify_v2_confirmation_persisted_state`
+(`runs/semantic_v2_price_authority.py` — the SAME rule the confirm
+guard and the B2-B price partition run at read time; one verification
+rule, never separately evolving display and pricing rules): the strict
+decode of the immutable metadata, the bound ledger row's identity +
+digest anchor, the strict codec decode, the candidate's six provenance
+fields binding the CURRENT assessment, the record's complete binding,
+and the re-derived classification's equality with the persisted one.
+Missing / malformed / stale / foreign / unbound ledger evidence ->
+the explicit evidence-unavailable disposition (no admitted claim, no
+misleading review-state association, no candidate link from the
+semantic row). The caller-supplied `candidate_admission_facts` are
+consumer evidence only: when supplied they are proven COMPLETELY
+EQUIVALENT to the surface's own freshly loaded + verified persisted
+metadata (advisory class + ledger row id + payload digest — the
+B2-B-FU1 F1 consumer-equivalence pattern); any disagreement fails the
+whole invocation closed. Candidate identity, review state and the
+admitted class come from the verified persisted evidence — never from
+the caller. A null-class candidate on a V2_PRIMARY run is out of
+contract (N2) -> fail closed. No persisted review candidate was
+changed or deleted; the human-review confirmation and price-
+authorization contracts are untouched (their suites pass unmodified).
+Required tests of record: valid candidate + missing ledger; stale
+ledger digest; invalid ledger codec; consistently rewritten but
+unbound ledger (the sharpest control — coherently re-attached
+metadata over the rewritten row); mismatched persisted admission
+metadata (candidate target description); caller-supplied facts
+inconsistent with persisted metadata (fails the whole invocation
+closed); positive controls for valid admitted same-product and
+suspected-variant records — exercised over BOTH the trusted surface
+service (with the view's own consumer evidence shape) and the actual
+rendered report.
+
+**F3 — accurate completion and population semantics (COMPLETE).** The
+summary returned COMPLETED whenever >= 1 verified V2 row existed
+(even with other applicable candidates unevidenced, failed or non-
+evaluated) and the HTML claimed "Semantic evaluation completed for
+the applicable candidates" — an overclaim. Corrected over the
+existing persisted facts (no schema change, no new lifecycle
+framework): the run-level states are IN_PROGRESS (the persisted
+lifecycle CREATED / RUNNING — presented ONLY because the lifecycle
+supports it; the wording no longer claims semantic execution itself
+is currently running); NO_PRICE_RESULT; NO_APPLICABLE_CANDIDATES;
+EVIDENCE_UNAVAILABLE; **PARTIAL_COVERAGE** (verified records for
+some, not all, eligible candidates — completeness never claimed);
+**COMPLETED_WITH_FAILURES** (every eligible candidate fully
+accounted for, >= 1 recorded outcome a RUNTIME_FAILURE or a
+NOT_EVALUATED record — those outcomes are NEVER successful model
+decisions, counted separately); COMPLETED (every eligible candidate
+fully accounted for by a recorded model decision). A verified record
+carrying RUNTIME_FAILURE / NOT_EVALUATED never counts as a
+successful decision (the counts were already separate — the STATE
+now agrees). Under F1 a verified row can only bind a V2-eligible
+assessment (the complete binding re-derives the S2-A state), so an
+unexpected ledger row attached to an ineligible assessment is
+UNVERIFIED — it never inflates the evaluated population and never
+produces a contradictory no-applicable / completed state. Population
+labeling corrected: the summary now carries the SEPARATE
+`review_candidate_count` (the raw persisted review-candidate
+population — NOT automatically verified V2 admissions) and
+`verified_admission_count` (the persisted candidates whose admission
+evidence verified at display time — invalid / unverifiable rows and
+V1_FIRST candidates never contribute); the rendered lines are
+"Persisted review candidates (separate population)" + "Verified V2
+admissions" (human-review state and price eligibility remain
+distinct). Required tests of record (all pinned + passing):
+one valid evaluation + one eligible candidate without ledger
+evidence (PARTIAL_COVERAGE); mixed successful + runtime-failure
+outcomes; all runtime failures; all NOT_EVALUATED records; invalid /
+unexpected ledger evidence on an ineligible assessment; persisted
+candidate without verified admission; V1_FIRST candidate
+population; valid complete mixed MATCH / NO_MATCH / UNCERTAIN
+control (COMPLETED); zero admitted candidates with otherwise
+complete valid evaluation (COMPLETED, summary visible — F-UX-1
+preserved). Count reconciliation over the ACTUAL persisted
+populations is proven in every test (`_db_reconcile` — the surface
+counts equal the DB populations, each population counted exactly
+once).
+
+**PRESERVED (the accepted SV2-F implementation of record).** The
+existing SV2-F presentation structure is kept: F-UX-1 semantic
+visibility with zero admitted candidates; the reason-code and
+dimension translations (exhaustiveness pinned); the existing safe URL
+handling + F-UX-3 correction; F-UX-2 cross-section clarity (now only
+over correctly bound evidence); the B2-B human-review presentation;
+Machine Price invariance; Reviewed Price / Compact Quote / Working
+Quote authority; the Variant Offers partition; the deterministic
+identity dispositions; the existing V1_FIRST + mixed-policy safety;
+the already accepted import-boundary constraints; the generic U4
+admission-refusal explanation (the exact classifier-only sub-reason
+is not persisted and is not invented). No new framework, ledger,
+pricing pathway or classifier; no new prompt or model work.
+
+**TEST-NODE DELTA (exact).** Collection **9,514 → 9,542 (+28 added /
+0 removed)**: +28 — the NEW file `tests/web/test_
+semantic_v2_f_fu1_surface_binding.py` (F1: 8 nodes — the six
+mandated adversarial cases (the candidate-title / description and
+the structured-evidence cases parametrized) + the valid fully-bound
+control; F2: 12 nodes — the seven mandated cases + the null-class
+fail-closed + two positive admitted controls + the caller-facts
+equivalence; F3: 12 nodes — the nine mandated population / state
+cases + the in-progress no-running-claim + the no-applicable-with-
+unexpected-rows). 0 skipped / 0 xfailed / 0 deselected. No test
+deleted / renamed / skipped / xfailed / deselected / weakened.
+BEFORE-FIX FAILURE REPRODUCTION (of record): the 28 new nodes
+executed against the PRE-FIX production bytes (a git-archive shadow
+tree of the starting SHA) — **28/28 FAILED** (8x the foreign / stale
+records accepted as VERIFIED_V2; 3x ADMITTED display states over
+missing / stale / unbound ledger evidence; 3x COMPLETED over
+recorded-failure populations; 8x the missing corrected population
+count; 1x the pre-fix in-progress running-claim) — console:
+`tmp_sv2ffu1_before_run.txt`. The ONLY modified existing test files
+are the four RECORDED least-privilege boundary evolutions (additive;
+no existing assertion changed; the established B1-FU1 F2 -> B2-A ->
+B2-B -> SV2-F pattern): `tests/runs/test_research_run_boundaries.py`
+(the surface's recorded narrow import set + the two non-classifier
+admission symbols), `tests/research/test_price_aggregation_
+boundaries.py` (the surface's recorded module-set exception + the
+admission module), `tests/research/test_research_identity_
+boundaries.py` (the same recorded module-set exception), `tests/
+research/test_semantic_v2_review_admission.py` (the documented
+AST-verified SV2-F-FU1 F1 firewall exception for the surface file —
+exact two-symbol import set, exactly one shared-rule call site
+inside `_verify_ledger_row`, zero classifier call sites, no
+classifier symbol named) — plus the two F3-MANDATED label
+corrections in `tests/web/test_semantic_v2_f_review_surface.py`
+("Admitted review candidates (separate population)" -> "Persisted
+review candidates (separate population)" + the distinct "Verified V2
+admissions" line — the mandated population-label correction; no
+count assertion changed).
+
+**VALIDATION (exact).** Focused batch over the final bytes (tests/web
++ tests/runs + tests/semantic + tests/execution + tests/research +
+tests/providers, ONE invocation — `tmp_sv2ffu1_focused_final.xml`):
+only members of the 33-node PERSISTENT historical environment
+baseline failed (12 in this batch — 0 new, 0 gone); ZERO failures in
+any file changed by this task. FULL pytest ONE RUN over the final
+candidate bytes (console + JUnit, SAME invocation —
+`tmp_sv2ffu1_full_run.txt` + `tmp_sv2ffu1_full_junit.xml`, 832.12 s):
+junit tests attr 9,605 = 9,542 collected items (9,514 baseline + 28
+of record) + 63 subtests (the 63-subtest baseline PRESERVED) / **35
+failed + 0 errors + 0 skipped** = the 33-node PERSISTENT historical
+environment baseline NODE-FOR-NODE + 2 members of the documented
+per-run load-variability class (OSError WinError 6 "handle is
+invalid" at subprocess.py:1431 — the same class whose five load-
+sensitive members surfaced in the earlier SV2-F batch invocation and
+passed in isolated re-run of record): `tests/domain/test_domain_
+boundaries.py::test_domain_imports_without_django_network_or_llm_
+dependencies` + `tests/evaluation/test_evaluation_boundaries.py::
+test_loading_the_corpus_imports_no_framework_or_provider` — BOTH
+PASSED in spaced isolated re-run of this task (the failed full run is
+NOT called green; the historical 33 remain UNRESOLVED, comparison
+reference only; the allowlist was NOT expanded). ZERO failures in any
+file changed by this task: the 28 new nodes + the 41 SV2-F nodes +
+the boundary / B1 / B2 / B2-B / pricing suites (17 tracked suites —
+1,134 nodes) all PASSED in the full run (reconciliation of record
+`tmp_sv2ffu1_failed_reconciliation.txt`). `manage.py check`: 0 issues
+(0 silenced); `makemigrations --check --dry-run`: No changes detected
+(no model change; no migration). Sensitive-data review (boolean-only,
+values never echoed — `tmp_sv2ffu1_sensitive_scan.py` +
+`tmp_sv2ffu1_sensitive_scan_result.txt`): CLEAN over all new/changed
+artifacts (25 targets — including the 14 corrective rendered HTML
+pages + manifests). Corrective rendered evidence of the 14 AFFECTED
+scenarios (the F1 negative controls, the F1 fully-bound control, the
+F2 missing-ledger / rewritten-unbound / stale-digest, the F3
+partial / with-failures / all-failures / all-not-evaluated /
+ineligible-row / V1-population / in-progress) over the ACTUAL report
+view + templates + an isolated loopback runserver on a FRESH guarded
+disposable evaluation db (`tmp_sv2ffu1_render_scenarios.py` — the
+recorded `tmp_sv2rr_db_guard` mechanism): `tmp_sv2ffu1_rendered/`
+(+ digest-bound `render_manifest.json` + `isolation.json`) — the
+EXISTING rendered evidence (`tmp_sv2f_rendered/`) is UNTOUCHED
+(newest mtime 2026-12-14T18:24, pre-session; all 23 pages re-verify
+against their manifest digests under the recorded LF-normalization).
+
+**CHANGED FILES (exact).** Production: 4 modified
+(`product_intelligence/research/semantic_v2_review_admission.py` —
+the shared pure extraction + the parameterized five-axis pin
+defaulting to the frozen V2-PERF binding + the new public symbol;
+`product_intelligence/execution/semantic_decision_persistence.py` —
+the bound admission entry uses the shared rule, exact behavior
+preserved; `product_intelligence/runs/semantic_v2_review_surface.py`
+— F1 complete binding in `_verify_ledger_row`, F2 verified-evidence
+admission in `_admission_disposition`, F3 states +
+`verified_admission_count`; `product_intelligence/web/
+presentation.py` — the new state labels + the corrected IN_PROGRESS
+wording + the population-label split) + 1 template modified
+(`product_intelligence/web/templates/web/research_detail.html` — the
+dl condition + the two population lines). Tests: 1 NEW file (28
+nodes) + 5 modified files (4 recorded boundary evolutions + the two
+F3-mandated label corrections in the existing SV2-F file — additive
+only). Docs: this document + the PLAN (the AD-113 entry). Evidence:
+the `tmp_sv2ffu1_*` set (before-fix console; focused / full JUnit +
+consoles; collection manifests + per-file diff; failed-node
+reconciliation; the corrective rendered set + manifests; sensitive
+scan + result). ZERO new live model calls; ZERO production vendor
+calls.
+
+**INVARIANCE (exact).** The B1 classifier firewall (the shared
+extraction performs no classification derivation; exactly one
+production derivation call site — inside the bound admission entry —
+re-pinned and passing; the display imports no classifier symbol and
+carries zero classifier call sites); the S2-A contract-only guard
+(no production layer imports or names the S2-A contract module);
+the existing trusted read-side verification REUSED (one rule — the
+display, the confirm guard, and the price partition all run
+`verify_v2_confirmation_persisted_state`); the bound admission entry's
+exact behavior preserved (same check order + messages — its 65-node
+suite passes unmodified); the frozen B1 / B2-A / B2-B / B2-B-FU1
+contracts byte-unchanged and their suites passing unmodified; the
+frozen 4A arithmetic, the Machine Price snapshot, the reviewed-price /
+compact-quote boundaries, the Variant Offers partition, the working-
+quote policy, the vendor / comparable / public-search authorities
+UNCHANGED (no new price arithmetic, no new authority table / registry
+/ framework); V2_AUTHORITY_QUALIFIED stays False;
+CURRENT_REVIEW_POLICY_VERSION stays V1_FIRST; no V2_PRIMARY activation
+path (the ordinary intake creates V1_FIRST runs — pinned); no schema /
+migration change (makemigrations --check: No changes detected); the
+development `db.sqlite3` digest byte-invariant before/after of record
+(`tmp_sv2ffu1_rendered/isolation.json` — 94b71837… == 94b71837…);
+the 33-node historical environment failure baseline stands unmasked
+(comparison reference only — NOT claimed resolved); the F-2
+deployment security HOLD remains OPEN; no destructive Git command
+used (no restore / reset / checkout / stash / clean; no force push);
+all previously untracked evidence preserved; NOT merged, NOT
+deployed.
+
+**Remaining truthful presentation limitations (exact).** (1) A
+persisted U4 MATCH refused on the grounded evidence bar displays the
+generic bounded refusal (the exact sub-reason is B1-classifier-only
+— the firewall forbids the display re-derivation; the generic
+explanation is acceptable per the amendment and no more specific
+reason is invented); (2) "evaluation not invoked" is not
+representable truthfully from absence (frozen S2-B semantics) — the
+explicit unavailable state is used; (3) the per-attempt runtime
+internals (latency / token counts / finish reasons) are deliberately
+NOT projected; (4) the four boundary-test evolutions + the two F3-
+mandated label corrections are disclosed in the TEST-NODE DELTA above
+(the established recorded pattern; no existing assertion changed);
+(5) the standing blockers are unchanged: the F-2 HOLD (OPEN) + the
+33-node persistent environment baseline (unresolved — comparison
+reference). No scope deviations.
+
+**Next.** ChatGPT independent review of PRODUCT-INTEL.SEMANTIC-V2-F-
+FU1 over this commit of record (the corrective rendered evidence set
+is digest-bound in `tmp_sv2ffu1_rendered/render_manifest.json`; the
+before-fix failure reproduction is in `tmp_sv2ffu1_before_run.txt`).
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-F — semantic result visibility and product
 UX (bounded presentation + read-side integration over the approved
-DIRECT MODEL QUALIFICATION of record) — IMPLEMENTED / PENDING CHATGPT
-INDEPENDENT REVIEW (feature branch `feature/vendor-refresh-web` over the
+DIRECT MODEL QUALIFICATION of record) — IMPLEMENTED / CHANGES
+REQUIRED PER INDEPENDENT REVIEW — CORRECTED BY SEMANTIC-V2-F-FU1
+(feature branch `feature/vendor-refresh-web` over the
 RAW EVIDENCE DELIVERY endpoint of record
 `b0d6602cb074b742ce500b33cdcdb1c342cd0855`; NOT merged, NOT deployed)**
 

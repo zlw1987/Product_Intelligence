@@ -1,0 +1,72 @@
+[
+ {
+  "tag": "F1a_target_mpn_rewritten",
+  "run_id": "44112a65-f9d0-4dec-8788-0e2311461973",
+  "note": "F1 negative control: same run/index/URL, different target MPN — internally consistent rewrite (both digests recomputed) — fails closed, no decision rendered"
+ },
+ {
+  "tag": "F1b_candidate_title_rewritten",
+  "run_id": "fe604a04-1841-4fa4-9821-c1bd28c4998c",
+  "note": "F1 negative control: same run/index/URL, different candidate product title — fails closed, no decision rendered"
+ },
+ {
+  "tag": "F1c_recorded_context_rewritten",
+  "run_id": "94fb69f9-808d-482d-981a-4ab871f4fa88",
+  "note": "F1 negative control: recorded deterministic context inconsistent with the actual assessment — fails closed, no decision rendered"
+ },
+ {
+  "tag": "F1d_control_fully_bound",
+  "run_id": "0ff75f23-49bb-412b-abb2-0986ba9c5eed",
+  "note": "F1 positive control: the fully bound record still verifies, renders the decision and the admitted disposition"
+ },
+ {
+  "tag": "F2a_missing_ledger",
+  "run_id": "dba4d3bc-f244-46ee-b397-5e3ecaf3e2d0",
+  "note": "F2 negative control: valid persisted candidate with the ledger row deleted out-of-band — no admitted display claim"
+ },
+ {
+  "tag": "F2b_consistently_rewritten_unbound",
+  "run_id": "7607ae89-b7b2-4032-abf9-05feb0d434e5",
+  "note": "F2 negative control (sharpest): consistently rewritten ledger (both digests recomputed) + coherently re-attached candidate metadata — the pre-F2 defect rendered this as ADMITTED"
+ },
+ {
+  "tag": "F2c_stale_ledger_digest",
+  "run_id": "901481f9-4dd5-4d39-97e4-cfa76abbe325",
+  "note": "F2 negative control: candidate metadata over a stale-digest ledger row — no admitted display claim"
+ },
+ {
+  "tag": "F3a_partial_coverage",
+  "run_id": "8d188c11-a0f1-409a-ae11-5ecc876a41a7",
+  "note": "F3: one valid evaluation + one eligible candidate without ledger evidence — PARTIAL_COVERAGE, no completeness overclaim"
+ },
+ {
+  "tag": "F3b_mixed_success_and_runtime_failure",
+  "run_id": "8c80d96e-f63c-4527-bf08-fb0e245e85d2",
+  "note": "F3: mixed successful + runtime-failure outcomes — COMPLETED_WITH_FAILURES (the failure is not a model decision)"
+ },
+ {
+  "tag": "F3c_all_runtime_failures",
+  "run_id": "e8b3bcbb-bb9d-42b0-996b-065cf65716e4",
+  "note": "F3: all runtime failures — COMPLETED_WITH_FAILURES, zero model decisions"
+ },
+ {
+  "tag": "F3d_all_not_evaluated",
+  "run_id": "20683bb5-7ab9-4c75-8965-56b0450c48f6",
+  "note": "F3: all NOT_EVALUATED records — COMPLETED_WITH_FAILURES, zero model decisions"
+ },
+ {
+  "tag": "F3e_unexpected_row_ineligible_assessment",
+  "run_id": "31f9e577-a054-49bf-bdd6-8a07eb60b769",
+  "note": "F3: unexpected ledger evidence on an ineligible assessment — counted unverified, the evaluated population is not inflated, no contradictory state"
+ },
+ {
+  "tag": "F3f_v1_first_candidate_population",
+  "run_id": "564f2bc3-7e4b-43b0-9aee-fa9b7c04ee3f",
+  "note": "F3: V1_FIRST candidate population — the persisted review-candidate population is distinct from the verified V2 admission count (zero)"
+ },
+ {
+  "tag": "F3g_in_progress_no_running_claim",
+  "run_id": "3e084f95-d621-41cc-8437-3623678dbc16",
+  "note": "F3: persisted lifecycle RUNNING — the in-progress state is lifecycle-backed and never claims semantic execution is running"
+ }
+]

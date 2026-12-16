@@ -431,9 +431,12 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
             # imports the research core ONLY through the recorded narrow
             # module set (the snapshot decode, the ledger digest +
             # strict codec helpers, the three recorded ledger record
-            # types, and the frozen S2-C eligibility predicate). It
-            # names no identity primitive, no S2-A contract module,
-            # and no admission symbol. The symbol-level exactness is
+            # types, and the frozen S2-C eligibility predicate). SV2-F-
+            # FU1 F1 (recorded evolution): it adds the admission module
+            # for the EXISTING complete trusted evidence-binding rule
+            # (the shared pure rule — no classification derivation, no
+            # admission predicate). It names no identity primitive and
+            # no S2-A contract module. The symbol-level exactness is
             # pinned by tests/runs/test_research_run_boundaries.py::
             # test_runs_research_import_allowlist.
             assert offending <= {
@@ -443,6 +446,7 @@ def test_no_outer_layer_is_wired_to_the_identity_primitive_yet(root: Path) -> No
                 "product_intelligence.research.semantic_decision_v2",
                 "product_intelligence.research.semantic_decision_v2_perf",
                 "product_intelligence.research.semantic_v2",
+                "product_intelligence.research.semantic_v2_review_admission",
             }, f"{path} imports {sorted(offending)}"
             continue
         assert not offending, f"{path} imports {sorted(offending)}"

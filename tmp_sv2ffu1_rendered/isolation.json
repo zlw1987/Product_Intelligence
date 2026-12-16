@@ -1,0 +1,8 @@
+{
+ "disposable_db": "C:\\Users\\LEVIN-Z\\AppData\\Local\\Temp\\tmp_sv2rr_evaldb_a30a82f1fafdbdf1_wjjxm6km\\eval.sqlite3",
+ "owner_token": "a30a82f1fafdbdf1",
+ "dev_db_path": "C:\\dev\\Product_Intelligence\\db.sqlite3",
+ "dev_db_sha256_before": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_sha256_after": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_byte_invariant": true
+}

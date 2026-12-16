@@ -1060,6 +1060,91 @@ class TestModulePurity:
                     for module, symbols in _B2B_RUNS_PRICE_AUTHORITY_IMPORT_ALLOWLIST.items()
                 }, (path, research_imports)
                 continue
+            if path.name == "semantic_v2_review_surface.py" and (
+                "semantic_v2_review_admission" in source
+            ):
+                # SV2-F-FU1 F1 EXPLICIT exception (documented + tested
+                # — the recorded firewall-evolution pattern of B1-FU1
+                # F2 / B2-A / B2-B): the trusted read-only semantic-
+                # evaluation display surface (the runs-owned projection
+                # of the persisted ledger / candidate / snapshot state
+                # for the report presentation) reuses the EXISTING
+                # complete trusted evidence-binding rule to verify
+                # every V2-family ledger row before any fact of it is
+                # displayed (the SV2-F independent-review F1 amendment:
+                # the run / index / source-URL binding alone was
+                # insufficient — a stale or foreign record can share
+                # all three while describing a different target or
+                # candidate product evidence). The surface names
+                # exactly two admission-module symbols (the recorded
+                # narrow set — re-pinned in
+                # tests/runs/test_research_run_boundaries.py::
+                # test_runs_research_import_allowlist):
+                #   * verify_v2_record_evidence_binding — the shared
+                #     pure COMPLETE evidence binding (the record-
+                #     contract gate, the complete candidate evidence
+                #     binding, the source / target / assessment / run
+                #     / index / request-description / deterministic-
+                #     context binding) — NOT a classifier symbol: it
+                #     performs no classification derivation, so the B1
+                #     classifier firewall (exactly one production
+                #     derivation call site, inside the bound admission
+                #     entry) is preserved;
+                #   * V2AdvisoryClass — the persisted advisory-class
+                #     vocabulary (the disposition dispatch over the
+                #     verified persisted metadata the shared runs-
+                #     owned read-side verification returns — the F2
+                #     amendment reuses verify_v2_confirmation_
+                #     persisted_state, never the classifier).
+                # The ACTUAL call sites (AST) are verified: exactly
+                # ONE production call of the shared binding rule —
+                # inside _verify_ledger_row — and ZERO call sites of
+                # any classifier symbol.
+                tree = ast.parse(source)
+                admission_imports: set[str] = set()
+                for node in ast.walk(tree):
+                    if (
+                        isinstance(node, ast.ImportFrom)
+                        and node.module
+                        == "product_intelligence.research.semantic_v2_"
+                        "review_admission"
+                    ):
+                        admission_imports.update(
+                            a.asname or a.name for a in node.names
+                        )
+                assert admission_imports == {
+                    "V2AdvisoryClass",
+                    "verify_v2_record_evidence_binding",
+                }, (path, admission_imports)
+                binding_sites = [
+                    node.lineno
+                    for node in ast.walk(tree)
+                    if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id
+                    == "verify_v2_record_evidence_binding"
+                ]
+                assert len(binding_sites) == 1, (path, binding_sites)
+                fn = _top_level_function(path, "_verify_ledger_row")
+                assert (
+                    fn is not None
+                    and fn.lineno <= binding_sites[0] <= fn.end_lineno
+                ), (path, binding_sites[0])
+                # The classifier is untouched: zero call sites of any
+                # classifier symbol, and no raw-derivation / predicate
+                # / verification / codec / provenance symbol named.
+                assert not _classifier_call_sites(path), path
+                for symbol in (
+                    "derive_v2_advisory_classification",
+                    "is_v2_review_admissible",
+                    "verify_v2_review_confirmation",
+                    "verify_v2_admission_evidence",
+                    "encode_v2_review_admission_record",
+                    "decode_v2_review_admission_record",
+                    "v2_candidate_provenance_fields_bind",
+                ):
+                    assert symbol not in source, (path, symbol)
+                continue
             assert "semantic_v2_review_admission" not in source, path
             assert "derive_v2_advisory_classification" not in source, path
             assert "is_v2_review_admissible" not in source, path
