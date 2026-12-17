@@ -1,0 +1,144 @@
+.F..........FF..                                                         [100%]
+================================== FAILURES ===================================
+_ TestF2AdmissionBindsDisplayedEvidence.test_candidate_metadata_naming_a_different_ledger_row_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x0000022DF45F4690>
+client = <django.test.client.Client object at 0x0000022DF4982210>
+
+    def test_candidate_metadata_naming_a_different_ledger_row_fails_closed(
+        self, client
+    ) -> None:
+        # Independently inconsistent ledger evidence (DB-level): the
+        # candidate at index 0 carries coherent admission metadata
+        # naming the row at index 1 — a different ledger identity than
+        # the displayed evidence of its own row. No admitted surface
+        # state can come from it.
+        observations = (
+            _observation(url="https://e.com/a"),
+            _observation(url="https://e.com/b", product_title="Generic drive"),
+        )
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=observations,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+        )
+        candidates = list(
+            AiAssistedReviewCandidate.objects.filter(run=run).order_by(
+                "assessment_index"
+            )
+        )
+        row_1 = _row(run, 1)
+>       candidate_0 = candidates[0]
+                      ^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:362: IndexError
+_ TestF4TruthfulWording.test_ineligible_source_notice_makes_no_execution_claim _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x0000022DF4608B00>
+client = <django.test.client.Client object at 0x0000022DF48B12B0>
+
+    def test_ineligible_source_notice_makes_no_execution_claim(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment (no ledger row): the notice
+        # states that no semantic evaluation was REQUIRED for this
+        # source (the applicable-rules fact) — the old "Not
+        # semantically evaluated" historical claim is gone, and no
+        # verification-failure disclosure appears (there is no
+        # recorded evidence).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_U1, OBS_EXACT),
+            v2_response=_v2_response(),
+        )
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "NONE"
+        section = _section(_get(client, run).content.decode("utf-8"))
+        assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+        assert "Not semantically evaluated" not in section
+        assert "not semantically evaluated" not in section.lower()
+>       assert (
+            "Recorded ledger evidence exists for this source"
+            not in section
+        )
+E       AssertionError: assert 'Recorded le... this source' not in '<section id...\n</section>'
+E         
+E         'Recorded ledger ev...sts for this source' is contained here:
+E                     Recorded ledger evidence exists for this source, but it could
+E                     not be verified as applicable semantic evaluation evidence
+E                     for this source; it is disclosed in the summary counts and
+E                     carries no decision.
+E                   </p>...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:733: AssertionError
+_ TestF4TruthfulWording.test_ineligible_source_discloses_unverifiable_recorded_evidence _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x0000022DF4608C30>
+client = <django.test.client.Client object at 0x0000022DF4603310>
+
+    def test_ineligible_source_discloses_unverifiable_recorded_evidence(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment WITH an unexpected (foreign)
+        # ledger row: the recorded evidence is disclosed accurately
+        # (it could not be verified as applicable semantic evaluation
+        # evidence for this source) — never presented as an
+        # evaluation of the source.
+        observations = (OBS_U1, OBS_EXACT)
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=observations,
+            v2_response=_v2_response(),
+        )
+        _foreign_row_at(run, 1)
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "UNVERIFIED"
+        assert s.unverified_row_count == 1
+        section = _section(_get(client, run).content.decode("utf-8"))
+        assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+>       assert (
+            "Recorded ledger evidence exists for this source, but it "
+            "could not be verified as applicable semantic evaluation "
+            "evidence for this source" in section
+        )
+E       assert 'Recorded ledger evidence exists for this source, but it could not be verified as applicable semantic evaluation evidence for this source' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    Semantic evaluation completed for the ...the summary counts and\n          carries no decision.\n        </p>\n        \n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:762: AssertionError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_candidate_metadata_naming_a_different_ledger_row_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_notice_makes_no_execution_claim
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_discloses_unverifiable_recorded_evidence

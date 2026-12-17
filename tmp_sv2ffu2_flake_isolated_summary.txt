@@ -1,0 +1,9 @@
+re-run 1: failed=0 :: tests/runs/test_research_run_boundaries.py::test_the_domain_still_imports_without_django_present
+re-run 2: failed=0 :: tests/research/test_enterprise_ssd_boundaries.py::test_importing_enterprise_ssd_pulls_in_no_third_party
+re-run 3: failed=0 :: tests/research/test_enterprise_ssd_boundaries.py::test_importing_enterprise_ssd_does_not_load_django
+re-run 4: failed=1 :: tests/research/test_listing_normalization_boundaries.py::test_importing_the_research_core_still_pulls_in_no_third_party_dependency
+re-run 5: failed=0 :: tests/research/test_research_identity_boundaries.py::test_importing_the_research_core_pulls_in_no_third_party_dependency
+re-run 6: failed=1 :: tests/research/test_specification_boundaries.py::test_importing_specifications_pulls_in_no_third_party_dependency
+re-run 7: failed=0 :: tests/providers/test_provider_boundaries.py::test_importing_the_provider_boundary_pulls_in_no_third_party_dependency
+re-run 8: failed=0 :: tests/providers/test_provider_boundaries.py::test_importing_the_page_boundary_pulls_in_no_third_party_dependency
+re-run 9: failed=0 :: tests/providers/test_provider_boundaries.py::test_http_pdf_imports_no_third_party_dependency

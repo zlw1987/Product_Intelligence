@@ -1,0 +1,35 @@
+[isolation] fresh disposable evaluation db established under the guarded ownership marker (ambient removed before import: vendor_lookup=True vendor_cidrs=True PI_SQLITE_PATH=False)
+[isolation] Django binding verified (backend + configured NAME + opened-connection NAME + PRAGMA database_list)
+[F1a_legacy_v2_display_path] constructed: ea22892a-dc46-4b20-a3a3-39ff413eb93b
+[F2a_foreign_row_metadata] constructed: 47b56c93-c91f-4a20-a21b-5680e5420b44
+[F2b_control_equivalent_evidence] constructed: 284dc91a-ccc6-42ad-8361-e89da176cce0
+[F3a_v1_first_legitimate_candidate] constructed: cd706599-6d34-440e-a6d7-f8208a3372b5
+[F3b_v1_first_out_of_band_metadata] constructed: d07e0b42-20d4-448c-9337-fbb286c2a80a
+[F3c_uninterpretable_policy_with_candidate] constructed: cf8652a5-b8d4-450c-aeed-befae172b6e2
+[F4a_no_applicable_clean] constructed: bdeffa8f-19fb-4baa-aeca-b870dfd89aa7
+[F4b_no_applicable_unexpected_row] constructed: 96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d
+[F4c_ineligible_source_with_unexpected_row] constructed: da4656d5-8bbd-40ae-9661-845a8e7b68a9
+[F4d_ineligible_source_clean] constructed: e48f5876-76be-4bfa-93e9-280c806c5363
+[F4e_verified_not_evaluated_control] constructed: 726b7575-0d10-47cd-901a-fd2e764eae65
+
+[done] 11 scenario runs constructed
+[render] F1a_legacy_v2_display_path: tmp_sv2ffu2_rendered\F1a_legacy_v2_display_path.html shot=True
+[render] F2a_foreign_row_metadata: tmp_sv2ffu2_rendered\F2a_foreign_row_metadata.html shot=True
+[render] F2b_control_equivalent_evidence: tmp_sv2ffu2_rendered\F2b_control_equivalent_evidence.html shot=True
+[render] F3a_v1_first_legitimate_candidate: tmp_sv2ffu2_rendered\F3a_v1_first_legitimate_candidate.html shot=True
+[render] F3b_v1_first_out_of_band_metadata: tmp_sv2ffu2_rendered\F3b_v1_first_out_of_band_metadata.html shot=True
+[render] F3c_uninterpretable_policy_with_candidate: tmp_sv2ffu2_rendered\F3c_uninterpretable_policy_with_candidate.html shot=True
+[render] F4a_no_applicable_clean: tmp_sv2ffu2_rendered\F4a_no_applicable_clean.html shot=True
+[render] F4b_no_applicable_unexpected_row: tmp_sv2ffu2_rendered\F4b_no_applicable_unexpected_row.html shot=True
+[render] F4c_ineligible_source_with_unexpected_row: tmp_sv2ffu2_rendered\F4c_ineligible_source_with_unexpected_row.html shot=True
+[render] F4d_ineligible_source_clean: tmp_sv2ffu2_rendered\F4d_ineligible_source_clean.html shot=True
+[render] F4e_verified_not_evaluated_control: tmp_sv2ffu2_rendered\F4e_verified_not_evaluated_control.html shot=True
+{
+ "disposable_db": "C:\\Users\\LEVIN-Z\\AppData\\Local\\Temp\\tmp_sv2rr_evaldb_45b6902f1fd1cc16_3z7_q96i\\eval.sqlite3",
+ "owner_token": "45b6902f1fd1cc16",
+ "dev_db_path": "C:\\dev\\Product_Intelligence\\db.sqlite3",
+ "dev_db_sha256_before": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_sha256_after": "94b718370dbdb01732f255b23cf3ecde51e7ac0070c9570cf54d47a6969d0cb0",
+ "dev_db_byte_invariant": true
+}
+[done] corrective rendered-page evidence complete

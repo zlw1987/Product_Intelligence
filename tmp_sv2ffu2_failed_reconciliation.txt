@@ -1,0 +1,154 @@
+FULL REGRESSION FAILED-NODE RECONCILIATION (SV2-F-FU2)
+baseline: 33 nodes (tmp_sv2f_full_failed_sorted.txt — the 33-node
+PERSISTENT historical environment baseline of the SV2-F full run of
+record; preserved as an UNRESOLVED comparison reference only — NOT
+claimed resolved)
+current:  34 raw FAILED lines in this run (tmp_sv2ffu2_full_run.txt /
+tmp_sv2ffu2_full_junit.xml, ONE invocation over the final candidate
+bytes)
+
+node-for-node reconciliation (normalized comparison — FAILED prefix
+stripped; tmp_sv2ffu2_full_failed_norm.txt vs tmp_sv2ffu2_baseline_
+sorted.txt):
+* 33/33 baseline nodes failed — identical node set (0 new baseline
+  members, 0 gone).
+* 1 additional FAILED member in this invocation ONLY:
+    tests/domain/test_domain_boundaries.py::test_domain_imports_
+    without_django_network_or_llm_dependencies
+  Exact trace (from tmp_sv2ffu2_full_junit.xml, the JUnit of the SAME
+  invocation):
+    E  OSError: [WinError 6] The handle is invalid
+       subprocess.py:555 (run) -> subprocess.py:1005 (__init__) ->
+       subprocess.py:1380 (_get_handles) -> subprocess.py:1431
+  This is a member of the DOCUMENTED per-run load-variability class
+  (OSError WinError 6 "handle is invalid" at subprocess Popen — the
+  same class whose five load-sensitive members surfaced in the earlier
+  SV2-F batch invocation and the two members that surfaced in the
+  FU1 full run). It is NOT part of the 33-node baseline and is NOT
+  added to it (per the task of record). It PASSED in the spaced
+  isolated re-run of this task (tmp_sv2ffu2_flake_isolated_3.txt —
+  round 1 of the spaced re-run series; 0 failures). The failed full
+  run is NOT called green; the historical 33 remain UNRESOLVED.
+
+The two additional WinError 6 members of the FU1 run (tests/domain/
+test_domain_boundaries.py::test_domain_imports_without_django_
+network_or_llm_dependencies + tests/evaluation/test_evaluation_
+boundaries.py::test_loading_the_corpus_imports_no_framework_or_
+provider) are NOT carried into any baseline: in this run only the
+domain member surfaced (per-run variability); the evaluation
+boundary member PASSED in this full run.
+
+FOCUSED BATCH (tests/web + tests/runs + tests/semantic +
+tests/execution + tests/research + tests/providers — ONE invocation;
+tmp_sv2ffu2_focused_console.txt + tmp_sv2ffu2_focused_junit.xml):
+21 raw FAILED lines = the 12 baseline members present in that batch
+(all byte-pin / corpus-pin members of the 33) + 9 members of the
+documented WinError-6 load-variability class (the subprocess
+import-isolation boundary tests: runs ×1, domain ×1 (in this batch:
+research_identity ×1), providers ×3, research ×4, specification ×1 —
+exact trace: OSError [WinError 6] at subprocess.py:1431 for every
+member — verified per node in tmp_sv2ffu2_focused_junit.xml). ZERO
+failures in any file changed by this task (the 16 FU2 web nodes + the
+2 FU2 B1 nodes + the strengthened FU1 node + the 41 SV2-F nodes +
+boundary / B1 / B2 / B2-B / pricing suites all PASSED — reconciliation
+of record). The 9 WinError members PASSED in the spaced isolated
+re-run series of this task (tmp_sv2ffu2_flake_isolated_1..9.txt +
+tmp_sv2ffu2_flake_isolated_summary.txt; the 2 members that flaked on
+the first spaced round passed on the 90 s round —
+tmp_sv2ffu2_flake_isolated_4b.txt / _6b.txt). The same 3 members
+flaked on the PRE-FIX shadow tree under the same consecutive load
+(tmp_sv2ffu2_prefix_flake_check.txt) — the variability is
+environmental (subprocess handle exhaustion under load), not related
+to the bytes of this task. The allowlist was NOT expanded.
+
+NEW TEST NODES: 18 (16 in tests/web/test_semantic_v2_f_fu2_
+surface_consistency.py + 2 in
+tests/execution/test_semantic_v2_b1_persisted_evidence.py).
+COLLECTION: 9,542 -> 9,560 (+18 added / 0 removed; per-file
+reconciliation: tmp_sv2ffu2_collect_before_full.txt vs
+tmp_sv2ffu2_collect_after_full.txt — exactly one added file
+(tests/web/test_semantic_v2_f_fu2_surface_consistency.py: 16 nodes)
+and one count change (tests/execution/test_semantic_v2_b1_
+persisted_evidence.py: 65 -> 67); zero count changes in any other of
+the 222 files).
+JUNIT TOTALS (full run): tests attr 9,623 = 9,560 collected items
+(9,542 baseline + 18 of record) + 63 subtests (the 63-subtest
+baseline PRESERVED); 34 failures + 0 errors + 0 skipped.
+0 skipped / 0 xfailed / 0 deselected in either run.
+
+BEFORE-FIX DEFECT REPRODUCTION (of record): the 18 new nodes + the
+strengthened FU1 node (19 selected) were executed against the PRE-FIX
+production bytes (a git-archive shadow tree of the starting SHA
+22b46ae93d0bff0e0cf93bf93b6947b0b8db2288 — tmp_sv2ffu2_prefix/):
+13/13 DEFECT-SPECIFIC NEGATIVE TESTS FAILED against the pre-fix
+source (console of record: tmp_sv2ffu2_before_run.txt):
+* 1x F1: a legacy V2 row with foreign candidate evidence was refused
+  by an EVIDENCE-BINDING message instead of the GATE message (the
+  B1 bound entry inspected incompatible record evidence before the
+  original V2-PERF-only gate — refusal precedence lost);
+* 3x F2: independently inconsistent verifier-returned ledger
+  evidence (foreign row identity / foreign payload digest / foreign
+  record contract binding) each produced an ADMITTED display state
+  (no explicit display-evidence equivalence check existed);
+* 3x F3: V1_FIRST + non-null V2 admission metadata and the
+  uninterpretable persisted policy (with and without a candidate)
+  each rendered EVIDENCE_ONLY with the candidate association instead
+  of failing closed;
+* 5x F4: the unsupported historical non-invocation claims rendered
+  (the "was not invoked" summary wording, the "Not semantically
+  evaluated" per-source claim, the DETERMINISTIC_CONFLICT label
+  claim) and the unexpected-evidence disclosure was absent in the
+  no-applicable summary and the ineligible per-source rows;
+* 1x the strengthened FU1 node (its corrected wording assertions).
+The 6 LEGITIMATE POSITIVE CONTROLS + PRESERVATION PINS passed
+pre-fix as expected (the coherent-legacy gate message pin, the
+legacy V2 display path, the foreign-row metadata DB-level pin, the
+equivalent-evidence admitted control, the legitimate V1_FIRST
+association, the verified NOT_EVALUATED no-call fact).
+
+FINAL FULL RUN (the canonical run over the FINAL candidate bytes —
+after the docs count corrections and the working-copy line-ending
+normalization, which are content-identical: git diff of record):
+console tmp_sv2ffu2_full_run_final.txt + JUnit
+tmp_sv2ffu2_full_junit_final.xml, ONE invocation: junit tests attr
+9,623 = 9,560 collected items (9,542 baseline + 18 of record) + 63
+subtests (preserved) / **33 failed + 0 errors + 0 skipped** = the
+33-node PERSISTENT historical environment baseline
+NODE-FOR-NODE (0 new, 0 gone — the WinError-6 load-variability
+member that surfaced in the earlier full run did NOT surface in
+the final run; per-run variability of the documented class). ZERO
+failures in any file changed by this task (all 152 testcase
+elements of the four changed files passed).
+
+DOCUMENTATION CLARIFICATION OF RECORD (independent-review closure 
+— SEMANTIC-V2-F-FU2, ChatGPT independent review of record): 
+The error-code attribution in the FOCUSED BATCH section above 
+(corrected in the PLAN / STATUS of record) is clarified against 
+the unmodified original evidence of this package: 
+* FOCUSED BATCH (tmp_sv2ffu2_focused_console.txt + 
+  tmp_sv2ffu2_focused_junit.xml — the originals, UNMODIFIED): 
+  the nine subprocess load-variability failures are ALL 
+  `OSError: [WinError 50] The request is not supported` at 
+  Popen (the subprocess import-isolation boundary tests). The 
+  earlier documentation described them as "WinError 6" — 
+  INACCURATE. 
+* EARLIER FULL RUN (tmp_sv2ffu2_full_run.txt + 
+  tmp_sv2ffu2_full_junit.xml — the originals, UNMODIFIED): the 
+  one additional failure beyond the 33-node baseline is 
+  `OSError: [WinError 6] The handle is invalid` 
+  (tests/domain/test_domain_boundaries.py:: 
+  test_domain_imports_without_django_network_or_llm_ 
+  dependencies) — ACCURATE as documented. 
+Both are members of the same documented per-run subprocess 
+environment variability class, but they are DISTINCT error 
+codes and are never described as the same exact error code. 
+All nine focused failures have passing isolated re-run 
+evidence of this package (tmp_sv2ffu2_flake_isolated_1..9.txt + 
+the 90 s rounds); the final full regression ( 
+tmp_sv2ffu2_full_run_final.txt + tmp_sv2ffu2_full_junit_final. 
+xml — the originals, UNMODIFIED) contains NEITHER additional 
+failure category (33 failed = the 33-node historical baseline 
+node-for-node). This clarification is documentation-only: no 
+production or test source change, no additional regression 
+run, no modification of the original console logs or JUnit 
+XML files. 

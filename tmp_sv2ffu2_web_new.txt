@@ -1,0 +1,495 @@
+FF..F.......FF..                                                         [100%]
+================================== FAILURES ===================================
+_ TestF1LegacyV2DisplayPath.test_legacy_v2_record_verifies_for_display_under_its_own_contract _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF1LegacyV2DisplayPath object at 0x0000018277D9B9D0>
+client = <django.test.client.Client object at 0x0000018277DFB770>
+
+    def test_legacy_v2_record_verifies_for_display_under_its_own_contract(
+        self, client
+    ) -> None:
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            observations=(OBS_U1,),
+            v2_response=None,
+        )
+        # The earlier contract family's row (a real registered writer),
+        # coherent with the current assessment.
+>       _persist_legacy_v2_row(run, 0)
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:211: in _persist_legacy_v2_row
+    artifact = _legacy_v2_artifact(run, assessment, index)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:164: in _legacy_v2_artifact
+    return SemanticDecisionRecordV2.build(
+product_intelligence\research\semantic_decision_v2.py:1067: in build
+    return cls(
+<string>:34: in __init__
+    ???
+product_intelligence\research\semantic_decision_v2.py:463: in __post_init__
+    self._validate_evaluation_and_execution()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SemanticDecisionRecordV2(run_id='7d048da4-171e-48c5-81c7-b540851281d2', assessment_index=0, source_url='https://exampl...60fe7c359cd7c13bd29dec15e411d38b5ab', output_digest='d51dfbf7837ab8cbd0f3f1ab55a9e7fc8c93ddb4659ee9ed2ec5ff587921d27c')
+
+    def _validate_evaluation_and_execution(self) -> None:
+        state = self.evaluation_state
+    
+        if state is SemanticEvaluationStateV2.NOT_EVALUATED:
+            # No call happened: no output, no execution, no instants.
+            for name, value in (
+                ("decision", self.decision),
+                ("confidence", self.confidence),
+                ("reason_code", self.reason_code),
+                ("error_type", self.error_type),
+                ("actual_provider", self.actual_provider),
+                ("actual_model", self.actual_model),
+                ("evaluation_started_at", self.evaluation_started_at),
+                ("evaluation_finished_at", self.evaluation_finished_at),
+            ):
+                if value is not None:
+                    raise ValueError(
+                        f"NOT_EVALUATED may not carry {name}; a record that "
+                        "was never evaluated has no semantic output and no "
+                        "runtime provenance (absence is never defaulted)"
+                    )
+            if self.conflict_classes:
+                raise ValueError(
+                    "NOT_EVALUATED may not carry conflict classes; conflicts "
+                    "are observed by an evaluation"
+                )
+            if (
+                self.matched_attributes
+                or self.conflicting_attributes
+                or self.missing_critical_attributes
+            ):
+                raise ValueError(
+                    "NOT_EVALUATED may not carry recorded attribute lists"
+                )
+            if self.attempts:
+                raise ValueError(
+                    "NOT_EVALUATED may not carry attempts; no provider was "
+                    "called"
+                )
+            if self.fallback_used or self.fallback_reason is not None:
+                raise ValueError(
+                    "NOT_EVALUATED may not record fallback use or a fallback "
+                    "reason"
+                )
+            return
+    
+        # EVALUATED and RUNTIME_FAILURE both attempted: instants required.
+        if (
+            self.evaluation_started_at is None
+            or self.evaluation_finished_at is None
+        ):
+            raise ValueError(f"{state.value} requires both evaluation instants")
+        started = datetime.fromisoformat(
+            self.evaluation_started_at.replace("Z", "+00:00")
+        )
+        finished = datetime.fromisoformat(
+            self.evaluation_finished_at.replace("Z", "+00:00")
+        )
+        if finished < started:
+            raise ValueError(
+                "evaluation_finished_at must not precede "
+                "evaluation_started_at"
+            )
+    
+        attempt_count = len(self.attempts)
+        if attempt_count not in (1, 2):
+            raise ValueError(
+                f"{state.value} requires exactly one or two recorded "
+                f"attempts, got {attempt_count}"
+            )
+        # Role / number / route pinning (V2 semantic contract = the V2
+        # pinned route; the attempts are recorded in call order).
+        for i, attempt in enumerate(self.attempts):
+            if attempt.attempt_number != i + 1:
+                raise ValueError(
+                    f"attempts[{i}].attempt_number must be {i + 1} "
+                    f"(call order), got {attempt.attempt_number}"
+                )
+            if i == 0:
+                if (
+                    attempt.provider != PRIMARY_PROVIDER_V2
+                    or attempt.model != PRIMARY_MODEL_V2
+                ):
+                    raise ValueError(
+                        "the primary attempt of a V2-bound record must be "
+                        f"the pinned primary {PRIMARY_PROVIDER_V2}/"
+                        f"{PRIMARY_MODEL_V2}, got {attempt.provider}/"
+                        f"{attempt.model}"
+                    )
+            else:
+                if (
+                    attempt.provider != FALLBACK_PROVIDER_V2
+                    or attempt.model != FALLBACK_MODEL_V2
+                ):
+                    raise ValueError(
+                        "the fallback attempt of a V2-bound record must be "
+                        f"the pinned fallback {FALLBACK_PROVIDER_V2}/"
+                        f"{FALLBACK_MODEL_V2}, got {attempt.provider}/"
+                        f"{attempt.model}"
+                    )
+    
+        if attempt_count == 2 and not self.fallback_used:
+            raise ValueError(
+                "fallback_used must be True when two attempts were recorded"
+            )
+        if attempt_count == 1 and self.fallback_used:
+            raise ValueError(
+                "fallback_used must be False when one attempt was recorded"
+            )
+        if attempt_count == 2 and self.fallback_reason is None:
+            raise ValueError(
+                "a two-attempt record must record the fallback reason"
+            )
+        if (
+            attempt_count == 2
+            and self.fallback_reason is SemanticFallbackReason.NONE
+        ):
+            raise ValueError(
+                "the recorded fallback reason must not be NONE when a "
+                "fallback attempt was made"
+            )
+        if attempt_count == 1 and self.fallback_reason is not None:
+            raise ValueError(
+                "a one-attempt record must not carry a fallback reason"
+            )
+    
+        if state is SemanticEvaluationStateV2.EVALUATED:
+            # Success: a strict structured V2 response, an OK final
+            # attempt, and provenance attributed to exactly that attempt.
+            if (
+                self.decision is None
+                or self.confidence is None
+                or self.reason_code is None
+            ):
+>               raise ValueError(
+                    "EVALUATED requires a decision, a confidence, and the "
+                    "bounded V2 reason code"
+                )
+E               ValueError: EVALUATED requires a decision, a confidence, and the bounded V2 reason code
+
+product_intelligence\research\semantic_decision_v2.py:814: ValueError
+_ TestF2AdmissionBindsDisplayedEvidence.test_candidate_metadata_naming_a_different_ledger_row_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x00000182784FC550>
+client = <django.test.client.Client object at 0x0000018277E174D0>
+
+    def test_candidate_metadata_naming_a_different_ledger_row_fails_closed(
+        self, client
+    ) -> None:
+        # Independently inconsistent ledger evidence (DB-level): the
+        # candidate at index 0 carries coherent admission metadata
+        # naming the row at index 1 — a different ledger identity than
+        # the displayed evidence of its own row. No admitted surface
+        # state can come from it.
+        observations = (
+            _observation(url="https://e.com/a"),
+            _observation(url="https://e.com/b", product_title="Generic drive"),
+        )
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=observations,
+            v2_response=_v2_response(),
+            create_v2_candidate=True,
+        )
+        candidates = list(
+            AiAssistedReviewCandidate.objects.filter(run=run).order_by(
+                "assessment_index"
+            )
+        )
+        row_1 = _row(run, 1)
+>       candidate_0 = candidates[0]
+                      ^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:361: IndexError
+_ TestF2AdmissionBindsDisplayedEvidence.test_verifier_record_contract_binding_mismatch_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x00000182785E42B0>
+client = <django.test.client.Client object at 0x0000018278545E00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018278672E00>
+
+    def test_verifier_record_contract_binding_mismatch_fails_closed(
+        self, client, monkeypatch
+    ) -> None:
+        # The verifier's returned record carries a different contract
+        # binding than the displayed (verified V2-PERF) evidence — a
+        # legacy V2 record (the earlier frozen contract family) as the
+        # independently loaded admission evidence: the necessary
+        # contract binding does not agree.
+        run = _admitted_setup()
+        assessment = _decode_assessments(run)[0]
+>       legacy_record = _legacy_v2_artifact(run, assessment, 0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:483: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:164: in _legacy_v2_artifact
+    return SemanticDecisionRecordV2.build(
+product_intelligence\research\semantic_decision_v2.py:1067: in build
+    return cls(
+<string>:34: in __init__
+    ???
+product_intelligence\research\semantic_decision_v2.py:463: in __post_init__
+    self._validate_evaluation_and_execution()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SemanticDecisionRecordV2(run_id='f0298cb6-b1c8-48b0-b3dc-49cf01f2fcaf', assessment_index=0, source_url='https://exampl...d8b925aa0b6a4c9186201f0b6f5d5151871', output_digest='d51dfbf7837ab8cbd0f3f1ab55a9e7fc8c93ddb4659ee9ed2ec5ff587921d27c')
+
+    def _validate_evaluation_and_execution(self) -> None:
+        state = self.evaluation_state
+    
+        if state is SemanticEvaluationStateV2.NOT_EVALUATED:
+            # No call happened: no output, no execution, no instants.
+            for name, value in (
+                ("decision", self.decision),
+                ("confidence", self.confidence),
+                ("reason_code", self.reason_code),
+                ("error_type", self.error_type),
+                ("actual_provider", self.actual_provider),
+                ("actual_model", self.actual_model),
+                ("evaluation_started_at", self.evaluation_started_at),
+                ("evaluation_finished_at", self.evaluation_finished_at),
+            ):
+                if value is not None:
+                    raise ValueError(
+                        f"NOT_EVALUATED may not carry {name}; a record that "
+                        "was never evaluated has no semantic output and no "
+                        "runtime provenance (absence is never defaulted)"
+                    )
+            if self.conflict_classes:
+                raise ValueError(
+                    "NOT_EVALUATED may not carry conflict classes; conflicts "
+                    "are observed by an evaluation"
+                )
+            if (
+                self.matched_attributes
+                or self.conflicting_attributes
+                or self.missing_critical_attributes
+            ):
+                raise ValueError(
+                    "NOT_EVALUATED may not carry recorded attribute lists"
+                )
+            if self.attempts:
+                raise ValueError(
+                    "NOT_EVALUATED may not carry attempts; no provider was "
+                    "called"
+                )
+            if self.fallback_used or self.fallback_reason is not None:
+                raise ValueError(
+                    "NOT_EVALUATED may not record fallback use or a fallback "
+                    "reason"
+                )
+            return
+    
+        # EVALUATED and RUNTIME_FAILURE both attempted: instants required.
+        if (
+            self.evaluation_started_at is None
+            or self.evaluation_finished_at is None
+        ):
+            raise ValueError(f"{state.value} requires both evaluation instants")
+        started = datetime.fromisoformat(
+            self.evaluation_started_at.replace("Z", "+00:00")
+        )
+        finished = datetime.fromisoformat(
+            self.evaluation_finished_at.replace("Z", "+00:00")
+        )
+        if finished < started:
+            raise ValueError(
+                "evaluation_finished_at must not precede "
+                "evaluation_started_at"
+            )
+    
+        attempt_count = len(self.attempts)
+        if attempt_count not in (1, 2):
+            raise ValueError(
+                f"{state.value} requires exactly one or two recorded "
+                f"attempts, got {attempt_count}"
+            )
+        # Role / number / route pinning (V2 semantic contract = the V2
+        # pinned route; the attempts are recorded in call order).
+        for i, attempt in enumerate(self.attempts):
+            if attempt.attempt_number != i + 1:
+                raise ValueError(
+                    f"attempts[{i}].attempt_number must be {i + 1} "
+                    f"(call order), got {attempt.attempt_number}"
+                )
+            if i == 0:
+                if (
+                    attempt.provider != PRIMARY_PROVIDER_V2
+                    or attempt.model != PRIMARY_MODEL_V2
+                ):
+                    raise ValueError(
+                        "the primary attempt of a V2-bound record must be "
+                        f"the pinned primary {PRIMARY_PROVIDER_V2}/"
+                        f"{PRIMARY_MODEL_V2}, got {attempt.provider}/"
+                        f"{attempt.model}"
+                    )
+            else:
+                if (
+                    attempt.provider != FALLBACK_PROVIDER_V2
+                    or attempt.model != FALLBACK_MODEL_V2
+                ):
+                    raise ValueError(
+                        "the fallback attempt of a V2-bound record must be "
+                        f"the pinned fallback {FALLBACK_PROVIDER_V2}/"
+                        f"{FALLBACK_MODEL_V2}, got {attempt.provider}/"
+                        f"{attempt.model}"
+                    )
+    
+        if attempt_count == 2 and not self.fallback_used:
+            raise ValueError(
+                "fallback_used must be True when two attempts were recorded"
+            )
+        if attempt_count == 1 and self.fallback_used:
+            raise ValueError(
+                "fallback_used must be False when one attempt was recorded"
+            )
+        if attempt_count == 2 and self.fallback_reason is None:
+            raise ValueError(
+                "a two-attempt record must record the fallback reason"
+            )
+        if (
+            attempt_count == 2
+            and self.fallback_reason is SemanticFallbackReason.NONE
+        ):
+            raise ValueError(
+                "the recorded fallback reason must not be NONE when a "
+                "fallback attempt was made"
+            )
+        if attempt_count == 1 and self.fallback_reason is not None:
+            raise ValueError(
+                "a one-attempt record must not carry a fallback reason"
+            )
+    
+        if state is SemanticEvaluationStateV2.EVALUATED:
+            # Success: a strict structured V2 response, an OK final
+            # attempt, and provenance attributed to exactly that attempt.
+            if (
+                self.decision is None
+                or self.confidence is None
+                or self.reason_code is None
+            ):
+>               raise ValueError(
+                    "EVALUATED requires a decision, a confidence, and the "
+                    "bounded V2 reason code"
+                )
+E               ValueError: EVALUATED requires a decision, a confidence, and the bounded V2 reason code
+
+product_intelligence\research\semantic_decision_v2.py:814: ValueError
+_ TestF4TruthfulWording.test_ineligible_source_notice_makes_no_execution_claim _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x00000182785E4C30>
+client = <django.test.client.Client object at 0x0000018276113070>
+
+    def test_ineligible_source_notice_makes_no_execution_claim(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment (no ledger row): the notice
+        # states that no semantic evaluation was REQUIRED for this
+        # source (the applicable-rules fact) — the old "Not
+        # semantically evaluated" historical claim is gone, and no
+        # verification-failure disclosure appears (there is no
+        # recorded evidence).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_U1, OBS_EXACT),
+            v2_response=_v2_response(),
+        )
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "NONE"
+        section = _section(_get(client, run).content.decode("utf-8"))
+        assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+        assert "Not semantically evaluated" not in section
+        assert "not semantically evaluated" not in section.lower()
+>       assert (
+            "Recorded ledger evidence exists for this source"
+            not in section
+        )
+E       AssertionError: assert 'Recorded le... this source' not in '<section id...\n</section>'
+E         
+E         'Recorded ledger ev...sts for this source' is contained here:
+E                     Recorded ledger evidence exists for this source, but it could
+E                     not be verified as applicable semantic evaluation evidence
+E                     for this source; it is disclosed in the summary counts and
+E                     carries no decision.
+E                   </p>...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:732: AssertionError
+_ TestF4TruthfulWording.test_ineligible_source_discloses_unverifiable_recorded_evidence _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x00000182785E4D60>
+client = <django.test.client.Client object at 0x00000182761135B0>
+
+    def test_ineligible_source_discloses_unverifiable_recorded_evidence(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment WITH an unexpected (foreign)
+        # ledger row: the recorded evidence is disclosed accurately
+        # (it could not be verified as applicable semantic evaluation
+        # evidence for this source) — never presented as an
+        # evaluation of the source.
+        observations = (OBS_U1, OBS_EXACT)
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=observations,
+            v2_response=_v2_response(),
+        )
+        _foreign_row_at(run, 1)
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "UNVERIFIED"
+        assert s.unverified_row_count == 1
+        section = _section(_get(client, run).content.decode("utf-8"))
+        assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+>       assert (
+            "Recorded ledger evidence exists for this source, but it "
+            "could not be verified as applicable semantic evaluation "
+            "evidence for this source" in section
+        )
+E       assert 'Recorded ledger evidence exists for this source, but it could not be verified as applicable semantic evaluation evidence for this source' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    Semantic evaluation completed for the ...the summary counts and\n          carries no decision.\n        </p>\n        \n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:761: AssertionError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_candidate_metadata_naming_a_different_ledger_row_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_verifier_record_contract_binding_mismatch_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_notice_makes_no_execution_claim
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_discloses_unverifiable_recorded_evidence

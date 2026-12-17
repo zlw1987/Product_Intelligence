@@ -1,0 +1,57 @@
+[
+ {
+  "tag": "F1a_legacy_v2_display_path",
+  "run_id": "ea22892a-dc46-4b20-a3a3-39ff413eb93b",
+  "note": "F1 positive control: a legacy V2 ledger row (the earlier frozen contract family) verifies for display under its own contract — the decision renders, display-only under V1_FIRST; the B1 admission entry refuses the same row at the V2-PERF-only gate"
+ },
+ {
+  "tag": "F2a_foreign_row_metadata",
+  "run_id": "47b56c93-c91f-4a20-a21b-5680e5420b44",
+  "note": "F2 negative control: the candidate at index 0 carries coherent metadata naming the row at index 1 — independently inconsistent ledger evidence; no ADMITTED disposition, no candidate link, no verified admission (index 1's own candidate still admits)"
+ },
+ {
+  "tag": "F2b_control_equivalent_evidence",
+  "run_id": "284dc91a-ccc6-42ad-8361-e89da176cce0",
+  "note": "F2 positive control: the verifier's returned evidence IS the displayed evidence (identity / run / index / digest / contract binding) — the admitted disposition holds"
+ },
+ {
+  "tag": "F3a_v1_first_legitimate_candidate",
+  "run_id": "cd706599-6d34-440e-a6d7-f8208a3372b5",
+  "note": "F3 positive control: the legitimate V1_FIRST candidate (null V2 admission metadata) keeps its evidence-only association — never a V2 admission"
+ },
+ {
+  "tag": "F3b_v1_first_out_of_band_metadata",
+  "run_id": "d07e0b42-20d4-448c-9337-fbb286c2a80a",
+  "note": "F3 negative control: V1_FIRST + non-null V2 admission metadata (out of contract, N2) — fails closed: no candidate association, no human-review state; the raw candidate stays the separately labeled population"
+ },
+ {
+  "tag": "F3c_uninterpretable_policy_with_candidate",
+  "run_id": "cf8652a5-b8d4-450c-aeed-befae172b6e2",
+  "note": "F3 negative control: an uninterpretable persisted review engine policy (V2_SECONDARY) — fails closed: no disposition of any kind, no candidate association, no human-review state"
+ },
+ {
+  "tag": "F4a_no_applicable_clean",
+  "run_id": "bdeffa8f-19fb-4baa-aeca-b870dfd89aa7",
+  "note": "F4 positive control: no-applicable state with no recorded evidence — the truthful required-not-invoked wording, no historical execution claim, no verification-failure disclosure"
+ },
+ {
+  "tag": "F4b_no_applicable_unexpected_row",
+  "run_id": "96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d",
+  "note": "F4 negative control: no-applicable state + an unexpected (foreign) ledger row — the summary discloses accurately that the recorded evidence could not be verified; no decision, no historical claim"
+ },
+ {
+  "tag": "F4c_ineligible_source_with_unexpected_row",
+  "run_id": "da4656d5-8bbd-40ae-9661-845a8e7b68a9",
+  "note": "F4: the ineligible per-source notice (no execution claim) + the accurate disclosure of the unexpected recorded evidence for that source"
+ },
+ {
+  "tag": "F4d_ineligible_source_clean",
+  "run_id": "e48f5876-76be-4bfa-93e9-280c806c5363",
+  "note": "F4 positive control: the ineligible per-source notice (no execution claim) with no recorded evidence for the source — no verification-failure disclosure"
+ },
+ {
+  "tag": "F4e_verified_not_evaluated_control",
+  "run_id": "726b7575-0d10-47cd-901a-fd2e764eae65",
+  "note": "F4 positive control: explicit VERIFIED NOT_EVALUATED records continue to establish the recorded no-call fact (the persisted record of 'no semantic call happened')"
+ }
+]

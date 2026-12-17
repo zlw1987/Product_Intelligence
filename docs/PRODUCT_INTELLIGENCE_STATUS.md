@@ -4,12 +4,430 @@
 
 ## Current state
 
+**PRODUCT-INTEL.SEMANTIC-V2-F-FU2 — final evidence consistency and
+display truthfulness (corrective follow-up to SEMANTIC-V2-F-FU1 over
+the independent review of record, verdict CHANGES REQUIRED — F1 the
+B1 bound entry's original V2-PERF-only record gate + refusal
+precedence / F2 the admission display binds to the same verified
+ledger evidence / F3 the mixed-policy isolation preserved and
+sharpened / F4 truthful no-applicable and ineligible-candidate
+wording) — APPROVED / SCOPED FROZEN per the ChatGPT independent
+review of record (verdict: F1 / F2 / F3 / F4 PASS; no blocking
+implementation findings; no FU3 required; the section below is the
+implementation snapshot of record, carrying the directed
+documentation-only error-code correction; feature branch
+`feature/vendor-refresh-web` over the starting SHA of record
+`22b46ae93d0bff0e0cf93bf93b6947b0b8db2288` — the SV2-F-FU1
+endpoint over the SV2-F endpoint of record
+`3d9f275cd23766cd21fef18a0ad8d3b14942a8b7`; NOT merged, NOT
+deployed)**
+
+Corrective task of record (AD-114). The SV2-F-FU1 independent
+review of record (ChatGPT) verdict: SEMANTIC-V2-F-FU1 — CHANGES
+REQUIRED. The overall SV2-F-FU1 architecture, shared evidence
+verification, completion states, population accounting, and
+narrowly scoped firewall evolution are ACCEPTED and PRESERVED.
+G1, G2 and the completed direct-model qualification remain
+APPROVED / FROZEN; the accepted 9,542-node collection baseline
+and the 33-node historical failure baseline stand (the 33 remain
+unresolved, comparison reference only). The review found four
+bounded corrective areas — F1 / F2 / F3 / F4 below. This task is a
+bounded corrective implementation, not an architecture expansion:
+no product architecture or semantic runtime infrastructure
+expanded; no semantic prompt or classifier decision rule
+modified; no price authority or confirmation contract modified; no
+migration introduced and no persisted record rewritten; V2
+authority NOT activated; no deployment configuration changed; no
+production modified; ZERO live model or vendor calls; the S2-A
+contract-only boundary and the B1 classifier firewall preserved
+(no further boundary exceptions).
+
+**F1 — the B1 bound admission entry preserves its original
+V2-PERF-only record gate (COMPLETE).** The shared
+`verify_v2_record_evidence_binding` (AD-113) supports BOTH the
+frozen V2 and V2-PERF record families for read-side evidence
+verification — but the B1 bound admission entry
+(`admit_v2_review_from_persisted_run`) had run that two-family
+rule over whatever contract the row decoded to, so an
+incompatible record (a legacy V2 row) had its evidence inspected
+BEFORE the gate could refuse it: the original V2-PERF-only gate
+and its refusal precedence were lost at the entry. Restored: the
+entry now runs the ORIGINAL explicit gate (`_require_v2_perf_
+record` — the pre-AD-113 import of record, restored; no
+duplicated complete evidence-binding logic) BEFORE the shared
+rule. Legacy V2 evidence may be verified for display under its
+own frozen V2 contract (the legitimate read-side path — pinned);
+legacy V2 NEVER enters the V2-PERF admission classification path
+(the gate refusal fires before any evidence inspection, with the
+original gate message — proven before-fix: the foreign-evidence
+legacy row was refused by an evidence-binding message pre-fix, by
+the gate message post-fix). Existing B1 refusal behavior and
+messages preserved; exactly one authorized production classifier
+derivation call site preserved (re-pinned and passing).
+
+**F2 — the admission display binds to the same verified ledger
+evidence (COMPLETE).** `_admission_disposition` called
+`verify_v2_confirmation_persisted_state` without establishing
+equivalence between that verifier's returned ledger row and the
+ledger evidence already verified for the surface row. Now, before
+any V2 ADMITTED disposition is emitted: the current surface
+record state is VERIFIED_V2; the current surface ledger row and
+decoded record exist; the trusted verifier's returned row has the
+same ledger identity, run/index binding, and payload digest as
+the surface's verified evidence; and the verifier's returned
+record carries the same necessary contract binding (any
+separately loaded evidence used for the admission claim is
+equivalent to the displayed evidence). On mismatch: the explicit
+evidence-unavailable disposition — no ADMITTED, no candidate
+link, no human review state association, no
+verified_admission_count contribution. The existing trusted
+persisted-state verifier is REUSED (no second admission verifier,
+no new classifier call site, no new transaction infrastructure);
+the existing caller-supplied admission-facts equivalence checks
+are preserved. Regression of record: independently inconsistent
+verifier-returned evidence (foreign row identity / foreign
+payload digest / foreign record contract binding — the latter as
+a real legacy V2 record) cannot produce an admitted surface
+state (3/3 pre-fix ADMITTED — now fail closed); the DB-level
+control (a candidate's coherent metadata naming a DIFFERENT
+ledger row than its displayed evidence) fails closed with its
+own row still admitted; the equivalent-evidence admitted control
+holds.
+
+**F3 — the mixed-policy isolation is preserved and sharpened
+(COMPLETE).** The non-V2_PRIMARY branch grouped the legitimate
+V1_FIRST candidate with the uninterpretable policy and the out-
+of-contract candidate metadata. Now distinguished: the
+LEGITIMATE V1_FIRST candidate (the V1 engine's persisted review
+proposal — NULL V2 admission metadata) keeps its evidence-only
+candidate association (never a V2 admission); V1_FIRST +
+NON-NULL V2 admission metadata (the out-of-band mixed-policy
+candidate of record — N2), an UNINTERPRETABLE persisted review
+engine policy, and other out-of-contract combinations FAIL
+CLOSED — no unverified candidate association, no human review
+state, no disposition of any kind. The raw persisted review-
+candidate count remains the separately labeled population
+(disposition-independent); invalid candidates never contribute
+to verified V2 admissions. The V1 review workflow,
+confirmation authority, and price computation are NOT modified.
+Focused positive + negative regression of record (the
+legitimate association pinned with candidate link + review
+state; the three fail-closed combinations pinned without
+association — pre-fix: EVIDENCE_ONLY with the association).
+
+**F4 — truthful no-applicable and ineligible-candidate wording
+(COMPLETE).** The accepted completion-state taxonomy and
+population counting are PRESERVED. The unsupported claims of
+historical semantic non-invocation are REMOVED from: the
+NO_APPLICABLE_CANDIDATES summary wording (no longer "so the
+semantic model was not invoked for any of them"); the per-source
+ineligible-assessment wording (no longer "Not semantically
+evaluated: ..."); and the corresponding deterministic display
+label (DETERMINISTIC_CONFLICT no longer "(not semantically
+evaluated)"). Deterministic ineligibility establishes that a
+candidate did not REQUIRE semantic evaluation under the
+applicable rules — it does not independently establish
+historical execution facts, and the rendered wording says so.
+Explicit, verified NOT_EVALUATED records continue to establish
+the recorded no-call fact (pinned). When unexpected or unverified
+ledger evidence exists, it is disclosed accurately (it could not
+be verified as applicable semantic evaluation evidence) — in the
+no-applicable summary (the label now carries the disclosure when
+unverified / legacy / unsupported rows exist) and in the per-
+source ineligible notice (when the row carries recorded
+evidence). The rendered wording also respects the frozen
+vendor-refresh DENIED-connection zero-knowledge contract (the
+word that leaks the historical-quote concept is not rendered by
+the semantic section — pinned by the existing
+`test_denied_connection_stays_zero_knowledge_with_historical_
+quote`, which this wording correction initially violated and now
+passes unmodified). `test_no_applicable_candidates_with_
+unexpected_rows` is STRENGTHENED (the original assertions
+preserved — the no-applicable state holds, the row counted
+unverified, no fabricated decision, the separate population
+line — plus the corrected wording, the removed-claim
+negatives, and the disclosure). Valid NO_APPLICABLE_CANDIDATES
+behavior preserved (the clean shape pinned).
+
+**TEST-NODE DELTA (exact).** Collection **9,542 → 9,560
+(+18 added / 0 removed)**: +16 — the NEW file
+`tests/web/test_semantic_v2_f_fu2_surface_consistency.py`
+(F1: 1 — the legitimate legacy V2 display path (verifies under
+its own frozen contract; the same row refused by the B1 entry
+at the gate); F2: 5 — the 3 explicit equivalence pins (foreign
+row identity / foreign row digest / foreign record contract
+binding) + the foreign-row-metadata DB-level control + the
+equivalent-evidence admitted control; F3: 4 — the legitimate
+V1_FIRST association + the 3 fail-closed combinations; F4: 6 —
+the clean / unexpected-row no-applicable wordings + the clean /
+unexpected-row ineligible notices + the vocabulary pin + the
+verified NOT_EVALUATED no-call control) — +2 —
+`tests/execution/test_semantic_v2_b1_persisted_evidence.py`
+(the legacy V2 gate-precedence refusal over a foreign-evidence
+legacy row — pre-fix the evidence message; the coherent legacy
+row gate message pin + the V2-PERF positive control). 0
+skipped / 0 xfailed / 0 deselected. No test deleted / renamed /
+skipped / xfailed / deselected / weakened. THE ONLY modified
+existing test file is the one F4-MANDATED strengthening of
+`tests/web/test_semantic_v2_f_fu1_surface_binding.py::
+test_no_applicable_candidates_with_unexpected_rows` (the
+explicitly authorized correction — the original contract
+preserved and extended: the corrected truthful wording, the
+removed-claim negatives, the disclosure, and the
+zero-knowledge word-absence pin). No boundary-test evolution
+was required (no production import set changed — the restored
+`_require_v2_perf_record` import is the pre-AD-113 recorded
+pattern; the surface's recorded narrow import set is
+unchanged).
+
+**BEFORE-FIX DEFECT REPRODUCTION (of record).** The 18 new
+nodes + the strengthened node (19 selected) executed against
+the PRE-FIX production bytes (a git-archive shadow tree of the
+starting SHA — `tmp_sv2ffu2_prefix/`): **13/13 DEFECT-SPECIFIC
+NEGATIVE TESTS FAILED** (console: `tmp_sv2ffu2_before_run.txt`)
+— 1x F1 (the foreign-evidence legacy V2 row refused by an
+evidence-binding message instead of the gate message — refusal
+precedence lost); 3x F2 (independently inconsistent verifier-
+returned evidence — foreign row identity / foreign digest /
+foreign contract binding — each produced an ADMITTED display
+state; no explicit display-evidence equivalence existed); 3x F3
+(V1_FIRST + non-null V2 metadata and the uninterpretable
+policy, with and without a candidate, rendered EVIDENCE_ONLY
+with the candidate association instead of failing closed); 5x
+F4 (the "was not invoked" summary claim, the "Not semantically
+evaluated" per-source claim, the DETERMINISTIC_CONFLICT label
+claim, and the absent unexpected-evidence disclosure in the
+summary + per source); 1x the strengthened FU1 node (its
+corrected wording assertions). The 6 LEGITIMATE POSITIVE
+CONTROLS / PRESERVATION PINS passed pre-fix as expected (the
+coherent-legacy gate message; the legacy V2 display path; the
+foreign-row-metadata DB-level control — the verifier's own row
+identity check; the equivalent-evidence admitted control; the
+legitimate V1_FIRST association; the verified NOT_EVALUATED
+no-call fact).
+
+**VALIDATION (exact).** Focused batch over the final bytes
+(tests/web + tests/runs + tests/semantic + tests/execution +
+tests/research + tests/providers, ONE invocation —
+`tmp_sv2ffu2_focused_console.txt` + `tmp_sv2ffu2_focused_junit.
+xml`): 21 raw failed lines = the 12 baseline members present in
+that batch (all byte-pin / corpus-pin members of the 33) + 9
+members of the documented per-run subprocess load-variability
+class — all nine `OSError: [WinError 50] The request is not
+supported` at Popen (the subprocess import-isolation boundary
+tests; exact trace per node verified in the JUnit of the same
+invocation; the independent review of record CORRECTED the earlier
+"WinError 6" labeling of these nine — a distinct error code from
+the one member that surfaced in the earlier full run; the
+clarification is recorded in
+`tmp_sv2ffu2_failed_reconciliation.txt`; the original console log
+and JUnit XML are unmodified) — 0 new, 0 gone; the 9 PASSED in the spaced isolated re-run series of this
+task (`tmp_sv2ffu2_flake_isolated_1..9.txt` + summary; the 2
+members that flaked on the first spaced round passed on the 90 s
+round — `tmp_sv2ffu2_flake_isolated_4b.txt` / `_6b.txt`); the
+same 3 members flaked on the PRE-FIX shadow tree under the same
+consecutive load (`tmp_sv2ffu2_prefix_flake_check.txt`) — the
+variability is environmental, not byte-related; the allowlist
+was NOT expanded. ZERO failures in any file changed by this
+task in the focused batch. FULL pytest ONE RUN over the final
+candidate bytes (console + JUnit, SAME invocation —
+`tmp_sv2ffu2_full_run.txt` + `tmp_sv2ffu2_full_junit.xml`):
+junit tests attr 9,623 = 9,560 collected items (9,542 baseline
++ 18 of record) + 63 subtests (the 63-subtest baseline
+PRESERVED) / **34 failed + 0 errors + 0 skipped** = the
+33-node PERSISTENT historical environment baseline NODE-FOR-
+NODE (0 new, 0 gone — reconciliation of record
+`tmp_sv2ffu2_failed_reconciliation.txt`) + 1 member of the
+documented Popen load-variability class — `OSError: [WinError 6]
+The handle is invalid` (a distinct error code from the focused
+batch's nine [WinError 50] members — both are subprocess
+environment variability evidence of the same documented class,
+never described as the same exact error code)
+(`tests/domain/test_domain_boundaries.py::test_domain_imports_
+without_django_network_or_llm_dependencies` — exact trace in
+the JUnit of the same invocation; PASSED in the spaced
+isolated re-run of record — NOT added to the baseline per the
+task of record; the two additional FU1 WinError 6 members are
+NOT carried into any baseline — the evaluation-boundary member
+PASSED in this full run). The failed full run is NOT called
+green; the historical 33 remain UNRESOLVED (comparison
+reference only). ZERO failures in any file changed by this task
+in the full run (all 152 testcase elements of the four SV2-F-
+family test files passed — the 16-node NEW FU2 file + the
+28-node FU1 file + the 67-node B1 persisted-evidence file (65
+pre-existing + the 2 new FU2 nodes) + the 41-node UNMODIFIED
+SV2-F test file `tests/web/test_semantic_v2_f_review_surface.py`
+— included in the 152 but NOT modified by this task). FINAL canonical full run over the final candidate
+bytes (console + JUnit, SAME invocation —
+`tmp_sv2ffu2_full_run_final.txt` +
+`tmp_sv2ffu2_full_junit_final.xml`): junit tests attr 9,623 =
+9,560 collected items (9,542 baseline + 18 of record) + 63
+subtests (preserved) / **33 failed + 0 errors + 0 skipped** =
+the 33-node PERSISTENT historical environment baseline NODE-
+FOR-NODE (0 new, 0 gone — the WinError-6 load-variability
+member that surfaced in the earlier full run did NOT surface in
+the final run; per-run variability of the documented class);
+ZERO failures in any file changed by this task (all 152 test
+case elements of the four SV2-F-family test files passed — the
+16-node NEW FU2 file + the 28-node FU1 file + the 67-node B1
+persisted-evidence file (65 pre-existing + the 2 new FU2 nodes)
++ the 41-node UNMODIFIED SV2-F test file
+tests/web/test_semantic_v2_f_review_surface.py — included in the
+152 but NOT modified by this task). `manage.py
+check`: 0 issues (0 silenced);
+`makemigrations --check --dry-run`: No changes detected (no
+model change; no migration). Sensitive-data review (boolean-
+only, values never echoed — `tmp_sv2ffu2_sensitive_scan.py` +
+`tmp_sv2ffu2_sensitive_scan_result.txt`): CLEAN over all
+new/changed artifacts (21 text targets — the single boolean-only
+hit in the PLAN is the PRE-EXISTING historical F-2 vendor-
+endpoint occurrence, byte-untouched by this task (its
+disposition remains with the later release-security closure))
++ the 11 corrective rendered HTML pages + the 4 rendered-
+evidence manifests. Corrective rendered evidence of the 11
+AFFECTED scenarios (F1 the legacy V2 display path; F2 the
+foreign-row metadata + the equivalent-evidence admitted
+control; F3 the legitimate association + the two fail-closed
+combinations; F4 the clean / unexpected-row no-applicable +
+the clean / unexpected-row ineligible + the verified
+NOT_EVALUATED control) over the ACTUAL report view +
+templates + an isolated loopback runserver on a FRESH guarded
+disposable evaluation db (`tmp_sv2ffu2_render_scenarios.py` —
+the recorded `tmp_sv2rr_db_guard` mechanism):
+`tmp_sv2ffu2_rendered/` (+ digest-bound `render_manifest.json`
++ `scenarios.json` + `isolation.json` + 11 screenshots) —
+36/36 positive AND negative rendered-content assertions
+passed; the EXISTING rendered evidence (`tmp_sv2f_rendered/` +
+`tmp_sv2ffu1_rendered/`) is UNTOUCHED.
+
+**CHANGED FILES (exact).** Production: 4 modified
+(`product_intelligence/execution/semantic_decision_persistence.
+py` — the restored explicit V2-PERF-only gate + refusal
+precedence at the bound entry (the pre-AD-113 `_require_v2_
+perf_record` import of record; no duplicated evidence-binding
+logic); `product_intelligence/runs/semantic_v2_review_surface.
+py` — F2 the display-evidence equivalence (`_admission_
+evidence_binds_display` + the record-contract-binding helper —
+no new verifier), F3 the policy-dispatch distinction, the F4
+state docstrings; `product_intelligence/web/presentation.py` —
+F4 the truthful NO_APPLICABLE_CANDIDATES / DETERMINISTIC_
+CONFLICT wordings + the `_surface_state_label` unexpected-
+evidence disclosure + the display's additive bounded
+`record_state` field (the template's per-row disclosure);
+`product_intelligence/web/templates/web/research_detail.html`
+— F4 the per-source ineligible notice + the recorded-evidence
+disclosure). Tests: 1 NEW file (16 nodes) + 2 modified (the 2
+B1 gate nodes; the one F4-mandated strengthening). Docs: this
+document + the PLAN (the AD-114 entry). Evidence: the
+`tmp_sv2ffu2_*` set (before-fix console; focused / full JUnit +
+consoles; collection manifests + reconciliation; failed-node
+reconciliation; the spaced flake re-run series; the corrective
+rendered set + log; sensitive scan + result).
+
+**INVARIANCE (exact).** The B1 classifier firewall PRESERVED
+(the restored gate is the original non-classifier gate symbol;
+the shared rule performs no classification derivation; exactly
+ONE production derivation call site — inside the bound
+admission entry — re-pinned and passing; the display imports
+no classifier symbol and carries zero classifier call sites —
+re-pinned); the S2-A contract-only guard preserved (no
+production layer imports or names the S2-A contract module);
+the existing trusted read-side verification REUSED (one rule —
+the display, the confirm guard, and the price partition all
+run `verify_v2_confirmation_persisted_state` — NO second
+admission verifier); the bound admission entry's original gate
++ refusal precedence RESTORED (the 67-node suite passing — the
+65 of record + 2 new); the frozen B1 / B2-A / B2-B / B2-B-FU1
+contracts byte-unchanged and their suites passing unmodified;
+the frozen 4A arithmetic, the Machine Price snapshot, the
+reviewed-price / compact-quote boundaries, the Variant Offers
+partition, the working-quote policy, and the vendor /
+comparable / public-search authorities UNCHANGED (no import,
+no call, no arithmetic change); the V1 review workflow,
+confirmation authority, and price computation untouched;
+semantic prompts and classifier decision rules untouched; no
+migration introduced; no persisted record rewritten;
+V2_AUTHORITY_QUALIFIED stays False; CURRENT_REVIEW_POLICY_
+VERSION stays V1_FIRST; no V2_PRIMARY activation path (the
+ordinary intake creates V1_FIRST runs — pinned); no deployment
+configuration change; no production modification; **ZERO new
+live model calls**; ZERO production vendor calls; the
+development `db.sqlite3` digest byte-invariant before/after of
+record (`tmp_sv2ffu2_rendered/isolation.json` — 94b71837… ==
+94b71837…); the 33-node historical environment failure
+baseline stands unmasked (comparison reference only — NOT
+claimed resolved); the F-2 deployment security HOLD remains
+OPEN; no destructive Git command used (no restore / reset /
+checkout / stash / clean; no force push); all previously
+untracked evidence preserved; NOT merged, NOT deployed.
+
+**Remaining truthful presentation limitations (exact).** (1)
+A persisted U4 MATCH refused on the grounded evidence bar
+displays the generic bounded refusal (the exact sub-reason is
+B1-classifier-only — the firewall forbids the display
+re-derivation; the generic explanation is acceptable per the
+amendment and no more specific reason is invented — the
+previously documented bounded U4 explanation limitation
+remains as-is, NOT reopened as a separate architecture task);
+(2) "evaluation not invoked" is not representable truthfully
+from absence (frozen S2-B semantics) — the explicit
+unavailable state is used, and the no-applicable / ineligible
+wording now establishes only the required-not-established-
+execution distinction; (3) the per-attempt runtime internals
+(latency / token counts / finish reasons) are deliberately NOT
+projected; (4) the one F4-mandated strengthening of
+`test_no_applicable_candidates_with_unexpected_rows` is
+disclosed in the TEST-NODE DELTA above (the explicitly
+authorized correction; the original contract preserved and
+extended); (5) the standing blockers are unchanged: the F-2
+HOLD (OPEN) + the 33-node persistent environment baseline
+(unresolved — comparison reference). No scope deviations.
+
+**Closure.** The ChatGPT independent review of record over this
+worktree of record (the SEMANTIC-V2-F-FU2-independent-review
+evidence package — its 111 file digests and sizes, the
+production / test source blob hashes against the supplied diff,
+the starting source blob hashes against the GitHub FU1
+endpoint, the 9,542 -> 9,560 (+18 / 0 removed) collection, the
+152 passing SV2-F / FU1 / FU2 and B1 test cases, the final JUnit
+of 9,623 reported tests with 33 failures / 0 errors / 0
+skipped, the node-for-node identity of the final failed set
+with the historical 33-node baseline, and the 11 rendered HTML
+content digests under the generation script's newline
+convention — all independently verified) is COMPLETE — verdict:
+SEMANTIC-V2-F: APPROVED / SCOPED FROZEN; SEMANTIC-V2-F-FU1:
+APPROVED / SCOPED FROZEN; SEMANTIC-V2-F-FU2: APPROVED / SCOPED
+FROZEN; F1 / F2 / F3 / F4: PASS; no blocking implementation
+findings; no FU3 required. Feature-branch commit and push are
+authorized after operator confirmation. Directed
+documentation-only correction of record: the focused batch's
+nine subprocess load-variability failures are `OSError:
+[WinError 50] The request is not supported` and the earlier full
+run's one additional failure is `OSError: [WinError 6] The
+handle is invalid` — distinct error codes of the same
+documented subprocess environment variability class (the
+original console logs and JUnit XML are unmodified; the
+clarification is recorded in
+`tmp_sv2ffu2_failed_reconciliation.txt`). Preserved release
+holds: V2_AUTHORITY_QUALIFIED remains False; CURRENT_REVIEW_
+POLICY_VERSION remains V1_FIRST; the F-2 deployment security
+HOLD remains OPEN; G-HR / G-CUT / G-AP remain NOT APPROVED; the
+33 historical failures remain unresolved; no merge, production
+deployment, authority activation, live model calls or vendor
+calls are authorized.
+
+---
+
 **PRODUCT-INTEL.SEMANTIC-V2-F-FU1 — trusted display binding and state
 accuracy (corrective follow-up to SEMANTIC-V2-F over the independent
 review of record, verdict CHANGES REQUIRED — F1 complete semantic
 evidence binding / F2 admission display requires verified persisted
 evidence / F3 accurate completion and population semantics) —
-IMPLEMENTED / PENDING CHATGPT INDEPENDENT REVIEW (feature branch
+APPROVED / SCOPED FROZEN per the ChatGPT independent review of
+record (the family approval of record — its own review verdict
+CHANGES REQUIRED was corrected by SEMANTIC-V2-F-FU2; the
+section below is the implementation snapshot of record,
+unchanged; feature branch
 `feature/vendor-refresh-web` over the starting SHA of record
 `3d9f275cd23766cd21fef18a0ad8d3b14942a8b7` — the SV2-F endpoint over
 the RAW EVIDENCE DELIVERY endpoint of record
@@ -337,14 +755,20 @@ reference). No scope deviations.
 FU1 over this commit of record (the corrective rendered evidence set
 is digest-bound in `tmp_sv2ffu1_rendered/render_manifest.json`; the
 before-fix failure reproduction is in `tmp_sv2ffu1_before_run.txt`).
+REVIEW OF RECORD COMPLETE: verdict CHANGES REQUIRED — corrected by
+SEMANTIC-V2-F-FU2; the final independent review of record (approved
+over the FU2 worktree) finds SEMANTIC-V2-F-FU1 APPROVED / SCOPED
+FROZEN.
 
 ---
 
 **PRODUCT-INTEL.SEMANTIC-V2-F — semantic result visibility and product
 UX (bounded presentation + read-side integration over the approved
-DIRECT MODEL QUALIFICATION of record) — IMPLEMENTED / CHANGES
-REQUIRED PER INDEPENDENT REVIEW — CORRECTED BY SEMANTIC-V2-F-FU1
-(feature branch `feature/vendor-refresh-web` over the
+DIRECT MODEL QUALIFICATION of record) — APPROVED / SCOPED FROZEN
+PER THE CHATGPT INDEPENDENT REVIEW OF RECORD (its own review
+verdict CHANGES REQUIRED was corrected by SEMANTIC-V2-F-FU1; the
+section below is the implementation snapshot of record,
+unchanged; feature branch `feature/vendor-refresh-web` over the
 RAW EVIDENCE DELIVERY endpoint of record
 `b0d6602cb074b742ce500b33cdcdb1c342cd0855`; NOT merged, NOT deployed)**
 
@@ -670,7 +1094,11 @@ no concurrency redesign).
 
 **Next.** ChatGPT independent review of PRODUCT-INTEL.SEMANTIC-V2-F over
 this commit of record (the rendered evidence set is digest-bound in
-`tmp_sv2f_rendered/render_manifest.json`).
+`tmp_sv2f_rendered/render_manifest.json`). REVIEW OF RECORD COMPLETE:
+verdict CHANGES REQUIRED — corrected by SEMANTIC-V2-F-FU1 (the
+F1 / F2 / F3 findings of record); the final independent review of
+record (approved over the FU2 worktree) finds SEMANTIC-V2-F
+APPROVED / SCOPED FROZEN.
 
 ---
 

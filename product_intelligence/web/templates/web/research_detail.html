@@ -751,11 +751,22 @@
         {% endif %}
       {% else %}
         <p class="notice">
-          Not semantically evaluated: the deterministic identity rules
-          resolved this source (see the disposition above). The semantic
-          model is invoked only for candidates the deterministic rules
-          left unresolved.
+          No semantic evaluation was required for this source: the
+          deterministic identity rules resolved it (see the disposition
+          above). Semantic evaluation applies only to candidates the
+          deterministic rules leave unresolved; deterministic
+          ineligibility establishes that evaluation was not required
+          under the applicable rules — it does not establish that
+          semantic execution never happened for this source.
         </p>
+        {% if row.record_state != "NONE" %}
+        <p class="notice">
+          Recorded ledger evidence exists for this source, but it could
+          not be verified as applicable semantic evaluation evidence
+          for this source; it is disclosed in the summary counts and
+          carries no decision.
+        </p>
+        {% endif %}
       {% endif %}
     </div>
   {% endfor %}

@@ -1,0 +1,101 @@
+[
+ {
+  "tag": "F1a_legacy_v2_display_path",
+  "run_id": "ea22892a-dc46-4b20-a3a3-39ff413eb93b",
+  "note": "F1 positive control: a legacy V2 ledger row (the earlier frozen contract family) verifies for display under its own contract — the decision renders, display-only under V1_FIRST; the B1 admission entry refuses the same row at the V2-PERF-only gate",
+  "url": "http://127.0.0.1:18474/research/ea22892a-dc46-4b20-a3a3-39ff413eb93b",
+  "html": "tmp_sv2ffu2_rendered\\F1a_legacy_v2_display_path.html",
+  "html_sha256": "1428b5c71821aafffacdc889c5d3cf8c84c6da8598ed558b9790d610ea9e4342",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F1a_legacy_v2_display_path.png"
+ },
+ {
+  "tag": "F2a_foreign_row_metadata",
+  "run_id": "47b56c93-c91f-4a20-a21b-5680e5420b44",
+  "note": "F2 negative control: the candidate at index 0 carries coherent metadata naming the row at index 1 — independently inconsistent ledger evidence; no ADMITTED disposition, no candidate link, no verified admission (index 1's own candidate still admits)",
+  "url": "http://127.0.0.1:18474/research/47b56c93-c91f-4a20-a21b-5680e5420b44",
+  "html": "tmp_sv2ffu2_rendered\\F2a_foreign_row_metadata.html",
+  "html_sha256": "80b64bc7a3e2f85c07494d9fe0c8130677564935bc3378f57d1c19a505c00244",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F2a_foreign_row_metadata.png"
+ },
+ {
+  "tag": "F2b_control_equivalent_evidence",
+  "run_id": "284dc91a-ccc6-42ad-8361-e89da176cce0",
+  "note": "F2 positive control: the verifier's returned evidence IS the displayed evidence (identity / run / index / digest / contract binding) — the admitted disposition holds",
+  "url": "http://127.0.0.1:18474/research/284dc91a-ccc6-42ad-8361-e89da176cce0",
+  "html": "tmp_sv2ffu2_rendered\\F2b_control_equivalent_evidence.html",
+  "html_sha256": "50d80b5dd18905e55cf71b9f039dd060d9abd3405c6292f5dfc2eac2707e2104",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F2b_control_equivalent_evidence.png"
+ },
+ {
+  "tag": "F3a_v1_first_legitimate_candidate",
+  "run_id": "cd706599-6d34-440e-a6d7-f8208a3372b5",
+  "note": "F3 positive control: the legitimate V1_FIRST candidate (null V2 admission metadata) keeps its evidence-only association — never a V2 admission",
+  "url": "http://127.0.0.1:18474/research/cd706599-6d34-440e-a6d7-f8208a3372b5",
+  "html": "tmp_sv2ffu2_rendered\\F3a_v1_first_legitimate_candidate.html",
+  "html_sha256": "7919d98723eef9ad80681d349d9125aa81b85d5b8e4c6c5abfc9bfab4f09b836",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F3a_v1_first_legitimate_candidate.png"
+ },
+ {
+  "tag": "F3b_v1_first_out_of_band_metadata",
+  "run_id": "d07e0b42-20d4-448c-9337-fbb286c2a80a",
+  "note": "F3 negative control: V1_FIRST + non-null V2 admission metadata (out of contract, N2) — fails closed: no candidate association, no human-review state; the raw candidate stays the separately labeled population",
+  "url": "http://127.0.0.1:18474/research/d07e0b42-20d4-448c-9337-fbb286c2a80a",
+  "html": "tmp_sv2ffu2_rendered\\F3b_v1_first_out_of_band_metadata.html",
+  "html_sha256": "4a35b6d80b5be0035f7263118acf4e3ff07663e0f34681a5255a598cbf867efb",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F3b_v1_first_out_of_band_metadata.png"
+ },
+ {
+  "tag": "F3c_uninterpretable_policy_with_candidate",
+  "run_id": "cf8652a5-b8d4-450c-aeed-befae172b6e2",
+  "note": "F3 negative control: an uninterpretable persisted review engine policy (V2_SECONDARY) — fails closed: no disposition of any kind, no candidate association, no human-review state",
+  "url": "http://127.0.0.1:18474/research/cf8652a5-b8d4-450c-aeed-befae172b6e2",
+  "html": "tmp_sv2ffu2_rendered\\F3c_uninterpretable_policy_with_candidate.html",
+  "html_sha256": "576530e7e68e41010b0abd2a7055b5c3cdabfc2d8818c708ffd63be2758a945e",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F3c_uninterpretable_policy_with_candidate.png"
+ },
+ {
+  "tag": "F4a_no_applicable_clean",
+  "run_id": "bdeffa8f-19fb-4baa-aeca-b870dfd89aa7",
+  "note": "F4 positive control: no-applicable state with no recorded evidence — the truthful required-not-invoked wording, no historical execution claim, no verification-failure disclosure",
+  "url": "http://127.0.0.1:18474/research/bdeffa8f-19fb-4baa-aeca-b870dfd89aa7",
+  "html": "tmp_sv2ffu2_rendered\\F4a_no_applicable_clean.html",
+  "html_sha256": "f8ce675f7c865135fb2843dab7e3d3c600e46181a7b2ecd6d9e5c2667d147529",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F4a_no_applicable_clean.png"
+ },
+ {
+  "tag": "F4b_no_applicable_unexpected_row",
+  "run_id": "96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d",
+  "note": "F4 negative control: no-applicable state + an unexpected (foreign) ledger row — the summary discloses accurately that the recorded evidence could not be verified; no decision, no historical claim",
+  "url": "http://127.0.0.1:18474/research/96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d",
+  "html": "tmp_sv2ffu2_rendered\\F4b_no_applicable_unexpected_row.html",
+  "html_sha256": "42658573967736587c8aa2adfd5bbd7c4cba6b38ae5b361f4e82844ce1f39907",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F4b_no_applicable_unexpected_row.png"
+ },
+ {
+  "tag": "F4c_ineligible_source_with_unexpected_row",
+  "run_id": "da4656d5-8bbd-40ae-9661-845a8e7b68a9",
+  "note": "F4: the ineligible per-source notice (no execution claim) + the accurate disclosure of the unexpected recorded evidence for that source",
+  "url": "http://127.0.0.1:18474/research/da4656d5-8bbd-40ae-9661-845a8e7b68a9",
+  "html": "tmp_sv2ffu2_rendered\\F4c_ineligible_source_with_unexpected_row.html",
+  "html_sha256": "37c5533a641ddd660842168cb988c682ed89e6cff427eec8ed7a1cf0421419f9",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F4c_ineligible_source_with_unexpected_row.png"
+ },
+ {
+  "tag": "F4d_ineligible_source_clean",
+  "run_id": "e48f5876-76be-4bfa-93e9-280c806c5363",
+  "note": "F4 positive control: the ineligible per-source notice (no execution claim) with no recorded evidence for the source — no verification-failure disclosure",
+  "url": "http://127.0.0.1:18474/research/e48f5876-76be-4bfa-93e9-280c806c5363",
+  "html": "tmp_sv2ffu2_rendered\\F4d_ineligible_source_clean.html",
+  "html_sha256": "cd6a165b21b85be07c902a1e5beadc6d109ab37f70e3c405d86bcc1e25fe1f98",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F4d_ineligible_source_clean.png"
+ },
+ {
+  "tag": "F4e_verified_not_evaluated_control",
+  "run_id": "726b7575-0d10-47cd-901a-fd2e764eae65",
+  "note": "F4 positive control: explicit VERIFIED NOT_EVALUATED records continue to establish the recorded no-call fact (the persisted record of 'no semantic call happened')",
+  "url": "http://127.0.0.1:18474/research/726b7575-0d10-47cd-901a-fd2e764eae65",
+  "html": "tmp_sv2ffu2_rendered\\F4e_verified_not_evaluated_control.html",
+  "html_sha256": "1e67716e998e0d853c6b388ab52ea292f1e4b4f8d50b60aebcf178ac31b4b678",
+  "screenshot": "tmp_sv2ffu2_rendered\\screenshots\\F4e_verified_not_evaluated_control.png"
+ }
+]

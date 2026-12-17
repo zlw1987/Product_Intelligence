@@ -203,9 +203,14 @@ recorded semantic evidence cannot be bound and displayed for this run
 evaluations")."""
 SURFACE_NO_APPLICABLE_CANDIDATES: Final = "NO_APPLICABLE_CANDIDATES"
 """The verified price result contains zero V2-eligible (deterministic-
-uncertain) candidates: the V2 evaluation had no applicable population
-(the frozen S2-C runtime is constructed lazily and makes zero calls in
-this case)."""
+uncertain) candidates: there is no applicable population for V2
+evaluation. Deterministic ineligibility establishes that semantic
+evaluation was not required under the applicable rules — it does not
+establish historical execution facts for this run (SV2-F-FU2 F4: the
+state never claims the model was not invoked). An unexpected recorded
+ledger row in this state is unverified by construction (a verified
+row binds only a V2-eligible assessment) and is disclosed as such —
+never as an evaluation."""
 SURFACE_EVIDENCE_UNAVAILABLE: Final = "EVIDENCE_UNAVAILABLE"
 """There are V2-eligible candidates but zero verified ledger rows:
 NO RECORDED semantic evaluation evidence (the frozen S2-B absence
@@ -247,9 +252,13 @@ displayed."""
 
 #: Review-admission dispositions (bounded display facts — never authority).
 DISPOSITION_EVIDENCE_ONLY: Final = "EVIDENCE_ONLY"
-"""The run's persisted policy does not wire the V2 ledger to the review
-workflow (V1_FIRST / uninterpretable policy): the recorded V2 evidence
-is display-only. No admission or refusal is claimed."""
+"""The run's persisted policy is V1_FIRST (the verified display-only
+wiring): the recorded V2 evidence is display-only. No admission or
+refusal is claimed. SV2-F-FU2 F3: only V1_FIRST carries this verified
+display-only meaning — an uninterpretable persisted policy never
+receives this disposition (it fails closed to EVIDENCE_UNAVAILABLE),
+and a V1_FIRST candidate with non-null V2 admission metadata (out of
+contract, N2) fails closed the same way."""
 DISPOSITION_NOT_ADMITTED: Final = "NOT_ADMITTED"
 """No persisted review candidate at this index, over a verified record
 whose persisted facts establish the bounded refusal (the display
@@ -549,6 +558,73 @@ def _recorded_context_facts(record) -> "tuple[str | None, str | None]":
     )
 
 
+def _record_contract_binding(record) -> tuple:
+    """The record's five-axis contract binding (the necessary contract
+    binding fact the F2 equivalence check compares). A record without
+    the contract fields (no such decoded V2-family shape exists) returns
+    a sentinel that can never equal a valid binding — fail closed."""
+    try:
+        return (
+            record.semantic_contract_version,
+            record.prompt_version,
+            record.input_schema_version,
+            record.output_schema_version,
+            record.authority_contract_version,
+        )
+    except AttributeError:
+        return ()
+
+
+def _admission_evidence_binds_display(
+    *,
+    record_state: str,
+    record,
+    ledger_row,
+    verified_row,
+    verified_record,
+) -> bool:
+    """SV2-F-FU2 F2: the trusted verifier's returned ledger evidence is
+    the SAME evidence the surface row already verified for display
+    (the admission claim binds to the displayed evidence — defense in
+    depth over the shared verifier's own load path; the display never
+    emits an ADMITTED disposition from evidence that is not the
+    displayed evidence). Requires ALL of:
+
+    * the current surface record state is VERIFIED_V2 (the surface's
+      own complete verification held for THIS row);
+    * the current surface ledger row and decoded record exist;
+    * the verifier's returned row carries the same ledger identity,
+      run / index binding, and payload digest as the surface's verified
+      evidence;
+    * the verifier's returned record carries the same contract binding
+      as the surface's verified record (the separately loaded evidence
+      used for the admission claim is equivalent to the displayed
+      evidence).
+
+    Any mismatch fails closed to the evidence-unavailable disposition
+    (no ADMITTED claim, no candidate link, no human-review state
+    association, no verified_admission_count contribution)."""
+    if record_state != ROW_RECORD_VERIFIED_V2:
+        return False
+    if ledger_row is None or record is None:
+        return False
+    if verified_row is None or verified_record is None:
+        return False
+    if str(verified_row.id) != str(ledger_row.id):
+        return False
+    if verified_row.run_id != ledger_row.run_id:
+        return False
+    if verified_row.assessment_index != ledger_row.assessment_index:
+        return False
+    if verified_row.payload_digest != ledger_row.payload_digest:
+        return False
+    if _record_contract_binding(verified_record) != _record_contract_binding(
+        record
+    ):
+        return False
+    return True
+
+
 def _admission_disposition(
     *,
     policy: str,
@@ -584,16 +660,67 @@ def _admission_disposition(
     persisted metadata before anything is displayed (any disagreement
     fails the whole invocation closed). Candidate identity, review
     state and the admitted class come from the verified persisted
-    evidence — never from the caller."""
+    evidence — never from the caller.
+
+    SV2-F-FU2 F2: BEFORE any V2 ADMITTED disposition is emitted, the
+    trusted verifier's returned ledger evidence is proven to be the
+    SAME evidence the surface row already verified for display (the
+    current surface record state is VERIFIED_V2; the current surface
+    ledger row and decoded record exist; the verifier's returned row
+    carries the same ledger identity, run / index binding and payload
+    digest; the verifier's returned record carries the same contract
+    binding). The shared verifier is still the ONLY admission
+    verification (no second admission verifier, no new classifier call
+    site, no new transaction infrastructure); this is an equivalence
+    pin between its returned evidence and the displayed evidence, not
+    a re-verification. Any mismatch fails closed to the evidence-
+    unavailable disposition.
+
+    SV2-F-FU2 F3 (the mixed-policy isolation, preserved): the non-
+    V2_PRIMARY policy branch distinguishes the legitimate case from
+    the out-of-contract ones. A V1_FIRST run's LEGITIMATE persisted
+    candidate (the V1 engine's review proposal — null V2 admission
+    metadata) keeps its evidence-only association (never a V2
+    admission). V1_FIRST + non-null V2 admission metadata (the
+    out-of-band mixed-policy candidate of record — N2) and an
+    uninterpretable persisted review engine policy FAIL CLOSED: no
+    candidate association, no human-review state, no disposition of
+    any kind. The raw persisted review-candidate count remains the
+    separately labeled population (it is disposition-independent); an
+    invalid candidate never contributes to verified V2 admissions.
+    """
+    if policy == REVIEW_SURFACE_POLICY_V1_FIRST:
+        # SV2-F-FU2 F3: the V1_FIRST branch is the verified display-
+        # only wiring — but only the LEGITIMATE case carries the
+        # association. The out-of-contract combinations fail closed
+        # (no unverified candidate association, no human-review
+        # state).
+        if candidate is None:
+            return DISPOSITION_EVIDENCE_ONLY, None, None, None
+        if candidate.v2_review_admission is not None:
+            # V1_FIRST + non-null V2 admission metadata is out of
+            # contract (N2 — the policy-first refusal of record): the
+            # candidate is unverified / foreign at this binding. The
+            # raw persisted candidate still counts in the separately
+            # labeled review-candidate population; it never becomes a
+            # verified V2 admission here.
+            return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
+        # The legitimate V1_FIRST case (the V1 engine's persisted
+        # review proposal, null V2 metadata): the evidence-only
+        # association is preserved — never a V2 admission.
+        return (
+            DISPOSITION_EVIDENCE_ONLY,
+            None,
+            str(candidate.id),
+            candidate.review_state,
+        )
+    # Uninterpretable persisted review engine policy (SV2-F-FU2 F3):
+    # fail closed — the policy cannot be read as the verified display-
+    # only wiring (only V1_FIRST carries that meaning), so no
+    # disposition of any kind, no candidate association, and no
+    # human-review state is claimed.
     if policy != REVIEW_SURFACE_POLICY_V2_PRIMARY:
-        # V1_FIRST / uninterpretable policy: the V2 ledger is recorded
-        # evidence only — no admission or refusal is claimed. A persisted
-        # candidate at this index (the V1 engine's review proposal) is
-        # referenced for the cross-section association — never as a V2
-        # admission.
-        candidate_id = str(candidate.id) if candidate is not None else None
-        review_state = candidate.review_state if candidate is not None else None
-        return DISPOSITION_EVIDENCE_ONLY, None, candidate_id, review_state
+        return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
 
     # V2_PRIMARY: the persisted candidate fact (if any), verified over
     # the run's own freshly loaded persisted state. The display never
@@ -612,7 +739,7 @@ def _admission_disposition(
         # strictly, bind to the current assessment, and re-derive
         # equal to the persisted classification.
         try:
-            verified_admission, _assessment, _record, _row = (
+            verified_admission, _assessment, verified_record, verified_row = (
                 verify_v2_confirmation_persisted_state(
                     persisted_run,
                     candidate,
@@ -622,6 +749,20 @@ def _admission_disposition(
                 )
             )
         except V2ConfirmationStateDefect:
+            return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
+        # SV2-F-FU2 F2: the admission claim binds to the SAME verified
+        # ledger evidence this surface row displays (the verifier's
+        # returned row / record are proven equivalent to the surface's
+        # verified evidence — any mismatch fails closed: no ADMITTED
+        # disposition, no candidate link, no human-review state
+        # association, no verified_admission_count contribution).
+        if not _admission_evidence_binds_display(
+            record_state=record_state,
+            record=record,
+            ledger_row=ledger_row,
+            verified_row=verified_row,
+            verified_record=verified_record,
+        ):
             return DISPOSITION_EVIDENCE_UNAVAILABLE, None, None, None
         # The caller's own display decode is consumer evidence only:
         # prove COMPLETE EQUIVALENCE with the surface's freshly loaded

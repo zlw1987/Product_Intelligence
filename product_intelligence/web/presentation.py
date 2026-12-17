@@ -963,7 +963,8 @@ DETERMINISTIC_STATE_DISPLAY = {
         "deterministic identity not established (semantic-eligible)"
     ),
     "DETERMINISTIC_CONFLICT": (
-        "deterministic identity conflict (not semantically evaluated)"
+        "deterministic identity conflict (no semantic evaluation "
+        "required)"
     ),
     "DETERMINISTIC_UNEVALUABLE": "nothing evaluable for this source",
     "U1_TITLE_MPN": "the requested MPN appears in the listing title",
@@ -1100,10 +1101,14 @@ SURFACE_STATE_DISPLAY = {
         "This is not a semantic decision of any kind."
     ),
     "NO_APPLICABLE_CANDIDATES": (
-        "No candidate in this run needed semantic evaluation: the "
+        "No candidate in this run required semantic evaluation: the "
         "deterministic identity rules resolved every source (verified "
-        "match, explicit conflict, or unevaluable), so the semantic model "
-        "was not invoked for any of them."
+        "match, explicit conflict, or unevaluable). Semantic evaluation "
+        "applies only to candidates the deterministic rules leave "
+        "unresolved; deterministic ineligibility establishes that "
+        "evaluation was not required under the applicable rules — it "
+        "does not establish that semantic execution never happened for "
+        "this run."
     ),
     "EVIDENCE_UNAVAILABLE": (
         "Candidates were eligible for semantic evaluation, but no "
@@ -1175,6 +1180,7 @@ class SemanticEvaluationRowDisplay:
     seller_name: "str | None"
     deterministic_label: str
     v2_eligible: bool
+    record_state: str
     record_state_label: str
     record_verified: bool
     evaluation_state_label: "str | None"
@@ -1243,7 +1249,7 @@ def _deterministic_label(row) -> str:
         base = "deterministic identity not established (semantic-eligible)"
         return f"{base} — {substate_label}" if substate_label else base
     if state == "DETERMINISTIC_CONFLICT":
-        base = "deterministic identity conflict — not semantically evaluated"
+        base = "deterministic identity conflict — no semantic evaluation required"
         return f"{base}: {substate_label}" if substate_label else base
     if state == "DETERMINISTIC_UNEVALUABLE":
         base = "nothing evaluable for this source"
@@ -1258,6 +1264,35 @@ def _deterministic_label(row) -> str:
     if row.deterministic_match_type is not None:
         return f"deterministic identity — match type {row.deterministic_match_type}"
     return "deterministic identity recorded (no further detail persisted)"
+
+
+def _surface_state_label(surface) -> str:
+    """The bounded run-level state label (the persisted fact, never an
+    inference — SV2-F-FU2 F4: no historical execution claim without
+    verified evidence).
+
+    The NO_APPLICABLE_CANDIDATES state discloses, accurately, when
+    unexpected or unverified ledger evidence exists for the run (the
+    evidence could not be verified as applicable semantic evaluation
+    evidence) — the base wording makes no execution claim at all:
+    deterministic ineligibility establishes only that evaluation was
+    not required under the applicable rules, and it does not establish
+    that semantic execution never happened for this run."""
+    label = SURFACE_STATE_DISPLAY.get(
+        surface.overall_state, surface.overall_state
+    )
+    if surface.overall_state == "NO_APPLICABLE_CANDIDATES" and (
+        surface.unverified_row_count
+        + surface.legacy_v1_row_count
+        + surface.unsupported_contract_row_count
+    ) > 0:
+        label += (
+            " Recorded ledger evidence exists for this run, but it "
+            "could not be verified as applicable semantic evaluation "
+            "evidence; it is disclosed in the counts and rows below "
+            "and carries no decision."
+        )
+    return label
 
 
 def build_semantic_evaluation_presentation(surface) -> (
@@ -1305,6 +1340,7 @@ def build_semantic_evaluation_presentation(surface) -> (
                 seller_name=row.seller_name,
                 deterministic_label=_deterministic_label(row),
                 v2_eligible=row.v2_eligible,
+                record_state=row.record_state,
                 record_state_label=RECORD_STATE_DISPLAY.get(
                     record_state, record_state
                 ),
@@ -1362,9 +1398,7 @@ def build_semantic_evaluation_presentation(surface) -> (
         )
     return SemanticEvaluationSummaryDisplay(
         overall_state=surface.overall_state,
-        overall_state_label=SURFACE_STATE_DISPLAY.get(
-            surface.overall_state, surface.overall_state
-        ),
+        overall_state_label=_surface_state_label(surface),
         policy=surface.policy,
         policy_label=SURFACE_POLICY_DISPLAY.get(
             surface.policy, surface.policy

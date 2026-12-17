@@ -1,0 +1,76 @@
+.................................................................F...... [ 66%]
+....................................                                     [100%]
+================================== FAILURES ===================================
+_ TestFU2LegacyV2GatePrecedence.test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence _
+
+self = <tests.execution.test_semantic_v2_b1_persisted_evidence.TestFU2LegacyV2GatePrecedence object at 0x000001555351EFD0>
+
+    def test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence(
+        self,
+    ) -> None:
+        """Refusal precedence (the FU2 correction): a legacy V2 row
+        whose recorded candidate evidence does NOT bind the current
+        observation is refused by the V2-PERF-only record GATE — the
+        same gate the pre-FU1 entry ran first — BEFORE any of its
+        evidence is inspected. The refusal is the gate message, never
+        an evidence-binding message (an incompatible record's evidence
+        is not interpreted at this boundary)."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assessment = _assessment_from_snapshot(snapshot, 0)
+>       self._persist_legacy_v2(run, assessment, corrupt_title=True)
+
+tests\execution\test_semantic_v2_b1_persisted_evidence.py:2946: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.execution.test_semantic_v2_b1_persisted_evidence.TestFU2LegacyV2GatePrecedence object at 0x000001555351EFD0>
+run = <ResearchRun: ResearchRun 6e628499-5d55-48d8-b987-a8cfa0afbe74 [CREATED]>
+assessment = ListingIdentityAssessment(normalized_listing=NormalizedListingObservation(observation=ListingObservation(source_url='h...REJECTED: 'REJECTED'>, rejection_reason=<IdentityRejectionReason.NO_EXPLICIT_MPN_EVIDENCE: 'NO_EXPLICIT_MPN_EVIDENCE'>)
+corrupt_title = True
+
+    def _persist_legacy_v2(self, run, assessment, *, corrupt_title: bool):
+        """Persist a coherent legacy V2 record through the trusted write
+        path; optionally out-of-band rewrite the recorded candidate
+        title (both digests recomputed — internally consistent,
+        foreign evidence)."""
+        from product_intelligence.research import canonical_sha256
+    
+        artifact = self._legacy_v2_artifact(run, assessment, 0)
+        persist_semantic_decision(run, artifact)
+        if corrupt_title:
+            row = SemanticDecisionRecordRow.objects.get(
+                run=run, assessment_index=0
+            )
+            payload = json.loads(json.dumps(row.payload))
+>           payload["case"]["product"]["raw_title_text"] = (
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                "FOREIGN-TITLE-REWRITE"
+            )
+E           KeyError: 'product'
+
+tests\execution\test_semantic_v2_b1_persisted_evidence.py:2917: KeyError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestSameProductAdmissionPersisted::test_u1_title_mpn_match_admitted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestSameProductAdmissionPersisted::test_u1_title_mpn_match_admitted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestSameProductAdmissionPersisted::test_u1_title_mpn_match_admitted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestSameProductAdmissionPersisted::test_u1_title_mpn_match_admitted
+  C:\dev\Product_Intelligence\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestFU2LegacyV2GatePrecedence::test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence

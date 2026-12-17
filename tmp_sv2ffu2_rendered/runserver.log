@@ -1,0 +1,47 @@
+[16/Dec/2026 12:10:18] "GET /healthz HTTP/1.1" 200 21
+[16/Dec/2026 12:10:18] "GET /research/ea22892a-dc46-4b20-a3a3-39ff413eb93b HTTP/1.1" 200 25193
+[16/Dec/2026 12:10:20] "GET /research/ea22892a-dc46-4b20-a3a3-39ff413eb93b HTTP/1.1" 200 25193
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:20] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:20] "GET /research/47b56c93-c91f-4a20-a21b-5680e5420b44 HTTP/1.1" 200 34803
+[16/Dec/2026 12:10:21] "GET /research/47b56c93-c91f-4a20-a21b-5680e5420b44 HTTP/1.1" 200 34803
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:21] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:22] "GET /research/284dc91a-ccc6-42ad-8361-e89da176cce0 HTTP/1.1" 200 28948
+[16/Dec/2026 12:10:23] "GET /research/284dc91a-ccc6-42ad-8361-e89da176cce0 HTTP/1.1" 200 28948
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:23] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:24] "GET /research/cd706599-6d34-440e-a6d7-f8208a3372b5 HTTP/1.1" 200 28020
+[16/Dec/2026 12:10:25] "GET /research/cd706599-6d34-440e-a6d7-f8208a3372b5 HTTP/1.1" 200 28020
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:25] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:26] "GET /research/d07e0b42-20d4-448c-9337-fbb286c2a80a HTTP/1.1" 200 27727
+[16/Dec/2026 12:10:26] "GET /research/d07e0b42-20d4-448c-9337-fbb286c2a80a HTTP/1.1" 200 27727
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:27] "GET /favicon.ico HTTP/1.1" 404 4241
+Compact quote summary unavailable for run cf8652a5-b8d4-450c-aeed-befae172b6e2: the run's persisted review engine policy 'V2_SECONDARY' is outside the frozen two-member vocabulary (V1_FIRST / V2_PRIMARY); the dispatch interprets the persisted policy fail-closed and mints no authority for an unknown policy (no index minted, no row projected)
+[16/Dec/2026 12:10:27] "GET /research/cf8652a5-b8d4-450c-aeed-befae172b6e2 HTTP/1.1" 200 27060
+Compact quote summary unavailable for run cf8652a5-b8d4-450c-aeed-befae172b6e2: the run's persisted review engine policy 'V2_SECONDARY' is outside the frozen two-member vocabulary (V1_FIRST / V2_PRIMARY); the dispatch interprets the persisted policy fail-closed and mints no authority for an unknown policy (no index minted, no row projected)
+[16/Dec/2026 12:10:28] "GET /research/cf8652a5-b8d4-450c-aeed-befae172b6e2 HTTP/1.1" 200 27060
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:28] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:29] "GET /research/bdeffa8f-19fb-4baa-aeca-b870dfd89aa7 HTTP/1.1" 200 26244
+[16/Dec/2026 12:10:29] "GET /research/bdeffa8f-19fb-4baa-aeca-b870dfd89aa7 HTTP/1.1" 200 26244
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:30] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:30] "GET /research/96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d HTTP/1.1" 200 26824
+[16/Dec/2026 12:10:31] "GET /research/96ac95f9-2d31-40cd-bf7a-9c1c6ec5267d HTTP/1.1" 200 26824
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:31] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:32] "GET /research/da4656d5-8bbd-40ae-9661-845a8e7b68a9 HTTP/1.1" 200 29611
+[16/Dec/2026 12:10:32] "GET /research/da4656d5-8bbd-40ae-9661-845a8e7b68a9 HTTP/1.1" 200 29611
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:32] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:33] "GET /research/e48f5876-76be-4bfa-93e9-280c806c5363 HTTP/1.1" 200 29220
+[16/Dec/2026 12:10:34] "GET /research/e48f5876-76be-4bfa-93e9-280c806c5363 HTTP/1.1" 200 29220
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:34] "GET /favicon.ico HTTP/1.1" 404 4241
+[16/Dec/2026 12:10:34] "GET /research/726b7575-0d10-47cd-901a-fd2e764eae65 HTTP/1.1" 200 27275
+[16/Dec/2026 12:10:35] "GET /research/726b7575-0d10-47cd-901a-fd2e764eae65 HTTP/1.1" 200 27275
+Not Found: /favicon.ico
+[16/Dec/2026 12:10:35] "GET /favicon.ico HTTP/1.1" 404 4241

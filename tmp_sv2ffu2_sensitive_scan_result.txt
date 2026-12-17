@@ -1,0 +1,36 @@
+forbidden hostnames checked: 4 (ambient credential values checked: 4) [values never echoed]
+clean product_intelligence/execution/semantic_decision_persistence.py (28580 bytes)
+clean product_intelligence/runs/semantic_v2_review_surface.py (57796 bytes)
+clean product_intelligence/web/presentation.py (58514 bytes)
+clean product_intelligence/web/templates/web/research_detail.html (91523 bytes)
+clean tests/web/test_semantic_v2_f_fu2_surface_consistency.py (36927 bytes)
+clean tests/execution/test_semantic_v2_b1_persisted_evidence.py (132564 bytes)
+clean tests/web/test_semantic_v2_f_fu1_surface_binding.py (55922 bytes)
+clean tmp_sv2ffu2_render_scenarios.py (27569 bytes)
+clean tmp_sv2ffu2_render_log.txt (2998 bytes)
+clean tmp_sv2ffu2_before_run.txt (26136 bytes)
+clean tmp_sv2ffu2_full_run.txt (101778 bytes)
+clean tmp_sv2ffu2_full_junit.xml (1598431 bytes)
+clean tmp_sv2ffu2_focused_console.txt (63568 bytes)
+clean tmp_sv2ffu2_focused_junit.xml (1274514 bytes)
+clean tmp_sv2ffu2_collect_before_full.txt (13398 bytes)
+clean tmp_sv2ffu2_collect_after_full.txt (13459 bytes)
+clean tmp_sv2ffu2_full_failed_sorted.txt (6605 bytes)
+clean tmp_sv2ffu2_full_failed_norm.txt (6367 bytes)
+clean tmp_sv2ffu2_failed_reconciliation.txt (7094 bytes)
+clean tmp_sv2ffu2_flake_isolated_summary.txt (1189 bytes)
+clean docs/PRODUCT_INTELLIGENCE_STATUS.md (1080483 bytes)
+FAIL docs/PRODUCT_INTELLIGENCE_PLAN.md: 1 problem(s) [boolean-only]
+rendered HTML evidence: 11 pages scan-clean; manifests: 4
+OVERALL: FAIL
+
+DISPOSITION NOTE (boolean-only, no values echoed):
+The single PLAN.md hit is the PRE-EXISTING historical F-2
+vendor-endpoint occurrence (the documented "current deployment
+example" in the PLAN's Vendor API section) — verified byte-
+untouched by this task (the PLAN diff of record: the one AD-114
+decision-log line only; the historical occurrence predates this
+task). Its disposition remains with the later release-security
+closure (the standing F-2 HOLD of record — OPEN). No other
+artifact carries any forbidden hostname or ambient credential
+value.

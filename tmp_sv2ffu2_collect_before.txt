@@ -1,0 +1,5 @@
+tests\web\test_zero_price_presentation.py:680
+  C:\dev\Product_Intelligence\tests\web\test_zero_price_presentation.py:680: PytestUnknownMarkWarning: Unknown pytest.mark.django_db - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.django_db
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

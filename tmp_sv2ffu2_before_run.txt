@@ -1,0 +1,456 @@
+..FFF..FFFFFFFF.F.F                                                      [100%]
+================================== FAILURES ===================================
+_ TestF2AdmissionBindsDisplayedEvidence.test_verifier_row_identity_mismatch_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x000001D4A5712210>
+client = <django.test.client.Client object at 0x000001D4A5023610>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D4A54D6690>
+
+    def test_verifier_row_identity_mismatch_fails_closed(
+        self, client, monkeypatch
+    ) -> None:
+        # The explicit F2 equivalence pin: the trusted verifier's
+        # RETURNED row is not the surface's verified evidence (a
+        # separately loaded row of a different run) — no ADMITTED
+        # disposition (pre-FU2 the surface never compared the two).
+        run = _admitted_setup()
+        helper_run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+        )
+        foreign_row = _row(helper_run, 0)
+        assert str(foreign_row.id) != str(_row(run, 0).id)
+        _swapped_verifier(monkeypatch, row=foreign_row)
+        s = _surface(run)
+        row = s.rows[0]
+        assert row.record_state == "VERIFIED_V2"
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'ADMITTED_SAME_PRODUCT' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + ADMITTED_SAME_PRODUCT
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:453: AssertionError
+_ TestF2AdmissionBindsDisplayedEvidence.test_verifier_row_digest_mismatch_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x000001D4A5661A70>
+client = <django.test.client.Client object at 0x000001D4A543BA80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D4A54A3350>
+
+    def test_verifier_row_digest_mismatch_fails_closed(
+        self, client, monkeypatch
+    ) -> None:
+        # The verifier's returned row carries a different payload
+        # digest than the displayed evidence — independently loaded
+        # evidence is not equivalent to the displayed evidence.
+        run = _admitted_setup()
+        real_row = _row(run, 0)
+        swapped_row = copy.copy(real_row)
+        swapped_row.payload_digest = "f" * 64
+        _swapped_verifier(monkeypatch, row=swapped_row)
+        s = _surface(run)
+        row = s.rows[0]
+        assert row.record_state == "VERIFIED_V2"
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'ADMITTED_SAME_PRODUCT' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + ADMITTED_SAME_PRODUCT
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:474: AssertionError
+_ TestF2AdmissionBindsDisplayedEvidence.test_verifier_record_contract_binding_mismatch_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF2AdmissionBindsDisplayedEvidence object at 0x000001D4A5661940>
+client = <django.test.client.Client object at 0x000001D4A5570510>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D4A55B0D10>
+
+    def test_verifier_record_contract_binding_mismatch_fails_closed(
+        self, client, monkeypatch
+    ) -> None:
+        # The verifier's returned record carries a different contract
+        # binding than the displayed (verified V2-PERF) evidence — a
+        # legacy V2 record (the earlier frozen contract family) as the
+        # independently loaded admission evidence: the necessary
+        # contract binding does not agree.
+        run = _admitted_setup()
+        assessment = _decode_assessments(run)[0]
+        legacy_record = _legacy_v2_artifact(run, assessment, 0)
+        assert isinstance(legacy_record, SemanticDecisionRecordV2)
+        _swapped_verifier(monkeypatch, record=legacy_record)
+        s = _surface(run)
+        row = s.rows[0]
+        assert row.record_state == "VERIFIED_V2"
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'ADMITTED_SAME_PRODUCT' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + ADMITTED_SAME_PRODUCT
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:496: AssertionError
+_ TestF3MixedPolicyIsolation.test_v1_first_candidate_with_non_null_v2_metadata_fails_closed _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF3MixedPolicyIsolation object at 0x000001D4A5712350>
+client = <django.test.client.Client object at 0x000001D4A55B16A0>
+
+    def test_v1_first_candidate_with_non_null_v2_metadata_fails_closed(
+        self, client
+    ) -> None:
+        # Out of contract (N2): V1_FIRST + non-null V2 admission
+        # metadata (the out-of-band mixed-policy candidate of
+        # record). Fail closed — no unverified candidate association,
+        # no human-review state, no admission claim; the raw persisted
+        # candidate remains the separately labeled population and
+        # never contributes to verified V2 admissions.
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            v2_response=_v2_response(),
+            create_v1_candidate=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        assert candidate.v2_review_admission is None
+        _attach_coherent_v2_metadata(candidate)
+        candidate.refresh_from_db()
+        assert candidate.v2_review_admission is not None
+        s = _surface(run)
+        row = s.rows[0]
+        assert row.record_state == "VERIFIED_V2"  # the ledger holds
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'EVIDENCE_ONLY' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + EVIDENCE_ONLY
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:584: AssertionError
+_ TestF3MixedPolicyIsolation.test_uninterpretable_policy_fails_closed_without_candidate _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF3MixedPolicyIsolation object at 0x000001D4A56616E0>
+client = <django.test.client.Client object at 0x000001D4A556E850>
+
+    def test_uninterpretable_policy_fails_closed_without_candidate(
+        self, client
+    ) -> None:
+        # An uninterpretable persisted review engine policy: fail
+        # closed — no disposition of any kind (the policy cannot be
+        # read as the verified display-only wiring), no admission or
+        # refusal claimed.
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            v2_response=_v2_response(),
+        )
+        ResearchRun.objects.filter(pk=run.pk).update(
+            review_engine_policy="V2_SECONDARY"
+        )
+        s = _surface(run)
+        assert s.policy == "UNVERIFIABLE"
+        row = s.rows[0]
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'EVIDENCE_ONLY' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + EVIDENCE_ONLY
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:610: AssertionError
+_ TestF3MixedPolicyIsolation.test_uninterpretable_policy_fails_closed_with_candidate _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF3MixedPolicyIsolation object at 0x000001D4A5661480>
+client = <django.test.client.Client object at 0x000001D4A556D450>
+
+    def test_uninterpretable_policy_fails_closed_with_candidate(
+        self, client
+    ) -> None:
+        # Uninterpretable policy + a persisted candidate: the
+        # candidate association is NOT established (no human-review
+        # state, no link, no admission claim of any kind).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V1_FIRST,
+            v2_response=_v2_response(),
+            create_v1_candidate=True,
+        )
+        candidate = AiAssistedReviewCandidate.objects.get(run=run)
+        ResearchRun.objects.filter(pk=run.pk).update(
+            review_engine_policy="V2_SECONDARY"
+        )
+        s = _surface(run)
+        row = s.rows[0]
+>       assert row.admission_disposition == "EVIDENCE_UNAVAILABLE"
+E       AssertionError: assert 'EVIDENCE_ONLY' == 'EVIDENCE_UNAVAILABLE'
+E         
+E         - EVIDENCE_UNAVAILABLE
+E         + EVIDENCE_ONLY
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:635: AssertionError
+_ TestF4TruthfulWording.test_no_applicable_summary_makes_no_historical_execution_claim _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x000001D4A5712490>
+client = <django.test.client.Client object at 0x000001D4A55486E0>
+
+    def test_no_applicable_summary_makes_no_historical_execution_claim(
+        self, client
+    ) -> None:
+        # Clean no-applicable state (zero eligible candidates, zero
+        # ledger rows): the summary states that evaluation was not
+        # REQUIRED under the applicable rules — and makes no claim
+        # about historical execution of any kind.
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_EXACT,),
+            v2_response=None,
+        )
+        s = _surface(run)
+        assert s.overall_state == "NO_APPLICABLE_CANDIDATES"
+        assert s.recorded_row_count == 0
+        section = _section(_get(client, run).content.decode("utf-8"))
+>       assert (
+            "No candidate in this run required semantic evaluation"
+            in section
+        )
+E       assert 'No candidate in this run required semantic evaluation' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    No candidate in this run needed semant...r candidates the deterministic rules\n          left unresolved.\n        </p>\n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:669: AssertionError
+_ TestF4TruthfulWording.test_no_applicable_summary_discloses_unverifiable_recorded_evidence _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x000001D4A57125D0>
+client = <django.test.client.Client object at 0x000001D4A554AF30>
+
+    def test_no_applicable_summary_discloses_unverifiable_recorded_evidence(
+        self, client
+    ) -> None:
+        # No-applicable state + an unexpected (foreign) ledger row:
+        # the summary discloses accurately that the recorded evidence
+        # could not be verified (never swallowed, never a decision,
+        # never a historical execution claim).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_EXACT,),
+            v2_response=None,
+        )
+        _foreign_row_at(run, 0)
+        s = _surface(run)
+        assert s.overall_state == "NO_APPLICABLE_CANDIDATES"
+        assert s.unverified_row_count == 1
+        display = build_semantic_evaluation_presentation(s)
+>       assert (
+            "could not be verified as applicable semantic evaluation "
+            "evidence" in display.overall_state_label
+        )
+E       AssertionError: assert 'could not be verified as applicable semantic evaluation evidence' in 'No candidate in this run needed semantic evaluation: the deterministic identity rules resolved every source (verified match, explicit conflict, or unevaluable), so the semantic model was not invoked for any of them.'
+E        +  where 'No candidate in this run needed semantic evaluation: the deterministic identity rules resolved every source (verified match, explicit conflict, or unevaluable), so the semantic model was not invoked for any of them.' = SemanticEvaluationSummaryDisplay(overall_state='NO_APPLICABLE_CANDIDATES', overall_state_label='No candidate in this r...ne, review_state_label=None, disposition_label='recorded evidence unavailable — no admission or refusal is claimed'),)).overall_state_label
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:708: AssertionError
+_ TestF4TruthfulWording.test_ineligible_source_notice_makes_no_execution_claim _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x000001D4A5660FC0>
+client = <django.test.client.Client object at 0x000001D4A518DA90>
+
+    def test_ineligible_source_notice_makes_no_execution_claim(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment (no ledger row): the notice
+        # states that no semantic evaluation was REQUIRED for this
+        # source (the applicable-rules fact) — the old "Not
+        # semantically evaluated" historical claim is gone, and no
+        # verification-failure disclosure appears (there is no
+        # recorded evidence).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_U1, OBS_EXACT),
+            v2_response=_v2_response(),
+        )
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "NONE"
+        section = _section(_get(client, run).content.decode("utf-8"))
+>       assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+E       assert 'No semantic evaluation was required for this source' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    Semantic evaluation completed for the ...r candidates the deterministic rules\n          left unresolved.\n        </p>\n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:739: AssertionError
+_ TestF4TruthfulWording.test_ineligible_source_discloses_unverifiable_recorded_evidence _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x000001D4A5660770>
+client = <django.test.client.Client object at 0x000001D4A518F690>
+
+    def test_ineligible_source_discloses_unverifiable_recorded_evidence(
+        self, client
+    ) -> None:
+        # Per-source ineligible assessment WITH an unexpected (foreign)
+        # ledger row: the recorded evidence is disclosed accurately
+        # (it could not be verified as applicable semantic evaluation
+        # evidence for this source) — never presented as an
+        # evaluation of the source.
+        observations = (OBS_U1, OBS_EXACT)
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=observations,
+            v2_response=_v2_response(),
+        )
+        _foreign_row_at(run, 1)
+        s = _surface(run)
+        assert s.rows[1].v2_eligible is False
+        assert s.rows[1].record_state == "UNVERIFIED"
+        assert s.unverified_row_count == 1
+        section = _section(_get(client, run).content.decode("utf-8"))
+        normalized = " ".join(section.split())
+>       assert (
+            "No semantic evaluation was required for this source"
+            in section
+        )
+E       assert 'No semantic evaluation was required for this source' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    Semantic evaluation completed for the ...r candidates the deterministic rules\n          left unresolved.\n        </p>\n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:771: AssertionError
+_ TestF4TruthfulWording.test_deterministic_conflict_labels_make_no_execution_claim _
+
+self = <tests.web.test_semantic_v2_f_fu2_surface_consistency.TestF4TruthfulWording object at 0x000001D4A4EAB770>
+
+    def test_deterministic_conflict_labels_make_no_execution_claim(self) -> None:
+        # The bounded deterministic-display vocabulary: the conflict
+        # label states that no semantic evaluation was REQUIRED — it
+        # does not assert actual non-execution (no verified evidence
+        # establishes that).
+        for label in (
+            DETERMINISTIC_STATE_DISPLAY["DETERMINISTIC_CONFLICT"],
+            SURFACE_STATE_DISPLAY["NO_APPLICABLE_CANDIDATES"],
+        ):
+>           assert "not semantically evaluated" not in label.lower()
+E           AssertionError: assert 'not semantically evaluated' not in 'determinist...y evaluated)'
+E             
+E             'not semantically evaluated' is contained here:
+E               deterministic identity conflict (not semantically evaluated)
+
+tests\web\test_semantic_v2_f_fu2_surface_consistency.py:793: AssertionError
+_ TestFU2LegacyV2GatePrecedence.test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence _
+
+self = <tests.execution.test_semantic_v2_b1_persisted_evidence.TestFU2LegacyV2GatePrecedence object at 0x000001D4A5712710>
+
+    def test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence(
+        self,
+    ) -> None:
+        """Refusal precedence (the FU2 correction): a legacy V2 row
+        whose recorded candidate evidence does NOT bind the current
+        observation is refused by the V2-PERF-only record GATE — the
+        same gate the pre-FU1 entry ran first — BEFORE any of its
+        evidence is inspected. The refusal is the gate message, never
+        an evidence-binding message (an incompatible record's evidence
+        is not interpreted at this boundary)."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assessment = _assessment_from_snapshot(snapshot, 0)
+        self._persist_legacy_v2(run, assessment, corrupt_title=True)
+        loaded = _load_record(run, 0)
+        assert loaded is not None
+        assert not isinstance(loaded, SemanticDecisionRecordV2Perf)
+>       with pytest.raises(
+            V2ReviewAdmissionError,
+            match="must be the decoded V2-PERF record",
+        ) as excinfo:
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'must be the decoded V2-PERF record'
+E         Actual message: "the recorded case's candidate product raw_title_text ('FOREIGN-TITLE-REWRITE') does not bind the observation's title ('MZ-QL23T800 Enterprise NVMe SSD 3.84TB'); the record describes a foreign observation (caller / tamper defect — fail closed)"
+
+tests\execution\test_semantic_v2_b1_persisted_evidence.py:2950: AssertionError
+_ TestF3CompletionAndPopulationSemantics.test_no_applicable_candidates_with_unexpected_rows _
+
+self = <tests.web.test_semantic_v2_f_fu1_surface_binding.TestF3CompletionAndPopulationSemantics object at 0x000001D4A580BB60>
+client = <django.test.client.Client object at 0x000001D4A559ABD0>
+
+    def test_no_applicable_candidates_with_unexpected_rows(
+        self, client
+    ) -> None:
+        # No V2-eligible candidate + an unexpected (foreign) ledger
+        # row: the no-applicable state holds — the row is counted
+        # unverified, never evaluated, and never contradicts the state.
+        # SV2-F-FU2 F4 (strengthened — the original contract preserved
+        # and extended): the summary wording makes NO historical
+        # execution claim (deterministic ineligibility establishes that
+        # evaluation was not required under the applicable rules, not
+        # that the model was never invoked), and the unexpected
+        # recorded evidence is disclosed accurately (it could not be
+        # verified).
+        run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            observations=(OBS_EXACT,),
+            v2_response=None,
+        )
+        row = SemanticDecisionRecordRow.objects.first()
+        assert row is None  # no eligible candidate -> no production row
+        # Out-of-band foreign row (a valid U1 record addressed at the
+        # ineligible index).
+        helper_run = _build_run(
+            policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
+            v2_response=_v2_response(),
+        )
+        source_row = _row(helper_run, 0)
+        foreign_payload = json.loads(json.dumps(source_row.payload))
+        foreign_payload["binding"]["run_id"] = str(run.id)
+        foreign_payload["binding"]["assessment_index"] = 0
+        foreign_payload["binding"]["source_url"] = OBS_EXACT.source_url
+        foreign_payload["integrity"]["input_digest"] = canonical_sha256(
+            {
+                "binding": foreign_payload["binding"],
+                "contract": foreign_payload["contract"],
+                "case": foreign_payload["case"],
+            }
+        )
+        SemanticDecisionRecordRow.objects.create(
+            run=run,
+            assessment_index=0,
+            schema_version=source_row.schema_version,
+            payload=foreign_payload,
+            payload_digest=canonical_payload_digest(foreign_payload),
+        )
+        s = derive_semantic_evaluation_surface(run)
+        assert s.eligible_candidate_count == 0
+        assert s.verified_v2_row_count == 0
+        assert s.unverified_row_count == 1
+        assert s.evaluated_count == 0
+        assert s.overall_state == "NO_APPLICABLE_CANDIDATES"
+        _db_reconcile(run, s)
+        section = _section(_get(client, run).content.decode("utf-8"))
+        # The no-applicable state holds over the unexpected row (the
+        # original contract — the corrected truthful wording).
+>       assert (
+            "No candidate in this run required semantic evaluation"
+            in section
+        )
+E       assert 'No candidate in this run required semantic evaluation' in '<section id="semantic-evaluation">\n  <h2>Semantic evaluation</h2>\n  <p>\n    No candidate in this run needed semant...r candidates the deterministic rules\n          left unresolved.\n        </p>\n      \n    </div>\n  \n  \n</section>'
+
+tests\web\test_semantic_v2_f_fu1_surface_binding.py:1262: AssertionError
+============================== warnings summary ===============================
+product_intelligence\runs\models.py:1100
+  C:\dev\Product_Intelligence\tmp_sv2ffu2_prefix\product_intelligence\runs\models.py:1100: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\tmp_sv2ffu2_prefix\product_intelligence\runs\migrations\0008_research_supplement_snapshot.py:56: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\tmp_sv2ffu2_prefix\product_intelligence\runs\migrations\0010_research_micron_alias_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\tmp_sv2ffu2_prefix\product_intelligence\runs\migrations\0006_add_ai_assisted_review_candidate.py:145: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    constraint=models.CheckConstraint(
+
+tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF1LegacyV2DisplayPath::test_legacy_v2_record_verifies_for_display_under_its_own_contract
+  C:\dev\Product_Intelligence\tmp_sv2ffu2_prefix\product_intelligence\runs\migrations\0009_research_fx_snapshot.py:52: RemovedInDjango60Warning: CheckConstraint.check is deprecated in favor of `.condition`.
+    models.CheckConstraint(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_verifier_row_identity_mismatch_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_verifier_row_digest_mismatch_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF2AdmissionBindsDisplayedEvidence::test_verifier_record_contract_binding_mismatch_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF3MixedPolicyIsolation::test_v1_first_candidate_with_non_null_v2_metadata_fails_closed
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF3MixedPolicyIsolation::test_uninterpretable_policy_fails_closed_without_candidate
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF3MixedPolicyIsolation::test_uninterpretable_policy_fails_closed_with_candidate
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_no_applicable_summary_makes_no_historical_execution_claim
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_no_applicable_summary_discloses_unverifiable_recorded_evidence
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_notice_makes_no_execution_claim
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_ineligible_source_discloses_unverifiable_recorded_evidence
+FAILED tests/web/test_semantic_v2_f_fu2_surface_consistency.py::TestF4TruthfulWording::test_deterministic_conflict_labels_make_no_execution_claim
+FAILED tests/execution/test_semantic_v2_b1_persisted_evidence.py::TestFU2LegacyV2GatePrecedence::test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence
+FAILED tests/web/test_semantic_v2_f_fu1_surface_binding.py::TestF3CompletionAndPopulationSemantics::test_no_applicable_candidates_with_unexpected_rows

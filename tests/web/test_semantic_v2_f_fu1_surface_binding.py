@@ -1210,6 +1210,13 @@ class TestF3CompletionAndPopulationSemantics:
         # No V2-eligible candidate + an unexpected (foreign) ledger
         # row: the no-applicable state holds — the row is counted
         # unverified, never evaluated, and never contradicts the state.
+        # SV2-F-FU2 F4 (strengthened — the original contract preserved
+        # and extended): the summary wording makes NO historical
+        # execution claim (deterministic ineligibility establishes that
+        # evaluation was not required under the applicable rules, not
+        # that the model was never invoked), and the unexpected
+        # recorded evidence is disclosed accurately (it could not be
+        # verified).
         run = _build_run(
             policy=REVIEW_ENGINE_POLICY_V2_PRIMARY,
             observations=(OBS_EXACT,),
@@ -1250,8 +1257,31 @@ class TestF3CompletionAndPopulationSemantics:
         assert s.overall_state == "NO_APPLICABLE_CANDIDATES"
         _db_reconcile(run, s)
         section = _section(_get(client, run).content.decode("utf-8"))
+        # The no-applicable state holds over the unexpected row (the
+        # original contract — the corrected truthful wording).
         assert (
-            "No candidate in this run needed semantic evaluation" in section
+            "No candidate in this run required semantic evaluation"
+            in section
         )
+        # F4: no historical execution claim of any kind (the old
+        # "was not invoked" wording is removed; deterministic
+        # ineligibility establishes only that evaluation was not
+        # required under the applicable rules).
+        assert "was not invoked" not in section.lower()
+        assert "not invoked" not in section.lower()
+        assert "historical" not in section.lower()
+        assert (
+            "does not establish that semantic execution never happened"
+            in section
+        )
+        # F4: the unexpected recorded evidence is disclosed accurately
+        # (it could not be verified as applicable semantic evaluation
+        # evidence — never swallowed, never a decision).
+        assert (
+            "could not be verified as applicable semantic evaluation "
+            "evidence" in section
+        )
+        # The original negative pins (never a fabricated decision, the
+        # separate unverified population line).
         assert "possible same product (model proposal)" not in section
         assert "Recorded evidence not verifiable (separately" in section

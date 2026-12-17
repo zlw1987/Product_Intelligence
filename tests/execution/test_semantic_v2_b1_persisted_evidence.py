@@ -2802,3 +2802,190 @@ class TestF2TrustedPersistedBoundary:
         assert classification.advisory_class is (
             V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
         )
+
+
+# ===========================================================================
+# SV2-F-FU2 F1 — the B1 bound admission entry preserves its original
+# V2-PERF-only record gate and refusal precedence
+# ===========================================================================
+
+
+class TestFU2LegacyV2GatePrecedence:
+    """SV2-F-FU2 F1: the shared read-side evidence-binding rule supports
+    BOTH frozen record families (the display verifies legacy V2 under
+    its own contract), but the B1 bound admission entry keeps its
+    ORIGINAL V2-PERF-only record gate — an incompatible record contract
+    (e.g. a legacy V2 row) is refused by the gate BEFORE any of its
+    evidence is inspected, and legacy V2 never enters the V2-PERF
+    admission classification path. The gate message (not an
+    evidence-binding message) is the refusal of record."""
+
+    def _legacy_v2_artifact(
+        self, run, assessment, assessment_index: int
+    ) -> object:
+        """A COHERENT legacy V2 record (the earlier frozen V2 contract
+        family) bound to (run, assessment) — built from the run's own
+        persisted facts the same way the trusted V1 artifact helper is."""
+        from product_intelligence.research import (
+            AttemptOutcome,
+            AttemptRole,
+            SemanticDecisionAttempt,
+            SemanticDecisionRecordV2,
+            SemanticEvaluationV2,
+            build_semantic_match_case_v2,
+            build_v2_product_evidence_profile,
+            derive_authority_tier,
+            derive_identity_state_v2,
+            derive_product_evidence_quality,
+            derive_relationship_authority,
+        )
+
+        context = derive_identity_state_v2(assessment)
+        profile = build_v2_product_evidence_profile(
+            observation=assessment.normalized_listing.observation,
+            context_provenances=frozenset(),
+            matched_facts=frozenset(),
+        )
+        case = build_semantic_match_case_v2(
+            case_id="sv2ffu2-legacy-v2",
+            request=run.to_research_request(),
+            assessment=assessment,
+            context=context,
+            product_evidence=profile,
+            context_provenances=frozenset(),
+            reviewed_target_context=None,
+        )
+        evaluation = SemanticEvaluationV2.evaluated(
+            V2SemanticDecision.MATCH, V2Confidence.HIGH, frozenset()
+        )
+        tier = derive_authority_tier(
+            context, evaluation, case.context_provenances, profile
+        )
+        return SemanticDecisionRecordV2.build(
+            run_id=str(run.id),
+            assessment_index=assessment_index,
+            source_url=case.candidate_source_url,
+            case=case,
+            evaluation_state=SemanticEvaluationStateV2.EVALUATED,
+            decision=V2SemanticDecision.MATCH,
+            confidence=V2Confidence.HIGH,
+            reason_code=SemanticReasonCodeV2.MATCH_DESCRIPTION_AND_ATTRIBUTES,
+            conflict_classes=frozenset(),
+            matched_attributes=(),
+            conflicting_attributes=(),
+            missing_critical_attributes=(),
+            attempts=(
+                SemanticDecisionAttempt(
+                    AttemptRole.PRIMARY,
+                    1,
+                    "amax",
+                    "qwen3.8-27b",
+                    AttemptOutcome.OK,
+                ),
+            ),
+            fallback_used=False,
+            fallback_reason=None,
+            error_type=None,
+            actual_provider="amax",
+            actual_model="qwen3.8-27b",
+            evaluation_started_at="2026-02-10T12:00:00Z",
+            evaluation_finished_at="2026-02-10T12:00:03Z",
+            product_evidence_quality=derive_product_evidence_quality(
+                profile, frozenset()
+            ),
+            relationship_authority=derive_relationship_authority(
+                context, frozenset()
+            ),
+            authority_tier=tier.tier,
+            fired_rules=tier.fired_rules,
+        )
+
+    def _persist_legacy_v2(self, run, assessment, *, corrupt_title: bool):
+        """Persist a coherent legacy V2 record through the trusted write
+        path; optionally out-of-band rewrite the recorded candidate
+        title (both digests recomputed — internally consistent,
+        foreign evidence)."""
+        from product_intelligence.research import canonical_sha256
+
+        artifact = self._legacy_v2_artifact(run, assessment, 0)
+        persist_semantic_decision(run, artifact)
+        if corrupt_title:
+            row = SemanticDecisionRecordRow.objects.get(
+                run=run, assessment_index=0
+            )
+            payload = json.loads(json.dumps(row.payload))
+            payload["case"]["candidate"]["product"]["raw_title_text"] = (
+                "FOREIGN-TITLE-REWRITE"
+            )
+            payload["integrity"]["input_digest"] = canonical_sha256(
+                {
+                    "binding": payload["binding"],
+                    "contract": payload["contract"],
+                    "case": payload["case"],
+                }
+            )
+            SemanticDecisionRecordRow.objects.filter(pk=row.pk).update(
+                payload=payload,
+                payload_digest=canonical_payload_digest(payload),
+            )
+
+    def test_a_legacy_v2_record_is_refused_by_the_gate_not_evidence(
+        self,
+    ) -> None:
+        """Refusal precedence (the FU2 correction): a legacy V2 row
+        whose recorded candidate evidence does NOT bind the current
+        observation is refused by the V2-PERF-only record GATE — the
+        same gate the pre-FU1 entry ran first — BEFORE any of its
+        evidence is inspected. The refusal is the gate message, never
+        an evidence-binding message (an incompatible record's evidence
+        is not interpreted at this boundary)."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assessment = _assessment_from_snapshot(snapshot, 0)
+        self._persist_legacy_v2(run, assessment, corrupt_title=True)
+        loaded = _load_record(run, 0)
+        assert loaded is not None
+        assert not isinstance(loaded, SemanticDecisionRecordV2Perf)
+        with pytest.raises(
+            V2ReviewAdmissionError,
+            match="must be the decoded V2-PERF record",
+        ) as excinfo:
+            admit_v2_review_from_persisted_run(run, 0)
+        # The refusal names the GATE (the record contract), not the
+        # candidate-evidence binding (which ran first pre-FU2 over an
+        # incompatible record).
+        assert "raw_title_text" not in str(excinfo.value)
+        assert "foreign observation" not in str(excinfo.value)
+
+    def test_a_coherent_legacy_v2_record_is_refused_by_the_gate(self) -> None:
+        """A fully coherent legacy V2 row (every binding consistent)
+        still never enters the V2-PERF admission classification path:
+        the bound entry refuses it with the gate message — legacy V2
+        evidence may be verified for display under its own frozen
+        contract, but it is not a V2-PERF admission input."""
+        run, snapshot, _price, _assessments, _records = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response(), persist_v2=False
+        )
+        assessment = _assessment_from_snapshot(snapshot, 0)
+        self._persist_legacy_v2(run, assessment, corrupt_title=False)
+        loaded = _load_record(run, 0)
+        assert loaded is not None
+        assert not isinstance(loaded, SemanticDecisionRecordV2Perf)
+        with pytest.raises(
+            V2ReviewAdmissionError,
+            match="must be the decoded V2-PERF record",
+        ) as excinfo:
+            admit_v2_review_from_persisted_run(run, 0)
+        assert "SemanticDecisionRecordV2" in str(excinfo.value)
+        # No classification of any kind is produced (no advisory
+        # class, no bounded refusal outcome — a gate refusal).
+        # The V2-PERF positive control (a separate run's full chain)
+        # still classifies under the same gate.
+        run_v2, _s2, _p2, _a2, _r2 = _publish_run(
+            REQUEST, (OBS_U1,), _v2_response()
+        )
+        classification = admit_v2_review_from_persisted_run(run_v2, 0)
+        assert classification.advisory_class is (
+            V2AdvisoryClass.V2_ADVISORY_SAME_PRODUCT
+        )

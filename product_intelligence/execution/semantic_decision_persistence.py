@@ -68,6 +68,7 @@ from product_intelligence.research.semantic_v2_review_admission import (
     V2ReviewAdmissionError,
     derive_v2_advisory_classification,
     verify_v2_record_evidence_binding,
+    _require_v2_perf_record,
 )
 from product_intelligence.runs.models import (
     PriceIntelligenceSnapshot,
@@ -455,15 +456,25 @@ def admit_v2_review_from_persisted_run(
     recorded ``target.description_raw_text``), and the ledger
     record — comes from those fresh loads.
 
-    RECORD CONTRACT GATE: before any V2-specific record field is
-    accessed, the loaded row is verified to be the decoded V2-PERF
-    record under the SUPPORTED V2-PERF contract binding (a wrong
-    ledger adapter / contract — e.g. a V1 row — is refused with a
-    bounded error, never misinterpreted); the existing complete
-    candidate evidence binding then verifies the record's recorded
-    ``candidate_product`` / ``candidate_commercial`` channels against
-    the evidence reconstructed from the freshly loaded observation
-    (B1-FU1 F1 — the main-flow admission boundary).
+    RECORD CONTRACT GATE (SV2-F-FU2 F1 — the original V2-PERF-only
+    gate and its refusal precedence, preserved): before any V2-
+    specific record field is accessed — and in particular BEFORE any
+    of an incompatible record's evidence is inspected — the loaded
+    row is verified to be the decoded V2-PERF record under the
+    SUPPORTED V2-PERF contract binding (a wrong ledger adapter /
+    contract — e.g. a V1 row, or a legacy V2 row of the earlier
+    contract family — is refused with the bounded gate error, never
+    misinterpreted; legacy V2 evidence may be verified for display
+    under its own frozen contract, but it never enters the V2-PERF
+    admission classification path). The shared complete trusted
+    evidence binding (SV2-F-FU1 F1 — the single-sourced rule the
+    trusted display surface verifies with; it supports both frozen
+    record families for read-side verification) then runs over the
+    GATED V2-PERF row: the complete candidate evidence binding
+    verifies the record's ``candidate_product`` /
+    ``candidate_commercial`` channels against the evidence
+    reconstructed from the freshly loaded observation (B1-FU1 F1 —
+    the main-flow admission boundary).
 
     A pure function cannot establish database provenance from an
     arbitrary Python object or UUID; this is the ONLY integration
@@ -592,19 +603,18 @@ def admit_v2_review_from_persisted_run(
     # The loaded record is verified to be the decoded V2-PERF
     # record under the supported V2-PERF contract binding BEFORE
     # any V2-specific record field is accessed (wrong ledger
-    # adapter / contract — fail closed); the COMPLETE candidate
-    # evidence binding (B1-FU1 F1) is the main-flow admission
-    # boundary — the only place that refuses a record whose
-    # recorded ``candidate_product`` / ``candidate_commercial``
-    # channels do not agree with the evidence reconstructed from
-    # the bound observation (the pure classification does NOT
-    # enforce it). SV2-F-FU1 F1: both checks run as the SHARED
-    # complete trusted evidence binding (one rule — the bound
-    # admission entry and the trusted display surface verify with
-    # the same single-sourced rule; the gate + the evidence
-    # binding order is unchanged, and the classification
-    # derivation below re-enforces every check before it decides).
+    # adapter / contract — fail closed). SV2-F-FU2 F1: this is the
+    # ORIGINAL V2-PERF-only record gate with its ORIGINAL refusal
+    # precedence — an incompatible record contract (e.g. a legacy
+    # V2 row) is refused by the gate BEFORE any of its evidence is
+    # inspected, so legacy V2 never enters the V2-PERF admission
+    # classification path. The shared complete trusted evidence
+    # binding (SV2-F-FU1 F1 — the same single-sourced rule the
+    # trusted display surface verifies with) then runs over the
+    # gated row, and the classification below re-enforces every
+    # check before it decides.
     if record is not None:
+        _require_v2_perf_record(record)
         verify_v2_record_evidence_binding(
             assessment,
             record,
